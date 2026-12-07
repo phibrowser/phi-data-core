@@ -1,0 +1,689 @@
+//! The legacy sync state of a synced Mac store in the target (M6-4; the
+//! coordinator's rulings of 2026-12-02, recorded in `docs/migration-design.md`).
+//!
+//! The import carries what only this device knows: the identities, the
+//! server associations with their exact baselines (provenance 1, Mac), the
+//! outbound work that the legacy client had not published, and the
+//! enrollment. It does not carry inbound pending work (parked arrivals,
+//! tombstones seen but not landed, unreadable and unmatched records) nor
+//! finalized deletions: the target starts from a nil marker, so the full
+//! replay re-delivers every server row and tombstone, and the core holds
+//! them by its own rules (rulings R4 and P4). The legacy files stay byte-exact
+//! in the retained sealed export as the evidence.
+//!
+//! Two forms:
+//! - active: the enrollment is imported and the store goes on syncing after
+//!   the first unlock binds the Keychain key (ruling R1);
+//! - not active ("form A"): the legacy device's sync setup was not active (a
+//!   cleanup or reset in progress or interrupted, setup deferred, a Replace
+//!   stopped halfway, the first device's recovery code not yet confirmed);
+//!   all local data and identities are kept in the form that M5's cleanup of
+//!   a sync setup leaves, no enrollment is imported, and the user sets up
+//!   again (ruling on R7, A). The first device whose code was not yet
+//!   confirmed also keeps the fact that it is registered (state 5).
+use super::*;
+use crate::legacy_sync::{self, OwnedCursor, OwnedKind, ProfileCursor, SpaceCursor, State};
+
+/// The `entity_cursors` kinds (the wire `PhiEntity` field numbers).
+pub const KIND_SETTINGS: i64 = 1;
+pub const KIND_SPACE: i64 = 2;
+pub const KIND_BOOKMARK: i64 = 3;
+pub const KIND_PIN: i64 = 4;
+pub const KIND_RULE: i64 = 5;
+pub const KIND_PROFILE: i64 = 6;
+/// `entity_cursors.server_provenance` and `reconciled_provenance` of a Mac
+/// baseline.
+pub const PROVENANCE_MAC: i64 = 1;
+/// `profile_mappings.provenance` and `space_mappings.provenance` of a mapping
+/// that the core adopted rather than minted.
+pub const MAPPING_ADOPTED: i64 = 1;
+
+/// The enrollment that the target takes from the legacy record.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Enrollment {
+    pub device_key_id: String,
+    pub replay_token: Option<[u8; 16]>,
+    /// The exported bytes of `sync.pairingEnrollment`, kept as evidence.
+    pub legacy_record: Vec<u8>,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum Form {
+    /// The enrollment is imported active; the store syncs after the first
+    /// unlock binds the device key.
+    Active {
+        enrollment: Enrollment,
+        /// `storeBirthday`, or `None` when the legacy client had none.
+        birthday: Option<String>,
+        /// `inboundAcceptanceVersion` of the Space table (absent 0).
+        acceptance: i64,
+        /// `kind_sync_state.had_records` by kind 1 to 6.
+        had_records: [bool; 6],
+    },
+    /// Form A: no enrollment. `registered` holds the enrollment of the first
+    /// device whose recovery code was not yet confirmed (state 5): the
+    /// target keeps it inactive, so that Reset and Remove this device are
+    /// admitted.
+    NotActive {
+        registered: Option<Enrollment>,
+        /// The legacy states that made the setup not active, comma-separated
+        /// (`removalPending`, `requiresReconfiguration`, `resetOperationId`,
+        /// `pairingLocalReset`, `noEnrollment`, `notPaired`,
+        /// `recoveryConfirmationRequired`): the raw value of the target's
+        /// evidence row of form A.
+        reasons: String,
+    },
+}
+
+/// One `entity_cursors` row.
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct CursorRow {
+    pub kind: i64,
+    pub identity: Vec<u8>,
+    pub server_id: Option<String>,
+    pub server_version: i64,
+    pub server_payload: Option<Vec<u8>>,
+    pub reconciled_payload: Option<Vec<u8>>,
+    pub local_claim: Option<String>,
+    pub pending_outbound: Option<Vec<u8>>,
+    pub owner_uuid: Option<String>,
+    pub pending_partner_lineage: Option<Vec<u8>>,
+    pub pending_delete: bool,
+    pub delete_decided_at: Option<i64>,
+    pub delete_rejections: i64,
+    pub rekey_rejections: i64,
+    pub deleted_at_ms: Option<i64>,
+    pub baseline_local_name: Option<String>,
+    pub converged_local_name: Option<String>,
+    pub defer_count: i64,
+    pub first_deferred_at_ms: Option<i64>,
+    pub deleted_before_publish: bool,
+}
+
+/// The sync rows of a target whose export carries legacy sync state.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct SyncPlan {
+    pub form: Form,
+    /// In `(kind, identity)` order.
+    pub cursors: Vec<CursorRow>,
+    /// `(local Profile ID, global UUID)`, in local ID order.
+    pub profile_mappings: Vec<(String, String)>,
+    /// `(local_ref_kind, local_ref_id, global UUID)`, in key order.
+    pub space_mappings: Vec<(i64, String, String)>,
+    /// The local IDs of the bookmarks, folders, Pins, rules and Spaces that a
+    /// carried cursor claims: they take their baseline's state, never the
+    /// state of a create.
+    pub published: BTreeSet<String>,
+    /// The local IDs of the Spaces that the legacy client knew as deleted,
+    /// hidden or purged: no cursor is carried and no state of a create is
+    /// given, so the import never publishes them (ruling P4); the replay's
+    /// tombstone lands on their mapping.
+    pub withheld: BTreeSet<String>,
+    /// The deleted rules whose deletion waits for publication, by local ID,
+    /// with the cursor's decision stamp, which their row takes as well (the
+    /// core's own local deletion of a published rule).
+    pub deleted_rules: BTreeMap<String, i64>,
+    /// The local state of the published items (ruling R6).
+    pub state: super::published::Published,
+}
+
+/// Whether a legacy owned cursor is a finalized deletion (not carried, P4).
+fn finalized(cursor: &OwnedCursor) -> bool {
+    cursor.deleted_at_ms.is_some() && !cursor.pending_delete
+}
+
+/// Whether a legacy owned cursor holds only inbound work (not carried, R4):
+/// no server association and no baseline, only a parked arrival or a
+/// tombstone seen.
+fn inbound_only(cursor: &OwnedCursor) -> bool {
+    cursor.entity_id.is_empty()
+        && cursor.reconciled.is_none()
+        && cursor.server.is_none()
+        && !cursor.pending_delete
+}
+
+fn some(id: &str) -> Option<String> {
+    (!id.is_empty()).then(|| id.to_owned())
+}
+
+impl<'a> Planner<'a> {
+    /// The record that carries the legacy part `name` (a `sync/` file or an
+    /// account defaults key), to which a refusal of that part is counted.
+    pub(super) fn sync_record(&self, name: &str) -> Option<&'a Record> {
+        self.all.iter().find(|r| match &r.body {
+            Body::FilePart(p) => p.name == name,
+            Body::Default(d) => d.domain == DefaultsDomain::Account && d.key == name,
+            _ => false,
+        })
+    }
+
+    pub(super) fn refuse_part(&mut self, class: RefusalClass, name: &str) {
+        if let Some(record) = self.sync_record(name) {
+            self.refuse(class, record);
+        }
+    }
+
+    /// The legacy sync state of the export, or the refusal of a part that
+    /// cannot be read (class `SyncStateUnsupported`).
+    pub(super) fn legacy_sync_state(&mut self) -> Option<State> {
+        match legacy_sync::read(self.all) {
+            Ok(state) => Some(state),
+            Err(
+                legacy_sync::Error::Malformed(part)
+                | legacy_sync::Error::Format(part)
+                | legacy_sync::Error::Parts(part),
+            ) => {
+                self.refuse_part(RefusalClass::SyncStateUnsupported, part);
+                None
+            }
+        }
+    }
+
+    /// The form of the target (see the module).
+    fn form(&mut self, state: &State) -> Form {
+        let marker = state.marker.as_ref();
+        let cleanup = marker.is_some_and(|m| {
+            m.removal_pending == Some(true)
+                || m.requires_reconfiguration == Some(true)
+                || m.reset_operation_id.is_some()
+        });
+        let record = self
+            .sync_record(legacy_sync::ENROLLMENT_KEY)
+            .and_then(|r| match &r.body {
+                // The record's own bytes (the JSON that the property list's
+                // one data object holds).
+                Body::Default(d) => match plist::decode(&d.value) {
+                    Ok(plist::Value::Data(bytes)) => Some(bytes),
+                    _ => None,
+                },
+                _ => None,
+            })
+            .unwrap_or_default();
+        let enrollment = state.enrollment.as_ref().map(|e| Enrollment {
+            device_key_id: e.device_key_id.clone(),
+            replay_token: e.space_replay_token,
+            legacy_record: record,
+        });
+        let paired = state.enrollment.as_ref().is_some_and(|e| e.paired());
+        if cleanup || state.local_reset.is_some() || !paired {
+            let registered = state
+                .enrollment
+                .as_ref()
+                .filter(|e| {
+                    !cleanup
+                        && state.local_reset.is_none()
+                        && e.version == legacy_sync::ENROLLMENT_VERSION
+                        && !e.device_key_id.is_empty()
+                        && e.recovery_confirmation_required == Some(true)
+                })
+                .and(enrollment);
+            let mut reasons = Vec::new();
+            if let Some(m) = marker {
+                for (set, name) in [
+                    (m.removal_pending == Some(true), "removalPending"),
+                    (
+                        m.requires_reconfiguration == Some(true),
+                        "requiresReconfiguration",
+                    ),
+                    (m.reset_operation_id.is_some(), "resetOperationId"),
+                ] {
+                    if set {
+                        reasons.push(name);
+                    }
+                }
+            }
+            if state.local_reset.is_some() {
+                reasons.push("pairingLocalReset");
+            }
+            match &state.enrollment {
+                None => reasons.push("noEnrollment"),
+                Some(e) if e.recovery_confirmation_required == Some(true) => {
+                    reasons.push("recoveryConfirmationRequired")
+                }
+                Some(e) if !e.paired() => reasons.push("notPaired"),
+                Some(_) => {}
+            }
+            return Form::NotActive {
+                registered,
+                reasons: reasons.join(","),
+            };
+        }
+        let spaces = state.spaces.as_ref();
+        let flags = |f: fn(&legacy_sync::SpaceTable) -> bool| spaces.is_some_and(f);
+        Form::Active {
+            enrollment: enrollment.expect("a paired record"),
+            birthday: marker
+                .map(|m| m.store_birthday.clone())
+                .filter(|b| !b.is_empty()),
+            acceptance: spaces.map_or(0, |t| t.inbound_acceptance_version),
+            had_records: [
+                false,
+                flags(|t| t.had_records),
+                flags(|t| t.bookmarks_had_records),
+                flags(|t| t.pins_had_records),
+                flags(|t| t.url_rules_had_records),
+                spaces.is_some_and(|t| !t.profile_cursors.is_empty()),
+            ],
+        }
+    }
+
+    /// The sync rows of an export that carries legacy sync state; `None` for
+    /// a store that never synced (its items take the M6-4a state).
+    pub(super) fn sync_plan(
+        &mut self,
+        state: &State,
+        profiles: &[ProfileRow],
+        spaces: &[SpaceRow],
+        tabs: &[Option<TabRow>],
+        rules: &[RuleRow],
+    ) -> Option<SyncPlan> {
+        if !state.any() {
+            return None;
+        }
+        // The legacy client's Profile deletions that wait for publication
+        // (`sync.profileDeletionIntents`, C7) are never run by the import:
+        // they stay evidence in the retained sealed export, and the account
+        // Profile that one names takes no carried cursor, so that the replay
+        // delivers it again (see `profile_mappings` and `metadata_cursors`).
+        let form = self.form(state);
+        let profile_mappings = self.profile_mappings(state, profiles);
+        let space_mappings = self.space_mappings(state, spaces);
+        let mut cursors = Vec::new();
+        let mut deleted_rules = BTreeMap::new();
+        if matches!(form, Form::Active { .. }) {
+            self.owned_cursors(
+                state,
+                tabs,
+                rules,
+                &profile_mappings,
+                &space_mappings,
+                &mut cursors,
+                &mut deleted_rules,
+            );
+            self.metadata_cursors(state, &mut cursors);
+        }
+        cursors.sort_by(|a, b| (a.kind, &a.identity).cmp(&(b.kind, &b.identity)));
+        let active = matches!(form, Form::Active { .. });
+        let mut published: BTreeSet<String> = cursors
+            .iter()
+            .filter(|c| matches!(c.kind, KIND_BOOKMARK | KIND_PIN | KIND_RULE))
+            .filter_map(|c| c.local_claim.clone())
+            .collect();
+        // A deleted rule whose deletion waits for publication is published,
+        // not a create.
+        published.extend(deleted_rules.keys().cloned());
+        let mut withheld = BTreeSet::new();
+        // The default Space has no entry in `sync.spaceGlobalUuids`: its
+        // global UUID is the account's reserved `default-space`, which is
+        // also its local ID (Mac `SyncableSpaces.defaultSpaceUuid`). A carried
+        // cursor of that identity claims it.
+        if active
+            && spaces.iter().any(|s| s.local_id == DEFAULT_SPACE)
+            && cursors
+                .iter()
+                .any(|c| c.kind == KIND_SPACE && c.identity == DEFAULT_SPACE.as_bytes())
+        {
+            published.insert(DEFAULT_SPACE.to_owned());
+        }
+        if let Some(table) = &state.spaces {
+            for (_, local, global) in &space_mappings {
+                match table.cursors.get(global) {
+                    Some(cursor) if space_finalized(cursor) => {
+                        withheld.insert(local.clone());
+                    }
+                    Some(_)
+                        if active
+                            && cursors.iter().any(|c| {
+                                c.kind == KIND_SPACE && c.identity == global.as_bytes()
+                            }) =>
+                    {
+                        published.insert(local.clone());
+                    }
+                    _ => {}
+                }
+            }
+        }
+        Some(SyncPlan {
+            form,
+            cursors,
+            profile_mappings: if active { profile_mappings } else { Vec::new() },
+            space_mappings: if active { space_mappings } else { Vec::new() },
+            published: if active { published } else { BTreeSet::new() },
+            withheld,
+            deleted_rules: if active {
+                deleted_rules
+            } else {
+                BTreeMap::new()
+            },
+            state: super::published::Published::default(),
+        })
+    }
+
+    fn profile_mappings(
+        &mut self,
+        state: &State,
+        profiles: &[ProfileRow],
+    ) -> Vec<(String, String)> {
+        let Some(map) = &state.profile_mappings else {
+            return Vec::new();
+        };
+        let mut out = Vec::new();
+        let mut seen = BTreeSet::new();
+        for (local, global) in map {
+            if global.is_empty() || !seen.insert(global.clone()) {
+                self.refuse_part(
+                    RefusalClass::DuplicateIdentity,
+                    legacy_sync::PROFILE_MAPPINGS_KEY,
+                );
+                continue;
+            }
+            if !profiles.iter().any(|p| &p.local_id == local) {
+                // The local Profile of a deletion that waits for publication
+                // is gone already: its mapping is evidence only (C7).
+                if !intended(state, global, local) {
+                    self.refuse_part(
+                        RefusalClass::DanglingReference,
+                        legacy_sync::PROFILE_MAPPINGS_KEY,
+                    );
+                }
+                continue;
+            }
+            out.push((local.clone(), global.clone()));
+        }
+        out
+    }
+
+    fn space_mappings(&mut self, state: &State, spaces: &[SpaceRow]) -> Vec<(i64, String, String)> {
+        let Some(map) = &state.space_mappings else {
+            return Vec::new();
+        };
+        let mut out = Vec::new();
+        let mut seen = BTreeSet::new();
+        for (local, global) in map {
+            if global.is_empty() || !seen.insert(global.clone()) {
+                self.refuse_part(
+                    RefusalClass::DuplicateIdentity,
+                    legacy_sync::SPACE_MAPPINGS_KEY,
+                );
+                continue;
+            }
+            if !spaces.iter().any(|s| &s.local_id == local) {
+                self.refuse_part(
+                    RefusalClass::DanglingReference,
+                    legacy_sync::SPACE_MAPPINGS_KEY,
+                );
+                continue;
+            }
+            out.push((1, local.clone(), global.clone()));
+        }
+        out.sort();
+        out
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn owned_cursors(
+        &mut self,
+        state: &State,
+        tabs: &[Option<TabRow>],
+        rules: &[RuleRow],
+        profile_mappings: &[(String, String)],
+        space_mappings: &[(i64, String, String)],
+        out: &mut Vec<CursorRow>,
+        deleted_rules: &mut BTreeMap<String, i64>,
+    ) {
+        for kind in OwnedKind::ALL {
+            let Some(table) = &state.owned[kind as usize] else {
+                continue;
+            };
+            let mut claimed = BTreeSet::new();
+            for (key, cursor) in table {
+                if finalized(cursor) || inbound_only(cursor) {
+                    continue;
+                }
+                let (code, identity, claim) = match kind {
+                    OwnedKind::Bookmarks => {
+                        let claim = tabs
+                            .iter()
+                            .flatten()
+                            .find(|t| {
+                                matches!(t.row_kind, 1 | 2) && t.sync_uuid.as_deref() == Some(key)
+                            })
+                            .map(|t| t.local_id.clone());
+                        (KIND_BOOKMARK, key.as_bytes().to_vec(), claim)
+                    }
+                    OwnedKind::UrlRules => {
+                        // A rule that the legacy client deleted keeps its row
+                        // (with its deletion date); its cursor claims it no
+                        // more, as the core's own deletion leaves it.
+                        let claim = rules
+                            .iter()
+                            .find(|r| r.sync_uuid.as_deref() == Some(key) && r.deleted_at.is_none())
+                            .map(|r| r.local_id.clone());
+                        (KIND_RULE, key.as_bytes().to_vec(), claim)
+                    }
+                    OwnedKind::Pins => {
+                        let Some((identity, claim)) =
+                            self.pin_identity(key, tabs, profile_mappings, space_mappings)
+                        else {
+                            self.refuse_part(RefusalClass::PinIdentityDivergent, kind.file());
+                            continue;
+                        };
+                        (KIND_PIN, identity, claim)
+                    }
+                };
+                if let Some(local) = &claim
+                    && !claimed.insert(local.clone())
+                {
+                    self.refuse_part(RefusalClass::DuplicateIdentity, kind.file());
+                    continue;
+                }
+                if claim.is_none() && !cursor.pending_delete {
+                    // A server association without a local row and without a
+                    // pending deletion: a remote item that this device held
+                    // back; the replay delivers it again (R4).
+                    continue;
+                }
+                // A pending deletion is carried as the core's own local
+                // deletion leaves it: no claim, its decision stamp, and the
+                // deletion's record (`migration_import::write_sync`). A live
+                // row under a pending deletion, or a deletion without its
+                // decision, is a state that the core cannot hold.
+                if cursor.pending_delete && (claim.is_some() || cursor.delete_decided_at_ms == 0) {
+                    self.refuse_part(RefusalClass::SyncStateUnsupported, kind.file());
+                    continue;
+                }
+                if kind == OwnedKind::UrlRules
+                    && cursor.pending_delete
+                    && let Some(row) = rules
+                        .iter()
+                        .find(|r| r.sync_uuid.as_deref() == Some(key) && r.deleted_at.is_some())
+                {
+                    deleted_rules.insert(row.local_id.clone(), cursor.delete_decided_at_ms);
+                }
+                out.push(CursorRow {
+                    kind: code,
+                    identity,
+                    server_id: some(&cursor.entity_id),
+                    server_version: cursor.version,
+                    server_payload: cursor.server.clone(),
+                    reconciled_payload: cursor.reconciled.clone(),
+                    local_claim: claim,
+                    // A Pin cursor names its owner key (the core's rule; the legacy
+                    // client writes the same key at each snapshot).
+                    owner_uuid: if kind == OwnedKind::Pins {
+                        key.rsplit_once(':').map(|(_, owner)| owner.to_owned())
+                    } else {
+                        cursor.owner_uuid.clone()
+                    },
+                    pending_partner_lineage: cursor
+                        .pending_partner_lineage
+                        .as_ref()
+                        .map(|l| l.as_bytes().to_vec()),
+                    pending_delete: cursor.pending_delete,
+                    delete_decided_at: (cursor.delete_decided_at_ms != 0)
+                        .then_some(cursor.delete_decided_at_ms),
+                    delete_rejections: cursor.delete_reject_rounds,
+                    rekey_rejections: cursor.rekey_reject_rounds.unwrap_or(0),
+                    ..CursorRow::default()
+                });
+            }
+        }
+        // A bookmark row with a sync identity that no carried cursor claims:
+        // the legacy client's crash window between a publication and the
+        // cursor's save, or a lost cursor file (transient; refused, ruling D).
+        let claims: BTreeSet<&str> = out
+            .iter()
+            .filter(|c| c.kind == KIND_BOOKMARK)
+            .filter_map(|c| c.local_claim.as_deref())
+            .collect();
+        let records = self.tabs.clone();
+        for tab in tabs.iter().flatten() {
+            if matches!(tab.row_kind, 1 | 2)
+                && tab.sync_uuid.is_some()
+                && !claims.contains(tab.local_id.as_str())
+                && let Some((record, _)) = records.iter().find(|(_, t)| t.guid == tab.local_id)
+            {
+                self.refuse(RefusalClass::SyncStateUnsupported, record);
+            }
+        }
+    }
+
+    /// The core's Pin identity (`pin_key` tuple, version 1) of the legacy
+    /// cursor key `<pin_uuid>:<ownerKey>` and the local row that holds it.
+    /// The owner key is `"app"`, an account Profile UUID or a Space UUID
+    /// (Mac `PinKind.swift:50-56`); the lineage keeps the wire's bytes, and the
+    /// row's lineage matches it as the legacy client compares them.
+    fn pin_identity(
+        &self,
+        key: &str,
+        tabs: &[Option<TabRow>],
+        profile_mappings: &[(String, String)],
+        space_mappings: &[(i64, String, String)],
+    ) -> Option<(Vec<u8>, Option<String>)> {
+        let (lineage, owner) = key.rsplit_once(':')?;
+        if lineage.is_empty() || owner.is_empty() || owner.contains('\0') {
+            return None;
+        }
+        let (owner_kind, owner_local, owner_global) = if owner == "app" {
+            (0, String::new(), String::new())
+        } else if let Some((local, _)) = profile_mappings.iter().find(|(_, g)| g == owner) {
+            (1, local.clone(), owner.to_owned())
+        } else if let Some((_, local, _)) = space_mappings.iter().find(|(_, _, g)| g == owner) {
+            (2, local.clone(), owner.to_owned())
+        } else if owner == DEFAULT_SPACE {
+            // The account's reserved default Space identity.
+            (2, DEFAULT_SPACE.to_owned(), owner.to_owned())
+        } else {
+            return None;
+        };
+        let pin_owner = match owner_kind {
+            0 => crate::wire::PinOwner::App,
+            1 => crate::wire::PinOwner::Profile(owner_global.clone()),
+            _ => crate::wire::PinOwner::Space(owner_global.clone()),
+        };
+        let identity = crate::pin_identity::Key::new(lineage.to_owned(), pin_owner)
+            .ok()?
+            .encode();
+        let claim = tabs
+            .iter()
+            .flatten()
+            .find(|t| {
+                t.row_kind == 3
+                    && t.pin_owner.as_ref() == Some(&(owner_kind, owner_local.clone()))
+                    && t.pin_lineage
+                        .as_deref()
+                        .is_some_and(|l| crate::pin_identity::local_lineages_equal(l, lineage))
+            })
+            .map(|t| t.local_id.clone());
+        Some((identity, claim))
+    }
+
+    fn metadata_cursors(&mut self, state: &State, out: &mut Vec<CursorRow>) {
+        let Some(table) = &state.spaces else {
+            return;
+        };
+        for (uuid, cursor) in &table.cursors {
+            if space_finalized(cursor) || space_inbound_only(cursor) {
+                continue;
+            }
+            out.push(CursorRow {
+                kind: KIND_SPACE,
+                identity: uuid.as_bytes().to_vec(),
+                server_id: cursor.entity_id.clone().filter(|i| !i.is_empty()),
+                server_version: cursor.version,
+                server_payload: cursor
+                    .server
+                    .as_ref()
+                    .map(|b| legacy_sync::envelope(KIND_SPACE as u32, b)),
+                reconciled_payload: cursor
+                    .reconciled
+                    .as_ref()
+                    .map(|b| legacy_sync::envelope(KIND_SPACE as u32, b)),
+                pending_delete: cursor.pending_delete,
+                delete_rejections: cursor.delete_reject_rounds,
+                ..CursorRow::default()
+            });
+        }
+        for (uuid, cursor) in &table.profile_cursors {
+            if profile_finalized(cursor)
+                || profile_inbound_only(cursor)
+                || state
+                    .deletion_intents
+                    .as_ref()
+                    .is_some_and(|i| i.contains_key(uuid))
+            {
+                continue;
+            }
+            out.push(CursorRow {
+                kind: KIND_PROFILE,
+                identity: uuid.as_bytes().to_vec(),
+                server_id: cursor.entity_id.clone().filter(|i| !i.is_empty()),
+                server_version: cursor.version,
+                server_payload: cursor
+                    .server
+                    .as_ref()
+                    .map(|b| legacy_sync::envelope(KIND_PROFILE as u32, b)),
+                reconciled_payload: cursor
+                    .reconciled
+                    .as_ref()
+                    .map(|b| legacy_sync::envelope(KIND_PROFILE as u32, b)),
+                baseline_local_name: cursor.local_name_at_baseline.clone(),
+                converged_local_name: cursor.converged_local_name.clone(),
+                pending_delete: cursor.pending_delete,
+                delete_rejections: cursor.delete_reject_rounds,
+                deleted_before_publish: cursor.deleted_before_publish == Some(true),
+                ..CursorRow::default()
+            });
+        }
+    }
+}
+
+/// Whether the legacy client's Profile deletion intents name the account
+/// Profile `global` with the local Profile `local` (C7).
+pub fn intended(state: &State, global: &str, local: &str) -> bool {
+    state
+        .deletion_intents
+        .as_ref()
+        .is_some_and(|i| i.get(global).is_some_and(|l| l == local))
+}
+
+/// A Space the legacy client knew as deleted, hidden or purged (P4).
+pub fn space_finalized(cursor: &SpaceCursor) -> bool {
+    cursor.deleted_at_ms.is_some() || cursor.hidden || cursor.purged_at_ms.is_some()
+}
+fn space_inbound_only(cursor: &SpaceCursor) -> bool {
+    cursor.entity_id.as_deref().unwrap_or("").is_empty()
+        && cursor.reconciled.is_none()
+        && cursor.server.is_none()
+        && cursor.pending_projection.is_none()
+}
+/// A Profile the legacy client knew as deleted or purged (P4).
+pub fn profile_finalized(cursor: &ProfileCursor) -> bool {
+    cursor.deleted_at_ms.is_some() || cursor.purged_at_ms.is_some()
+}
+fn profile_inbound_only(cursor: &ProfileCursor) -> bool {
+    cursor.entity_id.as_deref().unwrap_or("").is_empty()
+        && cursor.reconciled.is_none()
+        && cursor.server.is_none()
+        && cursor.pending_projection.is_none()
+}

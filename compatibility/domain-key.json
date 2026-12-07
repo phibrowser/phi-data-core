@@ -1,0 +1,257 @@
+{
+  "format": 1,
+  "source_revision": "686381487f281e9cd6278bd002666a5fef1f283b",
+  "source_hashes": {
+    "Sources/Sync/Phi/PhiDomainKeyManager.swift": "83807aebd987b2ee550dd4d6a5adfc280ebe4168a31147d64526680a346f9d39",
+    "Sources/Sync/Keys/ProfileKeyManager.swift": "a9d388382617f1320c47ee907aa59eb4c6443b1dccfade3081b70dcb10e50175",
+    "Sources/Sync/Keys/PhiKeyCrypto.swift": "6a9a85d2afe78e1ec47bf1989bf2c83f053be0d1d1d58239bd611ef340bfc224"
+  },
+  "cases": [
+    {
+      "calls": [
+        "get"
+      ],
+      "changeARK": false,
+      "clear": false,
+      "default": null,
+      "length": 32,
+      "locked": false,
+      "mode": "existing",
+      "repeat": false,
+      "result": {
+        "length": 32,
+        "source": "remote"
+      },
+      "wrongARK": false
+    },
+    {
+      "calls": [
+        "get",
+        "put"
+      ],
+      "changeARK": false,
+      "clear": false,
+      "default": null,
+      "length": 32,
+      "locked": false,
+      "mode": "create",
+      "repeat": false,
+      "result": {
+        "length": 32,
+        "source": "minted"
+      },
+      "wrongARK": false
+    },
+    {
+      "calls": [
+        "get",
+        "put",
+        "get"
+      ],
+      "changeARK": false,
+      "clear": false,
+      "default": null,
+      "length": 32,
+      "locked": false,
+      "mode": "conflict",
+      "repeat": false,
+      "result": {
+        "length": 32,
+        "source": "remote"
+      },
+      "wrongARK": false
+    },
+    {
+      "calls": [
+        "get",
+        "put",
+        "get"
+      ],
+      "changeARK": false,
+      "clear": false,
+      "default": null,
+      "error": "badEnvelope",
+      "length": 32,
+      "locked": false,
+      "mode": "missing-winner",
+      "repeat": false,
+      "wrongARK": false
+    },
+    {
+      "calls": [
+        "get",
+        "put"
+      ],
+      "changeARK": false,
+      "clear": false,
+      "default": null,
+      "error": "badEnvelope",
+      "length": 32,
+      "locked": false,
+      "mode": "write-error",
+      "repeat": false,
+      "wrongARK": false
+    },
+    {
+      "calls": [
+        "get"
+      ],
+      "changeARK": false,
+      "clear": false,
+      "default": null,
+      "error": "badEnvelope",
+      "length": 32,
+      "locked": false,
+      "mode": "read-error",
+      "repeat": false,
+      "wrongARK": false
+    },
+    {
+      "calls": [],
+      "changeARK": false,
+      "clear": false,
+      "default": null,
+      "error": "notUnlocked",
+      "length": 32,
+      "locked": true,
+      "mode": "existing",
+      "repeat": false,
+      "wrongARK": false
+    },
+    {
+      "calls": [
+        "get"
+      ],
+      "changeARK": false,
+      "clear": false,
+      "default": null,
+      "error": "decryptFailed",
+      "length": 32,
+      "locked": false,
+      "mode": "existing",
+      "repeat": false,
+      "wrongARK": true
+    },
+    {
+      "calls": [
+        "get"
+      ],
+      "changeARK": false,
+      "clear": false,
+      "default": null,
+      "length": 1,
+      "locked": false,
+      "mode": "existing",
+      "repeat": false,
+      "result": {
+        "length": 1,
+        "source": "remote"
+      },
+      "wrongARK": false
+    },
+    {
+      "calls": [
+        "get"
+      ],
+      "changeARK": false,
+      "clear": false,
+      "default": null,
+      "length": 31,
+      "locked": false,
+      "mode": "existing",
+      "repeat": false,
+      "result": {
+        "length": 31,
+        "source": "remote"
+      },
+      "wrongARK": false
+    },
+    {
+      "calls": [
+        "get"
+      ],
+      "changeARK": false,
+      "clear": false,
+      "default": true,
+      "length": 32,
+      "locked": false,
+      "mode": "existing",
+      "repeat": false,
+      "result": {
+        "length": 32,
+        "source": "remote"
+      },
+      "wrongARK": false
+    },
+    {
+      "calls": [
+        "get"
+      ],
+      "changeARK": false,
+      "clear": false,
+      "default": false,
+      "length": 32,
+      "locked": false,
+      "mode": "existing",
+      "repeat": false,
+      "result": {
+        "length": 32,
+        "source": "remote"
+      },
+      "wrongARK": false
+    },
+    {
+      "calls": [
+        "get"
+      ],
+      "changeARK": false,
+      "clear": false,
+      "default": null,
+      "length": 32,
+      "locked": false,
+      "mode": "existing",
+      "repeat": true,
+      "result": {
+        "length": 32,
+        "source": "remote"
+      },
+      "wrongARK": false
+    },
+    {
+      "calls": [
+        "get",
+        "get"
+      ],
+      "changeARK": false,
+      "clear": true,
+      "default": null,
+      "length": 32,
+      "locked": false,
+      "mode": "existing",
+      "repeat": false,
+      "result": {
+        "length": 32,
+        "source": "remote"
+      },
+      "wrongARK": false
+    },
+    {
+      "calls": [
+        "get",
+        "get"
+      ],
+      "changeARK": true,
+      "clear": false,
+      "default": null,
+      "length": 32,
+      "locked": false,
+      "mode": "existing",
+      "repeat": false,
+      "result": {
+        "length": 32,
+        "source": "remote"
+      },
+      "wrongARK": false
+    }
+  ]
+}

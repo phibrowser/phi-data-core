@@ -1,0 +1,750 @@
+{
+  "boundary": "exact mutation bodies with in-memory preference, color and UI ports",
+  "cases": [
+    {
+      "kind": "theme",
+      "output": {
+        "colors": {
+          "target": "before"
+        },
+        "events": [
+          "default:target",
+          "apply:target",
+          "notify:target"
+        ],
+        "opacity": {
+          "target": {
+            "dark": "3fe8000000000000",
+            "light": "3fc0000000000000"
+          },
+          "unrelated": {
+            "light": "3fe0000000000000"
+          }
+        },
+        "sliders": {
+          "unrelated": "4028000000000000"
+        },
+        "themes": {
+          "unrelated": "keep"
+        }
+      },
+      "theme": null
+    },
+    {
+      "kind": "theme",
+      "output": {
+        "colors": {
+          "target": "#resolved-host-color"
+        },
+        "events": [
+          "default:target",
+          "apply:target",
+          "notify:target"
+        ],
+        "opacity": {
+          "target": {
+            "dark": "3fe8000000000000",
+            "light": "3fc0000000000000"
+          },
+          "unrelated": {
+            "light": "3fe0000000000000"
+          }
+        },
+        "sliders": {
+          "unrelated": "4028000000000000"
+        },
+        "themes": {
+          "target": "",
+          "unrelated": "keep"
+        }
+      },
+      "theme": ""
+    },
+    {
+      "kind": "theme",
+      "output": {
+        "colors": {
+          "target": "#resolved-host-color"
+        },
+        "events": [
+          "default:target",
+          "apply:target",
+          "notify:target"
+        ],
+        "opacity": {
+          "target": {
+            "dark": "3fe8000000000000",
+            "light": "3fc0000000000000"
+          },
+          "unrelated": {
+            "light": "3fe0000000000000"
+          }
+        },
+        "sliders": {
+          "unrelated": "4028000000000000"
+        },
+        "themes": {
+          "target": "default",
+          "unrelated": "keep"
+        }
+      },
+      "theme": "default"
+    },
+    {
+      "kind": "theme",
+      "output": {
+        "colors": {
+          "target": "#resolved-host-color"
+        },
+        "events": [
+          "default:target",
+          "apply:target",
+          "notify:target"
+        ],
+        "opacity": {
+          "target": {
+            "dark": "3fe8000000000000",
+            "light": "3fc0000000000000"
+          },
+          "unrelated": {
+            "light": "3fe0000000000000"
+          }
+        },
+        "sliders": {
+          "unrelated": "4028000000000000"
+        },
+        "themes": {
+          "target": "future-theme",
+          "unrelated": "keep"
+        }
+      },
+      "theme": "future-theme"
+    },
+    {
+      "kind": "theme",
+      "output": {
+        "colors": {
+          "target": "#resolved-host-color"
+        },
+        "events": [
+          "default:target",
+          "apply:target",
+          "notify:target"
+        ],
+        "opacity": {
+          "target": {
+            "dark": "3fe8000000000000",
+            "light": "3fc0000000000000"
+          },
+          "unrelated": {
+            "light": "3fe0000000000000"
+          }
+        },
+        "sliders": {
+          "unrelated": "4028000000000000"
+        },
+        "themes": {
+          "target": "é",
+          "unrelated": "keep"
+        }
+      },
+      "theme": "é"
+    },
+    {
+      "kind": "theme",
+      "output": {
+        "colors": {
+          "target": "#resolved-host-color"
+        },
+        "events": [
+          "default:target",
+          "apply:target",
+          "notify:target"
+        ],
+        "opacity": {
+          "target": {
+            "dark": "3fe8000000000000",
+            "light": "3fc0000000000000"
+          },
+          "unrelated": {
+            "light": "3fe0000000000000"
+          }
+        },
+        "sliders": {
+          "unrelated": "4028000000000000"
+        },
+        "themes": {
+          "target": "é",
+          "unrelated": "keep"
+        }
+      },
+      "theme": "é"
+    },
+    {
+      "kind": "theme",
+      "output": {
+        "colors": {
+          "target": "#resolved-host-color"
+        },
+        "events": [
+          "default:target",
+          "apply:target",
+          "notify:target"
+        ],
+        "opacity": {
+          "target": {
+            "dark": "3fe8000000000000",
+            "light": "3fc0000000000000"
+          },
+          "unrelated": {
+            "light": "3fe0000000000000"
+          }
+        },
+        "sliders": {
+          "unrelated": "4028000000000000"
+        },
+        "themes": {
+          "target": "x\u0000y",
+          "unrelated": "keep"
+        }
+      },
+      "theme": "x\u0000y"
+    },
+    {
+      "gate": "stale-store",
+      "kind": "theme-gate",
+      "output": {
+        "colors": {
+          "target": "before"
+        },
+        "events": [],
+        "opacity": {
+          "target": {
+            "dark": "3fe8000000000000",
+            "light": "3fc0000000000000"
+          },
+          "unrelated": {
+            "light": "3fe0000000000000"
+          }
+        },
+        "sliders": {
+          "unrelated": "4028000000000000"
+        },
+        "themes": {
+          "target": "before",
+          "unrelated": "keep"
+        }
+      }
+    },
+    {
+      "gate": "suspended",
+      "kind": "theme-gate",
+      "output": {
+        "colors": {
+          "target": "before"
+        },
+        "events": [],
+        "opacity": {
+          "target": {
+            "dark": "3fe8000000000000",
+            "light": "3fc0000000000000"
+          },
+          "unrelated": {
+            "light": "3fe0000000000000"
+          }
+        },
+        "sliders": {
+          "unrelated": "4028000000000000"
+        },
+        "themes": {
+          "target": "before",
+          "unrelated": "keep"
+        }
+      }
+    },
+    {
+      "gate": "closed",
+      "kind": "theme-gate",
+      "output": {
+        "colors": {
+          "target": "before"
+        },
+        "events": [],
+        "opacity": {
+          "target": {
+            "dark": "3fe8000000000000",
+            "light": "3fc0000000000000"
+          },
+          "unrelated": {
+            "light": "3fe0000000000000"
+          }
+        },
+        "sliders": {
+          "unrelated": "4028000000000000"
+        },
+        "themes": {
+          "target": "before",
+          "unrelated": "keep"
+        }
+      }
+    },
+    {
+      "gate": "no-account",
+      "kind": "theme-gate",
+      "output": {
+        "colors": {
+          "target": "before"
+        },
+        "events": [],
+        "opacity": {
+          "target": {
+            "dark": "3fe8000000000000",
+            "light": "3fc0000000000000"
+          },
+          "unrelated": {
+            "light": "3fe0000000000000"
+          }
+        },
+        "sliders": {
+          "unrelated": "4028000000000000"
+        },
+        "themes": {
+          "target": "before",
+          "unrelated": "keep"
+        }
+      }
+    },
+    {
+      "kind": "theme-target",
+      "output": {
+        "colors": {
+          "default-space": "#resolved-host-color",
+          "target": "before"
+        },
+        "events": [
+          "default:default-space",
+          "apply:default-space",
+          "notify:default-space"
+        ],
+        "opacity": {
+          "target": {
+            "dark": "3fe8000000000000",
+            "light": "3fc0000000000000"
+          },
+          "unrelated": {
+            "light": "3fe0000000000000"
+          }
+        },
+        "sliders": {
+          "unrelated": "4028000000000000"
+        },
+        "themes": {
+          "default-space": "future-theme",
+          "target": "before",
+          "unrelated": "keep"
+        }
+      },
+      "target": "default-space"
+    },
+    {
+      "kind": "theme-target",
+      "output": {
+        "colors": {
+          "target": "before"
+        },
+        "events": [
+          "default:space.incognito.test",
+          "apply:space.incognito.test",
+          "notify:space.incognito.test"
+        ],
+        "opacity": {
+          "target": {
+            "dark": "3fe8000000000000",
+            "light": "3fc0000000000000"
+          },
+          "unrelated": {
+            "light": "3fe0000000000000"
+          }
+        },
+        "sliders": {
+          "unrelated": "4028000000000000"
+        },
+        "themes": {
+          "space.incognito.test": "future-theme",
+          "target": "before",
+          "unrelated": "keep"
+        }
+      },
+      "target": "space.incognito.test"
+    },
+    {
+      "input": "c059000000000000",
+      "kind": "slider",
+      "output": {
+        "colors": {
+          "target": "before"
+        },
+        "events": [
+          "default:target",
+          "apply:target",
+          "notify:target"
+        ],
+        "opacity": {
+          "target": {
+            "dark": "3fe8000000000000",
+            "light": "3fc0000000000000"
+          },
+          "unrelated": {
+            "light": "3fe0000000000000"
+          }
+        },
+        "sliders": {
+          "target": "0",
+          "unrelated": "4028000000000000"
+        },
+        "themes": {
+          "target": "before",
+          "unrelated": "keep"
+        }
+      }
+    },
+    {
+      "input": "8000000000000000",
+      "kind": "slider",
+      "output": {
+        "colors": {
+          "target": "before"
+        },
+        "events": [
+          "default:target",
+          "apply:target",
+          "notify:target"
+        ],
+        "opacity": {
+          "target": {
+            "dark": "3fe8000000000000",
+            "light": "3fc0000000000000"
+          },
+          "unrelated": {
+            "light": "3fe0000000000000"
+          }
+        },
+        "sliders": {
+          "target": "0",
+          "unrelated": "4028000000000000"
+        },
+        "themes": {
+          "target": "before",
+          "unrelated": "keep"
+        }
+      }
+    },
+    {
+      "input": "0",
+      "kind": "slider",
+      "output": {
+        "colors": {
+          "target": "before"
+        },
+        "events": [
+          "default:target",
+          "apply:target",
+          "notify:target"
+        ],
+        "opacity": {
+          "target": {
+            "dark": "3fe8000000000000",
+            "light": "3fc0000000000000"
+          },
+          "unrelated": {
+            "light": "3fe0000000000000"
+          }
+        },
+        "sliders": {
+          "target": "0",
+          "unrelated": "4028000000000000"
+        },
+        "themes": {
+          "target": "before",
+          "unrelated": "keep"
+        }
+      }
+    },
+    {
+      "input": "3fc0000000000000",
+      "kind": "slider",
+      "output": {
+        "colors": {
+          "target": "before"
+        },
+        "events": [
+          "default:target",
+          "apply:target",
+          "notify:target"
+        ],
+        "opacity": {
+          "target": {
+            "dark": "3fe8000000000000",
+            "light": "3fc0000000000000"
+          },
+          "unrelated": {
+            "light": "3fe0000000000000"
+          }
+        },
+        "sliders": {
+          "target": "3fc0000000000000",
+          "unrelated": "4028000000000000"
+        },
+        "themes": {
+          "target": "before",
+          "unrelated": "keep"
+        }
+      }
+    },
+    {
+      "input": "4049000000000000",
+      "kind": "slider",
+      "output": {
+        "colors": {
+          "target": "before"
+        },
+        "events": [
+          "default:target",
+          "apply:target",
+          "notify:target"
+        ],
+        "opacity": {
+          "target": {
+            "dark": "3fe8000000000000",
+            "light": "3fc0000000000000"
+          },
+          "unrelated": {
+            "light": "3fe0000000000000"
+          }
+        },
+        "sliders": {
+          "target": "4049000000000000",
+          "unrelated": "4028000000000000"
+        },
+        "themes": {
+          "target": "before",
+          "unrelated": "keep"
+        }
+      }
+    },
+    {
+      "input": "4058ffef9db22d0e",
+      "kind": "slider",
+      "output": {
+        "colors": {
+          "target": "before"
+        },
+        "events": [
+          "default:target",
+          "apply:target",
+          "notify:target"
+        ],
+        "opacity": {
+          "target": {
+            "dark": "3fe8000000000000",
+            "light": "3fc0000000000000"
+          },
+          "unrelated": {
+            "light": "3fe0000000000000"
+          }
+        },
+        "sliders": {
+          "target": "4058ffef9db22d0e",
+          "unrelated": "4028000000000000"
+        },
+        "themes": {
+          "target": "before",
+          "unrelated": "keep"
+        }
+      }
+    },
+    {
+      "input": "4059000000000000",
+      "kind": "slider",
+      "output": {
+        "colors": {
+          "target": "before"
+        },
+        "events": [
+          "default:target",
+          "apply:target",
+          "notify:target"
+        ],
+        "opacity": {
+          "target": {
+            "dark": "3fe8000000000000",
+            "light": "3fc0000000000000"
+          },
+          "unrelated": {
+            "light": "3fe0000000000000"
+          }
+        },
+        "sliders": {
+          "target": "4059000000000000",
+          "unrelated": "4028000000000000"
+        },
+        "themes": {
+          "target": "before",
+          "unrelated": "keep"
+        }
+      }
+    },
+    {
+      "input": "4059400000000000",
+      "kind": "slider",
+      "output": {
+        "colors": {
+          "target": "before"
+        },
+        "events": [
+          "default:target",
+          "apply:target",
+          "notify:target"
+        ],
+        "opacity": {
+          "target": {
+            "dark": "3fe8000000000000",
+            "light": "3fc0000000000000"
+          },
+          "unrelated": {
+            "light": "3fe0000000000000"
+          }
+        },
+        "sliders": {
+          "target": "4059000000000000",
+          "unrelated": "4028000000000000"
+        },
+        "themes": {
+          "target": "before",
+          "unrelated": "keep"
+        }
+      }
+    },
+    {
+      "dark": null,
+      "kind": "remote",
+      "light": null,
+      "output": {
+        "colors": {
+          "target": "before"
+        },
+        "events": [
+          "apply:target",
+          "notify:target"
+        ],
+        "opacity": {
+          "unrelated": {
+            "light": "3fe0000000000000"
+          }
+        },
+        "sliders": {
+          "unrelated": "4028000000000000"
+        },
+        "themes": {
+          "unrelated": "keep"
+        }
+      },
+      "theme": null
+    },
+    {
+      "dark": null,
+      "kind": "remote",
+      "light": "3fbf9acffa7eb6bf",
+      "output": {
+        "colors": {
+          "target": "before"
+        },
+        "events": [
+          "apply:target",
+          "notify:target"
+        ],
+        "opacity": {
+          "target": {
+            "light": "3fbf9acffa7eb6bf"
+          },
+          "unrelated": {
+            "light": "3fe0000000000000"
+          }
+        },
+        "sliders": {
+          "unrelated": "4028000000000000"
+        },
+        "themes": {
+          "unrelated": "keep"
+        }
+      },
+      "theme": ""
+    },
+    {
+      "dark": "3ff8000000000000",
+      "kind": "remote",
+      "light": null,
+      "output": {
+        "colors": {
+          "target": "before"
+        },
+        "events": [
+          "apply:target",
+          "notify:target"
+        ],
+        "opacity": {
+          "target": {
+            "dark": "3ff8000000000000"
+          },
+          "unrelated": {
+            "light": "3fe0000000000000"
+          }
+        },
+        "sliders": {
+          "unrelated": "4028000000000000"
+        },
+        "themes": {
+          "target": "default",
+          "unrelated": "keep"
+        }
+      },
+      "theme": "default"
+    },
+    {
+      "dark": "3fe0000000000000",
+      "kind": "remote",
+      "light": "bfc0000000000000",
+      "output": {
+        "colors": {
+          "target": "before"
+        },
+        "events": [
+          "apply:target",
+          "notify:target"
+        ],
+        "opacity": {
+          "target": {
+            "dark": "3fe0000000000000",
+            "light": "bfc0000000000000"
+          },
+          "unrelated": {
+            "light": "3fe0000000000000"
+          }
+        },
+        "sliders": {
+          "unrelated": "4028000000000000"
+        },
+        "themes": {
+          "target": "remote",
+          "unrelated": "keep"
+        }
+      },
+      "theme": "remote"
+    }
+  ],
+  "format": 1,
+  "source_hashes": {
+    "Sources/States/Space/SpaceManager.swift": "9d08c8a9f77ea7042911ab66a3b1a93aebc2a07d2e1eb5ae9f594e69292ee928"
+  },
+  "source_revision": "686381487f281e9cd6278bd002666a5fef1f283b"
+}

@@ -1,0 +1,466 @@
+{
+  "combinations": [
+    {
+      "result": "measured",
+      "values": []
+    },
+    {
+      "result": "measured",
+      "values": [
+        "measured"
+      ]
+    },
+    {
+      "result": "heldTransient",
+      "values": [
+        "heldTransient"
+      ]
+    },
+    {
+      "result": "heldTransient",
+      "values": [
+        "measured",
+        "heldTransient"
+      ]
+    },
+    {
+      "result": "definitiveFailure",
+      "values": [
+        "definitiveFailure"
+      ]
+    },
+    {
+      "result": "definitiveFailure",
+      "values": [
+        "measured",
+        "definitiveFailure"
+      ]
+    },
+    {
+      "result": "definitiveFailure",
+      "values": [
+        "heldTransient",
+        "definitiveFailure"
+      ]
+    },
+    {
+      "result": "definitiveFailure",
+      "values": [
+        "measured",
+        "heldTransient",
+        "definitiveFailure"
+      ]
+    }
+  ],
+  "failures": [
+    {
+      "category": "other",
+      "kind": "http",
+      "result": "heldTransient",
+      "status": 0
+    },
+    {
+      "category": "other",
+      "kind": "http",
+      "result": "definitiveFailure",
+      "status": 200
+    },
+    {
+      "category": "other",
+      "kind": "http",
+      "result": "definitiveFailure",
+      "status": 400
+    },
+    {
+      "category": "signInExpired",
+      "kind": "http",
+      "result": "heldTransient",
+      "status": 401
+    },
+    {
+      "category": "signInExpired",
+      "kind": "http",
+      "result": "heldTransient",
+      "status": 403
+    },
+    {
+      "category": "other",
+      "kind": "http",
+      "result": "definitiveFailure",
+      "status": 404
+    },
+    {
+      "category": "serverError",
+      "kind": "http",
+      "result": "heldTransient",
+      "status": 408
+    },
+    {
+      "category": "other",
+      "kind": "http",
+      "result": "definitiveFailure",
+      "status": 409
+    },
+    {
+      "category": "other",
+      "kind": "http",
+      "result": "definitiveFailure",
+      "status": 422
+    },
+    {
+      "category": "serverError",
+      "kind": "http",
+      "result": "heldTransient",
+      "status": 429
+    },
+    {
+      "category": "other",
+      "kind": "http",
+      "result": "definitiveFailure",
+      "status": 499
+    },
+    {
+      "category": "serverError",
+      "kind": "http",
+      "result": "heldTransient",
+      "status": 500
+    },
+    {
+      "category": "serverError",
+      "kind": "http",
+      "result": "heldTransient",
+      "status": 503
+    },
+    {
+      "category": "serverError",
+      "kind": "http",
+      "result": "heldTransient",
+      "status": 599
+    },
+    {
+      "category": "offline",
+      "kind": "offline",
+      "result": "heldTransient"
+    },
+    {
+      "category": "offline",
+      "kind": "timeout",
+      "result": "heldTransient"
+    },
+    {
+      "category": "offline",
+      "kind": "lost",
+      "result": "heldTransient"
+    },
+    {
+      "category": "offline",
+      "kind": "findHost",
+      "result": "heldTransient"
+    },
+    {
+      "category": "offline",
+      "kind": "connectHost",
+      "result": "heldTransient"
+    },
+    {
+      "category": "offline",
+      "kind": "dns",
+      "result": "heldTransient"
+    },
+    {
+      "category": "offline",
+      "kind": "roaming",
+      "result": "heldTransient"
+    },
+    {
+      "category": "offline",
+      "kind": "dataDenied",
+      "result": "heldTransient"
+    },
+    {
+      "category": "signInExpired",
+      "kind": "signIn",
+      "result": "heldTransient"
+    },
+    {
+      "category": "other",
+      "kind": "cancelled",
+      "result": "heldTransient"
+    },
+    {
+      "category": "other",
+      "kind": "transportOther",
+      "result": "heldTransient"
+    },
+    {
+      "category": "other",
+      "kind": "decode",
+      "result": "definitiveFailure"
+    },
+    {
+      "category": "other",
+      "kind": "lastActive",
+      "result": "definitiveFailure"
+    },
+    {
+      "category": "other",
+      "kind": "locked",
+      "result": "heldTransient"
+    },
+    {
+      "category": "other",
+      "kind": "mapped",
+      "result": "heldTransient"
+    },
+    {
+      "category": "other",
+      "kind": "contention",
+      "result": "heldTransient"
+    },
+    {
+      "category": "other",
+      "kind": "badEnvelope",
+      "result": "definitiveFailure"
+    },
+    {
+      "category": "other",
+      "kind": "defaultMismatch",
+      "result": "definitiveFailure"
+    },
+    {
+      "category": "other",
+      "kind": "crypto",
+      "result": "definitiveFailure"
+    },
+    {
+      "category": "other",
+      "kind": "cryptoKit",
+      "result": "definitiveFailure"
+    },
+    {
+      "category": "other",
+      "kind": "decoding",
+      "result": "definitiveFailure"
+    },
+    {
+      "category": "other",
+      "kind": "other",
+      "result": "heldTransient"
+    }
+  ],
+  "format": 1,
+  "source_hashes": {
+    "Sources/Sync/Keys/SyncKeyController.swift": "bc666d99937dee7619b4554903ab2a304766f9c3b624f63e9b40ec264e08eb60"
+  },
+  "source_revision": "686381487f281e9cd6278bd002666a5fef1f283b",
+  "traces": [
+    {
+      "initial": [],
+      "name": "missing-then-held-then-resolved",
+      "observations": [
+        [
+          "Work"
+        ],
+        [
+          "Work"
+        ],
+        [
+          "Work"
+        ],
+        []
+      ],
+      "steps": [
+        {
+          "absent": [
+            "Work"
+          ],
+          "enumerated": true,
+          "locals": [
+            "Default",
+            "Work"
+          ],
+          "resolved": []
+        },
+        {
+          "absent": [],
+          "enumerated": true,
+          "locals": [
+            "Default",
+            "Work"
+          ],
+          "resolved": []
+        },
+        {
+          "absent": [],
+          "enumerated": true,
+          "locals": [
+            "Default",
+            "Work"
+          ],
+          "resolved": []
+        },
+        {
+          "absent": [],
+          "enumerated": true,
+          "locals": [
+            "Default",
+            "Work"
+          ],
+          "resolved": [
+            "Work"
+          ]
+        }
+      ]
+    },
+    {
+      "initial": [
+        "Work",
+        "Gone"
+      ],
+      "name": "enumerated-removal",
+      "observations": [
+        [
+          "Work"
+        ],
+        []
+      ],
+      "steps": [
+        {
+          "absent": [],
+          "enumerated": true,
+          "locals": [
+            "Default",
+            "Work"
+          ],
+          "resolved": []
+        },
+        {
+          "absent": [],
+          "enumerated": true,
+          "locals": [
+            "Default"
+          ],
+          "resolved": []
+        }
+      ]
+    },
+    {
+      "initial": [
+        "Work"
+      ],
+      "name": "unavailable-list-does-not-prune",
+      "observations": [
+        [
+          "Work"
+        ],
+        [
+          "Work"
+        ]
+      ],
+      "steps": [
+        {
+          "absent": [],
+          "enumerated": false,
+          "locals": [],
+          "resolved": []
+        },
+        {
+          "absent": [],
+          "enumerated": true,
+          "locals": [
+            "Default",
+            "Work"
+          ],
+          "resolved": []
+        }
+      ]
+    },
+    {
+      "initial": [],
+      "name": "resolution-wins-same-pass",
+      "observations": [
+        []
+      ],
+      "steps": [
+        {
+          "absent": [
+            "Work"
+          ],
+          "enumerated": true,
+          "locals": [
+            "Default",
+            "Work"
+          ],
+          "resolved": [
+            "Work"
+          ]
+        }
+      ]
+    },
+    {
+      "initial": [
+        "Work"
+      ],
+      "name": "held-pass-adds-evidence",
+      "observations": [
+        [
+          "Default",
+          "Work"
+        ],
+        [
+          "Work"
+        ]
+      ],
+      "steps": [
+        {
+          "absent": [
+            "Default"
+          ],
+          "enumerated": true,
+          "locals": [
+            "Default",
+            "Work"
+          ],
+          "resolved": []
+        },
+        {
+          "absent": [],
+          "enumerated": true,
+          "locals": [
+            "Default",
+            "Work"
+          ],
+          "resolved": [
+            "Default"
+          ]
+        }
+      ]
+    },
+    {
+      "initial": [
+        "Work"
+      ],
+      "name": "empty-success-differs-from-failure",
+      "observations": [
+        [
+          "Work"
+        ],
+        []
+      ],
+      "steps": [
+        {
+          "absent": [],
+          "enumerated": false,
+          "locals": [],
+          "resolved": []
+        },
+        {
+          "absent": [],
+          "enumerated": true,
+          "locals": [],
+          "resolved": []
+        }
+      ]
+    }
+  ]
+}

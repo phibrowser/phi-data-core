@@ -1,0 +1,172 @@
+{
+  "format": 1,
+  "source_revision": "a5a32f60619f5ea15891dd4a5a02dbc6d7cab401",
+  "source_hashes": {
+    "internal/data/keys_devices.go": "2f9d128ca9c44e6fd71a33a036f542a354a27d0d73dea53879e69dae2d3731a2"
+  },
+  "cases": [
+    {
+      "bindings_match": true,
+      "calls": [
+        "begin",
+        "query",
+        "update",
+        "commit",
+        "rollback"
+      ],
+      "case": "ok",
+      "clears_envelope": true,
+      "committed": true,
+      "locks_active_rows": true,
+      "outcome": "ok"
+    },
+    {
+      "bindings_match": true,
+      "calls": [
+        "begin",
+        "query",
+        "rollback"
+      ],
+      "case": "last_active",
+      "clears_envelope": false,
+      "committed": false,
+      "locks_active_rows": true,
+      "outcome": "last_active"
+    },
+    {
+      "bindings_match": true,
+      "calls": [
+        "begin",
+        "query",
+        "rollback"
+      ],
+      "case": "missing",
+      "clears_envelope": false,
+      "committed": false,
+      "locks_active_rows": true,
+      "outcome": "not_found"
+    },
+    {
+      "bindings_match": true,
+      "calls": [
+        "begin",
+        "query",
+        "rollback"
+      ],
+      "case": "already_revoked",
+      "clears_envelope": false,
+      "committed": false,
+      "locks_active_rows": true,
+      "outcome": "not_found"
+    },
+    {
+      "bindings_match": false,
+      "calls": [
+        "begin"
+      ],
+      "case": "begin_failed",
+      "clears_envelope": false,
+      "committed": false,
+      "locks_active_rows": false,
+      "outcome": "error"
+    },
+    {
+      "bindings_match": true,
+      "calls": [
+        "begin",
+        "query",
+        "rollback"
+      ],
+      "case": "query_failed",
+      "clears_envelope": false,
+      "committed": false,
+      "locks_active_rows": true,
+      "outcome": "error"
+    },
+    {
+      "bindings_match": true,
+      "calls": [
+        "begin",
+        "query",
+        "close",
+        "rollback"
+      ],
+      "case": "scan_failed",
+      "clears_envelope": false,
+      "committed": false,
+      "locks_active_rows": true,
+      "outcome": "error"
+    },
+    {
+      "bindings_match": true,
+      "calls": [
+        "begin",
+        "query",
+        "rollback"
+      ],
+      "case": "iterate_failed",
+      "clears_envelope": false,
+      "committed": false,
+      "locks_active_rows": true,
+      "outcome": "error"
+    },
+    {
+      "bindings_match": true,
+      "calls": [
+        "begin",
+        "query",
+        "update",
+        "rollback"
+      ],
+      "case": "update_failed",
+      "clears_envelope": true,
+      "committed": false,
+      "locks_active_rows": true,
+      "outcome": "error"
+    },
+    {
+      "bindings_match": true,
+      "calls": [
+        "begin",
+        "query",
+        "update",
+        "rollback"
+      ],
+      "case": "zero_rows",
+      "clears_envelope": true,
+      "committed": false,
+      "locks_active_rows": true,
+      "outcome": "not_found"
+    },
+    {
+      "bindings_match": true,
+      "calls": [
+        "begin",
+        "query",
+        "update",
+        "commit",
+        "rollback"
+      ],
+      "case": "commit_failed",
+      "clears_envelope": true,
+      "committed": false,
+      "locks_active_rows": true,
+      "outcome": "error"
+    },
+    {
+      "bindings_match": true,
+      "calls": [
+        "begin",
+        "query",
+        "update",
+        "commit",
+        "rollback"
+      ],
+      "case": "commit_reply_lost",
+      "clears_envelope": true,
+      "committed": true,
+      "locks_active_rows": true,
+      "outcome": "error"
+    }
+  ]
+}

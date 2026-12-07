@@ -1,0 +1,26 @@
+{
+  "checks": [
+    "create_appends_after_global_maximum",
+    "create_preserves_supplied_date",
+    "immediate_space_root_preserves_default_profile_root",
+    "duplicate_creation_refuses_without_row_or_root_replacement",
+    "optional_update_changes_only_supplied_fields_and_records_wall_date",
+    "missing_update_is_noop",
+    "native_partial_order_skips_missing_and_last_duplicate_wins",
+    "default_missing_and_same_profile_rebind_are_noops",
+    "rebind_profile_scope_retags_only_bookmarks_and_active_space_pins",
+    "rebind_space_scope_retags_only_bookmarks_and_active_space_pins",
+    "create_failure_rolls_back_all_fields_and_relations",
+    "update_failure_rolls_back_all_fields_and_relations",
+    "rebind_failure_rolls_back_all_fields_and_relations",
+    "order_failure_rolls_back_all_fields_and_relations"
+  ],
+  "source_hashes": {
+    "Sources/LocalStorage/LocalStore+Bookmark.swift": "35458a1c9404ab030ece07b18ce7b0eb1502e04097d294105a815373a9e9a609",
+    "Sources/LocalStorage/LocalStore+PinnedTabScope.swift": "c5fae10ef4ceac69550ec53349c1bd1adc736b41027afe94792dec7789b83bd3",
+    "Sources/LocalStorage/LocalStore+Space.swift": "76ed67a6696650e07580530834ea9d029406333deb038497c44630a952dd1b6f",
+    "Sources/LocalStorage/LocalStore.swift": "9c35d2a7c1465b6912859476c803f07b64f93089921500743ae01025d55da84a",
+    "Sources/LocalStorage/TabDataModel/TabDataModel.swift": "f8d25f014020518f57905a9a903c5e061a23c559ec1752a1ccbec77c6d37b60b"
+  },
+  "source_revision": "686381487f281e9cd6278bd002666a5fef1f283b"
+}

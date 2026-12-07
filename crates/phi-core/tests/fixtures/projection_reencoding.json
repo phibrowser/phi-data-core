@@ -1,0 +1,206 @@
+{
+  "cases": [
+    {
+      "comparable": true,
+      "input": "a806020a00",
+      "kind": 1,
+      "mac": "0a00a80602",
+      "name": "1-empty",
+      "windows": "0a00a80602"
+    },
+    {
+      "comparable": true,
+      "input": "a806020a04a0068100",
+      "kind": 1,
+      "mac": "0a04a0068100a80602",
+      "name": "1-unknown",
+      "windows": "0a04a0068100a80602"
+    },
+    {
+      "comparable": true,
+      "input": "a806021200",
+      "kind": 2,
+      "mac": "1200a80602",
+      "name": "2-empty",
+      "windows": "1200a80602"
+    },
+    {
+      "comparable": true,
+      "input": "a806021204a0068100",
+      "kind": 2,
+      "mac": "1204a0068100a80602",
+      "name": "2-unknown",
+      "windows": "1204a0068100a80602"
+    },
+    {
+      "comparable": true,
+      "input": "a806021a00",
+      "kind": 3,
+      "mac": "1a00a80602",
+      "name": "3-empty",
+      "windows": "1a00a80602"
+    },
+    {
+      "comparable": true,
+      "input": "a806021a04a0068100",
+      "kind": 3,
+      "mac": "1a04a0068100a80602",
+      "name": "3-unknown",
+      "windows": "1a04a0068100a80602"
+    },
+    {
+      "comparable": true,
+      "input": "a806022200",
+      "kind": 4,
+      "mac": "2200a80602",
+      "name": "4-empty",
+      "windows": "2200a80602"
+    },
+    {
+      "comparable": true,
+      "input": "a806022204a0068100",
+      "kind": 4,
+      "mac": "2204a0068100a80602",
+      "name": "4-unknown",
+      "windows": "2204a0068100a80602"
+    },
+    {
+      "comparable": true,
+      "input": "a806022a00",
+      "kind": 5,
+      "mac": "2a00a80602",
+      "name": "5-empty",
+      "windows": "2a00a80602"
+    },
+    {
+      "comparable": true,
+      "input": "a806022a04a0068100",
+      "kind": 5,
+      "mac": "2a04a0068100a80602",
+      "name": "5-unknown",
+      "windows": "2a04a0068100a80602"
+    },
+    {
+      "comparable": true,
+      "input": "a806023200",
+      "kind": 6,
+      "mac": "3200a80602",
+      "name": "6-empty",
+      "windows": "a806023200"
+    },
+    {
+      "comparable": true,
+      "input": "a806023204a0068100",
+      "kind": 6,
+      "mac": "3204a0068100a80602",
+      "name": "6-unknown",
+      "windows": "a806023204a0068100"
+    },
+    {
+      "comparable": true,
+      "input": "0a140a080a017a12031a01300a080a016112031a0131",
+      "kind": 1,
+      "mac": "0a140a080a016112031a01310a080a017a12031a0130",
+      "name": "ascii-reversed",
+      "windows": "0a140a080a016112031a01310a080a017a12031a0130"
+    },
+    {
+      "comparable": true,
+      "input": "0a380a090a02c3a912031a01300a080a017a12031a01310a0b0a0465cc816112031a01320a080a016112031a01330a0a0a03eab08012031a0134",
+      "kind": 1,
+      "mac": "0a380a080a016112031a01330a080a017a12031a01310a090a02c3a912031a01300a0b0a0465cc816112031a01320a0a0a03eab08012031a0134",
+      "name": "unicode-order",
+      "windows": "0a380a080a016112031a01330a0b0a0465cc816112031a01320a080a017a12031a01310a090a02c3a912031a01300a0a0a03eab08012031a0134"
+    },
+    {
+      "comparable": false,
+      "input": "0a170a090a02c3a912031a01300a0a0a0365cc8112031a0131",
+      "kind": 1,
+      "mac": "0a0b0a090a02c3a912031a0131",
+      "name": "canonical-collision",
+      "windows": "0a170a0a0a0365cc8112031a01310a090a02c3a912031a0130"
+    },
+    {
+      "comparable": false,
+      "input": "0a170a0a0a0365cc8112031a01300a090a02c3a912031a0131",
+      "kind": 1,
+      "mac": "0a0c0a0a0a0365cc8112031a0131",
+      "name": "canonical-collision-reversed",
+      "windows": "0a170a0a0a0365cc8112031a01300a090a02c3a912031a0131"
+    },
+    {
+      "comparable": true,
+      "input": "0a140a080a016112031a01300a080a016112031a0131",
+      "kind": 1,
+      "mac": "0a0a0a080a016112031a0131",
+      "name": "same-key-repeated",
+      "windows": "0a0a0a080a016112031a0131"
+    },
+    {
+      "comparable": true,
+      "input": "0a160a0a0a0361006212031a01300a080a016112031a0131",
+      "kind": 1,
+      "mac": "0a160a080a016112031a01310a0a0a0361006212031a0130",
+      "name": "nul-key",
+      "windows": "0a160a080a016112031a01310a0a0a0361006212031a0130"
+    },
+    {
+      "comparable": true,
+      "input": "12080a02696412020807120912071a0576616c7565a00601",
+      "kind": 2,
+      "mac": "120f0a026964120908071a0576616c7565a00601",
+      "name": "2-repeated-merged",
+      "windows": "120f0a026964120908071a0576616c7565a00601"
+    },
+    {
+      "comparable": true,
+      "input": "1a080a026964120208071a0912071a0576616c7565a00601",
+      "kind": 3,
+      "mac": "1a0f0a026964120908071a0576616c7565a00601",
+      "name": "3-repeated-merged",
+      "windows": "1a0f0a026964120908071a0576616c7565a00601"
+    },
+    {
+      "comparable": true,
+      "input": "22080a02696412020807220912071a0576616c7565a00601",
+      "kind": 4,
+      "mac": "220d0a02696412071a0576616c7565a00601",
+      "name": "4-repeated-merged",
+      "windows": "220d0a02696412071a0576616c7565a00601"
+    },
+    {
+      "comparable": true,
+      "input": "2a080a026964120208072a0912071a0576616c7565a00601",
+      "kind": 5,
+      "mac": "2a0f0a026964120908071a0576616c7565a00601",
+      "name": "5-repeated-merged",
+      "windows": "2a0f0a026964120908071a0576616c7565a00601"
+    },
+    {
+      "comparable": true,
+      "input": "32080a02696412020807320912071a0576616c7565a00601",
+      "kind": 6,
+      "mac": "320f0a026964120908071a0576616c7565a00601",
+      "name": "6-repeated-merged",
+      "windows": "32080a02696412020807320912071a0576616c7565a00601"
+    },
+    {
+      "comparable": true,
+      "input": "32021200",
+      "kind": 6,
+      "mac": "32021200",
+      "name": "profile-presence",
+      "windows": "32021200"
+    },
+    {
+      "comparable": true,
+      "input": "3203188100",
+      "kind": 6,
+      "mac": "32021801",
+      "name": "known-nonminimal",
+      "windows": "3203188100"
+    }
+  ],
+  "mac_revision": "686381487f281e9cd6278bd002666a5fef1f283b",
+  "windows_revision": "f4d61a7c9e7833b4bf79cc7692c0b24bcc1fc2ef"
+}

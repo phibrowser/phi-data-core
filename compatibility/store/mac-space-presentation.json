@@ -1,0 +1,1693 @@
+{
+  "boundary": "unchanged native mutation bodies with synthetic host ports; finite new commands, raw legacy values preserved",
+  "cases": [
+    {
+      "input": "fff0000000000000",
+      "kind": "slider",
+      "output": {
+        "events": [
+          "default:target",
+          "apply:target",
+          "notify:target"
+        ],
+        "opacity": {
+          "target": {
+            "light": "3fc0000000000000"
+          },
+          "unrelated": {
+            "dark": "3fe8000000000000"
+          }
+        },
+        "saturation": {
+          "target": {
+            "future": "3fe6666666666666",
+            "overlayDark": "3fe0000000000000",
+            "overlayLight": "3fd0000000000000",
+            "windowBackgroundDark": "3fe3333333333333"
+          },
+          "unrelated": {
+            "overlayDark": "3fe999999999999a"
+          }
+        },
+        "sliders": {
+          "target": "0",
+          "unrelated": "4028000000000000"
+        },
+        "themes": {
+          "target": "theme",
+          "unrelated": "keep"
+        }
+      }
+    },
+    {
+      "input": "c059000000000000",
+      "kind": "slider",
+      "output": {
+        "events": [
+          "default:target",
+          "apply:target",
+          "notify:target"
+        ],
+        "opacity": {
+          "target": {
+            "light": "3fc0000000000000"
+          },
+          "unrelated": {
+            "dark": "3fe8000000000000"
+          }
+        },
+        "saturation": {
+          "target": {
+            "future": "3fe6666666666666",
+            "overlayDark": "3fe0000000000000",
+            "overlayLight": "3fd0000000000000",
+            "windowBackgroundDark": "3fe3333333333333"
+          },
+          "unrelated": {
+            "overlayDark": "3fe999999999999a"
+          }
+        },
+        "sliders": {
+          "target": "0",
+          "unrelated": "4028000000000000"
+        },
+        "themes": {
+          "target": "theme",
+          "unrelated": "keep"
+        }
+      }
+    },
+    {
+      "input": "8000000000000000",
+      "kind": "slider",
+      "output": {
+        "events": [
+          "default:target",
+          "apply:target",
+          "notify:target"
+        ],
+        "opacity": {
+          "target": {
+            "light": "3fc0000000000000"
+          },
+          "unrelated": {
+            "dark": "3fe8000000000000"
+          }
+        },
+        "saturation": {
+          "target": {
+            "future": "3fe6666666666666",
+            "overlayDark": "3fe0000000000000",
+            "overlayLight": "3fd0000000000000",
+            "windowBackgroundDark": "3fe3333333333333"
+          },
+          "unrelated": {
+            "overlayDark": "3fe999999999999a"
+          }
+        },
+        "sliders": {
+          "target": "0",
+          "unrelated": "4028000000000000"
+        },
+        "themes": {
+          "target": "theme",
+          "unrelated": "keep"
+        }
+      }
+    },
+    {
+      "input": "0",
+      "kind": "slider",
+      "output": {
+        "events": [
+          "default:target",
+          "apply:target",
+          "notify:target"
+        ],
+        "opacity": {
+          "target": {
+            "light": "3fc0000000000000"
+          },
+          "unrelated": {
+            "dark": "3fe8000000000000"
+          }
+        },
+        "saturation": {
+          "target": {
+            "future": "3fe6666666666666",
+            "overlayDark": "3fe0000000000000",
+            "overlayLight": "3fd0000000000000",
+            "windowBackgroundDark": "3fe3333333333333"
+          },
+          "unrelated": {
+            "overlayDark": "3fe999999999999a"
+          }
+        },
+        "sliders": {
+          "target": "0",
+          "unrelated": "4028000000000000"
+        },
+        "themes": {
+          "target": "theme",
+          "unrelated": "keep"
+        }
+      }
+    },
+    {
+      "input": "3fb999999999999a",
+      "kind": "slider",
+      "output": {
+        "events": [
+          "default:target",
+          "apply:target",
+          "notify:target"
+        ],
+        "opacity": {
+          "target": {
+            "light": "3fc0000000000000"
+          },
+          "unrelated": {
+            "dark": "3fe8000000000000"
+          }
+        },
+        "saturation": {
+          "target": {
+            "future": "3fe6666666666666",
+            "overlayDark": "3fe0000000000000",
+            "overlayLight": "3fd0000000000000",
+            "windowBackgroundDark": "3fe3333333333333"
+          },
+          "unrelated": {
+            "overlayDark": "3fe999999999999a"
+          }
+        },
+        "sliders": {
+          "target": "3fb999999999999a",
+          "unrelated": "4028000000000000"
+        },
+        "themes": {
+          "target": "theme",
+          "unrelated": "keep"
+        }
+      }
+    },
+    {
+      "input": "3fbf9add3739635f",
+      "kind": "slider",
+      "output": {
+        "events": [
+          "default:target",
+          "apply:target",
+          "notify:target"
+        ],
+        "opacity": {
+          "target": {
+            "light": "3fc0000000000000"
+          },
+          "unrelated": {
+            "dark": "3fe8000000000000"
+          }
+        },
+        "saturation": {
+          "target": {
+            "future": "3fe6666666666666",
+            "overlayDark": "3fe0000000000000",
+            "overlayLight": "3fd0000000000000",
+            "windowBackgroundDark": "3fe3333333333333"
+          },
+          "unrelated": {
+            "overlayDark": "3fe999999999999a"
+          }
+        },
+        "sliders": {
+          "target": "3fbf9add3739635f",
+          "unrelated": "4028000000000000"
+        },
+        "themes": {
+          "target": "theme",
+          "unrelated": "keep"
+        }
+      }
+    },
+    {
+      "input": "3feccccccccccccd",
+      "kind": "slider",
+      "output": {
+        "events": [
+          "default:target",
+          "apply:target",
+          "notify:target"
+        ],
+        "opacity": {
+          "target": {
+            "light": "3fc0000000000000"
+          },
+          "unrelated": {
+            "dark": "3fe8000000000000"
+          }
+        },
+        "saturation": {
+          "target": {
+            "future": "3fe6666666666666",
+            "overlayDark": "3fe0000000000000",
+            "overlayLight": "3fd0000000000000",
+            "windowBackgroundDark": "3fe3333333333333"
+          },
+          "unrelated": {
+            "overlayDark": "3fe999999999999a"
+          }
+        },
+        "sliders": {
+          "target": "3feccccccccccccd",
+          "unrelated": "4028000000000000"
+        },
+        "themes": {
+          "target": "theme",
+          "unrelated": "keep"
+        }
+      }
+    },
+    {
+      "input": "3ff0000000000000",
+      "kind": "slider",
+      "output": {
+        "events": [
+          "default:target",
+          "apply:target",
+          "notify:target"
+        ],
+        "opacity": {
+          "target": {
+            "light": "3fc0000000000000"
+          },
+          "unrelated": {
+            "dark": "3fe8000000000000"
+          }
+        },
+        "saturation": {
+          "target": {
+            "future": "3fe6666666666666",
+            "overlayDark": "3fe0000000000000",
+            "overlayLight": "3fd0000000000000",
+            "windowBackgroundDark": "3fe3333333333333"
+          },
+          "unrelated": {
+            "overlayDark": "3fe999999999999a"
+          }
+        },
+        "sliders": {
+          "target": "3ff0000000000000",
+          "unrelated": "4028000000000000"
+        },
+        "themes": {
+          "target": "theme",
+          "unrelated": "keep"
+        }
+      }
+    },
+    {
+      "input": "4049000000000000",
+      "kind": "slider",
+      "output": {
+        "events": [
+          "default:target",
+          "apply:target",
+          "notify:target"
+        ],
+        "opacity": {
+          "target": {
+            "light": "3fc0000000000000"
+          },
+          "unrelated": {
+            "dark": "3fe8000000000000"
+          }
+        },
+        "saturation": {
+          "target": {
+            "future": "3fe6666666666666",
+            "overlayDark": "3fe0000000000000",
+            "overlayLight": "3fd0000000000000",
+            "windowBackgroundDark": "3fe3333333333333"
+          },
+          "unrelated": {
+            "overlayDark": "3fe999999999999a"
+          }
+        },
+        "sliders": {
+          "target": "4049000000000000",
+          "unrelated": "4028000000000000"
+        },
+        "themes": {
+          "target": "theme",
+          "unrelated": "keep"
+        }
+      }
+    },
+    {
+      "input": "4059000000000000",
+      "kind": "slider",
+      "output": {
+        "events": [
+          "default:target",
+          "apply:target",
+          "notify:target"
+        ],
+        "opacity": {
+          "target": {
+            "light": "3fc0000000000000"
+          },
+          "unrelated": {
+            "dark": "3fe8000000000000"
+          }
+        },
+        "saturation": {
+          "target": {
+            "future": "3fe6666666666666",
+            "overlayDark": "3fe0000000000000",
+            "overlayLight": "3fd0000000000000",
+            "windowBackgroundDark": "3fe3333333333333"
+          },
+          "unrelated": {
+            "overlayDark": "3fe999999999999a"
+          }
+        },
+        "sliders": {
+          "target": "4059000000000000",
+          "unrelated": "4028000000000000"
+        },
+        "themes": {
+          "target": "theme",
+          "unrelated": "keep"
+        }
+      }
+    },
+    {
+      "input": "4069000000000000",
+      "kind": "slider",
+      "output": {
+        "events": [
+          "default:target",
+          "apply:target",
+          "notify:target"
+        ],
+        "opacity": {
+          "target": {
+            "light": "3fc0000000000000"
+          },
+          "unrelated": {
+            "dark": "3fe8000000000000"
+          }
+        },
+        "saturation": {
+          "target": {
+            "future": "3fe6666666666666",
+            "overlayDark": "3fe0000000000000",
+            "overlayLight": "3fd0000000000000",
+            "windowBackgroundDark": "3fe3333333333333"
+          },
+          "unrelated": {
+            "overlayDark": "3fe999999999999a"
+          }
+        },
+        "sliders": {
+          "target": "4059000000000000",
+          "unrelated": "4028000000000000"
+        },
+        "themes": {
+          "target": "theme",
+          "unrelated": "keep"
+        }
+      }
+    },
+    {
+      "input": "7ff0000000000000",
+      "kind": "slider",
+      "output": {
+        "events": [
+          "default:target",
+          "apply:target",
+          "notify:target"
+        ],
+        "opacity": {
+          "target": {
+            "light": "3fc0000000000000"
+          },
+          "unrelated": {
+            "dark": "3fe8000000000000"
+          }
+        },
+        "saturation": {
+          "target": {
+            "future": "3fe6666666666666",
+            "overlayDark": "3fe0000000000000",
+            "overlayLight": "3fd0000000000000",
+            "windowBackgroundDark": "3fe3333333333333"
+          },
+          "unrelated": {
+            "overlayDark": "3fe999999999999a"
+          }
+        },
+        "sliders": {
+          "target": "4059000000000000",
+          "unrelated": "4028000000000000"
+        },
+        "themes": {
+          "target": "theme",
+          "unrelated": "keep"
+        }
+      }
+    },
+    {
+      "input": "7ff8000000000000",
+      "kind": "slider",
+      "output": {
+        "events": [
+          "default:target",
+          "apply:target",
+          "notify:target"
+        ],
+        "opacity": {
+          "target": {
+            "light": "3fc0000000000000"
+          },
+          "unrelated": {
+            "dark": "3fe8000000000000"
+          }
+        },
+        "saturation": {
+          "target": {
+            "future": "3fe6666666666666",
+            "overlayDark": "3fe0000000000000",
+            "overlayLight": "3fd0000000000000",
+            "windowBackgroundDark": "3fe3333333333333"
+          },
+          "unrelated": {
+            "overlayDark": "3fe999999999999a"
+          }
+        },
+        "sliders": {
+          "target": "7ff8000000000000",
+          "unrelated": "4028000000000000"
+        },
+        "themes": {
+          "target": "theme",
+          "unrelated": "keep"
+        }
+      }
+    },
+    {
+      "input": "fff0000000000000",
+      "kind": "light",
+      "output": {
+        "events": [
+          "default:target",
+          "apply:target",
+          "notify:target"
+        ],
+        "opacity": {
+          "target": {
+            "light": "3fc0000000000000"
+          },
+          "unrelated": {
+            "dark": "3fe8000000000000"
+          }
+        },
+        "saturation": {
+          "target": {
+            "future": "3fe6666666666666",
+            "overlayDark": "3fe0000000000000",
+            "overlayLight": "3fb999999999999a",
+            "windowBackgroundDark": "3fe3333333333333"
+          },
+          "unrelated": {
+            "overlayDark": "3fe999999999999a"
+          }
+        },
+        "sliders": {
+          "unrelated": "4028000000000000"
+        },
+        "themes": {
+          "target": "theme",
+          "unrelated": "keep"
+        }
+      }
+    },
+    {
+      "input": "c059000000000000",
+      "kind": "light",
+      "output": {
+        "events": [
+          "default:target",
+          "apply:target",
+          "notify:target"
+        ],
+        "opacity": {
+          "target": {
+            "light": "3fc0000000000000"
+          },
+          "unrelated": {
+            "dark": "3fe8000000000000"
+          }
+        },
+        "saturation": {
+          "target": {
+            "future": "3fe6666666666666",
+            "overlayDark": "3fe0000000000000",
+            "overlayLight": "3fb999999999999a",
+            "windowBackgroundDark": "3fe3333333333333"
+          },
+          "unrelated": {
+            "overlayDark": "3fe999999999999a"
+          }
+        },
+        "sliders": {
+          "unrelated": "4028000000000000"
+        },
+        "themes": {
+          "target": "theme",
+          "unrelated": "keep"
+        }
+      }
+    },
+    {
+      "input": "8000000000000000",
+      "kind": "light",
+      "output": {
+        "events": [
+          "default:target",
+          "apply:target",
+          "notify:target"
+        ],
+        "opacity": {
+          "target": {
+            "light": "3fc0000000000000"
+          },
+          "unrelated": {
+            "dark": "3fe8000000000000"
+          }
+        },
+        "saturation": {
+          "target": {
+            "future": "3fe6666666666666",
+            "overlayDark": "3fe0000000000000",
+            "overlayLight": "3fb999999999999a",
+            "windowBackgroundDark": "3fe3333333333333"
+          },
+          "unrelated": {
+            "overlayDark": "3fe999999999999a"
+          }
+        },
+        "sliders": {
+          "unrelated": "4028000000000000"
+        },
+        "themes": {
+          "target": "theme",
+          "unrelated": "keep"
+        }
+      }
+    },
+    {
+      "input": "0",
+      "kind": "light",
+      "output": {
+        "events": [
+          "default:target",
+          "apply:target",
+          "notify:target"
+        ],
+        "opacity": {
+          "target": {
+            "light": "3fc0000000000000"
+          },
+          "unrelated": {
+            "dark": "3fe8000000000000"
+          }
+        },
+        "saturation": {
+          "target": {
+            "future": "3fe6666666666666",
+            "overlayDark": "3fe0000000000000",
+            "overlayLight": "3fb999999999999a",
+            "windowBackgroundDark": "3fe3333333333333"
+          },
+          "unrelated": {
+            "overlayDark": "3fe999999999999a"
+          }
+        },
+        "sliders": {
+          "unrelated": "4028000000000000"
+        },
+        "themes": {
+          "target": "theme",
+          "unrelated": "keep"
+        }
+      }
+    },
+    {
+      "input": "3fb999999999999a",
+      "kind": "light",
+      "output": {
+        "events": [
+          "default:target",
+          "apply:target",
+          "notify:target"
+        ],
+        "opacity": {
+          "target": {
+            "light": "3fc0000000000000"
+          },
+          "unrelated": {
+            "dark": "3fe8000000000000"
+          }
+        },
+        "saturation": {
+          "target": {
+            "future": "3fe6666666666666",
+            "overlayDark": "3fe0000000000000",
+            "overlayLight": "3fb999999999999a",
+            "windowBackgroundDark": "3fe3333333333333"
+          },
+          "unrelated": {
+            "overlayDark": "3fe999999999999a"
+          }
+        },
+        "sliders": {
+          "unrelated": "4028000000000000"
+        },
+        "themes": {
+          "target": "theme",
+          "unrelated": "keep"
+        }
+      }
+    },
+    {
+      "input": "3fbf9add3739635f",
+      "kind": "light",
+      "output": {
+        "events": [
+          "default:target",
+          "apply:target",
+          "notify:target"
+        ],
+        "opacity": {
+          "target": {
+            "light": "3fc0000000000000"
+          },
+          "unrelated": {
+            "dark": "3fe8000000000000"
+          }
+        },
+        "saturation": {
+          "target": {
+            "future": "3fe6666666666666",
+            "overlayDark": "3fe0000000000000",
+            "overlayLight": "3fbf9add3739635f",
+            "windowBackgroundDark": "3fe3333333333333"
+          },
+          "unrelated": {
+            "overlayDark": "3fe999999999999a"
+          }
+        },
+        "sliders": {
+          "unrelated": "4028000000000000"
+        },
+        "themes": {
+          "target": "theme",
+          "unrelated": "keep"
+        }
+      }
+    },
+    {
+      "input": "3feccccccccccccd",
+      "kind": "light",
+      "output": {
+        "events": [
+          "default:target",
+          "apply:target",
+          "notify:target"
+        ],
+        "opacity": {
+          "target": {
+            "light": "3fc0000000000000"
+          },
+          "unrelated": {
+            "dark": "3fe8000000000000"
+          }
+        },
+        "saturation": {
+          "target": {
+            "future": "3fe6666666666666",
+            "overlayDark": "3fe0000000000000",
+            "overlayLight": "3feccccccccccccd",
+            "windowBackgroundDark": "3fe3333333333333"
+          },
+          "unrelated": {
+            "overlayDark": "3fe999999999999a"
+          }
+        },
+        "sliders": {
+          "unrelated": "4028000000000000"
+        },
+        "themes": {
+          "target": "theme",
+          "unrelated": "keep"
+        }
+      }
+    },
+    {
+      "input": "3ff0000000000000",
+      "kind": "light",
+      "output": {
+        "events": [
+          "default:target",
+          "apply:target",
+          "notify:target"
+        ],
+        "opacity": {
+          "target": {
+            "light": "3fc0000000000000"
+          },
+          "unrelated": {
+            "dark": "3fe8000000000000"
+          }
+        },
+        "saturation": {
+          "target": {
+            "future": "3fe6666666666666",
+            "overlayDark": "3fe0000000000000",
+            "overlayLight": "3feccccccccccccd",
+            "windowBackgroundDark": "3fe3333333333333"
+          },
+          "unrelated": {
+            "overlayDark": "3fe999999999999a"
+          }
+        },
+        "sliders": {
+          "unrelated": "4028000000000000"
+        },
+        "themes": {
+          "target": "theme",
+          "unrelated": "keep"
+        }
+      }
+    },
+    {
+      "input": "4049000000000000",
+      "kind": "light",
+      "output": {
+        "events": [
+          "default:target",
+          "apply:target",
+          "notify:target"
+        ],
+        "opacity": {
+          "target": {
+            "light": "3fc0000000000000"
+          },
+          "unrelated": {
+            "dark": "3fe8000000000000"
+          }
+        },
+        "saturation": {
+          "target": {
+            "future": "3fe6666666666666",
+            "overlayDark": "3fe0000000000000",
+            "overlayLight": "3feccccccccccccd",
+            "windowBackgroundDark": "3fe3333333333333"
+          },
+          "unrelated": {
+            "overlayDark": "3fe999999999999a"
+          }
+        },
+        "sliders": {
+          "unrelated": "4028000000000000"
+        },
+        "themes": {
+          "target": "theme",
+          "unrelated": "keep"
+        }
+      }
+    },
+    {
+      "input": "4059000000000000",
+      "kind": "light",
+      "output": {
+        "events": [
+          "default:target",
+          "apply:target",
+          "notify:target"
+        ],
+        "opacity": {
+          "target": {
+            "light": "3fc0000000000000"
+          },
+          "unrelated": {
+            "dark": "3fe8000000000000"
+          }
+        },
+        "saturation": {
+          "target": {
+            "future": "3fe6666666666666",
+            "overlayDark": "3fe0000000000000",
+            "overlayLight": "3feccccccccccccd",
+            "windowBackgroundDark": "3fe3333333333333"
+          },
+          "unrelated": {
+            "overlayDark": "3fe999999999999a"
+          }
+        },
+        "sliders": {
+          "unrelated": "4028000000000000"
+        },
+        "themes": {
+          "target": "theme",
+          "unrelated": "keep"
+        }
+      }
+    },
+    {
+      "input": "4069000000000000",
+      "kind": "light",
+      "output": {
+        "events": [
+          "default:target",
+          "apply:target",
+          "notify:target"
+        ],
+        "opacity": {
+          "target": {
+            "light": "3fc0000000000000"
+          },
+          "unrelated": {
+            "dark": "3fe8000000000000"
+          }
+        },
+        "saturation": {
+          "target": {
+            "future": "3fe6666666666666",
+            "overlayDark": "3fe0000000000000",
+            "overlayLight": "3feccccccccccccd",
+            "windowBackgroundDark": "3fe3333333333333"
+          },
+          "unrelated": {
+            "overlayDark": "3fe999999999999a"
+          }
+        },
+        "sliders": {
+          "unrelated": "4028000000000000"
+        },
+        "themes": {
+          "target": "theme",
+          "unrelated": "keep"
+        }
+      }
+    },
+    {
+      "input": "7ff0000000000000",
+      "kind": "light",
+      "output": {
+        "events": [
+          "default:target",
+          "apply:target",
+          "notify:target"
+        ],
+        "opacity": {
+          "target": {
+            "light": "3fc0000000000000"
+          },
+          "unrelated": {
+            "dark": "3fe8000000000000"
+          }
+        },
+        "saturation": {
+          "target": {
+            "future": "3fe6666666666666",
+            "overlayDark": "3fe0000000000000",
+            "overlayLight": "3feccccccccccccd",
+            "windowBackgroundDark": "3fe3333333333333"
+          },
+          "unrelated": {
+            "overlayDark": "3fe999999999999a"
+          }
+        },
+        "sliders": {
+          "unrelated": "4028000000000000"
+        },
+        "themes": {
+          "target": "theme",
+          "unrelated": "keep"
+        }
+      }
+    },
+    {
+      "input": "7ff8000000000000",
+      "kind": "light",
+      "output": {
+        "events": [
+          "default:target",
+          "apply:target",
+          "notify:target"
+        ],
+        "opacity": {
+          "target": {
+            "light": "3fc0000000000000"
+          },
+          "unrelated": {
+            "dark": "3fe8000000000000"
+          }
+        },
+        "saturation": {
+          "target": {
+            "future": "3fe6666666666666",
+            "overlayDark": "3fe0000000000000",
+            "overlayLight": "7ff8000000000000",
+            "windowBackgroundDark": "3fe3333333333333"
+          },
+          "unrelated": {
+            "overlayDark": "3fe999999999999a"
+          }
+        },
+        "sliders": {
+          "unrelated": "4028000000000000"
+        },
+        "themes": {
+          "target": "theme",
+          "unrelated": "keep"
+        }
+      }
+    },
+    {
+      "input": "fff0000000000000",
+      "kind": "dark",
+      "output": {
+        "events": [
+          "default:target",
+          "apply:target",
+          "notify:target"
+        ],
+        "opacity": {
+          "target": {
+            "light": "3fc0000000000000"
+          },
+          "unrelated": {
+            "dark": "3fe8000000000000"
+          }
+        },
+        "saturation": {
+          "target": {
+            "future": "3fe6666666666666",
+            "overlayDark": "3fb999999999999a",
+            "overlayLight": "3fd0000000000000",
+            "windowBackgroundDark": "3fb999999999999a"
+          },
+          "unrelated": {
+            "overlayDark": "3fe999999999999a"
+          }
+        },
+        "sliders": {
+          "unrelated": "4028000000000000"
+        },
+        "themes": {
+          "target": "theme",
+          "unrelated": "keep"
+        }
+      }
+    },
+    {
+      "input": "c059000000000000",
+      "kind": "dark",
+      "output": {
+        "events": [
+          "default:target",
+          "apply:target",
+          "notify:target"
+        ],
+        "opacity": {
+          "target": {
+            "light": "3fc0000000000000"
+          },
+          "unrelated": {
+            "dark": "3fe8000000000000"
+          }
+        },
+        "saturation": {
+          "target": {
+            "future": "3fe6666666666666",
+            "overlayDark": "3fb999999999999a",
+            "overlayLight": "3fd0000000000000",
+            "windowBackgroundDark": "3fb999999999999a"
+          },
+          "unrelated": {
+            "overlayDark": "3fe999999999999a"
+          }
+        },
+        "sliders": {
+          "unrelated": "4028000000000000"
+        },
+        "themes": {
+          "target": "theme",
+          "unrelated": "keep"
+        }
+      }
+    },
+    {
+      "input": "8000000000000000",
+      "kind": "dark",
+      "output": {
+        "events": [
+          "default:target",
+          "apply:target",
+          "notify:target"
+        ],
+        "opacity": {
+          "target": {
+            "light": "3fc0000000000000"
+          },
+          "unrelated": {
+            "dark": "3fe8000000000000"
+          }
+        },
+        "saturation": {
+          "target": {
+            "future": "3fe6666666666666",
+            "overlayDark": "3fb999999999999a",
+            "overlayLight": "3fd0000000000000",
+            "windowBackgroundDark": "3fb999999999999a"
+          },
+          "unrelated": {
+            "overlayDark": "3fe999999999999a"
+          }
+        },
+        "sliders": {
+          "unrelated": "4028000000000000"
+        },
+        "themes": {
+          "target": "theme",
+          "unrelated": "keep"
+        }
+      }
+    },
+    {
+      "input": "0",
+      "kind": "dark",
+      "output": {
+        "events": [
+          "default:target",
+          "apply:target",
+          "notify:target"
+        ],
+        "opacity": {
+          "target": {
+            "light": "3fc0000000000000"
+          },
+          "unrelated": {
+            "dark": "3fe8000000000000"
+          }
+        },
+        "saturation": {
+          "target": {
+            "future": "3fe6666666666666",
+            "overlayDark": "3fb999999999999a",
+            "overlayLight": "3fd0000000000000",
+            "windowBackgroundDark": "3fb999999999999a"
+          },
+          "unrelated": {
+            "overlayDark": "3fe999999999999a"
+          }
+        },
+        "sliders": {
+          "unrelated": "4028000000000000"
+        },
+        "themes": {
+          "target": "theme",
+          "unrelated": "keep"
+        }
+      }
+    },
+    {
+      "input": "3fb999999999999a",
+      "kind": "dark",
+      "output": {
+        "events": [
+          "default:target",
+          "apply:target",
+          "notify:target"
+        ],
+        "opacity": {
+          "target": {
+            "light": "3fc0000000000000"
+          },
+          "unrelated": {
+            "dark": "3fe8000000000000"
+          }
+        },
+        "saturation": {
+          "target": {
+            "future": "3fe6666666666666",
+            "overlayDark": "3fb999999999999a",
+            "overlayLight": "3fd0000000000000",
+            "windowBackgroundDark": "3fb999999999999a"
+          },
+          "unrelated": {
+            "overlayDark": "3fe999999999999a"
+          }
+        },
+        "sliders": {
+          "unrelated": "4028000000000000"
+        },
+        "themes": {
+          "target": "theme",
+          "unrelated": "keep"
+        }
+      }
+    },
+    {
+      "input": "3fbf9add3739635f",
+      "kind": "dark",
+      "output": {
+        "events": [
+          "default:target",
+          "apply:target",
+          "notify:target"
+        ],
+        "opacity": {
+          "target": {
+            "light": "3fc0000000000000"
+          },
+          "unrelated": {
+            "dark": "3fe8000000000000"
+          }
+        },
+        "saturation": {
+          "target": {
+            "future": "3fe6666666666666",
+            "overlayDark": "3fbf9add3739635f",
+            "overlayLight": "3fd0000000000000",
+            "windowBackgroundDark": "3fbf9add3739635f"
+          },
+          "unrelated": {
+            "overlayDark": "3fe999999999999a"
+          }
+        },
+        "sliders": {
+          "unrelated": "4028000000000000"
+        },
+        "themes": {
+          "target": "theme",
+          "unrelated": "keep"
+        }
+      }
+    },
+    {
+      "input": "3feccccccccccccd",
+      "kind": "dark",
+      "output": {
+        "events": [
+          "default:target",
+          "apply:target",
+          "notify:target"
+        ],
+        "opacity": {
+          "target": {
+            "light": "3fc0000000000000"
+          },
+          "unrelated": {
+            "dark": "3fe8000000000000"
+          }
+        },
+        "saturation": {
+          "target": {
+            "future": "3fe6666666666666",
+            "overlayDark": "3feccccccccccccd",
+            "overlayLight": "3fd0000000000000",
+            "windowBackgroundDark": "3feccccccccccccd"
+          },
+          "unrelated": {
+            "overlayDark": "3fe999999999999a"
+          }
+        },
+        "sliders": {
+          "unrelated": "4028000000000000"
+        },
+        "themes": {
+          "target": "theme",
+          "unrelated": "keep"
+        }
+      }
+    },
+    {
+      "input": "3ff0000000000000",
+      "kind": "dark",
+      "output": {
+        "events": [
+          "default:target",
+          "apply:target",
+          "notify:target"
+        ],
+        "opacity": {
+          "target": {
+            "light": "3fc0000000000000"
+          },
+          "unrelated": {
+            "dark": "3fe8000000000000"
+          }
+        },
+        "saturation": {
+          "target": {
+            "future": "3fe6666666666666",
+            "overlayDark": "3feccccccccccccd",
+            "overlayLight": "3fd0000000000000",
+            "windowBackgroundDark": "3feccccccccccccd"
+          },
+          "unrelated": {
+            "overlayDark": "3fe999999999999a"
+          }
+        },
+        "sliders": {
+          "unrelated": "4028000000000000"
+        },
+        "themes": {
+          "target": "theme",
+          "unrelated": "keep"
+        }
+      }
+    },
+    {
+      "input": "4049000000000000",
+      "kind": "dark",
+      "output": {
+        "events": [
+          "default:target",
+          "apply:target",
+          "notify:target"
+        ],
+        "opacity": {
+          "target": {
+            "light": "3fc0000000000000"
+          },
+          "unrelated": {
+            "dark": "3fe8000000000000"
+          }
+        },
+        "saturation": {
+          "target": {
+            "future": "3fe6666666666666",
+            "overlayDark": "3feccccccccccccd",
+            "overlayLight": "3fd0000000000000",
+            "windowBackgroundDark": "3feccccccccccccd"
+          },
+          "unrelated": {
+            "overlayDark": "3fe999999999999a"
+          }
+        },
+        "sliders": {
+          "unrelated": "4028000000000000"
+        },
+        "themes": {
+          "target": "theme",
+          "unrelated": "keep"
+        }
+      }
+    },
+    {
+      "input": "4059000000000000",
+      "kind": "dark",
+      "output": {
+        "events": [
+          "default:target",
+          "apply:target",
+          "notify:target"
+        ],
+        "opacity": {
+          "target": {
+            "light": "3fc0000000000000"
+          },
+          "unrelated": {
+            "dark": "3fe8000000000000"
+          }
+        },
+        "saturation": {
+          "target": {
+            "future": "3fe6666666666666",
+            "overlayDark": "3feccccccccccccd",
+            "overlayLight": "3fd0000000000000",
+            "windowBackgroundDark": "3feccccccccccccd"
+          },
+          "unrelated": {
+            "overlayDark": "3fe999999999999a"
+          }
+        },
+        "sliders": {
+          "unrelated": "4028000000000000"
+        },
+        "themes": {
+          "target": "theme",
+          "unrelated": "keep"
+        }
+      }
+    },
+    {
+      "input": "4069000000000000",
+      "kind": "dark",
+      "output": {
+        "events": [
+          "default:target",
+          "apply:target",
+          "notify:target"
+        ],
+        "opacity": {
+          "target": {
+            "light": "3fc0000000000000"
+          },
+          "unrelated": {
+            "dark": "3fe8000000000000"
+          }
+        },
+        "saturation": {
+          "target": {
+            "future": "3fe6666666666666",
+            "overlayDark": "3feccccccccccccd",
+            "overlayLight": "3fd0000000000000",
+            "windowBackgroundDark": "3feccccccccccccd"
+          },
+          "unrelated": {
+            "overlayDark": "3fe999999999999a"
+          }
+        },
+        "sliders": {
+          "unrelated": "4028000000000000"
+        },
+        "themes": {
+          "target": "theme",
+          "unrelated": "keep"
+        }
+      }
+    },
+    {
+      "input": "7ff0000000000000",
+      "kind": "dark",
+      "output": {
+        "events": [
+          "default:target",
+          "apply:target",
+          "notify:target"
+        ],
+        "opacity": {
+          "target": {
+            "light": "3fc0000000000000"
+          },
+          "unrelated": {
+            "dark": "3fe8000000000000"
+          }
+        },
+        "saturation": {
+          "target": {
+            "future": "3fe6666666666666",
+            "overlayDark": "3feccccccccccccd",
+            "overlayLight": "3fd0000000000000",
+            "windowBackgroundDark": "3feccccccccccccd"
+          },
+          "unrelated": {
+            "overlayDark": "3fe999999999999a"
+          }
+        },
+        "sliders": {
+          "unrelated": "4028000000000000"
+        },
+        "themes": {
+          "target": "theme",
+          "unrelated": "keep"
+        }
+      }
+    },
+    {
+      "input": "7ff8000000000000",
+      "kind": "dark",
+      "output": {
+        "events": [
+          "default:target",
+          "apply:target",
+          "notify:target"
+        ],
+        "opacity": {
+          "target": {
+            "light": "3fc0000000000000"
+          },
+          "unrelated": {
+            "dark": "3fe8000000000000"
+          }
+        },
+        "saturation": {
+          "target": {
+            "future": "3fe6666666666666",
+            "overlayDark": "7ff8000000000000",
+            "overlayLight": "3fd0000000000000",
+            "windowBackgroundDark": "7ff8000000000000"
+          },
+          "unrelated": {
+            "overlayDark": "3fe999999999999a"
+          }
+        },
+        "sliders": {
+          "unrelated": "4028000000000000"
+        },
+        "themes": {
+          "target": "theme",
+          "unrelated": "keep"
+        }
+      }
+    },
+    {
+      "kind": "binding",
+      "mode": "normal",
+      "output": {
+        "events": [
+          "default:target",
+          "apply:target",
+          "notify:target"
+        ],
+        "opacity": {
+          "target": {
+            "light": "3fc0000000000000"
+          },
+          "unrelated": {
+            "dark": "3fe8000000000000"
+          }
+        },
+        "saturation": {
+          "target": {
+            "future": "3fe6666666666666",
+            "overlayDark": "3fe999999999999a",
+            "overlayLight": "3fd0000000000000",
+            "windowBackgroundDark": "3fe999999999999a"
+          },
+          "unrelated": {
+            "overlayDark": "3fe999999999999a"
+          }
+        },
+        "sliders": {
+          "unrelated": "4028000000000000"
+        },
+        "themes": {
+          "target": "theme",
+          "unrelated": "keep"
+        }
+      }
+    },
+    {
+      "kind": "binding",
+      "mode": "stale",
+      "output": {
+        "events": [],
+        "opacity": {
+          "target": {
+            "light": "3fc0000000000000"
+          },
+          "unrelated": {
+            "dark": "3fe8000000000000"
+          }
+        },
+        "saturation": {
+          "target": {
+            "future": "3fe6666666666666",
+            "overlayDark": "3fe0000000000000",
+            "overlayLight": "3fd0000000000000",
+            "windowBackgroundDark": "3fe3333333333333"
+          },
+          "unrelated": {
+            "overlayDark": "3fe999999999999a"
+          }
+        },
+        "sliders": {
+          "unrelated": "4028000000000000"
+        },
+        "themes": {
+          "target": "theme",
+          "unrelated": "keep"
+        }
+      }
+    },
+    {
+      "kind": "binding",
+      "mode": "suspended",
+      "output": {
+        "events": [],
+        "opacity": {
+          "target": {
+            "light": "3fc0000000000000"
+          },
+          "unrelated": {
+            "dark": "3fe8000000000000"
+          }
+        },
+        "saturation": {
+          "target": {
+            "future": "3fe6666666666666",
+            "overlayDark": "3fe0000000000000",
+            "overlayLight": "3fd0000000000000",
+            "windowBackgroundDark": "3fe3333333333333"
+          },
+          "unrelated": {
+            "overlayDark": "3fe999999999999a"
+          }
+        },
+        "sliders": {
+          "unrelated": "4028000000000000"
+        },
+        "themes": {
+          "target": "theme",
+          "unrelated": "keep"
+        }
+      }
+    },
+    {
+      "kind": "binding",
+      "mode": "closed",
+      "output": {
+        "events": [],
+        "opacity": {
+          "target": {
+            "light": "3fc0000000000000"
+          },
+          "unrelated": {
+            "dark": "3fe8000000000000"
+          }
+        },
+        "saturation": {
+          "target": {
+            "future": "3fe6666666666666",
+            "overlayDark": "3fe0000000000000",
+            "overlayLight": "3fd0000000000000",
+            "windowBackgroundDark": "3fe3333333333333"
+          },
+          "unrelated": {
+            "overlayDark": "3fe999999999999a"
+          }
+        },
+        "sliders": {
+          "unrelated": "4028000000000000"
+        },
+        "themes": {
+          "target": "theme",
+          "unrelated": "keep"
+        }
+      }
+    },
+    {
+      "kind": "binding",
+      "mode": "unbound",
+      "output": {
+        "events": [],
+        "opacity": {
+          "target": {
+            "light": "3fc0000000000000"
+          },
+          "unrelated": {
+            "dark": "3fe8000000000000"
+          }
+        },
+        "saturation": {
+          "target": {
+            "future": "3fe6666666666666",
+            "overlayDark": "3fe0000000000000",
+            "overlayLight": "3fd0000000000000",
+            "windowBackgroundDark": "3fe3333333333333"
+          },
+          "unrelated": {
+            "overlayDark": "3fe999999999999a"
+          }
+        },
+        "sliders": {
+          "unrelated": "4028000000000000"
+        },
+        "themes": {
+          "target": "theme",
+          "unrelated": "keep"
+        }
+      }
+    },
+    {
+      "id": "target",
+      "kind": "clear",
+      "output": {
+        "events": [
+          "notify:target"
+        ],
+        "opacity": {
+          "unrelated": {
+            "dark": "3fe8000000000000"
+          }
+        },
+        "saturation": {
+          "unrelated": {
+            "overlayDark": "3fe999999999999a"
+          }
+        },
+        "sliders": {
+          "unrelated": "4028000000000000"
+        },
+        "themes": {
+          "unrelated": "keep"
+        }
+      }
+    },
+    {
+      "id": "absent",
+      "kind": "clear",
+      "output": {
+        "events": [],
+        "opacity": {
+          "target": {
+            "light": "3fc0000000000000"
+          },
+          "unrelated": {
+            "dark": "3fe8000000000000"
+          }
+        },
+        "saturation": {
+          "target": {
+            "future": "3fe6666666666666",
+            "overlayDark": "3fe0000000000000",
+            "overlayLight": "3fd0000000000000",
+            "windowBackgroundDark": "3fe3333333333333"
+          },
+          "unrelated": {
+            "overlayDark": "3fe999999999999a"
+          }
+        },
+        "sliders": {
+          "unrelated": "4028000000000000"
+        },
+        "themes": {
+          "target": "theme",
+          "unrelated": "keep"
+        }
+      }
+    }
+  ],
+  "format": 1,
+  "source_hashes": {
+    "Sources/States/Space/SpaceManager.swift": "9d08c8a9f77ea7042911ab66a3b1a93aebc2a07d2e1eb5ae9f594e69292ee928"
+  },
+  "source_revision": "686381487f281e9cd6278bd002666a5fef1f283b"
+}

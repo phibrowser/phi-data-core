@@ -1,0 +1,3362 @@
+{
+  "cases": [
+    {
+      "created": {},
+      "deleting": [],
+      "intents": {
+        "p": "local"
+      },
+      "mappings": {
+        "local": "p"
+      },
+      "name": "published-local-intent",
+      "observations": [
+        {
+          "birthday": null,
+          "cleaned": [
+            "local"
+          ],
+          "conflicts": [],
+          "counters": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "dropped": [],
+          "failed": false,
+          "finished": [],
+          "intents": {
+            "p": "local"
+          },
+          "mappings": {
+            "local": "p"
+          },
+          "profiles": {
+            "p": {
+              "converged_name": null,
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "local_name": null,
+              "pending_apply": null,
+              "pending_delete": true,
+              "pending_projection": null,
+              "pending_tombstone": false,
+              "purged": null,
+              "reconciled": "wire-base",
+              "server": "wire-server",
+              "version": 1
+            }
+          },
+          "writes": 1
+        }
+      ],
+      "present": [],
+      "profiles": {
+        "p": {
+          "id": "server-p",
+          "pending_apply": "wire-in",
+          "pending_projection": "wire-out",
+          "reconciled": "wire-base",
+          "server": "wire-server",
+          "version": 1
+        }
+      },
+      "steps": [
+        {
+          "action": "reconcile",
+          "fresh": [],
+          "now": 100
+        }
+      ]
+    },
+    {
+      "created": {},
+      "deleting": [],
+      "intents": {
+        "p": "local"
+      },
+      "mappings": {
+        "local": "p"
+      },
+      "name": "published-already-pending",
+      "observations": [
+        {
+          "birthday": null,
+          "cleaned": [
+            "local"
+          ],
+          "conflicts": [],
+          "counters": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "dropped": [],
+          "failed": false,
+          "finished": [],
+          "intents": {
+            "p": "local"
+          },
+          "mappings": {
+            "local": "p"
+          },
+          "profiles": {
+            "p": {
+              "converged_name": null,
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "local_name": null,
+              "pending_apply": "wire-in",
+              "pending_delete": true,
+              "pending_projection": "wire-out",
+              "pending_tombstone": false,
+              "purged": null,
+              "reconciled": "wire-base",
+              "server": "wire-server",
+              "version": 1
+            }
+          },
+          "writes": 0
+        }
+      ],
+      "present": [],
+      "profiles": {
+        "p": {
+          "id": "server-p",
+          "pending_apply": "wire-in",
+          "pending_delete": true,
+          "pending_projection": "wire-out",
+          "reconciled": "wire-base",
+          "server": "wire-server",
+          "version": 1
+        }
+      },
+      "steps": [
+        {
+          "action": "reconcile",
+          "fresh": [],
+          "now": 100
+        }
+      ]
+    },
+    {
+      "created": {},
+      "deleting": [],
+      "intents": {
+        "p": "local"
+      },
+      "mappings": {
+        "local": "p"
+      },
+      "name": "failed-enumeration",
+      "observations": [
+        {
+          "birthday": null,
+          "cleaned": [],
+          "conflicts": [],
+          "counters": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "dropped": [],
+          "failed": false,
+          "finished": [],
+          "intents": {
+            "p": "local"
+          },
+          "mappings": {
+            "local": "p"
+          },
+          "profiles": {
+            "p": {
+              "converged_name": null,
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "local_name": null,
+              "pending_apply": "wire-in",
+              "pending_delete": false,
+              "pending_projection": "wire-out",
+              "pending_tombstone": false,
+              "purged": null,
+              "reconciled": "wire-base",
+              "server": "wire-server",
+              "version": 1
+            }
+          },
+          "writes": 0
+        }
+      ],
+      "present": [],
+      "profiles": {
+        "p": {
+          "id": "server-p",
+          "pending_apply": "wire-in",
+          "pending_projection": "wire-out",
+          "reconciled": "wire-base",
+          "server": "wire-server",
+          "version": 1
+        }
+      },
+      "steps": [
+        {
+          "action": "reconcile",
+          "fresh": null,
+          "now": 100
+        }
+      ]
+    },
+    {
+      "created": {},
+      "deleting": [],
+      "intents": {
+        "p": "local"
+      },
+      "mappings": {
+        "local": "p"
+      },
+      "name": "not-enumerated",
+      "observations": [
+        {
+          "birthday": null,
+          "cleaned": [],
+          "conflicts": [],
+          "counters": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "dropped": [],
+          "failed": false,
+          "finished": [],
+          "intents": {
+            "p": "local"
+          },
+          "mappings": {
+            "local": "p"
+          },
+          "profiles": {
+            "p": {
+              "converged_name": null,
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "local_name": null,
+              "pending_apply": "wire-in",
+              "pending_delete": false,
+              "pending_projection": "wire-out",
+              "pending_tombstone": false,
+              "purged": null,
+              "reconciled": "wire-base",
+              "server": "wire-server",
+              "version": 1
+            }
+          },
+          "writes": 0
+        }
+      ],
+      "present": [],
+      "profiles": {
+        "p": {
+          "id": "server-p",
+          "pending_apply": "wire-in",
+          "pending_projection": "wire-out",
+          "reconciled": "wire-base",
+          "server": "wire-server",
+          "version": 1
+        }
+      },
+      "steps": [
+        {
+          "action": "reconcile",
+          "enumerated": false,
+          "fresh": [],
+          "now": 100
+        }
+      ]
+    },
+    {
+      "created": {},
+      "deleting": [],
+      "intents": {
+        "p": "local"
+      },
+      "mappings": {
+        "local": "p"
+      },
+      "name": "local-still-present",
+      "observations": [
+        {
+          "birthday": null,
+          "cleaned": [],
+          "conflicts": [],
+          "counters": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "dropped": [],
+          "failed": false,
+          "finished": [
+            "p"
+          ],
+          "intents": {},
+          "mappings": {
+            "local": "p"
+          },
+          "profiles": {
+            "p": {
+              "converged_name": null,
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "local_name": null,
+              "pending_apply": "wire-in",
+              "pending_delete": false,
+              "pending_projection": "wire-out",
+              "pending_tombstone": false,
+              "purged": null,
+              "reconciled": "wire-base",
+              "server": "wire-server",
+              "version": 1
+            }
+          },
+          "writes": 0
+        }
+      ],
+      "present": [
+        "local"
+      ],
+      "profiles": {
+        "p": {
+          "id": "server-p",
+          "pending_apply": "wire-in",
+          "pending_projection": "wire-out",
+          "reconciled": "wire-base",
+          "server": "wire-server",
+          "version": 1
+        }
+      },
+      "steps": [
+        {
+          "action": "reconcile",
+          "fresh": [
+            "local"
+          ],
+          "now": 100
+        }
+      ]
+    },
+    {
+      "created": {},
+      "deleting": [
+        "p"
+      ],
+      "intents": {
+        "p": "local"
+      },
+      "mappings": {
+        "local": "p"
+      },
+      "name": "native-in-flight",
+      "observations": [
+        {
+          "birthday": null,
+          "cleaned": [],
+          "conflicts": [],
+          "counters": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "dropped": [],
+          "failed": false,
+          "finished": [],
+          "intents": {
+            "p": "local"
+          },
+          "mappings": {
+            "local": "p"
+          },
+          "profiles": {
+            "p": {
+              "converged_name": null,
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "local_name": null,
+              "pending_apply": "wire-in",
+              "pending_delete": false,
+              "pending_projection": "wire-out",
+              "pending_tombstone": false,
+              "purged": null,
+              "reconciled": "wire-base",
+              "server": "wire-server",
+              "version": 1
+            }
+          },
+          "writes": 0
+        }
+      ],
+      "present": [],
+      "profiles": {
+        "p": {
+          "id": "server-p",
+          "pending_apply": "wire-in",
+          "pending_projection": "wire-out",
+          "reconciled": "wire-base",
+          "server": "wire-server",
+          "version": 1
+        }
+      },
+      "steps": [
+        {
+          "action": "reconcile",
+          "fresh": [],
+          "now": 100
+        }
+      ]
+    },
+    {
+      "created": {},
+      "deleting": [],
+      "intents": {
+        "p": "local"
+      },
+      "mappings": {
+        "local": "p"
+      },
+      "name": "stopped",
+      "observations": [
+        {
+          "birthday": null,
+          "cleaned": [],
+          "conflicts": [],
+          "counters": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "dropped": [],
+          "failed": false,
+          "finished": [],
+          "intents": {
+            "p": "local"
+          },
+          "mappings": {
+            "local": "p"
+          },
+          "profiles": {
+            "p": {
+              "converged_name": null,
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "local_name": null,
+              "pending_apply": "wire-in",
+              "pending_delete": false,
+              "pending_projection": "wire-out",
+              "pending_tombstone": false,
+              "purged": null,
+              "reconciled": "wire-base",
+              "server": "wire-server",
+              "version": 1
+            }
+          },
+          "writes": 0
+        }
+      ],
+      "present": [],
+      "profiles": {
+        "p": {
+          "id": "server-p",
+          "pending_apply": "wire-in",
+          "pending_projection": "wire-out",
+          "reconciled": "wire-base",
+          "server": "wire-server",
+          "version": 1
+        }
+      },
+      "steps": [
+        {
+          "action": "reconcile",
+          "fresh": [],
+          "now": 100,
+          "stopped": true
+        }
+      ]
+    },
+    {
+      "created": {},
+      "deleting": [],
+      "intents": {
+        "p": "local"
+      },
+      "mappings": {
+        "local": "p"
+      },
+      "name": "write-failure-then-retry",
+      "observations": [
+        {
+          "birthday": null,
+          "cleaned": [
+            "local"
+          ],
+          "conflicts": [],
+          "counters": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "dropped": [],
+          "failed": false,
+          "finished": [],
+          "intents": {
+            "p": "local"
+          },
+          "mappings": {
+            "local": "p"
+          },
+          "profiles": {
+            "p": {
+              "converged_name": null,
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "local_name": null,
+              "pending_apply": "wire-in",
+              "pending_delete": false,
+              "pending_projection": "wire-out",
+              "pending_tombstone": false,
+              "purged": null,
+              "reconciled": "wire-base",
+              "server": "wire-server",
+              "version": 1
+            }
+          },
+          "writes": 1
+        },
+        {
+          "birthday": null,
+          "cleaned": [
+            "local",
+            "local"
+          ],
+          "conflicts": [],
+          "counters": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "dropped": [],
+          "failed": false,
+          "finished": [],
+          "intents": {
+            "p": "local"
+          },
+          "mappings": {
+            "local": "p"
+          },
+          "profiles": {
+            "p": {
+              "converged_name": null,
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "local_name": null,
+              "pending_apply": null,
+              "pending_delete": true,
+              "pending_projection": null,
+              "pending_tombstone": false,
+              "purged": null,
+              "reconciled": "wire-base",
+              "server": "wire-server",
+              "version": 1
+            }
+          },
+          "writes": 2
+        }
+      ],
+      "present": [],
+      "profiles": {
+        "p": {
+          "id": "server-p",
+          "pending_apply": "wire-in",
+          "pending_projection": "wire-out",
+          "reconciled": "wire-base",
+          "server": "wire-server",
+          "version": 1
+        }
+      },
+      "steps": [
+        {
+          "action": "reconcile",
+          "fresh": [],
+          "now": 100,
+          "write_ok": false
+        },
+        {
+          "action": "reconcile",
+          "fresh": [],
+          "now": 101
+        }
+      ]
+    },
+    {
+      "created": {},
+      "deleting": [],
+      "intents": {
+        "p": "local"
+      },
+      "mappings": {
+        "local": "p"
+      },
+      "name": "peer-tombstone",
+      "observations": [
+        {
+          "birthday": null,
+          "cleaned": [
+            "local"
+          ],
+          "conflicts": [],
+          "counters": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "dropped": [],
+          "failed": false,
+          "finished": [
+            "p"
+          ],
+          "intents": {},
+          "mappings": {
+            "local": "p"
+          },
+          "profiles": {
+            "p": {
+              "converged_name": null,
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": 100,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "local_name": null,
+              "pending_apply": "wire-in",
+              "pending_delete": false,
+              "pending_projection": "wire-out",
+              "pending_tombstone": false,
+              "purged": null,
+              "reconciled": "wire-base",
+              "server": "wire-server",
+              "version": 1
+            }
+          },
+          "writes": 1
+        }
+      ],
+      "present": [],
+      "profiles": {
+        "p": {
+          "first_deferred": 30,
+          "id": "server-p",
+          "pending_apply": "wire-in",
+          "pending_projection": "wire-out",
+          "pending_tombstone": true,
+          "reconciled": "wire-base",
+          "server": "wire-server",
+          "version": 1
+        }
+      },
+      "steps": [
+        {
+          "action": "reconcile",
+          "fresh": [],
+          "now": 100
+        }
+      ]
+    },
+    {
+      "created": {},
+      "deleting": [],
+      "intents": {
+        "p": "local"
+      },
+      "mappings": {
+        "local": "p"
+      },
+      "name": "already-deleted",
+      "observations": [
+        {
+          "birthday": null,
+          "cleaned": [
+            "local"
+          ],
+          "conflicts": [],
+          "counters": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "dropped": [],
+          "failed": false,
+          "finished": [
+            "p"
+          ],
+          "intents": {},
+          "mappings": {
+            "local": "p"
+          },
+          "profiles": {
+            "p": {
+              "converged_name": null,
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": 50,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "local_name": null,
+              "pending_apply": "wire-in",
+              "pending_delete": false,
+              "pending_projection": "wire-out",
+              "pending_tombstone": false,
+              "purged": null,
+              "reconciled": "wire-base",
+              "server": "wire-server",
+              "version": 1
+            }
+          },
+          "writes": 0
+        }
+      ],
+      "present": [],
+      "profiles": {
+        "p": {
+          "deleted": 50,
+          "id": "server-p",
+          "pending_apply": "wire-in",
+          "pending_projection": "wire-out",
+          "reconciled": "wire-base",
+          "server": "wire-server",
+          "version": 1
+        }
+      },
+      "steps": [
+        {
+          "action": "reconcile",
+          "fresh": [],
+          "now": 100
+        }
+      ]
+    },
+    {
+      "created": {},
+      "deleting": [],
+      "intents": {
+        "p": "local"
+      },
+      "mappings": {
+        "local": "p"
+      },
+      "name": "already-purged",
+      "observations": [
+        {
+          "birthday": null,
+          "cleaned": [
+            "local"
+          ],
+          "conflicts": [],
+          "counters": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "dropped": [],
+          "failed": false,
+          "finished": [
+            "p"
+          ],
+          "intents": {},
+          "mappings": {
+            "local": "p"
+          },
+          "profiles": {
+            "p": {
+              "converged_name": null,
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": 50,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "local_name": null,
+              "pending_apply": "wire-in",
+              "pending_delete": false,
+              "pending_projection": "wire-out",
+              "pending_tombstone": false,
+              "purged": 60,
+              "reconciled": "wire-base",
+              "server": "wire-server",
+              "version": 1
+            }
+          },
+          "writes": 0
+        }
+      ],
+      "present": [],
+      "profiles": {
+        "p": {
+          "deleted": 50,
+          "id": "server-p",
+          "pending_apply": "wire-in",
+          "pending_projection": "wire-out",
+          "purged": 60,
+          "reconciled": "wire-base",
+          "server": "wire-server",
+          "version": 1
+        }
+      },
+      "steps": [
+        {
+          "action": "reconcile",
+          "fresh": [],
+          "now": 100
+        }
+      ]
+    },
+    {
+      "created": {},
+      "deleting": [],
+      "intents": {
+        "p": "local"
+      },
+      "mappings": {
+        "local": "p"
+      },
+      "name": "unpublished-waits-replay",
+      "observations": [
+        {
+          "birthday": null,
+          "cleaned": [
+            "local"
+          ],
+          "conflicts": [],
+          "counters": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "dropped": [],
+          "failed": false,
+          "finished": [],
+          "intents": {
+            "p": "local"
+          },
+          "mappings": {
+            "local": "p"
+          },
+          "profiles": {},
+          "writes": 0
+        },
+        {
+          "birthday": null,
+          "cleaned": [
+            "local",
+            "local"
+          ],
+          "conflicts": [],
+          "counters": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "dropped": [],
+          "failed": false,
+          "finished": [
+            "p"
+          ],
+          "intents": {},
+          "mappings": {
+            "local": "p"
+          },
+          "profiles": {
+            "p": {
+              "converged_name": null,
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": 101,
+              "deleted_before_publish": true,
+              "first_deferred": null,
+              "id": null,
+              "local_name": null,
+              "pending_apply": null,
+              "pending_delete": false,
+              "pending_projection": null,
+              "pending_tombstone": false,
+              "purged": null,
+              "reconciled": null,
+              "server": null,
+              "version": 0
+            }
+          },
+          "writes": 1
+        }
+      ],
+      "present": [],
+      "profiles": {},
+      "steps": [
+        {
+          "action": "reconcile",
+          "fresh": [],
+          "now": 100
+        },
+        {
+          "action": "reconcile",
+          "drained": true,
+          "fresh": [],
+          "now": 101
+        }
+      ]
+    },
+    {
+      "created": {},
+      "deleting": [],
+      "intents": {
+        "p": "local"
+      },
+      "mappings": {
+        "local": "p"
+      },
+      "name": "unpublished-full-replay",
+      "observations": [
+        {
+          "birthday": null,
+          "cleaned": [
+            "local"
+          ],
+          "conflicts": [],
+          "counters": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "dropped": [],
+          "failed": false,
+          "finished": [
+            "p"
+          ],
+          "intents": {},
+          "mappings": {
+            "local": "p"
+          },
+          "profiles": {
+            "p": {
+              "converged_name": null,
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": 100,
+              "deleted_before_publish": true,
+              "first_deferred": null,
+              "id": null,
+              "local_name": null,
+              "pending_apply": null,
+              "pending_delete": false,
+              "pending_projection": null,
+              "pending_tombstone": false,
+              "purged": null,
+              "reconciled": null,
+              "server": null,
+              "version": 0
+            }
+          },
+          "writes": 1
+        }
+      ],
+      "present": [],
+      "profiles": {},
+      "steps": [
+        {
+          "action": "reconcile",
+          "drained": true,
+          "fresh": [],
+          "now": 100
+        }
+      ]
+    },
+    {
+      "created": {},
+      "deleting": [],
+      "intents": {
+        "p": "local"
+      },
+      "mappings": {
+        "local": "p"
+      },
+      "name": "id-without-version",
+      "observations": [
+        {
+          "birthday": null,
+          "cleaned": [
+            "local"
+          ],
+          "conflicts": [],
+          "counters": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "dropped": [],
+          "failed": false,
+          "finished": [],
+          "intents": {
+            "p": "local"
+          },
+          "mappings": {
+            "local": "p"
+          },
+          "profiles": {
+            "p": {
+              "converged_name": null,
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "local_name": null,
+              "pending_apply": null,
+              "pending_delete": false,
+              "pending_projection": null,
+              "pending_tombstone": false,
+              "purged": null,
+              "reconciled": null,
+              "server": null,
+              "version": 0
+            }
+          },
+          "writes": 0
+        },
+        {
+          "birthday": null,
+          "cleaned": [
+            "local",
+            "local"
+          ],
+          "conflicts": [],
+          "counters": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "dropped": [],
+          "failed": false,
+          "finished": [
+            "p"
+          ],
+          "intents": {},
+          "mappings": {
+            "local": "p"
+          },
+          "profiles": {
+            "p": {
+              "converged_name": null,
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": 101,
+              "deleted_before_publish": true,
+              "first_deferred": null,
+              "id": "server-p",
+              "local_name": null,
+              "pending_apply": null,
+              "pending_delete": false,
+              "pending_projection": null,
+              "pending_tombstone": false,
+              "purged": null,
+              "reconciled": null,
+              "server": null,
+              "version": 0
+            }
+          },
+          "writes": 1
+        }
+      ],
+      "present": [],
+      "profiles": {
+        "p": {
+          "id": "server-p"
+        }
+      },
+      "steps": [
+        {
+          "action": "reconcile",
+          "fresh": [],
+          "now": 100
+        },
+        {
+          "action": "reconcile",
+          "drained": true,
+          "fresh": [],
+          "now": 101
+        }
+      ]
+    },
+    {
+      "created": {
+        "local": 0
+      },
+      "deleting": [],
+      "intents": {},
+      "mappings": {
+        "local": "p"
+      },
+      "name": "surviving-created-0",
+      "observations": [
+        {
+          "birthday": null,
+          "cleaned": [],
+          "conflicts": [],
+          "counters": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "dropped": [],
+          "failed": false,
+          "finished": [],
+          "intents": {},
+          "mappings": {
+            "local": "p"
+          },
+          "profiles": {
+            "p": {
+              "converged_name": null,
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "local_name": null,
+              "pending_apply": "wire-in",
+              "pending_delete": false,
+              "pending_projection": "wire-out",
+              "pending_tombstone": true,
+              "purged": null,
+              "reconciled": "wire-base",
+              "server": "wire-server",
+              "version": 1
+            }
+          },
+          "writes": 1
+        }
+      ],
+      "present": [
+        "local"
+      ],
+      "profiles": {
+        "p": {
+          "deleted": 50,
+          "id": "server-p",
+          "pending_apply": "wire-in",
+          "pending_projection": "wire-out",
+          "reconciled": "wire-base",
+          "server": "wire-server",
+          "version": 1
+        }
+      },
+      "steps": [
+        {
+          "action": "reconcile",
+          "fresh": [],
+          "now": 100
+        }
+      ]
+    },
+    {
+      "created": {
+        "local": 49
+      },
+      "deleting": [],
+      "intents": {},
+      "mappings": {
+        "local": "p"
+      },
+      "name": "surviving-created-49",
+      "observations": [
+        {
+          "birthday": null,
+          "cleaned": [],
+          "conflicts": [],
+          "counters": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "dropped": [],
+          "failed": false,
+          "finished": [],
+          "intents": {},
+          "mappings": {
+            "local": "p"
+          },
+          "profiles": {
+            "p": {
+              "converged_name": null,
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "local_name": null,
+              "pending_apply": "wire-in",
+              "pending_delete": false,
+              "pending_projection": "wire-out",
+              "pending_tombstone": true,
+              "purged": null,
+              "reconciled": "wire-base",
+              "server": "wire-server",
+              "version": 1
+            }
+          },
+          "writes": 1
+        }
+      ],
+      "present": [
+        "local"
+      ],
+      "profiles": {
+        "p": {
+          "deleted": 50,
+          "id": "server-p",
+          "pending_apply": "wire-in",
+          "pending_projection": "wire-out",
+          "reconciled": "wire-base",
+          "server": "wire-server",
+          "version": 1
+        }
+      },
+      "steps": [
+        {
+          "action": "reconcile",
+          "fresh": [],
+          "now": 100
+        }
+      ]
+    },
+    {
+      "created": {
+        "local": 50
+      },
+      "deleting": [],
+      "intents": {},
+      "mappings": {
+        "local": "p"
+      },
+      "name": "surviving-created-50",
+      "observations": [
+        {
+          "birthday": null,
+          "cleaned": [],
+          "conflicts": [],
+          "counters": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "dropped": [],
+          "failed": false,
+          "finished": [],
+          "intents": {},
+          "mappings": {
+            "local": "p"
+          },
+          "profiles": {
+            "p": {
+              "converged_name": null,
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": 50,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "local_name": null,
+              "pending_apply": "wire-in",
+              "pending_delete": false,
+              "pending_projection": "wire-out",
+              "pending_tombstone": false,
+              "purged": null,
+              "reconciled": "wire-base",
+              "server": "wire-server",
+              "version": 1
+            }
+          },
+          "writes": 0
+        }
+      ],
+      "present": [
+        "local"
+      ],
+      "profiles": {
+        "p": {
+          "deleted": 50,
+          "id": "server-p",
+          "pending_apply": "wire-in",
+          "pending_projection": "wire-out",
+          "reconciled": "wire-base",
+          "server": "wire-server",
+          "version": 1
+        }
+      },
+      "steps": [
+        {
+          "action": "reconcile",
+          "fresh": [],
+          "now": 100
+        }
+      ]
+    },
+    {
+      "created": {
+        "local": 51
+      },
+      "deleting": [],
+      "intents": {},
+      "mappings": {
+        "local": "p"
+      },
+      "name": "surviving-created-51",
+      "observations": [
+        {
+          "birthday": null,
+          "cleaned": [],
+          "conflicts": [],
+          "counters": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "dropped": [],
+          "failed": false,
+          "finished": [],
+          "intents": {},
+          "mappings": {
+            "local": "p"
+          },
+          "profiles": {
+            "p": {
+              "converged_name": null,
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": 50,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "local_name": null,
+              "pending_apply": "wire-in",
+              "pending_delete": false,
+              "pending_projection": "wire-out",
+              "pending_tombstone": false,
+              "purged": null,
+              "reconciled": "wire-base",
+              "server": "wire-server",
+              "version": 1
+            }
+          },
+          "writes": 0
+        }
+      ],
+      "present": [
+        "local"
+      ],
+      "profiles": {
+        "p": {
+          "deleted": 50,
+          "id": "server-p",
+          "pending_apply": "wire-in",
+          "pending_projection": "wire-out",
+          "reconciled": "wire-base",
+          "server": "wire-server",
+          "version": 1
+        }
+      },
+      "steps": [
+        {
+          "action": "reconcile",
+          "fresh": [],
+          "now": 100
+        }
+      ]
+    },
+    {
+      "created": {},
+      "deleting": [],
+      "intents": {},
+      "mappings": {
+        "local": "p"
+      },
+      "name": "survivor-already-pending",
+      "observations": [
+        {
+          "birthday": null,
+          "cleaned": [],
+          "conflicts": [],
+          "counters": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "dropped": [],
+          "failed": false,
+          "finished": [],
+          "intents": {},
+          "mappings": {
+            "local": "p"
+          },
+          "profiles": {
+            "p": {
+              "converged_name": null,
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": 50,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "local_name": null,
+              "pending_apply": "wire-in",
+              "pending_delete": false,
+              "pending_projection": "wire-out",
+              "pending_tombstone": true,
+              "purged": null,
+              "reconciled": "wire-base",
+              "server": "wire-server",
+              "version": 1
+            }
+          },
+          "writes": 0
+        }
+      ],
+      "present": [
+        "local"
+      ],
+      "profiles": {
+        "p": {
+          "deleted": 50,
+          "id": "server-p",
+          "pending_apply": "wire-in",
+          "pending_projection": "wire-out",
+          "pending_tombstone": true,
+          "reconciled": "wire-base",
+          "server": "wire-server",
+          "version": 1
+        }
+      },
+      "steps": [
+        {
+          "action": "reconcile",
+          "fresh": [],
+          "now": 100
+        }
+      ]
+    },
+    {
+      "created": {},
+      "deleting": [],
+      "intents": {},
+      "mappings": {
+        "local": "p"
+      },
+      "name": "survivor-never-published",
+      "observations": [
+        {
+          "birthday": null,
+          "cleaned": [],
+          "conflicts": [],
+          "counters": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "dropped": [],
+          "failed": false,
+          "finished": [],
+          "intents": {},
+          "mappings": {
+            "local": "p"
+          },
+          "profiles": {
+            "p": {
+              "converged_name": null,
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": 50,
+              "deleted_before_publish": true,
+              "first_deferred": null,
+              "id": "server-p",
+              "local_name": null,
+              "pending_apply": "wire-in",
+              "pending_delete": false,
+              "pending_projection": "wire-out",
+              "pending_tombstone": false,
+              "purged": null,
+              "reconciled": "wire-base",
+              "server": "wire-server",
+              "version": 1
+            }
+          },
+          "writes": 0
+        }
+      ],
+      "present": [
+        "local"
+      ],
+      "profiles": {
+        "p": {
+          "deleted": 50,
+          "deleted_before_publish": true,
+          "id": "server-p",
+          "pending_apply": "wire-in",
+          "pending_projection": "wire-out",
+          "reconciled": "wire-base",
+          "server": "wire-server",
+          "version": 1
+        }
+      },
+      "steps": [
+        {
+          "action": "reconcile",
+          "fresh": [],
+          "now": 100
+        }
+      ]
+    },
+    {
+      "created": {},
+      "deleting": [],
+      "intents": {
+        "p": "local"
+      },
+      "mappings": {
+        "local": "p"
+      },
+      "name": "delete-accepted",
+      "observations": [
+        {
+          "birthday": "birthday",
+          "cleaned": [],
+          "conflicts": [],
+          "counters": [
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "dropped": [],
+          "failed": false,
+          "finished": [],
+          "intents": {
+            "p": "local"
+          },
+          "mappings": {
+            "local": "p"
+          },
+          "profiles": {
+            "p": {
+              "converged_name": null,
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": 100,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "ack",
+              "local_name": null,
+              "pending_apply": "wire-in",
+              "pending_delete": false,
+              "pending_projection": null,
+              "pending_tombstone": false,
+              "purged": null,
+              "reconciled": "wire-base",
+              "server": "wire-server",
+              "version": 2
+            }
+          },
+          "writes": 0
+        }
+      ],
+      "present": [],
+      "profiles": {
+        "p": {
+          "delete_rejections": 1,
+          "id": "server-p",
+          "pending_apply": "wire-in",
+          "pending_delete": true,
+          "pending_projection": "wire-out",
+          "reconciled": "wire-base",
+          "server": "wire-server",
+          "version": 1
+        }
+      },
+      "steps": [
+        {
+          "action": "commit",
+          "fresh": [],
+          "now": 100,
+          "outcome": "accepted"
+        }
+      ]
+    },
+    {
+      "created": {},
+      "deleting": [],
+      "intents": {
+        "p": "local"
+      },
+      "mappings": {
+        "local": "p"
+      },
+      "name": "delete-conflict",
+      "observations": [
+        {
+          "birthday": null,
+          "cleaned": [],
+          "conflicts": [
+            "p"
+          ],
+          "counters": [
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "dropped": [],
+          "failed": false,
+          "finished": [],
+          "intents": {
+            "p": "local"
+          },
+          "mappings": {
+            "local": "p"
+          },
+          "profiles": {
+            "p": {
+              "converged_name": null,
+              "defer_rounds": 0,
+              "delete_rejections": 1,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "local_name": null,
+              "pending_apply": "wire-in",
+              "pending_delete": true,
+              "pending_projection": "wire-out",
+              "pending_tombstone": false,
+              "purged": null,
+              "reconciled": "wire-base",
+              "server": "wire-server",
+              "version": 1
+            }
+          },
+          "writes": 0
+        }
+      ],
+      "present": [],
+      "profiles": {
+        "p": {
+          "delete_rejections": 1,
+          "id": "server-p",
+          "pending_apply": "wire-in",
+          "pending_delete": true,
+          "pending_projection": "wire-out",
+          "reconciled": "wire-base",
+          "server": "wire-server",
+          "version": 1
+        }
+      },
+      "steps": [
+        {
+          "action": "commit",
+          "fresh": [],
+          "now": 100,
+          "outcome": "conflict"
+        }
+      ]
+    },
+    {
+      "created": {},
+      "deleting": [],
+      "intents": {
+        "p": "local"
+      },
+      "mappings": {
+        "local": "p"
+      },
+      "name": "delete-invalid",
+      "observations": [
+        {
+          "birthday": null,
+          "cleaned": [],
+          "conflicts": [],
+          "counters": [
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          "dropped": [],
+          "failed": true,
+          "finished": [],
+          "intents": {
+            "p": "local"
+          },
+          "mappings": {
+            "local": "p"
+          },
+          "profiles": {
+            "p": {
+              "converged_name": null,
+              "defer_rounds": 0,
+              "delete_rejections": 2,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "local_name": null,
+              "pending_apply": "wire-in",
+              "pending_delete": true,
+              "pending_projection": "wire-out",
+              "pending_tombstone": false,
+              "purged": null,
+              "reconciled": "wire-base",
+              "server": "wire-server",
+              "version": 1
+            }
+          },
+          "writes": 0
+        }
+      ],
+      "present": [],
+      "profiles": {
+        "p": {
+          "delete_rejections": 1,
+          "id": "server-p",
+          "pending_apply": "wire-in",
+          "pending_delete": true,
+          "pending_projection": "wire-out",
+          "reconciled": "wire-base",
+          "server": "wire-server",
+          "version": 1
+        }
+      },
+      "steps": [
+        {
+          "action": "commit",
+          "fresh": [],
+          "now": 100,
+          "outcome": "invalid"
+        }
+      ]
+    },
+    {
+      "created": {},
+      "deleting": [],
+      "intents": {
+        "p": "local"
+      },
+      "mappings": {
+        "local": "p"
+      },
+      "name": "delete-rejected",
+      "observations": [
+        {
+          "birthday": null,
+          "cleaned": [],
+          "conflicts": [],
+          "counters": [
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          "dropped": [],
+          "failed": true,
+          "finished": [],
+          "intents": {
+            "p": "local"
+          },
+          "mappings": {
+            "local": "p"
+          },
+          "profiles": {
+            "p": {
+              "converged_name": null,
+              "defer_rounds": 0,
+              "delete_rejections": 1,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "local_name": null,
+              "pending_apply": "wire-in",
+              "pending_delete": true,
+              "pending_projection": "wire-out",
+              "pending_tombstone": false,
+              "purged": null,
+              "reconciled": "wire-base",
+              "server": "wire-server",
+              "version": 1
+            }
+          },
+          "writes": 0
+        }
+      ],
+      "present": [],
+      "profiles": {
+        "p": {
+          "delete_rejections": 1,
+          "id": "server-p",
+          "pending_apply": "wire-in",
+          "pending_delete": true,
+          "pending_projection": "wire-out",
+          "reconciled": "wire-base",
+          "server": "wire-server",
+          "version": 1
+        }
+      },
+      "steps": [
+        {
+          "action": "commit",
+          "fresh": [],
+          "now": 100,
+          "outcome": "rejected"
+        }
+      ]
+    },
+    {
+      "created": {},
+      "deleting": [],
+      "intents": {
+        "p": "local"
+      },
+      "mappings": {
+        "local": "p"
+      },
+      "name": "three-delete-invalids",
+      "observations": [
+        {
+          "birthday": null,
+          "cleaned": [],
+          "conflicts": [],
+          "counters": [
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          "dropped": [],
+          "failed": true,
+          "finished": [],
+          "intents": {
+            "p": "local"
+          },
+          "mappings": {
+            "local": "p"
+          },
+          "profiles": {
+            "p": {
+              "converged_name": null,
+              "defer_rounds": 0,
+              "delete_rejections": 1,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "local_name": null,
+              "pending_apply": "wire-in",
+              "pending_delete": true,
+              "pending_projection": "wire-out",
+              "pending_tombstone": false,
+              "purged": null,
+              "reconciled": "wire-base",
+              "server": "wire-server",
+              "version": 1
+            }
+          },
+          "writes": 0
+        },
+        {
+          "birthday": null,
+          "cleaned": [],
+          "conflicts": [],
+          "counters": [
+            0,
+            0,
+            0,
+            2,
+            0
+          ],
+          "dropped": [],
+          "failed": true,
+          "finished": [],
+          "intents": {
+            "p": "local"
+          },
+          "mappings": {
+            "local": "p"
+          },
+          "profiles": {
+            "p": {
+              "converged_name": null,
+              "defer_rounds": 0,
+              "delete_rejections": 2,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "local_name": null,
+              "pending_apply": "wire-in",
+              "pending_delete": true,
+              "pending_projection": "wire-out",
+              "pending_tombstone": false,
+              "purged": null,
+              "reconciled": "wire-base",
+              "server": "wire-server",
+              "version": 1
+            }
+          },
+          "writes": 0
+        },
+        {
+          "birthday": null,
+          "cleaned": [],
+          "conflicts": [],
+          "counters": [
+            0,
+            0,
+            0,
+            3,
+            0
+          ],
+          "dropped": [],
+          "failed": true,
+          "finished": [],
+          "intents": {
+            "p": "local"
+          },
+          "mappings": {
+            "local": "p"
+          },
+          "profiles": {
+            "p": {
+              "converged_name": null,
+              "defer_rounds": 0,
+              "delete_rejections": 3,
+              "deleted": 102,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "local_name": null,
+              "pending_apply": "wire-in",
+              "pending_delete": false,
+              "pending_projection": null,
+              "pending_tombstone": false,
+              "purged": null,
+              "reconciled": "wire-base",
+              "server": "wire-server",
+              "version": 1
+            }
+          },
+          "writes": 0
+        }
+      ],
+      "present": [],
+      "profiles": {
+        "p": {
+          "id": "server-p",
+          "pending_apply": "wire-in",
+          "pending_delete": true,
+          "pending_projection": "wire-out",
+          "reconciled": "wire-base",
+          "server": "wire-server",
+          "version": 1
+        }
+      },
+      "steps": [
+        {
+          "action": "commit",
+          "fresh": [],
+          "now": 100,
+          "outcome": "invalid"
+        },
+        {
+          "action": "commit",
+          "fresh": [],
+          "now": 101,
+          "outcome": "invalid"
+        },
+        {
+          "action": "commit",
+          "fresh": [],
+          "now": 102,
+          "outcome": "invalid"
+        }
+      ]
+    },
+    {
+      "created": {},
+      "deleting": [],
+      "intents": {
+        "p": "local"
+      },
+      "mappings": {
+        "local": "p"
+      },
+      "name": "invalid-conflict-does-not-reset-count",
+      "observations": [
+        {
+          "birthday": null,
+          "cleaned": [],
+          "conflicts": [],
+          "counters": [
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          "dropped": [],
+          "failed": true,
+          "finished": [],
+          "intents": {
+            "p": "local"
+          },
+          "mappings": {
+            "local": "p"
+          },
+          "profiles": {
+            "p": {
+              "converged_name": null,
+              "defer_rounds": 0,
+              "delete_rejections": 1,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "local_name": null,
+              "pending_apply": "wire-in",
+              "pending_delete": true,
+              "pending_projection": "wire-out",
+              "pending_tombstone": false,
+              "purged": null,
+              "reconciled": "wire-base",
+              "server": "wire-server",
+              "version": 1
+            }
+          },
+          "writes": 0
+        },
+        {
+          "birthday": null,
+          "cleaned": [],
+          "conflicts": [
+            "p"
+          ],
+          "counters": [
+            0,
+            0,
+            1,
+            1,
+            0
+          ],
+          "dropped": [],
+          "failed": true,
+          "finished": [],
+          "intents": {
+            "p": "local"
+          },
+          "mappings": {
+            "local": "p"
+          },
+          "profiles": {
+            "p": {
+              "converged_name": null,
+              "defer_rounds": 0,
+              "delete_rejections": 1,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "local_name": null,
+              "pending_apply": "wire-in",
+              "pending_delete": true,
+              "pending_projection": "wire-out",
+              "pending_tombstone": false,
+              "purged": null,
+              "reconciled": "wire-base",
+              "server": "wire-server",
+              "version": 1
+            }
+          },
+          "writes": 0
+        },
+        {
+          "birthday": null,
+          "cleaned": [],
+          "conflicts": [],
+          "counters": [
+            0,
+            0,
+            1,
+            2,
+            0
+          ],
+          "dropped": [],
+          "failed": true,
+          "finished": [],
+          "intents": {
+            "p": "local"
+          },
+          "mappings": {
+            "local": "p"
+          },
+          "profiles": {
+            "p": {
+              "converged_name": null,
+              "defer_rounds": 0,
+              "delete_rejections": 2,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "local_name": null,
+              "pending_apply": "wire-in",
+              "pending_delete": true,
+              "pending_projection": "wire-out",
+              "pending_tombstone": false,
+              "purged": null,
+              "reconciled": "wire-base",
+              "server": "wire-server",
+              "version": 1
+            }
+          },
+          "writes": 0
+        },
+        {
+          "birthday": null,
+          "cleaned": [],
+          "conflicts": [],
+          "counters": [
+            0,
+            0,
+            1,
+            2,
+            1
+          ],
+          "dropped": [],
+          "failed": true,
+          "finished": [],
+          "intents": {
+            "p": "local"
+          },
+          "mappings": {
+            "local": "p"
+          },
+          "profiles": {
+            "p": {
+              "converged_name": null,
+              "defer_rounds": 0,
+              "delete_rejections": 2,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "local_name": null,
+              "pending_apply": "wire-in",
+              "pending_delete": true,
+              "pending_projection": "wire-out",
+              "pending_tombstone": false,
+              "purged": null,
+              "reconciled": "wire-base",
+              "server": "wire-server",
+              "version": 1
+            }
+          },
+          "writes": 0
+        },
+        {
+          "birthday": null,
+          "cleaned": [],
+          "conflicts": [],
+          "counters": [
+            0,
+            0,
+            1,
+            3,
+            1
+          ],
+          "dropped": [],
+          "failed": true,
+          "finished": [],
+          "intents": {
+            "p": "local"
+          },
+          "mappings": {
+            "local": "p"
+          },
+          "profiles": {
+            "p": {
+              "converged_name": null,
+              "defer_rounds": 0,
+              "delete_rejections": 3,
+              "deleted": 104,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "local_name": null,
+              "pending_apply": "wire-in",
+              "pending_delete": false,
+              "pending_projection": null,
+              "pending_tombstone": false,
+              "purged": null,
+              "reconciled": "wire-base",
+              "server": "wire-server",
+              "version": 1
+            }
+          },
+          "writes": 0
+        }
+      ],
+      "present": [],
+      "profiles": {
+        "p": {
+          "id": "server-p",
+          "pending_apply": "wire-in",
+          "pending_delete": true,
+          "pending_projection": "wire-out",
+          "reconciled": "wire-base",
+          "server": "wire-server",
+          "version": 1
+        }
+      },
+      "steps": [
+        {
+          "action": "commit",
+          "fresh": [],
+          "now": 100,
+          "outcome": "invalid"
+        },
+        {
+          "action": "commit",
+          "fresh": [],
+          "now": 101,
+          "outcome": "conflict"
+        },
+        {
+          "action": "commit",
+          "fresh": [],
+          "now": 102,
+          "outcome": "invalid"
+        },
+        {
+          "action": "commit",
+          "fresh": [],
+          "now": 103,
+          "outcome": "rejected"
+        },
+        {
+          "action": "commit",
+          "fresh": [],
+          "now": 104,
+          "outcome": "invalid"
+        }
+      ]
+    },
+    {
+      "created": {},
+      "deleting": [],
+      "intents": {
+        "p": "local"
+      },
+      "mappings": {
+        "local": "p"
+      },
+      "name": "accepted-empty-id-keeps-identity",
+      "observations": [
+        {
+          "birthday": "birthday",
+          "cleaned": [],
+          "conflicts": [],
+          "counters": [
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "dropped": [],
+          "failed": false,
+          "finished": [],
+          "intents": {
+            "p": "local"
+          },
+          "mappings": {
+            "local": "p"
+          },
+          "profiles": {
+            "p": {
+              "converged_name": null,
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": 100,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "local_name": null,
+              "pending_apply": "wire-in",
+              "pending_delete": false,
+              "pending_projection": null,
+              "pending_tombstone": false,
+              "purged": null,
+              "reconciled": "wire-base",
+              "server": "wire-server",
+              "version": 2
+            }
+          },
+          "writes": 0
+        }
+      ],
+      "present": [],
+      "profiles": {
+        "p": {
+          "deleted_before_publish": true,
+          "id": "server-p",
+          "pending_apply": "wire-in",
+          "pending_delete": true,
+          "pending_projection": "wire-out",
+          "reconciled": "wire-base",
+          "server": "wire-server",
+          "version": 1
+        }
+      },
+      "steps": [
+        {
+          "action": "commit",
+          "fresh": [],
+          "id": "",
+          "now": 100,
+          "outcome": "accepted"
+        }
+      ]
+    },
+    {
+      "created": {},
+      "deleting": [],
+      "intents": {
+        "p": "local"
+      },
+      "mappings": {
+        "local": "p"
+      },
+      "name": "live-invalid-clears-server-association",
+      "observations": [
+        {
+          "birthday": null,
+          "cleaned": [],
+          "conflicts": [],
+          "counters": [
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          "dropped": [],
+          "failed": true,
+          "finished": [],
+          "intents": {
+            "p": "local"
+          },
+          "mappings": {
+            "local": "p"
+          },
+          "profiles": {
+            "p": {
+              "converged_name": null,
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": null,
+              "local_name": null,
+              "pending_apply": "wire-in",
+              "pending_delete": false,
+              "pending_projection": "wire-out",
+              "pending_tombstone": false,
+              "purged": null,
+              "reconciled": "wire-base",
+              "server": null,
+              "version": 0
+            }
+          },
+          "writes": 0
+        }
+      ],
+      "present": [],
+      "profiles": {
+        "p": {
+          "id": "server-p",
+          "pending_apply": "wire-in",
+          "pending_projection": "wire-out",
+          "reconciled": "wire-base",
+          "server": "wire-server",
+          "version": 1
+        }
+      },
+      "steps": [
+        {
+          "action": "commit",
+          "deleted": false,
+          "fresh": [],
+          "now": 100,
+          "outcome": "invalid"
+        }
+      ]
+    },
+    {
+      "created": {},
+      "deleting": [],
+      "intents": {
+        "p": "local"
+      },
+      "mappings": {
+        "local": "p"
+      },
+      "name": "live-accepted",
+      "observations": [
+        {
+          "birthday": "birthday",
+          "cleaned": [],
+          "conflicts": [],
+          "counters": [
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          "dropped": [],
+          "failed": false,
+          "finished": [],
+          "intents": {
+            "p": "local"
+          },
+          "mappings": {
+            "local": "p"
+          },
+          "profiles": {
+            "p": {
+              "converged_name": null,
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "ack",
+              "local_name": "Actual",
+              "pending_apply": "wire-in",
+              "pending_delete": false,
+              "pending_projection": null,
+              "pending_tombstone": false,
+              "purged": null,
+              "reconciled": "sent-body",
+              "server": "sent-body",
+              "version": 2
+            }
+          },
+          "writes": 0
+        }
+      ],
+      "present": [],
+      "profiles": {
+        "p": {
+          "converged_name": "Collision",
+          "id": "server-p",
+          "local_name": "Old",
+          "pending_apply": "wire-in",
+          "pending_projection": "wire-out",
+          "reconciled": "wire-base",
+          "server": "wire-server",
+          "version": 1
+        }
+      },
+      "steps": [
+        {
+          "action": "commit",
+          "body": "sent-body",
+          "deleted": false,
+          "fresh": [],
+          "local_name": "Actual",
+          "now": 100,
+          "outcome": "accepted"
+        }
+      ]
+    },
+    {
+      "created": {},
+      "deleting": [],
+      "intents": {},
+      "mappings": {
+        "local": "p"
+      },
+      "name": "retention-29",
+      "observations": [
+        {
+          "birthday": null,
+          "cleaned": [],
+          "conflicts": [],
+          "counters": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "dropped": [],
+          "failed": false,
+          "finished": [],
+          "intents": {},
+          "mappings": {
+            "local": "p"
+          },
+          "profiles": {
+            "p": {
+              "converged_name": null,
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": 50,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "local_name": null,
+              "pending_apply": "wire-in",
+              "pending_delete": false,
+              "pending_projection": "wire-out",
+              "pending_tombstone": false,
+              "purged": null,
+              "reconciled": "wire-base",
+              "server": "wire-server",
+              "version": 1
+            }
+          },
+          "writes": 0
+        },
+        {
+          "birthday": null,
+          "cleaned": [],
+          "conflicts": [],
+          "counters": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "dropped": [
+            "local"
+          ],
+          "failed": false,
+          "finished": [],
+          "intents": {},
+          "mappings": {},
+          "profiles": {
+            "p": {
+              "converged_name": null,
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": 50,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "local_name": null,
+              "pending_apply": null,
+              "pending_delete": false,
+              "pending_projection": null,
+              "pending_tombstone": false,
+              "purged": 2592000051,
+              "reconciled": null,
+              "server": null,
+              "version": 1
+            }
+          },
+          "writes": 1
+        }
+      ],
+      "present": [],
+      "profiles": {
+        "p": {
+          "deleted": 50,
+          "id": "server-p",
+          "pending_apply": "wire-in",
+          "pending_projection": "wire-out",
+          "reconciled": "wire-base",
+          "server": "wire-server",
+          "version": 1
+        }
+      },
+      "steps": [
+        {
+          "action": "sweep",
+          "fresh": [],
+          "now": 2592000050
+        },
+        {
+          "action": "sweep",
+          "fresh": [],
+          "now": 2592000051
+        }
+      ]
+    },
+    {
+      "created": {},
+      "deleting": [],
+      "intents": {},
+      "mappings": {
+        "local": "p"
+      },
+      "name": "retention-30",
+      "observations": [
+        {
+          "birthday": null,
+          "cleaned": [],
+          "conflicts": [],
+          "counters": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "dropped": [],
+          "failed": false,
+          "finished": [],
+          "intents": {},
+          "mappings": {
+            "local": "p"
+          },
+          "profiles": {
+            "p": {
+              "converged_name": null,
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": 50,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "local_name": null,
+              "pending_apply": "wire-in",
+              "pending_delete": true,
+              "pending_projection": "wire-out",
+              "pending_tombstone": false,
+              "purged": null,
+              "reconciled": "wire-base",
+              "server": "wire-server",
+              "version": 1
+            }
+          },
+          "writes": 0
+        },
+        {
+          "birthday": null,
+          "cleaned": [],
+          "conflicts": [],
+          "counters": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "dropped": [],
+          "failed": false,
+          "finished": [],
+          "intents": {},
+          "mappings": {
+            "local": "p"
+          },
+          "profiles": {
+            "p": {
+              "converged_name": null,
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": 50,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "local_name": null,
+              "pending_apply": "wire-in",
+              "pending_delete": true,
+              "pending_projection": "wire-out",
+              "pending_tombstone": false,
+              "purged": null,
+              "reconciled": "wire-base",
+              "server": "wire-server",
+              "version": 1
+            }
+          },
+          "writes": 0
+        }
+      ],
+      "present": [],
+      "profiles": {
+        "p": {
+          "deleted": 50,
+          "id": "server-p",
+          "pending_apply": "wire-in",
+          "pending_delete": true,
+          "pending_projection": "wire-out",
+          "reconciled": "wire-base",
+          "server": "wire-server",
+          "version": 1
+        }
+      },
+      "steps": [
+        {
+          "action": "sweep",
+          "fresh": [],
+          "now": 2592000050
+        },
+        {
+          "action": "sweep",
+          "fresh": [],
+          "now": 2592000051
+        }
+      ]
+    },
+    {
+      "created": {},
+      "deleting": [],
+      "intents": {},
+      "mappings": {
+        "local": "p"
+      },
+      "name": "retention-31",
+      "observations": [
+        {
+          "birthday": null,
+          "cleaned": [],
+          "conflicts": [],
+          "counters": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "dropped": [],
+          "failed": false,
+          "finished": [],
+          "intents": {},
+          "mappings": {
+            "local": "p"
+          },
+          "profiles": {
+            "p": {
+              "converged_name": null,
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": 50,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "local_name": null,
+              "pending_apply": "wire-in",
+              "pending_delete": false,
+              "pending_projection": "wire-out",
+              "pending_tombstone": true,
+              "purged": null,
+              "reconciled": "wire-base",
+              "server": "wire-server",
+              "version": 1
+            }
+          },
+          "writes": 0
+        },
+        {
+          "birthday": null,
+          "cleaned": [],
+          "conflicts": [],
+          "counters": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "dropped": [],
+          "failed": false,
+          "finished": [],
+          "intents": {},
+          "mappings": {
+            "local": "p"
+          },
+          "profiles": {
+            "p": {
+              "converged_name": null,
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": 50,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "local_name": null,
+              "pending_apply": "wire-in",
+              "pending_delete": false,
+              "pending_projection": "wire-out",
+              "pending_tombstone": true,
+              "purged": null,
+              "reconciled": "wire-base",
+              "server": "wire-server",
+              "version": 1
+            }
+          },
+          "writes": 0
+        }
+      ],
+      "present": [],
+      "profiles": {
+        "p": {
+          "deleted": 50,
+          "id": "server-p",
+          "pending_apply": "wire-in",
+          "pending_projection": "wire-out",
+          "pending_tombstone": true,
+          "reconciled": "wire-base",
+          "server": "wire-server",
+          "version": 1
+        }
+      },
+      "steps": [
+        {
+          "action": "sweep",
+          "fresh": [],
+          "now": 2592000050
+        },
+        {
+          "action": "sweep",
+          "fresh": [],
+          "now": 2592000051
+        }
+      ]
+    },
+    {
+      "created": {},
+      "deleting": [],
+      "intents": {},
+      "mappings": {
+        "local": "p"
+      },
+      "name": "retention-32",
+      "observations": [
+        {
+          "birthday": null,
+          "cleaned": [],
+          "conflicts": [],
+          "counters": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "dropped": [],
+          "failed": false,
+          "finished": [],
+          "intents": {},
+          "mappings": {
+            "local": "p"
+          },
+          "profiles": {
+            "p": {
+              "converged_name": null,
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": 50,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "local_name": null,
+              "pending_apply": "wire-in",
+              "pending_delete": false,
+              "pending_projection": "wire-out",
+              "pending_tombstone": false,
+              "purged": 60,
+              "reconciled": "wire-base",
+              "server": "wire-server",
+              "version": 1
+            }
+          },
+          "writes": 0
+        },
+        {
+          "birthday": null,
+          "cleaned": [],
+          "conflicts": [],
+          "counters": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "dropped": [],
+          "failed": false,
+          "finished": [],
+          "intents": {},
+          "mappings": {
+            "local": "p"
+          },
+          "profiles": {
+            "p": {
+              "converged_name": null,
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": 50,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "local_name": null,
+              "pending_apply": "wire-in",
+              "pending_delete": false,
+              "pending_projection": "wire-out",
+              "pending_tombstone": false,
+              "purged": 60,
+              "reconciled": "wire-base",
+              "server": "wire-server",
+              "version": 1
+            }
+          },
+          "writes": 0
+        }
+      ],
+      "present": [],
+      "profiles": {
+        "p": {
+          "deleted": 50,
+          "id": "server-p",
+          "pending_apply": "wire-in",
+          "pending_projection": "wire-out",
+          "purged": 60,
+          "reconciled": "wire-base",
+          "server": "wire-server",
+          "version": 1
+        }
+      },
+      "steps": [
+        {
+          "action": "sweep",
+          "fresh": [],
+          "now": 2592000050
+        },
+        {
+          "action": "sweep",
+          "fresh": [],
+          "now": 2592000051
+        }
+      ]
+    },
+    {
+      "created": {},
+      "deleting": [],
+      "intents": {},
+      "mappings": {
+        "local": "p"
+      },
+      "name": "retention-33",
+      "observations": [
+        {
+          "birthday": null,
+          "cleaned": [],
+          "conflicts": [],
+          "counters": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "dropped": [],
+          "failed": false,
+          "finished": [],
+          "intents": {},
+          "mappings": {
+            "local": "p"
+          },
+          "profiles": {
+            "p": {
+              "converged_name": null,
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": 50,
+              "deleted_before_publish": true,
+              "first_deferred": null,
+              "id": "server-p",
+              "local_name": null,
+              "pending_apply": "wire-in",
+              "pending_delete": false,
+              "pending_projection": "wire-out",
+              "pending_tombstone": false,
+              "purged": null,
+              "reconciled": "wire-base",
+              "server": "wire-server",
+              "version": 1
+            }
+          },
+          "writes": 0
+        },
+        {
+          "birthday": null,
+          "cleaned": [],
+          "conflicts": [],
+          "counters": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "dropped": [
+            "local"
+          ],
+          "failed": false,
+          "finished": [],
+          "intents": {},
+          "mappings": {},
+          "profiles": {
+            "p": {
+              "converged_name": null,
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": 50,
+              "deleted_before_publish": true,
+              "first_deferred": null,
+              "id": "server-p",
+              "local_name": null,
+              "pending_apply": null,
+              "pending_delete": false,
+              "pending_projection": null,
+              "pending_tombstone": false,
+              "purged": 2592000051,
+              "reconciled": null,
+              "server": null,
+              "version": 1
+            }
+          },
+          "writes": 1
+        }
+      ],
+      "present": [],
+      "profiles": {
+        "p": {
+          "deleted": 50,
+          "deleted_before_publish": true,
+          "id": "server-p",
+          "pending_apply": "wire-in",
+          "pending_projection": "wire-out",
+          "reconciled": "wire-base",
+          "server": "wire-server",
+          "version": 1
+        }
+      },
+      "steps": [
+        {
+          "action": "sweep",
+          "fresh": [],
+          "now": 2592000050
+        },
+        {
+          "action": "sweep",
+          "fresh": [],
+          "now": 2592000051
+        }
+      ]
+    },
+    {
+      "created": {},
+      "deleting": [],
+      "intents": {},
+      "mappings": {
+        "local": "p"
+      },
+      "name": "retention-present-retains-mapping",
+      "observations": [
+        {
+          "birthday": null,
+          "cleaned": [],
+          "conflicts": [],
+          "counters": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "dropped": [],
+          "failed": false,
+          "finished": [],
+          "intents": {},
+          "mappings": {
+            "local": "p"
+          },
+          "profiles": {
+            "p": {
+              "converged_name": null,
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": 50,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "local_name": null,
+              "pending_apply": null,
+              "pending_delete": false,
+              "pending_projection": null,
+              "pending_tombstone": false,
+              "purged": 2592000051,
+              "reconciled": null,
+              "server": null,
+              "version": 1
+            }
+          },
+          "writes": 1
+        }
+      ],
+      "present": [
+        "local"
+      ],
+      "profiles": {
+        "p": {
+          "deleted": 50,
+          "id": "server-p",
+          "pending_apply": "wire-in",
+          "pending_projection": "wire-out",
+          "reconciled": "wire-base",
+          "server": "wire-server",
+          "version": 1
+        }
+      },
+      "steps": [
+        {
+          "action": "sweep",
+          "fresh": [],
+          "now": 2592000051
+        }
+      ]
+    },
+    {
+      "created": {},
+      "deleting": [],
+      "intents": {},
+      "mappings": {
+        "local": "p"
+      },
+      "name": "retention-write-failure",
+      "observations": [
+        {
+          "birthday": null,
+          "cleaned": [],
+          "conflicts": [],
+          "counters": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "dropped": [],
+          "failed": false,
+          "finished": [],
+          "intents": {},
+          "mappings": {
+            "local": "p"
+          },
+          "profiles": {
+            "p": {
+              "converged_name": null,
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": 50,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "local_name": null,
+              "pending_apply": "wire-in",
+              "pending_delete": false,
+              "pending_projection": "wire-out",
+              "pending_tombstone": false,
+              "purged": null,
+              "reconciled": "wire-base",
+              "server": "wire-server",
+              "version": 1
+            }
+          },
+          "writes": 1
+        },
+        {
+          "birthday": null,
+          "cleaned": [],
+          "conflicts": [],
+          "counters": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "dropped": [
+            "local"
+          ],
+          "failed": false,
+          "finished": [],
+          "intents": {},
+          "mappings": {},
+          "profiles": {
+            "p": {
+              "converged_name": null,
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": 50,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "local_name": null,
+              "pending_apply": null,
+              "pending_delete": false,
+              "pending_projection": null,
+              "pending_tombstone": false,
+              "purged": 2592000052,
+              "reconciled": null,
+              "server": null,
+              "version": 1
+            }
+          },
+          "writes": 2
+        }
+      ],
+      "present": [],
+      "profiles": {
+        "p": {
+          "deleted": 50,
+          "id": "server-p",
+          "pending_apply": "wire-in",
+          "pending_projection": "wire-out",
+          "reconciled": "wire-base",
+          "server": "wire-server",
+          "version": 1
+        }
+      },
+      "steps": [
+        {
+          "action": "sweep",
+          "fresh": [],
+          "now": 2592000051,
+          "write_ok": false
+        },
+        {
+          "action": "sweep",
+          "fresh": [],
+          "now": 2592000052
+        }
+      ]
+    }
+  ],
+  "format": 1,
+  "source_hashes": {
+    "Sources/Sync/Phi/PhiSpaceSyncState.swift": "3166fcf05f301b6b0aae2d21fffb6d05518155aae877293848c4356a7918ccf6",
+    "Sources/Sync/Phi/PhiSyncEngine.swift": "07eb53c2bcf89abb4eb22d3c84cdbe99d0c46abe58685718541a520d0f95a6e8"
+  },
+  "source_revision": "686381487f281e9cd6278bd002666a5fef1f283b"
+}

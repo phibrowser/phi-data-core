@@ -1,0 +1,249 @@
+{
+  "cases": [
+    {
+      "case": "raw-empty",
+      "command_body_bytes": 0,
+      "command_body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "command_calls": 1,
+      "configured_limit": 64,
+      "request_bytes": 0,
+      "response": null,
+      "status": 200,
+      "unknown_content_length": false
+    },
+    {
+      "case": "raw-exact",
+      "command_body_bytes": 64,
+      "command_body_sha256": "ffe054fe7ae0cb6dc65c3af9b61d5209f439851db43d0ba5997337df154668eb",
+      "command_calls": 1,
+      "configured_limit": 64,
+      "request_bytes": 64,
+      "response": null,
+      "status": 200,
+      "unknown_content_length": false
+    },
+    {
+      "case": "raw-over",
+      "command_body_bytes": 0,
+      "command_body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "command_calls": 0,
+      "configured_limit": 64,
+      "request_bytes": 65,
+      "response": {
+        "message": "Request Entity Too Large"
+      },
+      "status": 413,
+      "unknown_content_length": false
+    },
+    {
+      "case": "raw-exact-unknown-length",
+      "command_body_bytes": 64,
+      "command_body_sha256": "ffe054fe7ae0cb6dc65c3af9b61d5209f439851db43d0ba5997337df154668eb",
+      "command_calls": 1,
+      "configured_limit": 64,
+      "request_bytes": 64,
+      "response": null,
+      "status": 200,
+      "unknown_content_length": true
+    },
+    {
+      "case": "raw-over-unknown-length",
+      "command_body_bytes": 0,
+      "command_body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "command_calls": 0,
+      "configured_limit": 64,
+      "request_bytes": 65,
+      "response": {
+        "code": "unreadable_body",
+        "httpStatus": 400,
+        "message": "cannot read request body",
+        "requestId": ""
+      },
+      "status": 400,
+      "unknown_content_length": true
+    },
+    {
+      "case": "gzip-exact",
+      "command_body_bytes": 64,
+      "command_body_sha256": "ffe054fe7ae0cb6dc65c3af9b61d5209f439851db43d0ba5997337df154668eb",
+      "command_calls": 1,
+      "configured_limit": 64,
+      "request_bytes": 27,
+      "response": null,
+      "status": 200,
+      "unknown_content_length": false
+    },
+    {
+      "case": "gzip-over",
+      "command_body_bytes": 0,
+      "command_body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "command_calls": 0,
+      "configured_limit": 64,
+      "request_bytes": 27,
+      "response": {
+        "code": "body_too_large",
+        "httpStatus": 413,
+        "message": "decompressed body exceeds limit",
+        "requestId": ""
+      },
+      "status": 413,
+      "unknown_content_length": false
+    },
+    {
+      "case": "gzip-exact-unknown-length",
+      "command_body_bytes": 64,
+      "command_body_sha256": "ffe054fe7ae0cb6dc65c3af9b61d5209f439851db43d0ba5997337df154668eb",
+      "command_calls": 1,
+      "configured_limit": 64,
+      "request_bytes": 27,
+      "response": null,
+      "status": 200,
+      "unknown_content_length": true
+    },
+    {
+      "case": "gzip-over-unknown-length",
+      "command_body_bytes": 0,
+      "command_body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "command_calls": 0,
+      "configured_limit": 64,
+      "request_bytes": 27,
+      "response": {
+        "code": "body_too_large",
+        "httpStatus": 413,
+        "message": "decompressed body exceeds limit",
+        "requestId": ""
+      },
+      "status": 413,
+      "unknown_content_length": true
+    },
+    {
+      "case": "gzip-empty",
+      "command_body_bytes": 0,
+      "command_body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "command_calls": 1,
+      "configured_limit": 64,
+      "request_bytes": 23,
+      "response": null,
+      "status": 200,
+      "unknown_content_length": false
+    },
+    {
+      "case": "gzip-malformed",
+      "command_body_bytes": 0,
+      "command_body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "command_calls": 0,
+      "configured_limit": 64,
+      "request_bytes": 8,
+      "response": {
+        "code": "malformed_request",
+        "httpStatus": 400,
+        "message": "body is not valid gzip",
+        "requestId": ""
+      },
+      "status": 400,
+      "unknown_content_length": false
+    },
+    {
+      "case": "gzip-truncated",
+      "command_body_bytes": 0,
+      "command_body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "command_calls": 0,
+      "configured_limit": 64,
+      "request_bytes": 12,
+      "response": {
+        "code": "malformed_request",
+        "httpStatus": 400,
+        "message": "body is not valid gzip",
+        "requestId": ""
+      },
+      "status": 400,
+      "unknown_content_length": false
+    },
+    {
+      "case": "gzip-compressed-over",
+      "command_body_bytes": 0,
+      "command_body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "command_calls": 0,
+      "configured_limit": 64,
+      "request_bytes": 96,
+      "response": {
+        "message": "Request Entity Too Large"
+      },
+      "status": 413,
+      "unknown_content_length": false
+    },
+    {
+      "case": "gzip-compressed-over-unknown-length",
+      "command_body_bytes": 0,
+      "command_body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "command_calls": 0,
+      "configured_limit": 64,
+      "request_bytes": 96,
+      "response": {
+        "code": "body_too_large",
+        "httpStatus": 413,
+        "message": "decompressed body exceeds limit",
+        "requestId": ""
+      },
+      "status": 413,
+      "unknown_content_length": true
+    },
+    {
+      "case": "sse-unavailable",
+      "response": {
+        "message": "invalidations unavailable"
+      },
+      "retry_after": "5",
+      "status": 503
+    },
+    {
+      "case": "sse-total-capacity",
+      "response": {
+        "message": "invalidations unavailable"
+      },
+      "retry_after": "5",
+      "status": 503
+    },
+    {
+      "case": "sse-account-capacity",
+      "response": {
+        "message": "invalidations unavailable"
+      },
+      "retry_after": "5",
+      "status": 503
+    },
+    {
+      "case": "sse-unauthorized",
+      "response": {
+        "message": "unauthorized"
+      },
+      "retry_after": "",
+      "status": 401
+    }
+  ],
+  "defaults": {
+    "invalidation.heartbeat_seconds": 15,
+    "invalidation.max_lifetime_seconds": 300,
+    "invalidation.max_subscriptions": 4096,
+    "invalidation.max_subscriptions_per_account": 16,
+    "sync.max_commit_entries": 500,
+    "sync.max_get_updates_batch_size": 500,
+    "sync.max_request_bytes": 8388608
+  },
+  "format": 1,
+  "source_revision": "a5a32f60619f5ea15891dd4a5a02dbc6d7cab401",
+  "source_hashes": {
+    "go.mod": "e29fbb711f23cbe1738bfb54463f2493232cccf7b22380380ebc1063e1f9118b",
+    "go.sum": "26463d011d231389a5954b1a78c32d4d4a3e1c0ace8b507699445e8386314afc",
+    "internal/config/config.go": "4ec9ac0adece24634ddfca0d92db9a37b76afef5f493a629e4ecdc58a9d5de6f",
+    "internal/transport/router.go": "99ec435157c9ebcd1121d3c7951737f265db02e53ee055f976058c9120caa8fe",
+    "internal/transport/errors.go": "3160cbcb612a9c8a7400ace2c2020d0b40a5c31bd203bf247699f2dc22c39f5d",
+    "internal/transport/sync_handler.go": "9ac944c9ab4ba3c8320395a246e63ccec68ec34ce59ad2fda2dd90e0937c62c2",
+    "internal/transport/invalidation_handler.go": "27f3a772f3c0bed7cf9634a2ad73633c06a4decdf6e4d3c00ebda50613621aea",
+    "internal/auth/middleware.go": "1fc73ed9a4d452766792e98de739e6af6ce4c2364068c9e1a06847eb2c4528fa",
+    "internal/invalidation/hub.go": "2371207d634c5681cd54083e0c5e6d56c66671813c496bbf9c65d91df4dc6e9e",
+    "internal/model/invalidation.go": "0427a3ef297fbd5f98f202906b2a7e15b4db46f80a67b85074af75335d61c3f9"
+  },
+  "go_version": "1.25.7",
+  "classification": "frozen_http_handlers_and_middleware_with_recording_command_port_no_network_or_database"
+}

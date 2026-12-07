@@ -1,0 +1,22 @@
+[package]
+name = "phi-ffi"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["staticlib", "rlib"]
+
+[dependencies]
+phi-core = { path = "../phi-core" }
+phi-runtime = { path = "../phi-runtime" }
+
+[dev-dependencies]
+base64.workspace = true
+phi-store = { path = "../phi-store" }
+serde_json.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,2778 @@
+{
+  "format": 1,
+  "source_revision": "686381487f281e9cd6278bd002666a5fef1f283b",
+  "source_hashes": {
+    "Sources/Sync/Keys/SyncKeyController.swift": "bc666d99937dee7619b4554903ab2a304766f9c3b624f63e9b40ec264e08eb60",
+    "Sources/Sync/Keys/ProfileKeyManager.swift": "a9d388382617f1320c47ee907aa59eb4c6443b1dccfade3081b70dcb10e50175"
+  },
+  "cases": [
+    {
+      "adopt_failures": [],
+      "case": "flagged-default-priority",
+      "delayed": [],
+      "drained": true,
+      "list_failure": false,
+      "live": [
+        "a",
+        "b",
+        "c"
+      ],
+      "locals": [
+        {
+          "id": "Default",
+          "name": "Personal"
+        },
+        {
+          "id": "work",
+          "name": "Work"
+        }
+      ],
+      "mappings": {},
+      "names": {},
+      "paired": true,
+      "pending": {},
+      "read_failures": [],
+      "registry": [
+        "a",
+        "b",
+        "c"
+      ],
+      "remotes": [
+        {
+          "default": null,
+          "id": "a",
+          "name": "Personal"
+        },
+        {
+          "default": false,
+          "id": "b",
+          "name": "Work"
+        },
+        {
+          "default": true,
+          "id": "c",
+          "name": "Account default"
+        }
+      ],
+      "reserved_names": [],
+      "result": {
+        "adopts": [
+          [
+            "c",
+            "Default",
+            "default"
+          ],
+          [
+            "a",
+            "new-1",
+            "ordinary"
+          ],
+          [
+            "b",
+            "work",
+            "ordinary"
+          ]
+        ],
+        "backfills": 1,
+        "created": 3,
+        "creates": [
+          "Personal (2)"
+        ],
+        "default_conflicts": [],
+        "failures": 0,
+        "lists": 1,
+        "mappings": {
+          "Default": "c",
+          "new-1": "a",
+          "work": "b"
+        },
+        "outcome": "changed",
+        "pending": {},
+        "readable": [
+          "a",
+          "b",
+          "c"
+        ],
+        "reads": [
+          "a",
+          "b",
+          "c"
+        ],
+        "skipped": 0,
+        "unreadable": []
+      },
+      "retired": false
+    },
+    {
+      "adopt_failures": [],
+      "case": "pairing-gate",
+      "delayed": [],
+      "drained": true,
+      "list_failure": false,
+      "live": [
+        "a",
+        "b",
+        "c"
+      ],
+      "locals": [
+        {
+          "id": "Default",
+          "name": "Personal"
+        },
+        {
+          "id": "work",
+          "name": "Work"
+        }
+      ],
+      "mappings": {},
+      "names": {},
+      "paired": false,
+      "pending": {},
+      "read_failures": [],
+      "registry": [
+        "a",
+        "b",
+        "c"
+      ],
+      "remotes": [
+        {
+          "default": null,
+          "id": "a",
+          "name": "Personal"
+        },
+        {
+          "default": false,
+          "id": "b",
+          "name": "Work"
+        },
+        {
+          "default": true,
+          "id": "c",
+          "name": "Account default"
+        }
+      ],
+      "reserved_names": [],
+      "result": {
+        "adopts": [],
+        "backfills": 0,
+        "created": 0,
+        "creates": [],
+        "default_conflicts": [],
+        "failures": 0,
+        "lists": 0,
+        "mappings": {},
+        "outcome": "skipped",
+        "pending": {},
+        "readable": [],
+        "reads": [],
+        "skipped": 0,
+        "unreadable": []
+      },
+      "retired": false
+    },
+    {
+      "adopt_failures": [],
+      "case": "replay-gate",
+      "delayed": [],
+      "drained": false,
+      "list_failure": false,
+      "live": [
+        "a",
+        "b",
+        "c"
+      ],
+      "locals": [
+        {
+          "id": "Default",
+          "name": "Personal"
+        },
+        {
+          "id": "work",
+          "name": "Work"
+        }
+      ],
+      "mappings": {},
+      "names": {},
+      "paired": true,
+      "pending": {},
+      "read_failures": [],
+      "registry": [
+        "a",
+        "b",
+        "c"
+      ],
+      "remotes": [
+        {
+          "default": null,
+          "id": "a",
+          "name": "Personal"
+        },
+        {
+          "default": false,
+          "id": "b",
+          "name": "Work"
+        },
+        {
+          "default": true,
+          "id": "c",
+          "name": "Account default"
+        }
+      ],
+      "reserved_names": [],
+      "result": {
+        "adopts": [],
+        "backfills": 0,
+        "created": 0,
+        "creates": [],
+        "default_conflicts": [],
+        "failures": 0,
+        "lists": 0,
+        "mappings": {},
+        "outcome": "skipped",
+        "pending": {},
+        "readable": [],
+        "reads": [],
+        "skipped": 0,
+        "unreadable": []
+      },
+      "retired": false
+    },
+    {
+      "adopt_failures": [],
+      "case": "retired",
+      "delayed": [],
+      "drained": true,
+      "list_failure": false,
+      "live": [
+        "a",
+        "b",
+        "c"
+      ],
+      "locals": [
+        {
+          "id": "Default",
+          "name": "Personal"
+        },
+        {
+          "id": "work",
+          "name": "Work"
+        }
+      ],
+      "mappings": {},
+      "names": {},
+      "paired": true,
+      "pending": {},
+      "read_failures": [],
+      "registry": [
+        "a",
+        "b",
+        "c"
+      ],
+      "remotes": [
+        {
+          "default": null,
+          "id": "a",
+          "name": "Personal"
+        },
+        {
+          "default": false,
+          "id": "b",
+          "name": "Work"
+        },
+        {
+          "default": true,
+          "id": "c",
+          "name": "Account default"
+        }
+      ],
+      "reserved_names": [],
+      "result": {
+        "adopts": [],
+        "backfills": 0,
+        "created": 0,
+        "creates": [],
+        "default_conflicts": [],
+        "failures": 0,
+        "lists": 0,
+        "mappings": {},
+        "outcome": "failed",
+        "pending": {},
+        "readable": [],
+        "reads": [],
+        "skipped": 0,
+        "unreadable": []
+      },
+      "retired": true
+    },
+    {
+      "adopt_failures": [],
+      "case": "listing-failed",
+      "delayed": [],
+      "drained": true,
+      "list_failure": true,
+      "live": [
+        "a",
+        "b",
+        "c"
+      ],
+      "locals": [
+        {
+          "id": "Default",
+          "name": "Personal"
+        },
+        {
+          "id": "work",
+          "name": "Work"
+        }
+      ],
+      "mappings": {},
+      "names": {},
+      "paired": true,
+      "pending": {},
+      "read_failures": [],
+      "registry": [
+        "a",
+        "b",
+        "c"
+      ],
+      "remotes": [
+        {
+          "default": null,
+          "id": "a",
+          "name": "Personal"
+        },
+        {
+          "default": false,
+          "id": "b",
+          "name": "Work"
+        },
+        {
+          "default": true,
+          "id": "c",
+          "name": "Account default"
+        }
+      ],
+      "reserved_names": [],
+      "result": {
+        "adopts": [],
+        "backfills": 0,
+        "created": 0,
+        "creates": [],
+        "default_conflicts": [],
+        "failures": 1,
+        "lists": 1,
+        "mappings": {},
+        "outcome": "failed",
+        "pending": {},
+        "readable": [],
+        "reads": [],
+        "skipped": 0,
+        "unreadable": []
+      },
+      "retired": false
+    },
+    {
+      "adopt_failures": [],
+      "case": "registry-only",
+      "delayed": [],
+      "drained": true,
+      "list_failure": false,
+      "live": [],
+      "locals": [
+        {
+          "id": "Default",
+          "name": "Personal"
+        },
+        {
+          "id": "work",
+          "name": "Work"
+        }
+      ],
+      "mappings": {},
+      "names": {},
+      "paired": true,
+      "pending": {},
+      "read_failures": [],
+      "registry": [
+        "a",
+        "b",
+        "c"
+      ],
+      "remotes": [
+        {
+          "default": null,
+          "id": "a",
+          "name": "Personal"
+        },
+        {
+          "default": false,
+          "id": "b",
+          "name": "Work"
+        },
+        {
+          "default": true,
+          "id": "c",
+          "name": "Account default"
+        }
+      ],
+      "reserved_names": [],
+      "result": {
+        "adopts": [],
+        "backfills": 1,
+        "created": 0,
+        "creates": [],
+        "default_conflicts": [],
+        "failures": 0,
+        "lists": 1,
+        "mappings": {},
+        "outcome": "unchanged",
+        "pending": {},
+        "readable": [],
+        "reads": [],
+        "skipped": 0,
+        "unreadable": []
+      },
+      "retired": false
+    },
+    {
+      "adopt_failures": [],
+      "case": "live-without-registry",
+      "delayed": [],
+      "drained": true,
+      "list_failure": false,
+      "live": [
+        "a",
+        "b",
+        "c"
+      ],
+      "locals": [
+        {
+          "id": "Default",
+          "name": "Personal"
+        },
+        {
+          "id": "work",
+          "name": "Work"
+        }
+      ],
+      "mappings": {},
+      "names": {},
+      "paired": true,
+      "pending": {},
+      "read_failures": [],
+      "registry": [],
+      "remotes": [
+        {
+          "default": null,
+          "id": "a",
+          "name": "Personal"
+        },
+        {
+          "default": false,
+          "id": "b",
+          "name": "Work"
+        },
+        {
+          "default": true,
+          "id": "c",
+          "name": "Account default"
+        }
+      ],
+      "reserved_names": [],
+      "result": {
+        "adopts": [],
+        "backfills": 1,
+        "created": 0,
+        "creates": [],
+        "default_conflicts": [],
+        "failures": 0,
+        "lists": 1,
+        "mappings": {},
+        "outcome": "unchanged",
+        "pending": {},
+        "readable": [],
+        "reads": [],
+        "skipped": 0,
+        "unreadable": []
+      },
+      "retired": false
+    },
+    {
+      "adopt_failures": [],
+      "case": "retained-deleted-local-mapping",
+      "delayed": [],
+      "drained": true,
+      "list_failure": false,
+      "live": [
+        "a",
+        "b",
+        "c"
+      ],
+      "locals": [
+        {
+          "id": "Default",
+          "name": "Personal"
+        },
+        {
+          "id": "work",
+          "name": "Work"
+        }
+      ],
+      "mappings": {
+        "deleted-a": "a",
+        "deleted-b": "b",
+        "deleted-c": "c"
+      },
+      "names": {},
+      "paired": true,
+      "pending": {},
+      "read_failures": [],
+      "registry": [
+        "a",
+        "b",
+        "c"
+      ],
+      "remotes": [
+        {
+          "default": null,
+          "id": "a",
+          "name": "Personal"
+        },
+        {
+          "default": false,
+          "id": "b",
+          "name": "Work"
+        },
+        {
+          "default": true,
+          "id": "c",
+          "name": "Account default"
+        }
+      ],
+      "reserved_names": [],
+      "result": {
+        "adopts": [],
+        "backfills": 1,
+        "created": 0,
+        "creates": [],
+        "default_conflicts": [],
+        "failures": 0,
+        "lists": 1,
+        "mappings": {
+          "deleted-a": "a",
+          "deleted-b": "b",
+          "deleted-c": "c"
+        },
+        "outcome": "unchanged",
+        "pending": {},
+        "readable": [],
+        "reads": [],
+        "skipped": 0,
+        "unreadable": []
+      },
+      "retired": false
+    },
+    {
+      "adopt_failures": [],
+      "case": "entity-name-preferred",
+      "delayed": [],
+      "drained": true,
+      "list_failure": false,
+      "live": [
+        "a",
+        "b",
+        "c"
+      ],
+      "locals": [
+        {
+          "id": "Default",
+          "name": "Personal"
+        },
+        {
+          "id": "work",
+          "name": "Work"
+        }
+      ],
+      "mappings": {},
+      "names": {
+        "a": "Work",
+        "b": "Renamed",
+        "c": "Current default"
+      },
+      "paired": true,
+      "pending": {},
+      "read_failures": [],
+      "registry": [
+        "a",
+        "b",
+        "c"
+      ],
+      "remotes": [
+        {
+          "default": null,
+          "id": "a",
+          "name": "Personal"
+        },
+        {
+          "default": false,
+          "id": "b",
+          "name": "Work"
+        },
+        {
+          "default": true,
+          "id": "c",
+          "name": "Account default"
+        }
+      ],
+      "reserved_names": [],
+      "result": {
+        "adopts": [
+          [
+            "c",
+            "Default",
+            "default"
+          ],
+          [
+            "a",
+            "work",
+            "ordinary"
+          ],
+          [
+            "b",
+            "new-1",
+            "ordinary"
+          ]
+        ],
+        "backfills": 1,
+        "created": 3,
+        "creates": [
+          "Renamed"
+        ],
+        "default_conflicts": [],
+        "failures": 0,
+        "lists": 1,
+        "mappings": {
+          "Default": "c",
+          "new-1": "b",
+          "work": "a"
+        },
+        "outcome": "changed",
+        "pending": {},
+        "readable": [
+          "a",
+          "b",
+          "c"
+        ],
+        "reads": [
+          "a",
+          "b",
+          "c"
+        ],
+        "skipped": 0,
+        "unreadable": []
+      },
+      "retired": false
+    },
+    {
+      "adopt_failures": [],
+      "case": "empty-entity-name-falls-back",
+      "delayed": [],
+      "drained": true,
+      "list_failure": false,
+      "live": [
+        "a",
+        "b",
+        "c"
+      ],
+      "locals": [
+        {
+          "id": "Default",
+          "name": "Personal"
+        },
+        {
+          "id": "work",
+          "name": "Work"
+        }
+      ],
+      "mappings": {},
+      "names": {
+        "a": "",
+        "b": "",
+        "c": ""
+      },
+      "paired": true,
+      "pending": {},
+      "read_failures": [],
+      "registry": [
+        "a",
+        "b",
+        "c"
+      ],
+      "remotes": [
+        {
+          "default": null,
+          "id": "a",
+          "name": "Personal"
+        },
+        {
+          "default": false,
+          "id": "b",
+          "name": "Work"
+        },
+        {
+          "default": true,
+          "id": "c",
+          "name": "Account default"
+        }
+      ],
+      "reserved_names": [],
+      "result": {
+        "adopts": [
+          [
+            "c",
+            "Default",
+            "default"
+          ],
+          [
+            "a",
+            "new-1",
+            "ordinary"
+          ],
+          [
+            "b",
+            "work",
+            "ordinary"
+          ]
+        ],
+        "backfills": 1,
+        "created": 3,
+        "creates": [
+          "Personal (2)"
+        ],
+        "default_conflicts": [],
+        "failures": 0,
+        "lists": 1,
+        "mappings": {
+          "Default": "c",
+          "new-1": "a",
+          "work": "b"
+        },
+        "outcome": "changed",
+        "pending": {},
+        "readable": [
+          "a",
+          "b",
+          "c"
+        ],
+        "reads": [
+          "a",
+          "b",
+          "c"
+        ],
+        "skipped": 0,
+        "unreadable": []
+      },
+      "retired": false
+    },
+    {
+      "adopt_failures": [
+        "c"
+      ],
+      "case": "failed-default-keeps-default-closed",
+      "delayed": [],
+      "drained": true,
+      "list_failure": false,
+      "live": [
+        "a",
+        "b",
+        "c"
+      ],
+      "locals": [
+        {
+          "id": "Default",
+          "name": "Personal"
+        },
+        {
+          "id": "work",
+          "name": "Work"
+        }
+      ],
+      "mappings": {},
+      "names": {},
+      "paired": true,
+      "pending": {},
+      "read_failures": [],
+      "registry": [
+        "a",
+        "b",
+        "c"
+      ],
+      "remotes": [
+        {
+          "default": null,
+          "id": "a",
+          "name": "Personal"
+        },
+        {
+          "default": false,
+          "id": "b",
+          "name": "Work"
+        },
+        {
+          "default": true,
+          "id": "c",
+          "name": "Account default"
+        }
+      ],
+      "reserved_names": [],
+      "result": {
+        "adopts": [
+          [
+            "c",
+            "Default",
+            "default"
+          ],
+          [
+            "a",
+            "new-1",
+            "ordinary"
+          ],
+          [
+            "b",
+            "work",
+            "ordinary"
+          ]
+        ],
+        "backfills": 1,
+        "created": 2,
+        "creates": [
+          "Personal (2)"
+        ],
+        "default_conflicts": [],
+        "failures": 1,
+        "lists": 1,
+        "mappings": {
+          "new-1": "a",
+          "work": "b"
+        },
+        "outcome": "changed",
+        "pending": {},
+        "readable": [
+          "a",
+          "b",
+          "c"
+        ],
+        "reads": [
+          "a",
+          "b",
+          "c"
+        ],
+        "skipped": 1,
+        "unreadable": []
+      },
+      "retired": false
+    },
+    {
+      "adopt_failures": [],
+      "case": "incomplete-scan-closes-default",
+      "delayed": [],
+      "drained": true,
+      "list_failure": false,
+      "live": [
+        "a",
+        "b",
+        "c"
+      ],
+      "locals": [
+        {
+          "id": "Default",
+          "name": "Personal"
+        },
+        {
+          "id": "work",
+          "name": "Work"
+        }
+      ],
+      "mappings": {},
+      "names": {},
+      "paired": true,
+      "pending": {},
+      "read_failures": [
+        "c"
+      ],
+      "registry": [
+        "a",
+        "b",
+        "c"
+      ],
+      "remotes": [
+        {
+          "default": null,
+          "id": "a",
+          "name": "Personal"
+        },
+        {
+          "default": false,
+          "id": "b",
+          "name": "Work"
+        },
+        {
+          "default": true,
+          "id": "c",
+          "name": "Account default"
+        }
+      ],
+      "reserved_names": [],
+      "result": {
+        "adopts": [
+          [
+            "a",
+            "new-1",
+            "ordinary"
+          ],
+          [
+            "b",
+            "work",
+            "ordinary"
+          ]
+        ],
+        "backfills": 1,
+        "created": 2,
+        "creates": [
+          "Personal (2)"
+        ],
+        "default_conflicts": [],
+        "failures": 1,
+        "lists": 1,
+        "mappings": {
+          "new-1": "a",
+          "work": "b"
+        },
+        "outcome": "changed",
+        "pending": {},
+        "readable": [
+          "a",
+          "b"
+        ],
+        "reads": [
+          "a",
+          "b",
+          "c"
+        ],
+        "skipped": 1,
+        "unreadable": []
+      },
+      "retired": false
+    },
+    {
+      "adopt_failures": [],
+      "case": "unreadable-is-complete",
+      "delayed": [],
+      "drained": true,
+      "list_failure": false,
+      "live": [
+        "a",
+        "b",
+        "c"
+      ],
+      "locals": [
+        {
+          "id": "Default",
+          "name": "Personal"
+        },
+        {
+          "id": "work",
+          "name": "Work"
+        }
+      ],
+      "mappings": {},
+      "names": {},
+      "paired": true,
+      "pending": {},
+      "read_failures": [],
+      "registry": [
+        "a",
+        "b",
+        "c"
+      ],
+      "remotes": [
+        {
+          "default": null,
+          "id": "a",
+          "name": "Personal"
+        },
+        {
+          "default": false,
+          "id": "b",
+          "name": null
+        },
+        {
+          "default": null,
+          "id": "c",
+          "name": null
+        }
+      ],
+      "reserved_names": [],
+      "result": {
+        "adopts": [
+          [
+            "a",
+            "Default",
+            "default"
+          ]
+        ],
+        "backfills": 1,
+        "created": 1,
+        "creates": [],
+        "default_conflicts": [],
+        "failures": 0,
+        "lists": 1,
+        "mappings": {
+          "Default": "a"
+        },
+        "outcome": "changed",
+        "pending": {},
+        "readable": [
+          "a"
+        ],
+        "reads": [
+          "a",
+          "b",
+          "c"
+        ],
+        "skipped": 2,
+        "unreadable": [
+          "b",
+          "c"
+        ]
+      },
+      "retired": false
+    },
+    {
+      "adopt_failures": [],
+      "case": "known-ordinary-cannot-take-default",
+      "delayed": [],
+      "drained": true,
+      "list_failure": false,
+      "live": [
+        "a"
+      ],
+      "locals": [
+        {
+          "id": "Default",
+          "name": "Personal"
+        },
+        {
+          "id": "work",
+          "name": "Work"
+        }
+      ],
+      "mappings": {},
+      "names": {},
+      "paired": true,
+      "pending": {},
+      "read_failures": [],
+      "registry": [
+        "a"
+      ],
+      "remotes": [
+        {
+          "default": false,
+          "id": "a",
+          "name": "Personal"
+        }
+      ],
+      "reserved_names": [],
+      "result": {
+        "adopts": [
+          [
+            "a",
+            "new-1",
+            "ordinary"
+          ]
+        ],
+        "backfills": 1,
+        "created": 1,
+        "creates": [
+          "Personal (2)"
+        ],
+        "default_conflicts": [],
+        "failures": 0,
+        "lists": 1,
+        "mappings": {
+          "new-1": "a"
+        },
+        "outcome": "changed",
+        "pending": {},
+        "readable": [
+          "a"
+        ],
+        "reads": [
+          "a"
+        ],
+        "skipped": 0,
+        "unreadable": []
+      },
+      "retired": false
+    },
+    {
+      "adopt_failures": [],
+      "case": "legacy-can-take-default",
+      "delayed": [],
+      "drained": true,
+      "list_failure": false,
+      "live": [
+        "a"
+      ],
+      "locals": [
+        {
+          "id": "Default",
+          "name": "Personal"
+        },
+        {
+          "id": "work",
+          "name": "Work"
+        }
+      ],
+      "mappings": {},
+      "names": {},
+      "paired": true,
+      "pending": {},
+      "read_failures": [],
+      "registry": [
+        "a"
+      ],
+      "remotes": [
+        {
+          "default": null,
+          "id": "a",
+          "name": "Personal"
+        },
+        {
+          "default": false,
+          "id": "b",
+          "name": "Work"
+        },
+        {
+          "default": true,
+          "id": "c",
+          "name": "Account default"
+        }
+      ],
+      "reserved_names": [],
+      "result": {
+        "adopts": [
+          [
+            "a",
+            "Default",
+            "default"
+          ]
+        ],
+        "backfills": 1,
+        "created": 1,
+        "creates": [],
+        "default_conflicts": [],
+        "failures": 0,
+        "lists": 1,
+        "mappings": {
+          "Default": "a"
+        },
+        "outcome": "changed",
+        "pending": {},
+        "readable": [
+          "a"
+        ],
+        "reads": [
+          "a"
+        ],
+        "skipped": 0,
+        "unreadable": []
+      },
+      "retired": false
+    },
+    {
+      "adopt_failures": [],
+      "case": "extra-default-is-ordinary",
+      "delayed": [],
+      "drained": true,
+      "list_failure": false,
+      "live": [
+        "a",
+        "b",
+        "c"
+      ],
+      "locals": [
+        {
+          "id": "Default",
+          "name": "Personal"
+        },
+        {
+          "id": "work",
+          "name": "Work"
+        }
+      ],
+      "mappings": {
+        "Default": "a"
+      },
+      "names": {},
+      "paired": true,
+      "pending": {},
+      "read_failures": [],
+      "registry": [
+        "a",
+        "b",
+        "c"
+      ],
+      "remotes": [
+        {
+          "default": null,
+          "id": "a",
+          "name": "Personal"
+        },
+        {
+          "default": false,
+          "id": "b",
+          "name": "Work"
+        },
+        {
+          "default": true,
+          "id": "c",
+          "name": "Account default"
+        }
+      ],
+      "reserved_names": [],
+      "result": {
+        "adopts": [
+          [
+            "b",
+            "work",
+            "ordinary"
+          ],
+          [
+            "c",
+            "new-1",
+            "ordinary"
+          ]
+        ],
+        "backfills": 1,
+        "created": 2,
+        "creates": [
+          "Account default"
+        ],
+        "default_conflicts": [
+          "c"
+        ],
+        "failures": 0,
+        "lists": 1,
+        "mappings": {
+          "Default": "a",
+          "new-1": "c",
+          "work": "b"
+        },
+        "outcome": "changed",
+        "pending": {},
+        "readable": [
+          "b",
+          "c"
+        ],
+        "reads": [
+          "b",
+          "c"
+        ],
+        "skipped": 0,
+        "unreadable": []
+      },
+      "retired": false
+    },
+    {
+      "adopt_failures": [],
+      "case": "gone-registry-mapping-does-not-occupy-default",
+      "delayed": [],
+      "drained": true,
+      "list_failure": false,
+      "live": [
+        "a",
+        "b",
+        "c"
+      ],
+      "locals": [
+        {
+          "id": "Default",
+          "name": "Personal"
+        },
+        {
+          "id": "work",
+          "name": "Work"
+        }
+      ],
+      "mappings": {
+        "Default": "gone"
+      },
+      "names": {},
+      "paired": true,
+      "pending": {},
+      "read_failures": [],
+      "registry": [
+        "a",
+        "b",
+        "c"
+      ],
+      "remotes": [
+        {
+          "default": null,
+          "id": "a",
+          "name": "Personal"
+        },
+        {
+          "default": false,
+          "id": "b",
+          "name": "Work"
+        },
+        {
+          "default": true,
+          "id": "c",
+          "name": "Account default"
+        }
+      ],
+      "reserved_names": [],
+      "result": {
+        "adopts": [
+          [
+            "c",
+            "Default",
+            "default"
+          ],
+          [
+            "a",
+            "new-1",
+            "ordinary"
+          ],
+          [
+            "b",
+            "work",
+            "ordinary"
+          ]
+        ],
+        "backfills": 1,
+        "created": 3,
+        "creates": [
+          "Personal (2)"
+        ],
+        "default_conflicts": [],
+        "failures": 0,
+        "lists": 1,
+        "mappings": {
+          "Default": "c",
+          "new-1": "a",
+          "work": "b"
+        },
+        "outcome": "changed",
+        "pending": {},
+        "readable": [
+          "a",
+          "b",
+          "c"
+        ],
+        "reads": [
+          "a",
+          "b",
+          "c"
+        ],
+        "skipped": 0,
+        "unreadable": []
+      },
+      "retired": false
+    },
+    {
+      "adopt_failures": [],
+      "case": "pending-created-outranks-name-twin",
+      "delayed": [],
+      "drained": true,
+      "list_failure": false,
+      "live": [
+        "a",
+        "b",
+        "c"
+      ],
+      "locals": [
+        {
+          "id": "Default",
+          "name": "Personal"
+        },
+        {
+          "id": "work",
+          "name": "Work"
+        },
+        {
+          "id": "prior",
+          "name": "Work (2)"
+        }
+      ],
+      "mappings": {},
+      "names": {},
+      "paired": true,
+      "pending": {
+        "b": "prior"
+      },
+      "read_failures": [],
+      "registry": [
+        "a",
+        "b",
+        "c"
+      ],
+      "remotes": [
+        {
+          "default": null,
+          "id": "a",
+          "name": "Personal"
+        },
+        {
+          "default": false,
+          "id": "b",
+          "name": "Work"
+        },
+        {
+          "default": true,
+          "id": "c",
+          "name": "Account default"
+        }
+      ],
+      "reserved_names": [],
+      "result": {
+        "adopts": [
+          [
+            "c",
+            "Default",
+            "default"
+          ],
+          [
+            "a",
+            "new-1",
+            "ordinary"
+          ],
+          [
+            "b",
+            "prior",
+            "ordinary"
+          ]
+        ],
+        "backfills": 1,
+        "created": 3,
+        "creates": [
+          "Personal (2)"
+        ],
+        "default_conflicts": [],
+        "failures": 0,
+        "lists": 1,
+        "mappings": {
+          "Default": "c",
+          "new-1": "a",
+          "prior": "b"
+        },
+        "outcome": "changed",
+        "pending": {},
+        "readable": [
+          "a",
+          "b",
+          "c"
+        ],
+        "reads": [
+          "a",
+          "b",
+          "c"
+        ],
+        "skipped": 0,
+        "unreadable": []
+      },
+      "retired": false
+    },
+    {
+      "adopt_failures": [],
+      "case": "pending-missing-falls-back",
+      "delayed": [],
+      "drained": true,
+      "list_failure": false,
+      "live": [
+        "a",
+        "b",
+        "c"
+      ],
+      "locals": [
+        {
+          "id": "Default",
+          "name": "Personal"
+        },
+        {
+          "id": "work",
+          "name": "Work"
+        }
+      ],
+      "mappings": {},
+      "names": {},
+      "paired": true,
+      "pending": {
+        "b": "gone"
+      },
+      "read_failures": [],
+      "registry": [
+        "a",
+        "b",
+        "c"
+      ],
+      "remotes": [
+        {
+          "default": null,
+          "id": "a",
+          "name": "Personal"
+        },
+        {
+          "default": false,
+          "id": "b",
+          "name": "Work"
+        },
+        {
+          "default": true,
+          "id": "c",
+          "name": "Account default"
+        }
+      ],
+      "reserved_names": [],
+      "result": {
+        "adopts": [
+          [
+            "c",
+            "Default",
+            "default"
+          ],
+          [
+            "a",
+            "new-1",
+            "ordinary"
+          ],
+          [
+            "b",
+            "work",
+            "ordinary"
+          ]
+        ],
+        "backfills": 1,
+        "created": 3,
+        "creates": [
+          "Personal (2)"
+        ],
+        "default_conflicts": [],
+        "failures": 0,
+        "lists": 1,
+        "mappings": {
+          "Default": "c",
+          "new-1": "a",
+          "work": "b"
+        },
+        "outcome": "changed",
+        "pending": {},
+        "readable": [
+          "a",
+          "b",
+          "c"
+        ],
+        "reads": [
+          "a",
+          "b",
+          "c"
+        ],
+        "skipped": 0,
+        "unreadable": []
+      },
+      "retired": false
+    },
+    {
+      "adopt_failures": [],
+      "case": "pending-mapped-falls-back",
+      "delayed": [],
+      "drained": true,
+      "list_failure": false,
+      "live": [
+        "a",
+        "b",
+        "c"
+      ],
+      "locals": [
+        {
+          "id": "Default",
+          "name": "Personal"
+        },
+        {
+          "id": "work",
+          "name": "Work"
+        },
+        {
+          "id": "prior",
+          "name": "Work (2)"
+        }
+      ],
+      "mappings": {
+        "prior": "a"
+      },
+      "names": {},
+      "paired": true,
+      "pending": {
+        "b": "prior"
+      },
+      "read_failures": [],
+      "registry": [
+        "a",
+        "b",
+        "c"
+      ],
+      "remotes": [
+        {
+          "default": null,
+          "id": "a",
+          "name": "Personal"
+        },
+        {
+          "default": false,
+          "id": "b",
+          "name": "Work"
+        },
+        {
+          "default": true,
+          "id": "c",
+          "name": "Account default"
+        }
+      ],
+      "reserved_names": [],
+      "result": {
+        "adopts": [
+          [
+            "c",
+            "Default",
+            "default"
+          ],
+          [
+            "b",
+            "work",
+            "ordinary"
+          ]
+        ],
+        "backfills": 1,
+        "created": 2,
+        "creates": [],
+        "default_conflicts": [],
+        "failures": 0,
+        "lists": 1,
+        "mappings": {
+          "Default": "c",
+          "prior": "a",
+          "work": "b"
+        },
+        "outcome": "changed",
+        "pending": {},
+        "readable": [
+          "b",
+          "c"
+        ],
+        "reads": [
+          "b",
+          "c"
+        ],
+        "skipped": 0,
+        "unreadable": []
+      },
+      "retired": false
+    },
+    {
+      "adopt_failures": [],
+      "case": "agent-name-not-assignable",
+      "delayed": [],
+      "drained": true,
+      "list_failure": false,
+      "live": [
+        "a",
+        "b",
+        "c"
+      ],
+      "locals": [
+        {
+          "id": "Default",
+          "name": "Personal"
+        }
+      ],
+      "mappings": {},
+      "names": {},
+      "paired": true,
+      "pending": {},
+      "read_failures": [],
+      "registry": [
+        "a",
+        "b",
+        "c"
+      ],
+      "remotes": [
+        {
+          "default": null,
+          "id": "a",
+          "name": "Personal"
+        },
+        {
+          "default": false,
+          "id": "b",
+          "name": "Work"
+        },
+        {
+          "default": true,
+          "id": "c",
+          "name": "Account default"
+        }
+      ],
+      "reserved_names": [
+        "Work"
+      ],
+      "result": {
+        "adopts": [
+          [
+            "c",
+            "Default",
+            "default"
+          ],
+          [
+            "a",
+            "new-1",
+            "ordinary"
+          ],
+          [
+            "b",
+            "new-2",
+            "ordinary"
+          ]
+        ],
+        "backfills": 1,
+        "created": 3,
+        "creates": [
+          "Personal (2)",
+          "Work (2)"
+        ],
+        "default_conflicts": [],
+        "failures": 0,
+        "lists": 1,
+        "mappings": {
+          "Default": "c",
+          "new-1": "a",
+          "new-2": "b"
+        },
+        "outcome": "changed",
+        "pending": {},
+        "readable": [
+          "a",
+          "b",
+          "c"
+        ],
+        "reads": [
+          "a",
+          "b",
+          "c"
+        ],
+        "skipped": 0,
+        "unreadable": []
+      },
+      "retired": false
+    },
+    {
+      "adopt_failures": [],
+      "case": "case-insensitive-twin",
+      "delayed": [],
+      "drained": true,
+      "list_failure": false,
+      "live": [
+        "a",
+        "b",
+        "c"
+      ],
+      "locals": [
+        {
+          "id": "Default",
+          "name": "PERSONAL"
+        },
+        {
+          "id": "work",
+          "name": "wOrK"
+        }
+      ],
+      "mappings": {},
+      "names": {},
+      "paired": true,
+      "pending": {},
+      "read_failures": [],
+      "registry": [
+        "a",
+        "b",
+        "c"
+      ],
+      "remotes": [
+        {
+          "default": null,
+          "id": "a",
+          "name": "Personal"
+        },
+        {
+          "default": false,
+          "id": "b",
+          "name": "Work"
+        },
+        {
+          "default": true,
+          "id": "c",
+          "name": "Account default"
+        }
+      ],
+      "reserved_names": [],
+      "result": {
+        "adopts": [
+          [
+            "c",
+            "Default",
+            "default"
+          ],
+          [
+            "a",
+            "new-1",
+            "ordinary"
+          ],
+          [
+            "b",
+            "work",
+            "ordinary"
+          ]
+        ],
+        "backfills": 1,
+        "created": 3,
+        "creates": [
+          "Personal"
+        ],
+        "default_conflicts": [],
+        "failures": 0,
+        "lists": 1,
+        "mappings": {
+          "Default": "c",
+          "new-1": "a",
+          "work": "b"
+        },
+        "outcome": "changed",
+        "pending": {},
+        "readable": [
+          "a",
+          "b",
+          "c"
+        ],
+        "reads": [
+          "a",
+          "b",
+          "c"
+        ],
+        "skipped": 0,
+        "unreadable": []
+      },
+      "retired": false
+    },
+    {
+      "adopt_failures": [],
+      "case": "unicode-canonical-twin",
+      "delayed": [],
+      "drained": true,
+      "list_failure": false,
+      "live": [
+        "a"
+      ],
+      "locals": [
+        {
+          "id": "local",
+          "name": "Caf\u00e9"
+        }
+      ],
+      "mappings": {},
+      "names": {},
+      "paired": true,
+      "pending": {},
+      "read_failures": [],
+      "registry": [
+        "a"
+      ],
+      "remotes": [
+        {
+          "default": false,
+          "id": "a",
+          "name": "Cafe\u0301"
+        }
+      ],
+      "reserved_names": [],
+      "result": {
+        "adopts": [
+          [
+            "a",
+            "local",
+            "ordinary"
+          ]
+        ],
+        "backfills": 1,
+        "created": 1,
+        "creates": [],
+        "default_conflicts": [],
+        "failures": 0,
+        "lists": 1,
+        "mappings": {
+          "local": "a"
+        },
+        "outcome": "changed",
+        "pending": {},
+        "readable": [
+          "a"
+        ],
+        "reads": [
+          "a"
+        ],
+        "skipped": 0,
+        "unreadable": []
+      },
+      "retired": false
+    },
+    {
+      "adopt_failures": [],
+      "case": "empty-readable-name",
+      "delayed": [],
+      "drained": true,
+      "list_failure": false,
+      "live": [
+        "a"
+      ],
+      "locals": [],
+      "mappings": {},
+      "names": {},
+      "paired": true,
+      "pending": {},
+      "read_failures": [],
+      "registry": [
+        "a"
+      ],
+      "remotes": [
+        {
+          "default": null,
+          "id": "a",
+          "name": ""
+        }
+      ],
+      "reserved_names": [],
+      "result": {
+        "adopts": [
+          [
+            "a",
+            "new-1",
+            "ordinary"
+          ]
+        ],
+        "backfills": 1,
+        "created": 1,
+        "creates": [
+          "Profile"
+        ],
+        "default_conflicts": [],
+        "failures": 0,
+        "lists": 1,
+        "mappings": {
+          "new-1": "a"
+        },
+        "outcome": "changed",
+        "pending": {},
+        "readable": [
+          "a"
+        ],
+        "reads": [
+          "a"
+        ],
+        "skipped": 0,
+        "unreadable": []
+      },
+      "retired": false
+    },
+    {
+      "adopt_failures": [],
+      "case": "free-default-scans-all-then-three-claims",
+      "delayed": [],
+      "drained": true,
+      "list_failure": false,
+      "live": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6"
+      ],
+      "locals": [
+        {
+          "id": "Default",
+          "name": "Personal"
+        },
+        {
+          "id": "work",
+          "name": "Work"
+        }
+      ],
+      "mappings": {},
+      "names": {},
+      "paired": true,
+      "pending": {},
+      "read_failures": [],
+      "registry": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6"
+      ],
+      "remotes": [
+        {
+          "default": false,
+          "id": "0",
+          "name": "Name 0"
+        },
+        {
+          "default": false,
+          "id": "1",
+          "name": "Name 1"
+        },
+        {
+          "default": false,
+          "id": "2",
+          "name": "Name 2"
+        },
+        {
+          "default": false,
+          "id": "3",
+          "name": "Name 3"
+        },
+        {
+          "default": false,
+          "id": "4",
+          "name": "Name 4"
+        },
+        {
+          "default": false,
+          "id": "5",
+          "name": "Name 5"
+        },
+        {
+          "default": false,
+          "id": "6",
+          "name": "Name 6"
+        }
+      ],
+      "reserved_names": [],
+      "result": {
+        "adopts": [
+          [
+            "0",
+            "new-1",
+            "ordinary"
+          ],
+          [
+            "1",
+            "new-2",
+            "ordinary"
+          ],
+          [
+            "2",
+            "new-3",
+            "ordinary"
+          ]
+        ],
+        "backfills": 1,
+        "created": 3,
+        "creates": [
+          "Name 0",
+          "Name 1",
+          "Name 2"
+        ],
+        "default_conflicts": [],
+        "failures": 0,
+        "lists": 1,
+        "mappings": {
+          "new-1": "0",
+          "new-2": "1",
+          "new-3": "2"
+        },
+        "outcome": "changed",
+        "pending": {},
+        "readable": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6"
+        ],
+        "reads": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6"
+        ],
+        "skipped": 4,
+        "unreadable": []
+      },
+      "retired": false
+    },
+    {
+      "adopt_failures": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6"
+      ],
+      "case": "failed-claims-count-toward-cap",
+      "delayed": [],
+      "drained": true,
+      "list_failure": false,
+      "live": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6"
+      ],
+      "locals": [
+        {
+          "id": "Default",
+          "name": "Personal"
+        },
+        {
+          "id": "work",
+          "name": "Work"
+        }
+      ],
+      "mappings": {},
+      "names": {},
+      "paired": true,
+      "pending": {},
+      "read_failures": [],
+      "registry": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6"
+      ],
+      "remotes": [
+        {
+          "default": false,
+          "id": "0",
+          "name": "Name 0"
+        },
+        {
+          "default": false,
+          "id": "1",
+          "name": "Name 1"
+        },
+        {
+          "default": false,
+          "id": "2",
+          "name": "Name 2"
+        },
+        {
+          "default": false,
+          "id": "3",
+          "name": "Name 3"
+        },
+        {
+          "default": false,
+          "id": "4",
+          "name": "Name 4"
+        },
+        {
+          "default": false,
+          "id": "5",
+          "name": "Name 5"
+        },
+        {
+          "default": false,
+          "id": "6",
+          "name": "Name 6"
+        }
+      ],
+      "reserved_names": [],
+      "result": {
+        "adopts": [
+          [
+            "0",
+            "new-1",
+            "ordinary"
+          ],
+          [
+            "1",
+            "new-2",
+            "ordinary"
+          ],
+          [
+            "2",
+            "new-3",
+            "ordinary"
+          ]
+        ],
+        "backfills": 1,
+        "created": 0,
+        "creates": [
+          "Name 0",
+          "Name 1",
+          "Name 2"
+        ],
+        "default_conflicts": [],
+        "failures": 3,
+        "lists": 1,
+        "mappings": {},
+        "outcome": "unchanged",
+        "pending": {
+          "0": "new-1",
+          "1": "new-2",
+          "2": "new-3"
+        },
+        "readable": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6"
+        ],
+        "reads": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6"
+        ],
+        "skipped": 7,
+        "unreadable": []
+      },
+      "retired": false
+    },
+    {
+      "adopt_failures": [],
+      "case": "taken-default-stops-reads-at-three-claims",
+      "delayed": [],
+      "drained": true,
+      "list_failure": false,
+      "live": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6"
+      ],
+      "locals": [
+        {
+          "id": "Default",
+          "name": "Personal"
+        },
+        {
+          "id": "work",
+          "name": "Work"
+        }
+      ],
+      "mappings": {
+        "Default": "held"
+      },
+      "names": {},
+      "paired": true,
+      "pending": {},
+      "read_failures": [],
+      "registry": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "held"
+      ],
+      "remotes": [
+        {
+          "default": false,
+          "id": "0",
+          "name": "Name 0"
+        },
+        {
+          "default": false,
+          "id": "1",
+          "name": "Name 1"
+        },
+        {
+          "default": false,
+          "id": "2",
+          "name": "Name 2"
+        },
+        {
+          "default": false,
+          "id": "3",
+          "name": "Name 3"
+        },
+        {
+          "default": false,
+          "id": "4",
+          "name": "Name 4"
+        },
+        {
+          "default": false,
+          "id": "5",
+          "name": "Name 5"
+        },
+        {
+          "default": false,
+          "id": "6",
+          "name": "Name 6"
+        }
+      ],
+      "reserved_names": [],
+      "result": {
+        "adopts": [
+          [
+            "0",
+            "new-1",
+            "ordinary"
+          ],
+          [
+            "1",
+            "new-2",
+            "ordinary"
+          ],
+          [
+            "2",
+            "new-3",
+            "ordinary"
+          ]
+        ],
+        "backfills": 1,
+        "created": 3,
+        "creates": [
+          "Name 0",
+          "Name 1",
+          "Name 2"
+        ],
+        "default_conflicts": [],
+        "failures": 0,
+        "lists": 1,
+        "mappings": {
+          "Default": "held",
+          "new-1": "0",
+          "new-2": "1",
+          "new-3": "2"
+        },
+        "outcome": "changed",
+        "pending": {},
+        "readable": [
+          "0",
+          "1",
+          "2"
+        ],
+        "reads": [
+          "0",
+          "1",
+          "2"
+        ],
+        "skipped": 4,
+        "unreadable": []
+      },
+      "retired": false
+    },
+    {
+      "adopt_failures": [],
+      "case": "taken-default-read-failures-do-not-consume-cap",
+      "delayed": [],
+      "drained": true,
+      "list_failure": false,
+      "live": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6"
+      ],
+      "locals": [
+        {
+          "id": "Default",
+          "name": "Personal"
+        },
+        {
+          "id": "work",
+          "name": "Work"
+        }
+      ],
+      "mappings": {
+        "Default": "held"
+      },
+      "names": {},
+      "paired": true,
+      "pending": {},
+      "read_failures": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "registry": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "held"
+      ],
+      "remotes": [
+        {
+          "default": false,
+          "id": "0",
+          "name": "Name 0"
+        },
+        {
+          "default": false,
+          "id": "1",
+          "name": "Name 1"
+        },
+        {
+          "default": false,
+          "id": "2",
+          "name": "Name 2"
+        },
+        {
+          "default": false,
+          "id": "3",
+          "name": "Name 3"
+        },
+        {
+          "default": false,
+          "id": "4",
+          "name": "Name 4"
+        },
+        {
+          "default": false,
+          "id": "5",
+          "name": "Name 5"
+        },
+        {
+          "default": false,
+          "id": "6",
+          "name": "Name 6"
+        }
+      ],
+      "reserved_names": [],
+      "result": {
+        "adopts": [
+          [
+            "4",
+            "new-1",
+            "ordinary"
+          ],
+          [
+            "5",
+            "new-2",
+            "ordinary"
+          ],
+          [
+            "6",
+            "new-3",
+            "ordinary"
+          ]
+        ],
+        "backfills": 1,
+        "created": 3,
+        "creates": [
+          "Name 4",
+          "Name 5",
+          "Name 6"
+        ],
+        "default_conflicts": [],
+        "failures": 4,
+        "lists": 1,
+        "mappings": {
+          "Default": "held",
+          "new-1": "4",
+          "new-2": "5",
+          "new-3": "6"
+        },
+        "outcome": "changed",
+        "pending": {},
+        "readable": [
+          "4",
+          "5",
+          "6"
+        ],
+        "reads": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6"
+        ],
+        "skipped": 4,
+        "unreadable": []
+      },
+      "retired": false
+    },
+    {
+      "adopt_failures": [],
+      "case": "taken-default-unreadable-does-not-consume-cap",
+      "delayed": [],
+      "drained": true,
+      "list_failure": false,
+      "live": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6"
+      ],
+      "locals": [
+        {
+          "id": "Default",
+          "name": "Personal"
+        },
+        {
+          "id": "work",
+          "name": "Work"
+        }
+      ],
+      "mappings": {
+        "Default": "held"
+      },
+      "names": {},
+      "paired": true,
+      "pending": {},
+      "read_failures": [],
+      "registry": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "held"
+      ],
+      "remotes": [
+        {
+          "default": false,
+          "id": "0",
+          "name": null
+        },
+        {
+          "default": false,
+          "id": "1",
+          "name": null
+        },
+        {
+          "default": false,
+          "id": "2",
+          "name": null
+        },
+        {
+          "default": false,
+          "id": "3",
+          "name": null
+        },
+        {
+          "default": false,
+          "id": "4",
+          "name": "Name 4"
+        },
+        {
+          "default": false,
+          "id": "5",
+          "name": "Name 5"
+        },
+        {
+          "default": false,
+          "id": "6",
+          "name": "Name 6"
+        }
+      ],
+      "reserved_names": [],
+      "result": {
+        "adopts": [
+          [
+            "4",
+            "new-1",
+            "ordinary"
+          ],
+          [
+            "5",
+            "new-2",
+            "ordinary"
+          ],
+          [
+            "6",
+            "new-3",
+            "ordinary"
+          ]
+        ],
+        "backfills": 1,
+        "created": 3,
+        "creates": [
+          "Name 4",
+          "Name 5",
+          "Name 6"
+        ],
+        "default_conflicts": [],
+        "failures": 0,
+        "lists": 1,
+        "mappings": {
+          "Default": "held",
+          "new-1": "4",
+          "new-2": "5",
+          "new-3": "6"
+        },
+        "outcome": "changed",
+        "pending": {},
+        "readable": [
+          "4",
+          "5",
+          "6"
+        ],
+        "reads": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6"
+        ],
+        "skipped": 4,
+        "unreadable": [
+          "0",
+          "1",
+          "2",
+          "3"
+        ]
+      },
+      "retired": false
+    },
+    {
+      "adopt_failures": [],
+      "case": "deadline-closes-default-and-cancels-read",
+      "delayed": [
+        "c"
+      ],
+      "drained": true,
+      "list_failure": false,
+      "live": [
+        "a",
+        "b",
+        "c"
+      ],
+      "locals": [
+        {
+          "id": "Default",
+          "name": "Personal"
+        },
+        {
+          "id": "work",
+          "name": "Work"
+        }
+      ],
+      "mappings": {},
+      "names": {},
+      "paired": true,
+      "pending": {},
+      "read_failures": [],
+      "registry": [
+        "a",
+        "b",
+        "c"
+      ],
+      "remotes": [
+        {
+          "default": null,
+          "id": "a",
+          "name": "Personal"
+        },
+        {
+          "default": false,
+          "id": "b",
+          "name": "Work"
+        },
+        {
+          "default": true,
+          "id": "c",
+          "name": "Account default"
+        }
+      ],
+      "reserved_names": [],
+      "result": {
+        "adopts": [
+          [
+            "a",
+            "new-1",
+            "ordinary"
+          ],
+          [
+            "b",
+            "work",
+            "ordinary"
+          ]
+        ],
+        "backfills": 1,
+        "created": 2,
+        "creates": [
+          "Personal (2)"
+        ],
+        "default_conflicts": [],
+        "failures": 0,
+        "lists": 1,
+        "mappings": {
+          "new-1": "a",
+          "work": "b"
+        },
+        "outcome": "changed",
+        "pending": {},
+        "readable": [
+          "a",
+          "b"
+        ],
+        "reads": [
+          "a",
+          "b",
+          "c"
+        ],
+        "skipped": 1,
+        "unreadable": []
+      },
+      "retired": false
+    }
+  ]
+}

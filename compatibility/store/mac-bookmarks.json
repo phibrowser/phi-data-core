@@ -1,0 +1,200 @@
+{
+  "cases": [
+    {
+      "contentUpdated": false,
+      "extraPanes": [
+        {
+          "title": "C",
+          "url": "https://c.test/"
+        },
+        {
+          "title": null,
+          "url": "https://d.test/"
+        }
+      ],
+      "extraPanesColumnIsNil": false,
+      "input": [
+        {
+          "title": "C",
+          "url": "https://c.test/"
+        },
+        {
+          "title": null,
+          "url": "https://d.test/"
+        }
+      ],
+      "label": "two-panes",
+      "layout": "vertical",
+      "secondaryTitle": "Second",
+      "secondaryUrl": "https://second.test/",
+      "split": true
+    },
+    {
+      "contentUpdated": false,
+      "extraPanes": [
+        {
+          "title": null,
+          "url": "https://c.test/"
+        }
+      ],
+      "extraPanesColumnIsNil": false,
+      "input": [
+        {
+          "title": null,
+          "url": "https://c.test/"
+        }
+      ],
+      "label": "one-pane",
+      "layout": "vertical",
+      "secondaryTitle": "Second",
+      "secondaryUrl": "https://second.test/",
+      "split": true
+    },
+    {
+      "contentUpdated": false,
+      "extraPanes": [],
+      "extraPanesColumnIsNil": true,
+      "input": [
+        {
+          "title": "C",
+          "url": "https://c.test/"
+        }
+      ],
+      "label": "without-second-pane",
+      "layout": null,
+      "secondaryTitle": null,
+      "secondaryUrl": null,
+      "split": false
+    },
+    {
+      "contentUpdated": false,
+      "extraPanes": [
+        {
+          "title": "Blank",
+          "url": "   "
+        }
+      ],
+      "extraPanesColumnIsNil": false,
+      "input": [
+        {
+          "title": "Blank",
+          "url": "   "
+        }
+      ],
+      "label": "unvalidated-url",
+      "layout": "vertical",
+      "secondaryTitle": "Second",
+      "secondaryUrl": "https://second.test/",
+      "split": true
+    },
+    {
+      "contentUpdated": false,
+      "extraPanes": [
+        {
+          "title": "D",
+          "url": " d.test "
+        }
+      ],
+      "extraPanesColumnIsNil": false,
+      "input": [
+        {
+          "title": "D",
+          "url": " d.test "
+        }
+      ],
+      "label": "unnormalized-url",
+      "layout": "vertical",
+      "secondaryTitle": "Second",
+      "secondaryUrl": "https://second.test/",
+      "split": true
+    },
+    {
+      "contentUpdated": false,
+      "extraPanes": [
+        {
+          "title": "",
+          "url": "https://c.test/"
+        }
+      ],
+      "extraPanesColumnIsNil": false,
+      "input": [
+        {
+          "title": "",
+          "url": "https://c.test/"
+        }
+      ],
+      "label": "empty-title",
+      "layout": "vertical",
+      "secondaryTitle": "Second",
+      "secondaryUrl": "https://second.test/",
+      "split": true
+    },
+    {
+      "contentUpdated": false,
+      "extraPanes": [
+        {
+          "title": null,
+          "url": "https://c.test/"
+        },
+        {
+          "title": null,
+          "url": "https://d.test/"
+        },
+        {
+          "title": null,
+          "url": "https://e.test/"
+        }
+      ],
+      "extraPanesColumnIsNil": false,
+      "input": [
+        {
+          "title": null,
+          "url": "https://c.test/"
+        },
+        {
+          "title": null,
+          "url": "https://d.test/"
+        },
+        {
+          "title": null,
+          "url": "https://e.test/"
+        }
+      ],
+      "label": "three-panes",
+      "layout": "vertical",
+      "secondaryTitle": "Second",
+      "secondaryUrl": "https://second.test/",
+      "split": true
+    }
+  ],
+  "checks": [
+    "ui_empty_title_falls_back_but_remote_empty_title_is_preserved",
+    "creation_persists_identity_local_fields_and_unstamped_units",
+    "insert_compacts_sibling_indexes",
+    "strict_missing_parent_is_rejected_without_mutation",
+    "ui_missing_parent_falls_back_to_root",
+    "missing_update_is_rejected",
+    "invalid_url_does_not_partially_change_title",
+    "actual_content_edit_stamps_but_identical_edit_does_not",
+    "same_parent_reorder_does_not_stamp_location",
+    "local_reparent_stamps_location",
+    "omitted_split_fields_are_preserved",
+    "explicit_split_clear_removes_url_title_and_layout",
+    "root_move_is_rejected",
+    "root_delete_is_rejected",
+    "strict_move_missing_parent_is_rejected",
+    "remote_move_preserves_local_location_stamp",
+    "cross_profile_move_retags_every_descendant_without_changing_ids",
+    "body_failure_rolls_back_updates_and_inserts",
+    "write_after_failed_transaction_succeeds",
+    "independent_cycle_invariant_detects_low_level_legacy_cycle_and_probe_rolls_back",
+    "folder_delete_cascades_and_surviving_tree_is_acyclic",
+    "throwing_save_rejection_rolls_back",
+    "nonthrowing_save_rejection_rolls_back"
+  ],
+  "format": 1,
+  "observations": [
+    "moveBookmarkBody relies on caller cycle validation; shared commands must reject cycles"
+  ],
+  "source_revision": "461fd42daf4496597c0fad5d9dc03ecda4678685"
+}

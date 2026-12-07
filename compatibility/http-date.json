@@ -1,0 +1,81 @@
+{
+  "format": 1,
+  "source_revision": "686381487f281e9cd6278bd002666a5fef1f283b",
+  "source_hashes": {
+    "Sources/Sync/Phi/PhiSyncProtocolClient.swift": "b0561bb0fe6fe8d0791b6bba75a8d1ade72c657d018ac5e998402f2331278cd0"
+  },
+  "cases": [
+    {
+      "header": null,
+      "milliseconds": null
+    },
+    {
+      "header": "",
+      "milliseconds": null
+    },
+    {
+      "header": "not a date",
+      "milliseconds": null
+    },
+    {
+      "header": "Sun, 06 Nov 1994 08:49:37 GMT",
+      "milliseconds": 784111777000
+    },
+    {
+      "header": "Sunday, 06-Nov-94 08:49:37 GMT",
+      "milliseconds": 784111777000
+    },
+    {
+      "header": "Sun Nov  6 08:49:37 1994",
+      "milliseconds": 784111777000
+    },
+    {
+      "header": "Fri, 15 May 2015 15:34:21 GMT",
+      "milliseconds": 1431704061000
+    },
+    {
+      "header": "Friday, 15-May-15 15:34:21 GMT",
+      "milliseconds": 1431704061000
+    },
+    {
+      "header": "Fri May 15 15:34:21 2015",
+      "milliseconds": 1431704061000
+    },
+    {
+      "header": "Thu, 29 Feb 2024 12:00:00 GMT",
+      "milliseconds": 1709208000000
+    },
+    {
+      "header": "Thursday, 29-Feb-24 12:00:00 GMT",
+      "milliseconds": 1709208000000
+    },
+    {
+      "header": "Thu Feb 29 12:00:00 2024",
+      "milliseconds": 1709208000000
+    },
+    {
+      "header": "  Sun, 06 Nov 1994 08:49:37 GMT  ",
+      "milliseconds": 784111777000
+    },
+    {
+      "header": "Sun,  06  Nov 1994 08:49:37 GMT",
+      "milliseconds": 784111777000
+    },
+    {
+      "header": "Sun Nov 6 08:49:37 1994",
+      "milliseconds": 784111777000
+    },
+    {
+      "header": "Sun, 06 Nov 1994 08:49:37",
+      "milliseconds": null
+    },
+    {
+      "header": "Sun, 06 Nov 1994 99:49:37 GMT",
+      "milliseconds": null
+    },
+    {
+      "header": "Sun, 06 Xxx 1994 08:49:37 GMT",
+      "milliseconds": null
+    }
+  ]
+}

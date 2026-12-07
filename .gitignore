@@ -1,0 +1,9 @@
+/target/
+/.local/
+__pycache__/
+*.pyc
+.DS_Store
+/bindings/swift/PhiCore.xcframework/
+/bindings/swift/.build/
+/bindings/swift/.swiftpm/
+/bindings/swift/Package.resolved

@@ -1,0 +1,365 @@
+{
+ "cases": [
+  {
+   "app_host": true,
+   "bundle_id": "com.tinyspeck.slackmacgap",
+   "host": "app:com.tinyspeck.slackmacgap",
+   "normalized": "app:com.tinyspeck.slackmacgap",
+   "normalized_refusal": null,
+   "refusal": null
+  },
+  {
+   "app_host": true,
+   "bundle_id": "com.example.app",
+   "host": "APP:com.example.app",
+   "normalized": "app:com.example.app",
+   "normalized_refusal": null,
+   "refusal": null
+  },
+  {
+   "app_host": false,
+   "bundle_id": null,
+   "host": "app:",
+   "normalized": "app:",
+   "normalized_refusal": "malformedHost",
+   "refusal": "malformedHost"
+  },
+  {
+   "app_host": false,
+   "bundle_id": "a:b",
+   "host": "app:a:b",
+   "normalized": "app:a:b",
+   "normalized_refusal": "malformedHost",
+   "refusal": "malformedHost"
+  },
+  {
+   "app_host": true,
+   "bundle_id": "a/b",
+   "host": "app:a/b",
+   "normalized": "app:a/b",
+   "normalized_refusal": "malformedHost",
+   "refusal": "malformedHost"
+  },
+  {
+   "app_host": false,
+   "bundle_id": null,
+   "host": "apps:com.example.app",
+   "normalized": "apps:com.example.app",
+   "normalized_refusal": "malformedHost",
+   "refusal": "malformedHost"
+  },
+  {
+   "app_host": true,
+   "bundle_id": "com.example.app",
+   "host": "App:com.Example.App",
+   "normalized": "app:com.example.app",
+   "normalized_refusal": null,
+   "refusal": null
+  },
+  {
+   "app_host": true,
+   "bundle_id": "x",
+   "host": "aPp:x",
+   "normalized": "app:x",
+   "normalized_refusal": null,
+   "refusal": null
+  },
+  {
+   "app_host": true,
+   "bundle_id": "x",
+   "host": "app:x",
+   "normalized": "app:x",
+   "normalized_refusal": null,
+   "refusal": null
+  },
+  {
+   "app_host": false,
+   "bundle_id": ":",
+   "host": "app::",
+   "normalized": "app::",
+   "normalized_refusal": "malformedHost",
+   "refusal": "malformedHost"
+  },
+  {
+   "app_host": false,
+   "bundle_id": "a:",
+   "host": "app:a:",
+   "normalized": "app:a:",
+   "normalized_refusal": "malformedHost",
+   "refusal": "malformedHost"
+  },
+  {
+   "app_host": false,
+   "bundle_id": "[::1]",
+   "host": "app:[::1]",
+   "normalized": "app:[::1]",
+   "normalized_refusal": "malformedHost",
+   "refusal": "malformedHost"
+  },
+  {
+   "app_host": true,
+   "bundle_id": "a b",
+   "host": "app:a b",
+   "normalized": "app:a b",
+   "normalized_refusal": null,
+   "refusal": null
+  },
+  {
+   "app_host": false,
+   "bundle_id": "com.example.app",
+   "host": " app:com.example.app ",
+   "normalized": "app:com.example.app",
+   "normalized_refusal": null,
+   "refusal": "malformedHost"
+  },
+  {
+   "app_host": true,
+   "bundle_id": "com.example.app",
+   "host": "app:com.example.app.",
+   "normalized": "app:com.example.app",
+   "normalized_refusal": null,
+   "refusal": null
+  },
+  {
+   "app_host": true,
+   "bundle_id": "com.example.app/",
+   "host": "app:com.example.app/",
+   "normalized": "app:com.example.app/",
+   "normalized_refusal": "malformedHost",
+   "refusal": "malformedHost"
+  },
+  {
+   "app_host": true,
+   "bundle_id": "é",
+   "host": "app:é",
+   "normalized": "app:é",
+   "normalized_refusal": null,
+   "refusal": null
+  },
+  {
+   "app_host": true,
+   "bundle_id": "é",
+   "host": "app:é",
+   "normalized": "app:é",
+   "normalized_refusal": null,
+   "refusal": null
+  },
+  {
+   "app_host": false,
+   "bundle_id": null,
+   "host": "app:́x",
+   "normalized": "app:́x",
+   "normalized_refusal": null,
+   "refusal": null
+  },
+  {
+   "app_host": true,
+   "bundle_id": "x́",
+   "host": "app:x́",
+   "normalized": "app:x́",
+   "normalized_refusal": null,
+   "refusal": null
+  },
+  {
+   "app_host": true,
+   "bundle_id": "a:́b",
+   "host": "app:a:́b",
+   "normalized": "app:a:́b",
+   "normalized_refusal": null,
+   "refusal": null
+  },
+  {
+   "app_host": false,
+   "bundle_id": null,
+   "host": "ápp:x",
+   "normalized": "ápp:x",
+   "normalized_refusal": "malformedHost",
+   "refusal": "malformedHost"
+  },
+  {
+   "app_host": false,
+   "bundle_id": null,
+   "host": "apṕ:x",
+   "normalized": "apṕ:x",
+   "normalized_refusal": "malformedHost",
+   "refusal": "malformedHost"
+  },
+  {
+   "app_host": false,
+   "bundle_id": null,
+   "host": "ａｐｐ:x",
+   "normalized": "ａｐｐ:x",
+   "normalized_refusal": "malformedHost",
+   "refusal": "malformedHost"
+  },
+  {
+   "app_host": false,
+   "bundle_id": null,
+   "host": "app：x",
+   "normalized": "app：x",
+   "normalized_refusal": null,
+   "refusal": null
+  },
+  {
+   "app_host": true,
+   "bundle_id": "例.test",
+   "host": "app:例.test",
+   "normalized": "app:例.test",
+   "normalized_refusal": null,
+   "refusal": null
+  },
+  {
+   "app_host": true,
+   "bundle_id": "a‍b",
+   "host": "app:a‍b",
+   "normalized": "app:a‍b",
+   "normalized_refusal": null,
+   "refusal": null
+  },
+  {
+   "app_host": false,
+   "bundle_id": null,
+   "host": "app",
+   "normalized": "app",
+   "normalized_refusal": null,
+   "refusal": null
+  },
+  {
+   "app_host": false,
+   "bundle_id": null,
+   "host": "ap:x",
+   "normalized": "ap:x",
+   "normalized_refusal": "malformedHost",
+   "refusal": "malformedHost"
+  },
+  {
+   "app_host": false,
+   "bundle_id": null,
+   "host": "xapp:y",
+   "normalized": "xapp:y",
+   "normalized_refusal": "malformedHost",
+   "refusal": "malformedHost"
+  },
+  {
+   "app_host": true,
+   "bundle_id": "*",
+   "host": "app:*",
+   "normalized": "app:*",
+   "normalized_refusal": null,
+   "refusal": null
+  },
+  {
+   "app_host": false,
+   "bundle_id": null,
+   "host": "*app:x",
+   "normalized": "*app:x",
+   "normalized_refusal": "malformedHost",
+   "refusal": "malformedHost"
+  },
+  {
+   "app_host": false,
+   "bundle_id": null,
+   "host": "[app:x]",
+   "normalized": "[app:x]",
+   "normalized_refusal": null,
+   "refusal": null
+  },
+  {
+   "app_host": false,
+   "bundle_id": null,
+   "host": "[::1]",
+   "normalized": "[::1]",
+   "normalized_refusal": null,
+   "refusal": null
+  },
+  {
+   "app_host": false,
+   "bundle_id": null,
+   "host": "a:b",
+   "normalized": "a:b",
+   "normalized_refusal": "malformedHost",
+   "refusal": "malformedHost"
+  },
+  {
+   "app_host": false,
+   "bundle_id": null,
+   "host": "example.test",
+   "normalized": "example.test",
+   "normalized_refusal": null,
+   "refusal": null
+  },
+  {
+   "app_host": true,
+   "bundle_id": "com.example.app",
+   "host": "app:com.example.app\n",
+   "normalized": "app:com.example.app",
+   "normalized_refusal": null,
+   "refusal": null
+  },
+  {
+   "app_host": false,
+   "bundle_id": "x",
+   "host": "\tapp:x",
+   "normalized": "app:x",
+   "normalized_refusal": null,
+   "refusal": "malformedHost"
+  },
+  {
+   "app_host": true,
+   "bundle_id": "\u0000",
+   "host": "app:\u0000",
+   "normalized": "app:\u0000",
+   "normalized_refusal": null,
+   "refusal": null
+  },
+  {
+   "app_host": true,
+   "bundle_id": "a\u0000b",
+   "host": "app:a\u0000b",
+   "normalized": "app:a\u0000b",
+   "normalized_refusal": null,
+   "refusal": null
+  },
+  {
+   "app_host": false,
+   "bundle_id": null,
+   "host": "APP:",
+   "normalized": "app:",
+   "normalized_refusal": "malformedHost",
+   "refusal": "malformedHost"
+  },
+  {
+   "app_host": false,
+   "bundle_id": "a:b",
+   "host": "app:A:B",
+   "normalized": "app:a:b",
+   "normalized_refusal": "malformedHost",
+   "refusal": "malformedHost"
+  },
+  {
+   "app_host": true,
+   "bundle_id": "%3a",
+   "host": "app:%3A",
+   "normalized": "app:%3a",
+   "normalized_refusal": null,
+   "refusal": null
+  },
+  {
+   "app_host": true,
+   "bundle_id": "a%2fb",
+   "host": "app:a%2Fb",
+   "normalized": "app:a%2fb",
+   "normalized_refusal": null,
+   "refusal": null
+  }
+ ],
+ "format": 1,
+ "source_hashes": {
+  "Sources/LocalStorage/LocalStore+SpaceURLRule.swift": "7d3999d7ebaf6a60967efda040b3fd11424c66d446e5e341172d6ae9fa05d6d6",
+  "Sources/States/Space/Space.swift": "f7ca94e1671e0b8487fb4213031d474deb1be104188f92bb969afcb2827dc9ab",
+  "Sources/Sync/Phi/SyncableOwnedItems.swift": "a1f18131145a8845356ca07a19bdef4b4c767ea1ae60d8a4fb9f4a5f7b3098a9",
+  "Sources/Sync/Phi/SyncableSpaces.swift": "04370846dddeac289a08bc1da26e630aa783c5267b64d1c4dc235a780a54cc7a",
+  "Sources/Sync/Phi/URLRuleKind.swift": "6eba24c462d6d199ab60a881835dae3dcda728b8ca3cccee57a38c1fd1a53613"
+ },
+ "source_revision": "461fd42daf4496597c0fad5d9dc03ecda4678685"
+}

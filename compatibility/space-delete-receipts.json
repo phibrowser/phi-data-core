@@ -1,0 +1,1258 @@
+{
+  "cases": [
+    {
+      "created": {},
+      "cursors": {
+        "s": {
+          "held_global": "p",
+          "held_local": "Profile",
+          "id": "server-s",
+          "pending_apply": "incoming",
+          "pending_projection": "outgoing",
+          "reconciled": "baseline",
+          "server": "server",
+          "version": 2
+        }
+      },
+      "identity": "s",
+      "live": [
+        "local"
+      ],
+      "mappings": {
+        "s": "local"
+      },
+      "name": "import-deferred-then-live-ack",
+      "observations": [
+        {
+          "applied": 0,
+          "conflicts": [],
+          "cursors": {
+            "s": {
+              "delete_rejections": 0,
+              "deleted": null,
+              "held_global": "p",
+              "held_local": "Profile",
+              "hidden": false,
+              "id": "server-s",
+              "pending_apply": "incoming",
+              "pending_delete": false,
+              "pending_projection": "outgoing",
+              "pending_tombstone": true,
+              "purged": null,
+              "reconciled": "baseline",
+              "refused": null,
+              "server": "server",
+              "version": 2
+            }
+          },
+          "dropped": [],
+          "hidden": [],
+          "mappings": {
+            "s": "local"
+          },
+          "purged": [],
+          "recorded": false,
+          "tombstoned": [],
+          "writes": 0
+        },
+        {
+          "applied": 0,
+          "conflicts": [],
+          "cursors": {
+            "s": {
+              "delete_rejections": 0,
+              "deleted": null,
+              "held_global": "p",
+              "held_local": "Profile",
+              "hidden": false,
+              "id": "ack",
+              "pending_apply": "incoming",
+              "pending_delete": false,
+              "pending_projection": null,
+              "pending_tombstone": true,
+              "purged": null,
+              "reconciled": "sent",
+              "refused": null,
+              "server": "sent",
+              "version": 4
+            }
+          },
+          "dropped": [],
+          "hidden": [],
+          "mappings": {
+            "s": "local"
+          },
+          "purged": [],
+          "recorded": false,
+          "tombstoned": [],
+          "writes": 0
+        },
+        {
+          "applied": 1,
+          "conflicts": [],
+          "cursors": {
+            "s": {
+              "delete_rejections": 0,
+              "deleted": 102,
+              "held_global": null,
+              "held_local": null,
+              "hidden": true,
+              "id": "ack",
+              "pending_apply": null,
+              "pending_delete": false,
+              "pending_projection": null,
+              "pending_tombstone": false,
+              "purged": null,
+              "reconciled": "sent",
+              "refused": null,
+              "server": "sent",
+              "version": 4
+            }
+          },
+          "dropped": [],
+          "hidden": [
+            "local"
+          ],
+          "mappings": {
+            "s": "local"
+          },
+          "purged": [],
+          "recorded": false,
+          "tombstoned": [],
+          "writes": 0
+        }
+      ],
+      "steps": [
+        {
+          "action": "tombstone",
+          "arrivals": [
+            {
+              "id": "server-s",
+              "uuid": "s",
+              "version": 3
+            }
+          ],
+          "importing": [
+            "local"
+          ],
+          "now": 100
+        },
+        {
+          "action": "commit",
+          "body": "sent",
+          "deleted": false,
+          "now": 101,
+          "outcome": "accepted",
+          "version": 4
+        },
+        {
+          "action": "tombstone",
+          "now": 102
+        }
+      ]
+    },
+    {
+      "created": {},
+      "cursors": {
+        "s": {
+          "held_global": "p",
+          "held_local": "Profile",
+          "id": "server-s",
+          "pending_apply": "incoming",
+          "pending_projection": "outgoing",
+          "reconciled": "baseline",
+          "server": "server",
+          "version": 2
+        }
+      },
+      "identity": "s",
+      "live": [
+        "local"
+      ],
+      "mappings": {
+        "s": "local"
+      },
+      "name": "failed-hide-then-live-ack",
+      "observations": [
+        {
+          "applied": 0,
+          "conflicts": [],
+          "cursors": {
+            "s": {
+              "delete_rejections": 0,
+              "deleted": null,
+              "held_global": "p",
+              "held_local": "Profile",
+              "hidden": false,
+              "id": "server-s",
+              "pending_apply": "incoming",
+              "pending_delete": false,
+              "pending_projection": "outgoing",
+              "pending_tombstone": true,
+              "purged": null,
+              "reconciled": "baseline",
+              "refused": null,
+              "server": "server",
+              "version": 2
+            }
+          },
+          "dropped": [],
+          "hidden": [
+            "local"
+          ],
+          "mappings": {
+            "s": "local"
+          },
+          "purged": [],
+          "recorded": false,
+          "tombstoned": [],
+          "writes": 0
+        },
+        {
+          "applied": 0,
+          "conflicts": [],
+          "cursors": {
+            "s": {
+              "delete_rejections": 0,
+              "deleted": null,
+              "held_global": "p",
+              "held_local": "Profile",
+              "hidden": false,
+              "id": "ack",
+              "pending_apply": "incoming",
+              "pending_delete": false,
+              "pending_projection": null,
+              "pending_tombstone": true,
+              "purged": null,
+              "reconciled": "sent",
+              "refused": null,
+              "server": "sent",
+              "version": 4
+            }
+          },
+          "dropped": [],
+          "hidden": [
+            "local"
+          ],
+          "mappings": {
+            "s": "local"
+          },
+          "purged": [],
+          "recorded": false,
+          "tombstoned": [],
+          "writes": 0
+        },
+        {
+          "applied": 1,
+          "conflicts": [],
+          "cursors": {
+            "s": {
+              "delete_rejections": 0,
+              "deleted": 102,
+              "held_global": null,
+              "held_local": null,
+              "hidden": true,
+              "id": "ack",
+              "pending_apply": null,
+              "pending_delete": false,
+              "pending_projection": null,
+              "pending_tombstone": false,
+              "purged": null,
+              "reconciled": "sent",
+              "refused": null,
+              "server": "sent",
+              "version": 4
+            }
+          },
+          "dropped": [],
+          "hidden": [
+            "local",
+            "local"
+          ],
+          "mappings": {
+            "s": "local"
+          },
+          "purged": [],
+          "recorded": false,
+          "tombstoned": [],
+          "writes": 0
+        }
+      ],
+      "steps": [
+        {
+          "action": "tombstone",
+          "arrivals": [
+            {
+              "id": "server-s",
+              "uuid": "s",
+              "version": 3
+            }
+          ],
+          "hide_ok": false,
+          "now": 100
+        },
+        {
+          "action": "commit",
+          "body": "sent",
+          "deleted": false,
+          "now": 101,
+          "outcome": "accepted",
+          "version": 4
+        },
+        {
+          "action": "tombstone",
+          "now": 102
+        }
+      ]
+    },
+    {
+      "created": {},
+      "cursors": {},
+      "identity": "s",
+      "live": [
+        "local"
+      ],
+      "mappings": {
+        "s": "local"
+      },
+      "name": "first-arrival-deferred-then-live-ack",
+      "observations": [
+        {
+          "applied": 0,
+          "conflicts": [],
+          "cursors": {
+            "s": {
+              "delete_rejections": 0,
+              "deleted": null,
+              "held_global": null,
+              "held_local": null,
+              "hidden": false,
+              "id": null,
+              "pending_apply": null,
+              "pending_delete": false,
+              "pending_projection": null,
+              "pending_tombstone": true,
+              "purged": null,
+              "reconciled": null,
+              "refused": null,
+              "server": null,
+              "version": 0
+            }
+          },
+          "dropped": [],
+          "hidden": [],
+          "mappings": {
+            "s": "local"
+          },
+          "purged": [],
+          "recorded": false,
+          "tombstoned": [],
+          "writes": 0
+        },
+        {
+          "applied": 0,
+          "conflicts": [],
+          "cursors": {
+            "s": {
+              "delete_rejections": 0,
+              "deleted": null,
+              "held_global": null,
+              "held_local": null,
+              "hidden": false,
+              "id": "ack",
+              "pending_apply": null,
+              "pending_delete": false,
+              "pending_projection": null,
+              "pending_tombstone": true,
+              "purged": null,
+              "reconciled": "sent",
+              "refused": null,
+              "server": "sent",
+              "version": 4
+            }
+          },
+          "dropped": [],
+          "hidden": [],
+          "mappings": {
+            "s": "local"
+          },
+          "purged": [],
+          "recorded": false,
+          "tombstoned": [],
+          "writes": 0
+        },
+        {
+          "applied": 1,
+          "conflicts": [],
+          "cursors": {
+            "s": {
+              "delete_rejections": 0,
+              "deleted": 102,
+              "held_global": null,
+              "held_local": null,
+              "hidden": true,
+              "id": "ack",
+              "pending_apply": null,
+              "pending_delete": false,
+              "pending_projection": null,
+              "pending_tombstone": false,
+              "purged": null,
+              "reconciled": "sent",
+              "refused": null,
+              "server": "sent",
+              "version": 4
+            }
+          },
+          "dropped": [],
+          "hidden": [
+            "local"
+          ],
+          "mappings": {
+            "s": "local"
+          },
+          "purged": [],
+          "recorded": false,
+          "tombstoned": [],
+          "writes": 0
+        }
+      ],
+      "steps": [
+        {
+          "action": "tombstone",
+          "arrivals": [
+            {
+              "id": "server-s",
+              "uuid": "s",
+              "version": 3
+            }
+          ],
+          "importing": [
+            "local"
+          ],
+          "now": 100
+        },
+        {
+          "action": "commit",
+          "body": "sent",
+          "deleted": false,
+          "now": 101,
+          "outcome": "accepted",
+          "version": 4
+        },
+        {
+          "action": "tombstone",
+          "now": 102
+        }
+      ]
+    },
+    {
+      "created": {},
+      "cursors": {
+        "default-space": {
+          "held_global": "p",
+          "held_local": "Profile",
+          "id": "server-s",
+          "pending_apply": "incoming",
+          "pending_projection": "outgoing",
+          "reconciled": "baseline",
+          "server": "server",
+          "version": 2
+        }
+      },
+      "identity": "default-space",
+      "live": [
+        "local"
+      ],
+      "mappings": {
+        "default-space": "local"
+      },
+      "name": "default-deferred-then-live-ack",
+      "observations": [
+        {
+          "applied": 0,
+          "conflicts": [],
+          "cursors": {
+            "default-space": {
+              "delete_rejections": 0,
+              "deleted": null,
+              "held_global": "p",
+              "held_local": "Profile",
+              "hidden": false,
+              "id": "server-s",
+              "pending_apply": "incoming",
+              "pending_delete": false,
+              "pending_projection": "outgoing",
+              "pending_tombstone": true,
+              "purged": null,
+              "reconciled": "baseline",
+              "refused": null,
+              "server": "server",
+              "version": 2
+            }
+          },
+          "dropped": [],
+          "hidden": [],
+          "mappings": {
+            "default-space": "local"
+          },
+          "purged": [],
+          "recorded": false,
+          "tombstoned": [],
+          "writes": 0
+        },
+        {
+          "applied": 0,
+          "conflicts": [],
+          "cursors": {
+            "default-space": {
+              "delete_rejections": 0,
+              "deleted": null,
+              "held_global": "p",
+              "held_local": "Profile",
+              "hidden": false,
+              "id": "ack",
+              "pending_apply": "incoming",
+              "pending_delete": false,
+              "pending_projection": null,
+              "pending_tombstone": true,
+              "purged": null,
+              "reconciled": "sent",
+              "refused": null,
+              "server": "sent",
+              "version": 4
+            }
+          },
+          "dropped": [],
+          "hidden": [],
+          "mappings": {
+            "default-space": "local"
+          },
+          "purged": [],
+          "recorded": false,
+          "tombstoned": [],
+          "writes": 0
+        },
+        {
+          "applied": 1,
+          "conflicts": [],
+          "cursors": {
+            "default-space": {
+              "delete_rejections": 0,
+              "deleted": 102,
+              "held_global": null,
+              "held_local": null,
+              "hidden": true,
+              "id": "ack",
+              "pending_apply": null,
+              "pending_delete": false,
+              "pending_projection": null,
+              "pending_tombstone": false,
+              "purged": null,
+              "reconciled": "sent",
+              "refused": null,
+              "server": "sent",
+              "version": 4
+            }
+          },
+          "dropped": [],
+          "hidden": [
+            "local"
+          ],
+          "mappings": {
+            "default-space": "local"
+          },
+          "purged": [],
+          "recorded": false,
+          "tombstoned": [],
+          "writes": 0
+        }
+      ],
+      "steps": [
+        {
+          "action": "tombstone",
+          "arrivals": [
+            {
+              "id": "server-s",
+              "uuid": "default-space",
+              "version": 3
+            }
+          ],
+          "now": 100
+        },
+        {
+          "action": "commit",
+          "body": "sent",
+          "deleted": false,
+          "now": 101,
+          "outcome": "accepted",
+          "version": 4
+        },
+        {
+          "action": "tombstone",
+          "live": [
+            "local",
+            "successor"
+          ],
+          "now": 102
+        }
+      ]
+    },
+    {
+      "created": {},
+      "cursors": {
+        "s": {
+          "held_global": "p",
+          "held_local": "Profile",
+          "id": "server-s",
+          "pending_apply": "incoming",
+          "pending_projection": "outgoing",
+          "reconciled": "baseline",
+          "server": "server",
+          "version": 2
+        }
+      },
+      "identity": "s",
+      "live": [
+        "local"
+      ],
+      "mappings": {
+        "s": "local"
+      },
+      "name": "hidden-then-late-live-ack",
+      "observations": [
+        {
+          "applied": 1,
+          "conflicts": [],
+          "cursors": {
+            "s": {
+              "delete_rejections": 0,
+              "deleted": 100,
+              "held_global": null,
+              "held_local": null,
+              "hidden": true,
+              "id": "server-s",
+              "pending_apply": null,
+              "pending_delete": false,
+              "pending_projection": null,
+              "pending_tombstone": false,
+              "purged": null,
+              "reconciled": "baseline",
+              "refused": null,
+              "server": "server",
+              "version": 3
+            }
+          },
+          "dropped": [],
+          "hidden": [
+            "local"
+          ],
+          "mappings": {
+            "s": "local"
+          },
+          "purged": [],
+          "recorded": false,
+          "tombstoned": [],
+          "writes": 0
+        },
+        {
+          "applied": 1,
+          "conflicts": [],
+          "cursors": {
+            "s": {
+              "delete_rejections": 0,
+              "deleted": 100,
+              "held_global": null,
+              "held_local": null,
+              "hidden": true,
+              "id": "ack",
+              "pending_apply": null,
+              "pending_delete": false,
+              "pending_projection": null,
+              "pending_tombstone": false,
+              "purged": null,
+              "reconciled": "sent",
+              "refused": null,
+              "server": "sent",
+              "version": 4
+            }
+          },
+          "dropped": [],
+          "hidden": [
+            "local"
+          ],
+          "mappings": {
+            "s": "local"
+          },
+          "purged": [],
+          "recorded": false,
+          "tombstoned": [],
+          "writes": 0
+        },
+        {
+          "applied": 1,
+          "conflicts": [],
+          "cursors": {
+            "s": {
+              "delete_rejections": 0,
+              "deleted": 100,
+              "held_global": null,
+              "held_local": null,
+              "hidden": true,
+              "id": "ack",
+              "pending_apply": null,
+              "pending_delete": false,
+              "pending_projection": null,
+              "pending_tombstone": false,
+              "purged": null,
+              "reconciled": "sent",
+              "refused": null,
+              "server": "sent",
+              "version": 4
+            }
+          },
+          "dropped": [],
+          "hidden": [
+            "local"
+          ],
+          "mappings": {
+            "s": "local"
+          },
+          "purged": [],
+          "recorded": false,
+          "tombstoned": [],
+          "writes": 0
+        },
+        {
+          "applied": 1,
+          "conflicts": [],
+          "cursors": {
+            "s": {
+              "delete_rejections": 0,
+              "deleted": 100,
+              "held_global": null,
+              "held_local": null,
+              "hidden": true,
+              "id": "ack",
+              "pending_apply": null,
+              "pending_delete": false,
+              "pending_projection": null,
+              "pending_tombstone": false,
+              "purged": null,
+              "reconciled": "sent",
+              "refused": null,
+              "server": "sent",
+              "version": 4
+            }
+          },
+          "dropped": [],
+          "hidden": [
+            "local"
+          ],
+          "mappings": {
+            "s": "local"
+          },
+          "purged": [],
+          "recorded": false,
+          "tombstoned": [],
+          "writes": 0
+        }
+      ],
+      "steps": [
+        {
+          "action": "tombstone",
+          "arrivals": [
+            {
+              "id": "server-s",
+              "uuid": "s",
+              "version": 3
+            }
+          ],
+          "now": 100
+        },
+        {
+          "action": "commit",
+          "body": "sent",
+          "deleted": false,
+          "now": 101,
+          "outcome": "accepted",
+          "version": 4
+        },
+        {
+          "action": "tombstone",
+          "now": 102
+        },
+        {
+          "action": "tombstone",
+          "arrivals": [
+            {
+              "id": "server-s",
+              "uuid": "s",
+              "version": 5
+            }
+          ],
+          "now": 103
+        }
+      ]
+    },
+    {
+      "created": {},
+      "cursors": {
+        "s": {
+          "held_global": "p",
+          "held_local": "Profile",
+          "id": "server-s",
+          "pending_apply": "incoming",
+          "pending_projection": "outgoing",
+          "reconciled": "baseline",
+          "server": "server",
+          "version": 2
+        }
+      },
+      "identity": "s",
+      "live": [
+        "local"
+      ],
+      "mappings": {
+        "s": "local"
+      },
+      "name": "hidden-then-live-invalid",
+      "observations": [
+        {
+          "applied": 1,
+          "conflicts": [],
+          "cursors": {
+            "s": {
+              "delete_rejections": 0,
+              "deleted": 100,
+              "held_global": null,
+              "held_local": null,
+              "hidden": true,
+              "id": "server-s",
+              "pending_apply": null,
+              "pending_delete": false,
+              "pending_projection": null,
+              "pending_tombstone": false,
+              "purged": null,
+              "reconciled": "baseline",
+              "refused": null,
+              "server": "server",
+              "version": 3
+            }
+          },
+          "dropped": [],
+          "hidden": [
+            "local"
+          ],
+          "mappings": {
+            "s": "local"
+          },
+          "purged": [],
+          "recorded": false,
+          "tombstoned": [],
+          "writes": 0
+        },
+        {
+          "applied": 1,
+          "conflicts": [],
+          "cursors": {
+            "s": {
+              "delete_rejections": 0,
+              "deleted": 100,
+              "held_global": null,
+              "held_local": null,
+              "hidden": true,
+              "id": null,
+              "pending_apply": null,
+              "pending_delete": false,
+              "pending_projection": null,
+              "pending_tombstone": false,
+              "purged": null,
+              "reconciled": "baseline",
+              "refused": null,
+              "server": null,
+              "version": 0
+            }
+          },
+          "dropped": [],
+          "hidden": [
+            "local"
+          ],
+          "mappings": {
+            "s": "local"
+          },
+          "purged": [],
+          "recorded": false,
+          "tombstoned": [],
+          "writes": 0
+        },
+        {
+          "applied": 1,
+          "conflicts": [],
+          "cursors": {
+            "s": {
+              "delete_rejections": 0,
+              "deleted": 100,
+              "held_global": null,
+              "held_local": null,
+              "hidden": true,
+              "id": null,
+              "pending_apply": null,
+              "pending_delete": false,
+              "pending_projection": null,
+              "pending_tombstone": false,
+              "purged": null,
+              "reconciled": "baseline",
+              "refused": null,
+              "server": null,
+              "version": 0
+            }
+          },
+          "dropped": [],
+          "hidden": [
+            "local"
+          ],
+          "mappings": {
+            "s": "local"
+          },
+          "purged": [],
+          "recorded": false,
+          "tombstoned": [],
+          "writes": 0
+        }
+      ],
+      "steps": [
+        {
+          "action": "tombstone",
+          "arrivals": [
+            {
+              "id": "server-s",
+              "uuid": "s",
+              "version": 3
+            }
+          ],
+          "now": 100
+        },
+        {
+          "action": "commit",
+          "deleted": false,
+          "now": 101,
+          "outcome": "invalid"
+        },
+        {
+          "action": "tombstone",
+          "arrivals": [
+            {
+              "id": "server-s",
+              "uuid": "s",
+              "version": 5
+            }
+          ],
+          "now": 102
+        }
+      ]
+    },
+    {
+      "created": {},
+      "cursors": {
+        "s": {
+          "held_global": "p",
+          "held_local": "Profile",
+          "id": "server-s",
+          "pending_apply": "incoming",
+          "pending_projection": "outgoing",
+          "reconciled": "baseline",
+          "server": "server",
+          "version": 2
+        }
+      },
+      "identity": "s",
+      "live": [
+        "local"
+      ],
+      "mappings": {
+        "s": "local"
+      },
+      "name": "pending-then-live-conflict-and-invalid",
+      "observations": [
+        {
+          "applied": 0,
+          "conflicts": [],
+          "cursors": {
+            "s": {
+              "delete_rejections": 0,
+              "deleted": null,
+              "held_global": "p",
+              "held_local": "Profile",
+              "hidden": false,
+              "id": "server-s",
+              "pending_apply": "incoming",
+              "pending_delete": false,
+              "pending_projection": "outgoing",
+              "pending_tombstone": true,
+              "purged": null,
+              "reconciled": "baseline",
+              "refused": null,
+              "server": "server",
+              "version": 2
+            }
+          },
+          "dropped": [],
+          "hidden": [],
+          "mappings": {
+            "s": "local"
+          },
+          "purged": [],
+          "recorded": false,
+          "tombstoned": [],
+          "writes": 0
+        },
+        {
+          "applied": 0,
+          "conflicts": [
+            "s"
+          ],
+          "cursors": {
+            "s": {
+              "delete_rejections": 0,
+              "deleted": null,
+              "held_global": "p",
+              "held_local": "Profile",
+              "hidden": false,
+              "id": "server-s",
+              "pending_apply": "incoming",
+              "pending_delete": false,
+              "pending_projection": "outgoing",
+              "pending_tombstone": true,
+              "purged": null,
+              "reconciled": "baseline",
+              "refused": null,
+              "server": "server",
+              "version": 2
+            }
+          },
+          "dropped": [],
+          "hidden": [],
+          "mappings": {
+            "s": "local"
+          },
+          "purged": [],
+          "recorded": false,
+          "tombstoned": [],
+          "writes": 0
+        },
+        {
+          "applied": 0,
+          "conflicts": [],
+          "cursors": {
+            "s": {
+              "delete_rejections": 0,
+              "deleted": null,
+              "held_global": "p",
+              "held_local": "Profile",
+              "hidden": false,
+              "id": null,
+              "pending_apply": "incoming",
+              "pending_delete": false,
+              "pending_projection": "outgoing",
+              "pending_tombstone": true,
+              "purged": null,
+              "reconciled": "baseline",
+              "refused": null,
+              "server": null,
+              "version": 0
+            }
+          },
+          "dropped": [],
+          "hidden": [],
+          "mappings": {
+            "s": "local"
+          },
+          "purged": [],
+          "recorded": false,
+          "tombstoned": [],
+          "writes": 0
+        },
+        {
+          "applied": 1,
+          "conflicts": [],
+          "cursors": {
+            "s": {
+              "delete_rejections": 0,
+              "deleted": 103,
+              "held_global": null,
+              "held_local": null,
+              "hidden": true,
+              "id": null,
+              "pending_apply": null,
+              "pending_delete": false,
+              "pending_projection": null,
+              "pending_tombstone": false,
+              "purged": null,
+              "reconciled": "baseline",
+              "refused": null,
+              "server": null,
+              "version": 0
+            }
+          },
+          "dropped": [],
+          "hidden": [
+            "local"
+          ],
+          "mappings": {
+            "s": "local"
+          },
+          "purged": [],
+          "recorded": false,
+          "tombstoned": [],
+          "writes": 0
+        }
+      ],
+      "steps": [
+        {
+          "action": "tombstone",
+          "arrivals": [
+            {
+              "id": "server-s",
+              "uuid": "s",
+              "version": 3
+            }
+          ],
+          "importing": [
+            "local"
+          ],
+          "now": 100
+        },
+        {
+          "action": "commit",
+          "deleted": false,
+          "now": 101,
+          "outcome": "conflict"
+        },
+        {
+          "action": "commit",
+          "deleted": false,
+          "now": 102,
+          "outcome": "invalid"
+        },
+        {
+          "action": "tombstone",
+          "now": 103
+        }
+      ]
+    },
+    {
+      "created": {},
+      "cursors": {
+        "s": {
+          "held_global": "p",
+          "held_local": "Profile",
+          "id": "server-s",
+          "pending_apply": "incoming",
+          "pending_delete": true,
+          "pending_projection": "outgoing",
+          "reconciled": "baseline",
+          "server": "server",
+          "version": 2
+        }
+      },
+      "identity": "s",
+      "live": [
+        "local"
+      ],
+      "mappings": {
+        "s": "local"
+      },
+      "name": "local-intent-harvests-late-live-ack",
+      "observations": [
+        {
+          "applied": 0,
+          "conflicts": [],
+          "cursors": {
+            "s": {
+              "delete_rejections": 0,
+              "deleted": null,
+              "held_global": "p",
+              "held_local": "Profile",
+              "hidden": false,
+              "id": "ack",
+              "pending_apply": "incoming",
+              "pending_delete": true,
+              "pending_projection": null,
+              "pending_tombstone": false,
+              "purged": null,
+              "reconciled": "sent",
+              "refused": null,
+              "server": "sent",
+              "version": 4
+            }
+          },
+          "dropped": [],
+          "hidden": [],
+          "mappings": {
+            "s": "local"
+          },
+          "purged": [],
+          "recorded": false,
+          "tombstoned": [],
+          "writes": 0
+        },
+        {
+          "applied": 0,
+          "conflicts": [],
+          "cursors": {
+            "s": {
+              "delete_rejections": 0,
+              "deleted": 102,
+              "held_global": "p",
+              "held_local": "Profile",
+              "hidden": true,
+              "id": "ack",
+              "pending_apply": "incoming",
+              "pending_delete": false,
+              "pending_projection": null,
+              "pending_tombstone": false,
+              "purged": null,
+              "reconciled": null,
+              "refused": null,
+              "server": null,
+              "version": 5
+            }
+          },
+          "dropped": [],
+          "hidden": [],
+          "mappings": {
+            "s": "local"
+          },
+          "purged": [],
+          "recorded": false,
+          "tombstoned": [
+            "s"
+          ],
+          "writes": 0
+        }
+      ],
+      "steps": [
+        {
+          "action": "commit",
+          "body": "sent",
+          "deleted": false,
+          "now": 101,
+          "outcome": "accepted",
+          "version": 4
+        },
+        {
+          "action": "commit",
+          "now": 102,
+          "outcome": "accepted",
+          "version": 5
+        }
+      ]
+    }
+  ],
+  "format": 1,
+  "source_hashes": {
+    "Sources/Sync/Phi/PhiSpaceSyncState.swift": "3166fcf05f301b6b0aae2d21fffb6d05518155aae877293848c4356a7918ccf6",
+    "Sources/Sync/Phi/PhiSyncEngine.swift": "07eb53c2bcf89abb4eb22d3c84cdbe99d0c46abe58685718541a520d0f95a6e8"
+  },
+  "source_revision": "686381487f281e9cd6278bd002666a5fef1f283b"
+}

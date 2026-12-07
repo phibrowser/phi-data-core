@@ -1,0 +1,1011 @@
+{
+  "cases": [
+    {
+      "input": {
+        "arrivals": [],
+        "id": "",
+        "pending": false,
+        "version": 0
+      },
+      "output": {
+        "finalized": {
+          "entityId": "",
+          "pendingDelete": false,
+          "reconciled": "AQI=",
+          "rekeyRejectRounds": 2,
+          "server": "AwQ=",
+          "version": 0
+        },
+        "kept": [],
+        "landed": {
+          "entityId": "",
+          "pendingDelete": false,
+          "reconciled": "AQI=",
+          "rekeyRejectRounds": 2,
+          "server": "AwQ=",
+          "version": 0
+        },
+        "replayed": 0,
+        "revived": []
+      }
+    },
+    {
+      "input": {
+        "arrivals": [
+          1
+        ],
+        "id": "",
+        "pending": false,
+        "version": 0
+      },
+      "output": {
+        "finalized": {
+          "entityId": "",
+          "pendingDelete": false,
+          "reconciled": "AQI=",
+          "rekeyRejectRounds": 2,
+          "server": "AwQ=",
+          "version": 0
+        },
+        "kept": [
+          1
+        ],
+        "landed": {
+          "entityId": "",
+          "pendingDelete": false,
+          "reconciled": "AQI=",
+          "rekeyRejectRounds": 2,
+          "server": "AwQ=",
+          "version": 0
+        },
+        "replayed": 0,
+        "revived": []
+      }
+    },
+    {
+      "input": {
+        "arrivals": [
+          5
+        ],
+        "id": "",
+        "pending": false,
+        "version": 0
+      },
+      "output": {
+        "finalized": {
+          "entityId": "",
+          "pendingDelete": false,
+          "reconciled": "AQI=",
+          "rekeyRejectRounds": 2,
+          "server": "AwQ=",
+          "version": 0
+        },
+        "kept": [
+          5
+        ],
+        "landed": {
+          "entityId": "",
+          "pendingDelete": false,
+          "reconciled": "AQI=",
+          "rekeyRejectRounds": 2,
+          "server": "AwQ=",
+          "version": 0
+        },
+        "replayed": 0,
+        "revived": []
+      }
+    },
+    {
+      "input": {
+        "arrivals": [
+          6
+        ],
+        "id": "",
+        "pending": false,
+        "version": 0
+      },
+      "output": {
+        "finalized": {
+          "entityId": "",
+          "pendingDelete": false,
+          "reconciled": "AQI=",
+          "rekeyRejectRounds": 2,
+          "server": "AwQ=",
+          "version": 0
+        },
+        "kept": [
+          6
+        ],
+        "landed": {
+          "entityId": "",
+          "pendingDelete": false,
+          "reconciled": "AQI=",
+          "rekeyRejectRounds": 2,
+          "server": "AwQ=",
+          "version": 0
+        },
+        "replayed": 0,
+        "revived": []
+      }
+    },
+    {
+      "input": {
+        "arrivals": [],
+        "id": "",
+        "pending": true,
+        "version": 0
+      },
+      "output": {
+        "finalized": {
+          "deletedAtMs": 123456,
+          "entityId": "",
+          "pendingDelete": false,
+          "rekeyRejectRounds": 2,
+          "version": 0
+        },
+        "kept": [],
+        "landed": {
+          "deletedAtMs": 123456,
+          "entityId": "",
+          "pendingDelete": false,
+          "rekeyRejectRounds": 2,
+          "version": 0
+        },
+        "replayed": 0,
+        "revived": []
+      }
+    },
+    {
+      "input": {
+        "arrivals": [
+          1
+        ],
+        "id": "",
+        "pending": true,
+        "version": 0
+      },
+      "output": {
+        "finalized": {
+          "deletedAtMs": 123456,
+          "entityId": "",
+          "pendingDelete": false,
+          "rekeyRejectRounds": 2,
+          "version": 0
+        },
+        "kept": [
+          1
+        ],
+        "landed": {
+          "deletedAtMs": 123456,
+          "entityId": "server",
+          "pendingDelete": false,
+          "version": 1
+        },
+        "replayed": 0,
+        "revived": [
+          "pin"
+        ]
+      }
+    },
+    {
+      "input": {
+        "arrivals": [
+          5
+        ],
+        "id": "",
+        "pending": true,
+        "version": 0
+      },
+      "output": {
+        "finalized": {
+          "deletedAtMs": 123456,
+          "entityId": "",
+          "pendingDelete": false,
+          "rekeyRejectRounds": 2,
+          "version": 0
+        },
+        "kept": [
+          5
+        ],
+        "landed": {
+          "deletedAtMs": 123456,
+          "entityId": "server",
+          "pendingDelete": false,
+          "version": 5
+        },
+        "replayed": 0,
+        "revived": [
+          "pin"
+        ]
+      }
+    },
+    {
+      "input": {
+        "arrivals": [
+          6
+        ],
+        "id": "",
+        "pending": true,
+        "version": 0
+      },
+      "output": {
+        "finalized": {
+          "deletedAtMs": 123456,
+          "entityId": "",
+          "pendingDelete": false,
+          "rekeyRejectRounds": 2,
+          "version": 0
+        },
+        "kept": [
+          6
+        ],
+        "landed": {
+          "deletedAtMs": 123456,
+          "entityId": "server",
+          "pendingDelete": false,
+          "version": 6
+        },
+        "replayed": 0,
+        "revived": [
+          "pin"
+        ]
+      }
+    },
+    {
+      "input": {
+        "arrivals": [],
+        "id": "",
+        "pending": false,
+        "version": 5
+      },
+      "output": {
+        "finalized": {
+          "entityId": "",
+          "pendingDelete": false,
+          "reconciled": "AQI=",
+          "rekeyRejectRounds": 2,
+          "server": "AwQ=",
+          "version": 5
+        },
+        "kept": [],
+        "landed": {
+          "entityId": "",
+          "pendingDelete": false,
+          "reconciled": "AQI=",
+          "rekeyRejectRounds": 2,
+          "server": "AwQ=",
+          "version": 5
+        },
+        "replayed": 0,
+        "revived": []
+      }
+    },
+    {
+      "input": {
+        "arrivals": [
+          1
+        ],
+        "id": "",
+        "pending": false,
+        "version": 5
+      },
+      "output": {
+        "finalized": {
+          "entityId": "",
+          "pendingDelete": false,
+          "reconciled": "AQI=",
+          "rekeyRejectRounds": 2,
+          "server": "AwQ=",
+          "version": 5
+        },
+        "kept": [
+          1
+        ],
+        "landed": {
+          "entityId": "",
+          "pendingDelete": false,
+          "reconciled": "AQI=",
+          "rekeyRejectRounds": 2,
+          "server": "AwQ=",
+          "version": 5
+        },
+        "replayed": 0,
+        "revived": []
+      }
+    },
+    {
+      "input": {
+        "arrivals": [
+          5
+        ],
+        "id": "",
+        "pending": false,
+        "version": 5
+      },
+      "output": {
+        "finalized": {
+          "entityId": "",
+          "pendingDelete": false,
+          "reconciled": "AQI=",
+          "rekeyRejectRounds": 2,
+          "server": "AwQ=",
+          "version": 5
+        },
+        "kept": [
+          5
+        ],
+        "landed": {
+          "entityId": "",
+          "pendingDelete": false,
+          "reconciled": "AQI=",
+          "rekeyRejectRounds": 2,
+          "server": "AwQ=",
+          "version": 5
+        },
+        "replayed": 0,
+        "revived": []
+      }
+    },
+    {
+      "input": {
+        "arrivals": [
+          6
+        ],
+        "id": "",
+        "pending": false,
+        "version": 5
+      },
+      "output": {
+        "finalized": {
+          "entityId": "",
+          "pendingDelete": false,
+          "reconciled": "AQI=",
+          "rekeyRejectRounds": 2,
+          "server": "AwQ=",
+          "version": 5
+        },
+        "kept": [
+          6
+        ],
+        "landed": {
+          "entityId": "",
+          "pendingDelete": false,
+          "reconciled": "AQI=",
+          "rekeyRejectRounds": 2,
+          "server": "AwQ=",
+          "version": 5
+        },
+        "replayed": 0,
+        "revived": []
+      }
+    },
+    {
+      "input": {
+        "arrivals": [],
+        "id": "",
+        "pending": true,
+        "version": 5
+      },
+      "output": {
+        "finalized": {
+          "deletedAtMs": 123456,
+          "entityId": "",
+          "pendingDelete": false,
+          "rekeyRejectRounds": 2,
+          "version": 5
+        },
+        "kept": [],
+        "landed": {
+          "deletedAtMs": 123456,
+          "entityId": "",
+          "pendingDelete": false,
+          "rekeyRejectRounds": 2,
+          "version": 5
+        },
+        "replayed": 0,
+        "revived": []
+      }
+    },
+    {
+      "input": {
+        "arrivals": [
+          1
+        ],
+        "id": "",
+        "pending": true,
+        "version": 5
+      },
+      "output": {
+        "finalized": {
+          "deletedAtMs": 123456,
+          "entityId": "",
+          "pendingDelete": false,
+          "rekeyRejectRounds": 2,
+          "version": 5
+        },
+        "kept": [],
+        "landed": {
+          "deletedAtMs": 123456,
+          "entityId": "server",
+          "pendingDelete": false,
+          "version": 5
+        },
+        "replayed": 1,
+        "revived": []
+      }
+    },
+    {
+      "input": {
+        "arrivals": [
+          5
+        ],
+        "id": "",
+        "pending": true,
+        "version": 5
+      },
+      "output": {
+        "finalized": {
+          "deletedAtMs": 123456,
+          "entityId": "",
+          "pendingDelete": false,
+          "rekeyRejectRounds": 2,
+          "version": 5
+        },
+        "kept": [],
+        "landed": {
+          "deletedAtMs": 123456,
+          "entityId": "server",
+          "pendingDelete": false,
+          "version": 5
+        },
+        "replayed": 1,
+        "revived": []
+      }
+    },
+    {
+      "input": {
+        "arrivals": [
+          6
+        ],
+        "id": "",
+        "pending": true,
+        "version": 5
+      },
+      "output": {
+        "finalized": {
+          "deletedAtMs": 123456,
+          "entityId": "",
+          "pendingDelete": false,
+          "rekeyRejectRounds": 2,
+          "version": 5
+        },
+        "kept": [
+          6
+        ],
+        "landed": {
+          "deletedAtMs": 123456,
+          "entityId": "server",
+          "pendingDelete": false,
+          "version": 6
+        },
+        "replayed": 0,
+        "revived": [
+          "pin"
+        ]
+      }
+    },
+    {
+      "input": {
+        "arrivals": [],
+        "id": "server",
+        "pending": false,
+        "version": 0
+      },
+      "output": {
+        "finalized": {
+          "entityId": "server",
+          "pendingDelete": false,
+          "reconciled": "AQI=",
+          "rekeyRejectRounds": 2,
+          "server": "AwQ=",
+          "version": 0
+        },
+        "kept": [],
+        "landed": {
+          "entityId": "server",
+          "pendingDelete": false,
+          "reconciled": "AQI=",
+          "rekeyRejectRounds": 2,
+          "server": "AwQ=",
+          "version": 0
+        },
+        "replayed": 0,
+        "revived": []
+      }
+    },
+    {
+      "input": {
+        "arrivals": [
+          1
+        ],
+        "id": "server",
+        "pending": false,
+        "version": 0
+      },
+      "output": {
+        "finalized": {
+          "entityId": "server",
+          "pendingDelete": false,
+          "reconciled": "AQI=",
+          "rekeyRejectRounds": 2,
+          "server": "AwQ=",
+          "version": 0
+        },
+        "kept": [
+          1
+        ],
+        "landed": {
+          "entityId": "server",
+          "pendingDelete": false,
+          "reconciled": "AQI=",
+          "rekeyRejectRounds": 2,
+          "server": "AwQ=",
+          "version": 0
+        },
+        "replayed": 0,
+        "revived": []
+      }
+    },
+    {
+      "input": {
+        "arrivals": [
+          5
+        ],
+        "id": "server",
+        "pending": false,
+        "version": 0
+      },
+      "output": {
+        "finalized": {
+          "entityId": "server",
+          "pendingDelete": false,
+          "reconciled": "AQI=",
+          "rekeyRejectRounds": 2,
+          "server": "AwQ=",
+          "version": 0
+        },
+        "kept": [
+          5
+        ],
+        "landed": {
+          "entityId": "server",
+          "pendingDelete": false,
+          "reconciled": "AQI=",
+          "rekeyRejectRounds": 2,
+          "server": "AwQ=",
+          "version": 0
+        },
+        "replayed": 0,
+        "revived": []
+      }
+    },
+    {
+      "input": {
+        "arrivals": [
+          6
+        ],
+        "id": "server",
+        "pending": false,
+        "version": 0
+      },
+      "output": {
+        "finalized": {
+          "entityId": "server",
+          "pendingDelete": false,
+          "reconciled": "AQI=",
+          "rekeyRejectRounds": 2,
+          "server": "AwQ=",
+          "version": 0
+        },
+        "kept": [
+          6
+        ],
+        "landed": {
+          "entityId": "server",
+          "pendingDelete": false,
+          "reconciled": "AQI=",
+          "rekeyRejectRounds": 2,
+          "server": "AwQ=",
+          "version": 0
+        },
+        "replayed": 0,
+        "revived": []
+      }
+    },
+    {
+      "input": {
+        "arrivals": [],
+        "id": "server",
+        "pending": true,
+        "version": 0
+      },
+      "output": {
+        "finalized": {
+          "deletedAtMs": 123456,
+          "entityId": "server",
+          "pendingDelete": false,
+          "rekeyRejectRounds": 2,
+          "version": 0
+        },
+        "kept": [],
+        "landed": {
+          "deletedAtMs": 123456,
+          "entityId": "server",
+          "pendingDelete": false,
+          "rekeyRejectRounds": 2,
+          "version": 0
+        },
+        "replayed": 0,
+        "revived": []
+      }
+    },
+    {
+      "input": {
+        "arrivals": [
+          1
+        ],
+        "id": "server",
+        "pending": true,
+        "version": 0
+      },
+      "output": {
+        "finalized": {
+          "deletedAtMs": 123456,
+          "entityId": "server",
+          "pendingDelete": false,
+          "rekeyRejectRounds": 2,
+          "version": 0
+        },
+        "kept": [
+          1
+        ],
+        "landed": {
+          "deletedAtMs": 123456,
+          "entityId": "server",
+          "pendingDelete": false,
+          "version": 1
+        },
+        "replayed": 0,
+        "revived": [
+          "pin"
+        ]
+      }
+    },
+    {
+      "input": {
+        "arrivals": [
+          5
+        ],
+        "id": "server",
+        "pending": true,
+        "version": 0
+      },
+      "output": {
+        "finalized": {
+          "deletedAtMs": 123456,
+          "entityId": "server",
+          "pendingDelete": false,
+          "rekeyRejectRounds": 2,
+          "version": 0
+        },
+        "kept": [
+          5
+        ],
+        "landed": {
+          "deletedAtMs": 123456,
+          "entityId": "server",
+          "pendingDelete": false,
+          "version": 5
+        },
+        "replayed": 0,
+        "revived": [
+          "pin"
+        ]
+      }
+    },
+    {
+      "input": {
+        "arrivals": [
+          6
+        ],
+        "id": "server",
+        "pending": true,
+        "version": 0
+      },
+      "output": {
+        "finalized": {
+          "deletedAtMs": 123456,
+          "entityId": "server",
+          "pendingDelete": false,
+          "rekeyRejectRounds": 2,
+          "version": 0
+        },
+        "kept": [
+          6
+        ],
+        "landed": {
+          "deletedAtMs": 123456,
+          "entityId": "server",
+          "pendingDelete": false,
+          "version": 6
+        },
+        "replayed": 0,
+        "revived": [
+          "pin"
+        ]
+      }
+    },
+    {
+      "input": {
+        "arrivals": [],
+        "id": "server",
+        "pending": false,
+        "version": 5
+      },
+      "output": {
+        "finalized": {
+          "entityId": "server",
+          "pendingDelete": false,
+          "reconciled": "AQI=",
+          "rekeyRejectRounds": 2,
+          "server": "AwQ=",
+          "version": 5
+        },
+        "kept": [],
+        "landed": {
+          "entityId": "server",
+          "pendingDelete": false,
+          "reconciled": "AQI=",
+          "rekeyRejectRounds": 2,
+          "server": "AwQ=",
+          "version": 5
+        },
+        "replayed": 0,
+        "revived": []
+      }
+    },
+    {
+      "input": {
+        "arrivals": [
+          1
+        ],
+        "id": "server",
+        "pending": false,
+        "version": 5
+      },
+      "output": {
+        "finalized": {
+          "entityId": "server",
+          "pendingDelete": false,
+          "reconciled": "AQI=",
+          "rekeyRejectRounds": 2,
+          "server": "AwQ=",
+          "version": 5
+        },
+        "kept": [
+          1
+        ],
+        "landed": {
+          "entityId": "server",
+          "pendingDelete": false,
+          "reconciled": "AQI=",
+          "rekeyRejectRounds": 2,
+          "server": "AwQ=",
+          "version": 5
+        },
+        "replayed": 0,
+        "revived": []
+      }
+    },
+    {
+      "input": {
+        "arrivals": [
+          5
+        ],
+        "id": "server",
+        "pending": false,
+        "version": 5
+      },
+      "output": {
+        "finalized": {
+          "entityId": "server",
+          "pendingDelete": false,
+          "reconciled": "AQI=",
+          "rekeyRejectRounds": 2,
+          "server": "AwQ=",
+          "version": 5
+        },
+        "kept": [
+          5
+        ],
+        "landed": {
+          "entityId": "server",
+          "pendingDelete": false,
+          "reconciled": "AQI=",
+          "rekeyRejectRounds": 2,
+          "server": "AwQ=",
+          "version": 5
+        },
+        "replayed": 0,
+        "revived": []
+      }
+    },
+    {
+      "input": {
+        "arrivals": [
+          6
+        ],
+        "id": "server",
+        "pending": false,
+        "version": 5
+      },
+      "output": {
+        "finalized": {
+          "entityId": "server",
+          "pendingDelete": false,
+          "reconciled": "AQI=",
+          "rekeyRejectRounds": 2,
+          "server": "AwQ=",
+          "version": 5
+        },
+        "kept": [
+          6
+        ],
+        "landed": {
+          "entityId": "server",
+          "pendingDelete": false,
+          "reconciled": "AQI=",
+          "rekeyRejectRounds": 2,
+          "server": "AwQ=",
+          "version": 5
+        },
+        "replayed": 0,
+        "revived": []
+      }
+    },
+    {
+      "input": {
+        "arrivals": [],
+        "id": "server",
+        "pending": true,
+        "version": 5
+      },
+      "output": {
+        "finalized": {
+          "entityId": "server",
+          "pendingDelete": true,
+          "reconciled": "AQI=",
+          "rekeyRejectRounds": 2,
+          "server": "AwQ=",
+          "version": 5
+        },
+        "kept": [],
+        "landed": {
+          "entityId": "server",
+          "pendingDelete": true,
+          "reconciled": "AQI=",
+          "rekeyRejectRounds": 2,
+          "server": "AwQ=",
+          "version": 5
+        },
+        "replayed": 0,
+        "revived": []
+      }
+    },
+    {
+      "input": {
+        "arrivals": [
+          1
+        ],
+        "id": "server",
+        "pending": true,
+        "version": 5
+      },
+      "output": {
+        "finalized": {
+          "entityId": "server",
+          "pendingDelete": true,
+          "reconciled": "AQI=",
+          "rekeyRejectRounds": 2,
+          "server": "AwQ=",
+          "version": 5
+        },
+        "kept": [
+          1
+        ],
+        "landed": {
+          "entityId": "server",
+          "pendingDelete": true,
+          "reconciled": "AQI=",
+          "rekeyRejectRounds": 2,
+          "server": "AwQ=",
+          "version": 5
+        },
+        "replayed": 0,
+        "revived": []
+      }
+    },
+    {
+      "input": {
+        "arrivals": [
+          5
+        ],
+        "id": "server",
+        "pending": true,
+        "version": 5
+      },
+      "output": {
+        "finalized": {
+          "entityId": "server",
+          "pendingDelete": true,
+          "reconciled": "AQI=",
+          "rekeyRejectRounds": 2,
+          "server": "AwQ=",
+          "version": 5
+        },
+        "kept": [
+          5
+        ],
+        "landed": {
+          "entityId": "server",
+          "pendingDelete": true,
+          "reconciled": "AQI=",
+          "rekeyRejectRounds": 2,
+          "server": "AwQ=",
+          "version": 5
+        },
+        "replayed": 0,
+        "revived": []
+      }
+    },
+    {
+      "input": {
+        "arrivals": [
+          6
+        ],
+        "id": "server",
+        "pending": true,
+        "version": 5
+      },
+      "output": {
+        "finalized": {
+          "entityId": "server",
+          "pendingDelete": true,
+          "reconciled": "AQI=",
+          "rekeyRejectRounds": 2,
+          "server": "AwQ=",
+          "version": 5
+        },
+        "kept": [
+          6
+        ],
+        "landed": {
+          "entityId": "server",
+          "pendingDelete": true,
+          "reconciled": "AQI=",
+          "rekeyRejectRounds": 2,
+          "server": "AwQ=",
+          "version": 5
+        },
+        "replayed": 0,
+        "revived": []
+      }
+    }
+  ],
+  "format": 1,
+  "scope": "Native missing-association local finalization and terminal arrival version gate; actual storage/receipt/transport ownership remains separate.",
+  "source_hashes": {
+    "Sources/Sync/Phi/PhiSyncEngine.swift": "07eb53c2bcf89abb4eb22d3c84cdbe99d0c46abe58685718541a520d0f95a6e8"
+  },
+  "source_revision": "686381487f281e9cd6278bd002666a5fef1f283b"
+}

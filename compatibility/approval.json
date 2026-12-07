@@ -1,0 +1,127 @@
+{
+  "format": 1,
+  "source_revision": "686381487f281e9cd6278bd002666a5fef1f283b",
+  "source_hashes": {
+    "Sources/Sync/Keys/AccountKeyManager.swift": "1ca916b52c94522d184e100ccc7806ef2f7b0a788c9b887b01af7fb287c20d0d",
+    "Sources/Sync/Keys/PhiKeyCrypto.swift": "6a9a85d2afe78e1ec47bf1989bf2c83f053be0d1d1d58239bd611ef340bfc224"
+  },
+  "cases": [
+    {
+      "calls": [
+        "list",
+        "create"
+      ],
+      "created": true,
+      "matching": 0,
+      "refusal": "none"
+    },
+    {
+      "calls": [
+        "list",
+        "create"
+      ],
+      "created": true,
+      "matching": 0,
+      "refusal": "not_pending"
+    },
+    {
+      "calls": [
+        "list",
+        "create"
+      ],
+      "created": true,
+      "matching": 0,
+      "refusal": "not_found"
+    },
+    {
+      "calls": [
+        "list",
+        "create"
+      ],
+      "created": true,
+      "matching": 0,
+      "refusal": "failed"
+    },
+    {
+      "calls": [
+        "list",
+        "deny:own-0",
+        "create"
+      ],
+      "created": true,
+      "matching": 1,
+      "refusal": "none"
+    },
+    {
+      "calls": [
+        "list",
+        "deny:own-0",
+        "create"
+      ],
+      "created": true,
+      "matching": 1,
+      "refusal": "not_pending"
+    },
+    {
+      "calls": [
+        "list",
+        "deny:own-0",
+        "create"
+      ],
+      "created": true,
+      "matching": 1,
+      "refusal": "not_found"
+    },
+    {
+      "calls": [
+        "list",
+        "deny:own-0"
+      ],
+      "created": false,
+      "matching": 1,
+      "refusal": "failed"
+    },
+    {
+      "calls": [
+        "list",
+        "deny:own-0",
+        "deny:own-1",
+        "create"
+      ],
+      "created": true,
+      "matching": 2,
+      "refusal": "none"
+    },
+    {
+      "calls": [
+        "list",
+        "deny:own-0",
+        "deny:own-1",
+        "create"
+      ],
+      "created": true,
+      "matching": 2,
+      "refusal": "not_pending"
+    },
+    {
+      "calls": [
+        "list",
+        "deny:own-0",
+        "deny:own-1",
+        "create"
+      ],
+      "created": true,
+      "matching": 2,
+      "refusal": "not_found"
+    },
+    {
+      "calls": [
+        "list",
+        "deny:own-0"
+      ],
+      "created": false,
+      "matching": 2,
+      "refusal": "failed"
+    }
+  ]
+}

@@ -1,0 +1,124 @@
+{
+  "format": 1,
+  "source_revision": "a5a32f60619f5ea15891dd4a5a02dbc6d7cab401",
+  "source_hashes": {
+    "internal/data/keys_profiles.go": "1ac586b0821e5eab0b2ffedd3027c04de2a5d3bbc47a677426d43649c363e3ec",
+    "internal/migrations/20260825120000_key_envelopes.sql": "c268197494e5af0b7343a7b41988cb6b64bbae030daeb602d203d50d6bb7c739"
+  },
+  "cases": [
+    {
+      "case": "create_first",
+      "changed": [
+        "Profile-Case"
+      ],
+      "rows": [
+        {
+          "id": "Profile-Case",
+          "envelope": "\\x77696e6e6572"
+        }
+      ]
+    },
+    {
+      "case": "create_conflict",
+      "changed": [],
+      "rows": [
+        {
+          "id": "Profile-Case",
+          "envelope": "\\x77696e6e6572"
+        }
+      ]
+    },
+    {
+      "case": "same_id_other_account",
+      "changed": [
+        "Profile-Case"
+      ],
+      "rows": [
+        {
+          "id": "Profile-Case",
+          "envelope": "\\x6f74686572"
+        }
+      ]
+    },
+    {
+      "case": "case_sensitive_identity",
+      "changed": [
+        "profile-case"
+      ],
+      "rows": [
+        {
+          "id": "profile-case",
+          "envelope": "\\x6c6f776572"
+        }
+      ]
+    },
+    {
+      "case": "matching_cas",
+      "changed": [
+        "Profile-Case"
+      ],
+      "rows": [
+        {
+          "id": "Profile-Case",
+          "envelope": "\\x6e6577"
+        }
+      ]
+    },
+    {
+      "case": "stale_cas",
+      "changed": [],
+      "rows": [
+        {
+          "id": "Profile-Case",
+          "envelope": "\\x6e6577"
+        }
+      ]
+    },
+    {
+      "case": "cross_account_cas",
+      "changed": [],
+      "rows": [
+        {
+          "id": "Profile-Case",
+          "envelope": "\\x6f74686572"
+        }
+      ]
+    },
+    {
+      "case": "missing_cas",
+      "changed": [],
+      "rows": []
+    },
+    {
+      "case": "duplicate_cas",
+      "changed": [],
+      "rows": [
+        {
+          "id": "Profile-Case",
+          "envelope": "\\x6e6577"
+        }
+      ]
+    },
+    {
+      "case": "account_scoped_missing_get",
+      "rows": []
+    },
+    {
+      "case": "list_omits_envelopes",
+      "ids": [
+        "Profile-Case",
+        "profile-case"
+      ],
+      "has_envelope": false
+    },
+    {
+      "case": "rolled_back_cas",
+      "rows": [
+        {
+          "id": "Profile-Case",
+          "envelope": "\\x6e6577"
+        }
+      ]
+    }
+  ]
+}

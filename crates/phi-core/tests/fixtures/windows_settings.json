@@ -1,0 +1,2411 @@
+{
+  "cases": [
+    {
+      "after": null,
+      "incoming": "1a00",
+      "initial": "balanced",
+      "key": "layoutMode",
+      "result": {
+        "after_held": null,
+        "after_local": "balanced",
+        "after_published": "balanced",
+        "after_stand_in": null,
+        "held": null,
+        "local": "balanced",
+        "published": "balanced",
+        "stand_in": null
+      }
+    },
+    {
+      "after": "same",
+      "incoming": "1a00",
+      "initial": "balanced",
+      "key": "layoutMode",
+      "result": {
+        "after_held": null,
+        "after_local": "balanced",
+        "after_published": "balanced",
+        "after_stand_in": null,
+        "held": null,
+        "local": "balanced",
+        "published": "balanced",
+        "stand_in": null
+      }
+    },
+    {
+      "after": "balanced",
+      "incoming": "1a00",
+      "initial": "balanced",
+      "key": "layoutMode",
+      "result": {
+        "after_held": null,
+        "after_local": "balanced",
+        "after_published": "balanced",
+        "after_stand_in": null,
+        "held": null,
+        "local": "balanced",
+        "published": "balanced",
+        "stand_in": null
+      }
+    },
+    {
+      "after": "comfortable",
+      "incoming": "1a00",
+      "initial": "balanced",
+      "key": "layoutMode",
+      "result": {
+        "after_held": null,
+        "after_local": "comfortable",
+        "after_published": "comfortable",
+        "after_stand_in": null,
+        "held": null,
+        "local": "balanced",
+        "published": "balanced",
+        "stand_in": null
+      }
+    },
+    {
+      "after": null,
+      "incoming": "1a0862616c616e636564",
+      "initial": "balanced",
+      "key": "layoutMode",
+      "result": {
+        "after_held": null,
+        "after_local": "balanced",
+        "after_published": "balanced",
+        "after_stand_in": null,
+        "held": null,
+        "local": "balanced",
+        "published": "balanced",
+        "stand_in": null
+      }
+    },
+    {
+      "after": "same",
+      "incoming": "1a0862616c616e636564",
+      "initial": "balanced",
+      "key": "layoutMode",
+      "result": {
+        "after_held": null,
+        "after_local": "balanced",
+        "after_published": "balanced",
+        "after_stand_in": null,
+        "held": null,
+        "local": "balanced",
+        "published": "balanced",
+        "stand_in": null
+      }
+    },
+    {
+      "after": "balanced",
+      "incoming": "1a0862616c616e636564",
+      "initial": "balanced",
+      "key": "layoutMode",
+      "result": {
+        "after_held": null,
+        "after_local": "balanced",
+        "after_published": "balanced",
+        "after_stand_in": null,
+        "held": null,
+        "local": "balanced",
+        "published": "balanced",
+        "stand_in": null
+      }
+    },
+    {
+      "after": "comfortable",
+      "incoming": "1a0862616c616e636564",
+      "initial": "balanced",
+      "key": "layoutMode",
+      "result": {
+        "after_held": null,
+        "after_local": "comfortable",
+        "after_published": "comfortable",
+        "after_stand_in": null,
+        "held": null,
+        "local": "balanced",
+        "published": "balanced",
+        "stand_in": null
+      }
+    },
+    {
+      "after": null,
+      "incoming": "1a0b636f6d666f727461626c65",
+      "initial": "balanced",
+      "key": "layoutMode",
+      "result": {
+        "after_held": null,
+        "after_local": "comfortable",
+        "after_published": "comfortable",
+        "after_stand_in": null,
+        "held": null,
+        "local": "comfortable",
+        "published": "comfortable",
+        "stand_in": null
+      }
+    },
+    {
+      "after": "same",
+      "incoming": "1a0b636f6d666f727461626c65",
+      "initial": "balanced",
+      "key": "layoutMode",
+      "result": {
+        "after_held": null,
+        "after_local": "comfortable",
+        "after_published": "comfortable",
+        "after_stand_in": null,
+        "held": null,
+        "local": "comfortable",
+        "published": "comfortable",
+        "stand_in": null
+      }
+    },
+    {
+      "after": "balanced",
+      "incoming": "1a0b636f6d666f727461626c65",
+      "initial": "balanced",
+      "key": "layoutMode",
+      "result": {
+        "after_held": null,
+        "after_local": "balanced",
+        "after_published": "balanced",
+        "after_stand_in": null,
+        "held": null,
+        "local": "comfortable",
+        "published": "comfortable",
+        "stand_in": null
+      }
+    },
+    {
+      "after": "comfortable",
+      "incoming": "1a0b636f6d666f727461626c65",
+      "initial": "balanced",
+      "key": "layoutMode",
+      "result": {
+        "after_held": null,
+        "after_local": "comfortable",
+        "after_published": "comfortable",
+        "after_stand_in": null,
+        "held": null,
+        "local": "comfortable",
+        "published": "comfortable",
+        "stand_in": null
+      }
+    },
+    {
+      "after": null,
+      "incoming": "1a0b706572666f726d616e6365",
+      "initial": "balanced",
+      "key": "layoutMode",
+      "result": {
+        "after_held": "performance",
+        "after_local": "balanced",
+        "after_published": "performance",
+        "after_stand_in": "balanced",
+        "held": "performance",
+        "local": "balanced",
+        "published": "performance",
+        "stand_in": "balanced"
+      }
+    },
+    {
+      "after": "same",
+      "incoming": "1a0b706572666f726d616e6365",
+      "initial": "balanced",
+      "key": "layoutMode",
+      "result": {
+        "after_held": "performance",
+        "after_local": "balanced",
+        "after_published": "performance",
+        "after_stand_in": "balanced",
+        "held": "performance",
+        "local": "balanced",
+        "published": "performance",
+        "stand_in": "balanced"
+      }
+    },
+    {
+      "after": "balanced",
+      "incoming": "1a0b706572666f726d616e6365",
+      "initial": "balanced",
+      "key": "layoutMode",
+      "result": {
+        "after_held": "performance",
+        "after_local": "balanced",
+        "after_published": "performance",
+        "after_stand_in": "balanced",
+        "held": "performance",
+        "local": "balanced",
+        "published": "performance",
+        "stand_in": "balanced"
+      }
+    },
+    {
+      "after": "comfortable",
+      "incoming": "1a0b706572666f726d616e6365",
+      "initial": "balanced",
+      "key": "layoutMode",
+      "result": {
+        "after_held": null,
+        "after_local": "comfortable",
+        "after_published": "comfortable",
+        "after_stand_in": null,
+        "held": "performance",
+        "local": "balanced",
+        "published": "performance",
+        "stand_in": "balanced"
+      }
+    },
+    {
+      "after": null,
+      "incoming": "1a0764656661756c74",
+      "initial": "balanced",
+      "key": "layoutMode",
+      "result": {
+        "after_held": null,
+        "after_local": "balanced",
+        "after_published": "balanced",
+        "after_stand_in": null,
+        "held": null,
+        "local": "balanced",
+        "published": "balanced",
+        "stand_in": null
+      }
+    },
+    {
+      "after": "same",
+      "incoming": "1a0764656661756c74",
+      "initial": "balanced",
+      "key": "layoutMode",
+      "result": {
+        "after_held": null,
+        "after_local": "balanced",
+        "after_published": "balanced",
+        "after_stand_in": null,
+        "held": null,
+        "local": "balanced",
+        "published": "balanced",
+        "stand_in": null
+      }
+    },
+    {
+      "after": "balanced",
+      "incoming": "1a0764656661756c74",
+      "initial": "balanced",
+      "key": "layoutMode",
+      "result": {
+        "after_held": null,
+        "after_local": "balanced",
+        "after_published": "balanced",
+        "after_stand_in": null,
+        "held": null,
+        "local": "balanced",
+        "published": "balanced",
+        "stand_in": null
+      }
+    },
+    {
+      "after": "comfortable",
+      "incoming": "1a0764656661756c74",
+      "initial": "balanced",
+      "key": "layoutMode",
+      "result": {
+        "after_held": null,
+        "after_local": "comfortable",
+        "after_published": "comfortable",
+        "after_stand_in": null,
+        "held": null,
+        "local": "balanced",
+        "published": "balanced",
+        "stand_in": null
+      }
+    },
+    {
+      "after": null,
+      "incoming": "1a0470757265",
+      "initial": "balanced",
+      "key": "layoutMode",
+      "result": {
+        "after_held": null,
+        "after_local": "balanced",
+        "after_published": "balanced",
+        "after_stand_in": null,
+        "held": null,
+        "local": "balanced",
+        "published": "balanced",
+        "stand_in": null
+      }
+    },
+    {
+      "after": "same",
+      "incoming": "1a0470757265",
+      "initial": "balanced",
+      "key": "layoutMode",
+      "result": {
+        "after_held": null,
+        "after_local": "balanced",
+        "after_published": "balanced",
+        "after_stand_in": null,
+        "held": null,
+        "local": "balanced",
+        "published": "balanced",
+        "stand_in": null
+      }
+    },
+    {
+      "after": "balanced",
+      "incoming": "1a0470757265",
+      "initial": "balanced",
+      "key": "layoutMode",
+      "result": {
+        "after_held": null,
+        "after_local": "balanced",
+        "after_published": "balanced",
+        "after_stand_in": null,
+        "held": null,
+        "local": "balanced",
+        "published": "balanced",
+        "stand_in": null
+      }
+    },
+    {
+      "after": "comfortable",
+      "incoming": "1a0470757265",
+      "initial": "balanced",
+      "key": "layoutMode",
+      "result": {
+        "after_held": null,
+        "after_local": "comfortable",
+        "after_published": "comfortable",
+        "after_stand_in": null,
+        "held": null,
+        "local": "balanced",
+        "published": "balanced",
+        "stand_in": null
+      }
+    },
+    {
+      "after": null,
+      "incoming": "1a056b6e6f776e",
+      "initial": "balanced",
+      "key": "layoutMode",
+      "result": {
+        "after_held": null,
+        "after_local": "balanced",
+        "after_published": "balanced",
+        "after_stand_in": null,
+        "held": null,
+        "local": "balanced",
+        "published": "balanced",
+        "stand_in": null
+      }
+    },
+    {
+      "after": "same",
+      "incoming": "1a056b6e6f776e",
+      "initial": "balanced",
+      "key": "layoutMode",
+      "result": {
+        "after_held": null,
+        "after_local": "balanced",
+        "after_published": "balanced",
+        "after_stand_in": null,
+        "held": null,
+        "local": "balanced",
+        "published": "balanced",
+        "stand_in": null
+      }
+    },
+    {
+      "after": "balanced",
+      "incoming": "1a056b6e6f776e",
+      "initial": "balanced",
+      "key": "layoutMode",
+      "result": {
+        "after_held": null,
+        "after_local": "balanced",
+        "after_published": "balanced",
+        "after_stand_in": null,
+        "held": null,
+        "local": "balanced",
+        "published": "balanced",
+        "stand_in": null
+      }
+    },
+    {
+      "after": "comfortable",
+      "incoming": "1a056b6e6f776e",
+      "initial": "balanced",
+      "key": "layoutMode",
+      "result": {
+        "after_held": null,
+        "after_local": "comfortable",
+        "after_published": "comfortable",
+        "after_stand_in": null,
+        "held": null,
+        "local": "balanced",
+        "published": "balanced",
+        "stand_in": null
+      }
+    },
+    {
+      "after": null,
+      "incoming": "1a06667574757265",
+      "initial": "balanced",
+      "key": "layoutMode",
+      "result": {
+        "after_held": null,
+        "after_local": "balanced",
+        "after_published": "balanced",
+        "after_stand_in": null,
+        "held": null,
+        "local": "balanced",
+        "published": "balanced",
+        "stand_in": null
+      }
+    },
+    {
+      "after": "same",
+      "incoming": "1a06667574757265",
+      "initial": "balanced",
+      "key": "layoutMode",
+      "result": {
+        "after_held": null,
+        "after_local": "balanced",
+        "after_published": "balanced",
+        "after_stand_in": null,
+        "held": null,
+        "local": "balanced",
+        "published": "balanced",
+        "stand_in": null
+      }
+    },
+    {
+      "after": "balanced",
+      "incoming": "1a06667574757265",
+      "initial": "balanced",
+      "key": "layoutMode",
+      "result": {
+        "after_held": null,
+        "after_local": "balanced",
+        "after_published": "balanced",
+        "after_stand_in": null,
+        "held": null,
+        "local": "balanced",
+        "published": "balanced",
+        "stand_in": null
+      }
+    },
+    {
+      "after": "comfortable",
+      "incoming": "1a06667574757265",
+      "initial": "balanced",
+      "key": "layoutMode",
+      "result": {
+        "after_held": null,
+        "after_local": "comfortable",
+        "after_published": "comfortable",
+        "after_stand_in": null,
+        "held": null,
+        "local": "balanced",
+        "published": "balanced",
+        "stand_in": null
+      }
+    },
+    {
+      "after": null,
+      "incoming": "1a02c3a9",
+      "initial": "balanced",
+      "key": "layoutMode",
+      "result": {
+        "after_held": null,
+        "after_local": "balanced",
+        "after_published": "balanced",
+        "after_stand_in": null,
+        "held": null,
+        "local": "balanced",
+        "published": "balanced",
+        "stand_in": null
+      }
+    },
+    {
+      "after": "same",
+      "incoming": "1a02c3a9",
+      "initial": "balanced",
+      "key": "layoutMode",
+      "result": {
+        "after_held": null,
+        "after_local": "balanced",
+        "after_published": "balanced",
+        "after_stand_in": null,
+        "held": null,
+        "local": "balanced",
+        "published": "balanced",
+        "stand_in": null
+      }
+    },
+    {
+      "after": "balanced",
+      "incoming": "1a02c3a9",
+      "initial": "balanced",
+      "key": "layoutMode",
+      "result": {
+        "after_held": null,
+        "after_local": "balanced",
+        "after_published": "balanced",
+        "after_stand_in": null,
+        "held": null,
+        "local": "balanced",
+        "published": "balanced",
+        "stand_in": null
+      }
+    },
+    {
+      "after": "comfortable",
+      "incoming": "1a02c3a9",
+      "initial": "balanced",
+      "key": "layoutMode",
+      "result": {
+        "after_held": null,
+        "after_local": "comfortable",
+        "after_published": "comfortable",
+        "after_stand_in": null,
+        "held": null,
+        "local": "balanced",
+        "published": "balanced",
+        "stand_in": null
+      }
+    },
+    {
+      "after": null,
+      "incoming": "1a00",
+      "initial": "comfortable",
+      "key": "layoutMode",
+      "result": {
+        "after_held": null,
+        "after_local": "comfortable",
+        "after_published": "comfortable",
+        "after_stand_in": null,
+        "held": null,
+        "local": "comfortable",
+        "published": "comfortable",
+        "stand_in": null
+      }
+    },
+    {
+      "after": "same",
+      "incoming": "1a00",
+      "initial": "comfortable",
+      "key": "layoutMode",
+      "result": {
+        "after_held": null,
+        "after_local": "comfortable",
+        "after_published": "comfortable",
+        "after_stand_in": null,
+        "held": null,
+        "local": "comfortable",
+        "published": "comfortable",
+        "stand_in": null
+      }
+    },
+    {
+      "after": "balanced",
+      "incoming": "1a00",
+      "initial": "comfortable",
+      "key": "layoutMode",
+      "result": {
+        "after_held": null,
+        "after_local": "balanced",
+        "after_published": "balanced",
+        "after_stand_in": null,
+        "held": null,
+        "local": "comfortable",
+        "published": "comfortable",
+        "stand_in": null
+      }
+    },
+    {
+      "after": "comfortable",
+      "incoming": "1a00",
+      "initial": "comfortable",
+      "key": "layoutMode",
+      "result": {
+        "after_held": null,
+        "after_local": "comfortable",
+        "after_published": "comfortable",
+        "after_stand_in": null,
+        "held": null,
+        "local": "comfortable",
+        "published": "comfortable",
+        "stand_in": null
+      }
+    },
+    {
+      "after": null,
+      "incoming": "1a0862616c616e636564",
+      "initial": "comfortable",
+      "key": "layoutMode",
+      "result": {
+        "after_held": null,
+        "after_local": "balanced",
+        "after_published": "balanced",
+        "after_stand_in": null,
+        "held": null,
+        "local": "balanced",
+        "published": "balanced",
+        "stand_in": null
+      }
+    },
+    {
+      "after": "same",
+      "incoming": "1a0862616c616e636564",
+      "initial": "comfortable",
+      "key": "layoutMode",
+      "result": {
+        "after_held": null,
+        "after_local": "balanced",
+        "after_published": "balanced",
+        "after_stand_in": null,
+        "held": null,
+        "local": "balanced",
+        "published": "balanced",
+        "stand_in": null
+      }
+    },
+    {
+      "after": "balanced",
+      "incoming": "1a0862616c616e636564",
+      "initial": "comfortable",
+      "key": "layoutMode",
+      "result": {
+        "after_held": null,
+        "after_local": "balanced",
+        "after_published": "balanced",
+        "after_stand_in": null,
+        "held": null,
+        "local": "balanced",
+        "published": "balanced",
+        "stand_in": null
+      }
+    },
+    {
+      "after": "comfortable",
+      "incoming": "1a0862616c616e636564",
+      "initial": "comfortable",
+      "key": "layoutMode",
+      "result": {
+        "after_held": null,
+        "after_local": "comfortable",
+        "after_published": "comfortable",
+        "after_stand_in": null,
+        "held": null,
+        "local": "balanced",
+        "published": "balanced",
+        "stand_in": null
+      }
+    },
+    {
+      "after": null,
+      "incoming": "1a0b636f6d666f727461626c65",
+      "initial": "comfortable",
+      "key": "layoutMode",
+      "result": {
+        "after_held": null,
+        "after_local": "comfortable",
+        "after_published": "comfortable",
+        "after_stand_in": null,
+        "held": null,
+        "local": "comfortable",
+        "published": "comfortable",
+        "stand_in": null
+      }
+    },
+    {
+      "after": "same",
+      "incoming": "1a0b636f6d666f727461626c65",
+      "initial": "comfortable",
+      "key": "layoutMode",
+      "result": {
+        "after_held": null,
+        "after_local": "comfortable",
+        "after_published": "comfortable",
+        "after_stand_in": null,
+        "held": null,
+        "local": "comfortable",
+        "published": "comfortable",
+        "stand_in": null
+      }
+    },
+    {
+      "after": "balanced",
+      "incoming": "1a0b636f6d666f727461626c65",
+      "initial": "comfortable",
+      "key": "layoutMode",
+      "result": {
+        "after_held": null,
+        "after_local": "balanced",
+        "after_published": "balanced",
+        "after_stand_in": null,
+        "held": null,
+        "local": "comfortable",
+        "published": "comfortable",
+        "stand_in": null
+      }
+    },
+    {
+      "after": "comfortable",
+      "incoming": "1a0b636f6d666f727461626c65",
+      "initial": "comfortable",
+      "key": "layoutMode",
+      "result": {
+        "after_held": null,
+        "after_local": "comfortable",
+        "after_published": "comfortable",
+        "after_stand_in": null,
+        "held": null,
+        "local": "comfortable",
+        "published": "comfortable",
+        "stand_in": null
+      }
+    },
+    {
+      "after": null,
+      "incoming": "1a0b706572666f726d616e6365",
+      "initial": "comfortable",
+      "key": "layoutMode",
+      "result": {
+        "after_held": "performance",
+        "after_local": "balanced",
+        "after_published": "performance",
+        "after_stand_in": "balanced",
+        "held": "performance",
+        "local": "balanced",
+        "published": "performance",
+        "stand_in": "balanced"
+      }
+    },
+    {
+      "after": "same",
+      "incoming": "1a0b706572666f726d616e6365",
+      "initial": "comfortable",
+      "key": "layoutMode",
+      "result": {
+        "after_held": "performance",
+        "after_local": "balanced",
+        "after_published": "performance",
+        "after_stand_in": "balanced",
+        "held": "performance",
+        "local": "balanced",
+        "published": "performance",
+        "stand_in": "balanced"
+      }
+    },
+    {
+      "after": "balanced",
+      "incoming": "1a0b706572666f726d616e6365",
+      "initial": "comfortable",
+      "key": "layoutMode",
+      "result": {
+        "after_held": "performance",
+        "after_local": "balanced",
+        "after_published": "performance",
+        "after_stand_in": "balanced",
+        "held": "performance",
+        "local": "balanced",
+        "published": "performance",
+        "stand_in": "balanced"
+      }
+    },
+    {
+      "after": "comfortable",
+      "incoming": "1a0b706572666f726d616e6365",
+      "initial": "comfortable",
+      "key": "layoutMode",
+      "result": {
+        "after_held": null,
+        "after_local": "comfortable",
+        "after_published": "comfortable",
+        "after_stand_in": null,
+        "held": "performance",
+        "local": "balanced",
+        "published": "performance",
+        "stand_in": "balanced"
+      }
+    },
+    {
+      "after": null,
+      "incoming": "1a0764656661756c74",
+      "initial": "comfortable",
+      "key": "layoutMode",
+      "result": {
+        "after_held": null,
+        "after_local": "comfortable",
+        "after_published": "comfortable",
+        "after_stand_in": null,
+        "held": null,
+        "local": "comfortable",
+        "published": "comfortable",
+        "stand_in": null
+      }
+    },
+    {
+      "after": "same",
+      "incoming": "1a0764656661756c74",
+      "initial": "comfortable",
+      "key": "layoutMode",
+      "result": {
+        "after_held": null,
+        "after_local": "comfortable",
+        "after_published": "comfortable",
+        "after_stand_in": null,
+        "held": null,
+        "local": "comfortable",
+        "published": "comfortable",
+        "stand_in": null
+      }
+    },
+    {
+      "after": "balanced",
+      "incoming": "1a0764656661756c74",
+      "initial": "comfortable",
+      "key": "layoutMode",
+      "result": {
+        "after_held": null,
+        "after_local": "balanced",
+        "after_published": "balanced",
+        "after_stand_in": null,
+        "held": null,
+        "local": "comfortable",
+        "published": "comfortable",
+        "stand_in": null
+      }
+    },
+    {
+      "after": "comfortable",
+      "incoming": "1a0764656661756c74",
+      "initial": "comfortable",
+      "key": "layoutMode",
+      "result": {
+        "after_held": null,
+        "after_local": "comfortable",
+        "after_published": "comfortable",
+        "after_stand_in": null,
+        "held": null,
+        "local": "comfortable",
+        "published": "comfortable",
+        "stand_in": null
+      }
+    },
+    {
+      "after": null,
+      "incoming": "1a0470757265",
+      "initial": "comfortable",
+      "key": "layoutMode",
+      "result": {
+        "after_held": null,
+        "after_local": "comfortable",
+        "after_published": "comfortable",
+        "after_stand_in": null,
+        "held": null,
+        "local": "comfortable",
+        "published": "comfortable",
+        "stand_in": null
+      }
+    },
+    {
+      "after": "same",
+      "incoming": "1a0470757265",
+      "initial": "comfortable",
+      "key": "layoutMode",
+      "result": {
+        "after_held": null,
+        "after_local": "comfortable",
+        "after_published": "comfortable",
+        "after_stand_in": null,
+        "held": null,
+        "local": "comfortable",
+        "published": "comfortable",
+        "stand_in": null
+      }
+    },
+    {
+      "after": "balanced",
+      "incoming": "1a0470757265",
+      "initial": "comfortable",
+      "key": "layoutMode",
+      "result": {
+        "after_held": null,
+        "after_local": "balanced",
+        "after_published": "balanced",
+        "after_stand_in": null,
+        "held": null,
+        "local": "comfortable",
+        "published": "comfortable",
+        "stand_in": null
+      }
+    },
+    {
+      "after": "comfortable",
+      "incoming": "1a0470757265",
+      "initial": "comfortable",
+      "key": "layoutMode",
+      "result": {
+        "after_held": null,
+        "after_local": "comfortable",
+        "after_published": "comfortable",
+        "after_stand_in": null,
+        "held": null,
+        "local": "comfortable",
+        "published": "comfortable",
+        "stand_in": null
+      }
+    },
+    {
+      "after": null,
+      "incoming": "1a056b6e6f776e",
+      "initial": "comfortable",
+      "key": "layoutMode",
+      "result": {
+        "after_held": null,
+        "after_local": "comfortable",
+        "after_published": "comfortable",
+        "after_stand_in": null,
+        "held": null,
+        "local": "comfortable",
+        "published": "comfortable",
+        "stand_in": null
+      }
+    },
+    {
+      "after": "same",
+      "incoming": "1a056b6e6f776e",
+      "initial": "comfortable",
+      "key": "layoutMode",
+      "result": {
+        "after_held": null,
+        "after_local": "comfortable",
+        "after_published": "comfortable",
+        "after_stand_in": null,
+        "held": null,
+        "local": "comfortable",
+        "published": "comfortable",
+        "stand_in": null
+      }
+    },
+    {
+      "after": "balanced",
+      "incoming": "1a056b6e6f776e",
+      "initial": "comfortable",
+      "key": "layoutMode",
+      "result": {
+        "after_held": null,
+        "after_local": "balanced",
+        "after_published": "balanced",
+        "after_stand_in": null,
+        "held": null,
+        "local": "comfortable",
+        "published": "comfortable",
+        "stand_in": null
+      }
+    },
+    {
+      "after": "comfortable",
+      "incoming": "1a056b6e6f776e",
+      "initial": "comfortable",
+      "key": "layoutMode",
+      "result": {
+        "after_held": null,
+        "after_local": "comfortable",
+        "after_published": "comfortable",
+        "after_stand_in": null,
+        "held": null,
+        "local": "comfortable",
+        "published": "comfortable",
+        "stand_in": null
+      }
+    },
+    {
+      "after": null,
+      "incoming": "1a06667574757265",
+      "initial": "comfortable",
+      "key": "layoutMode",
+      "result": {
+        "after_held": null,
+        "after_local": "comfortable",
+        "after_published": "comfortable",
+        "after_stand_in": null,
+        "held": null,
+        "local": "comfortable",
+        "published": "comfortable",
+        "stand_in": null
+      }
+    },
+    {
+      "after": "same",
+      "incoming": "1a06667574757265",
+      "initial": "comfortable",
+      "key": "layoutMode",
+      "result": {
+        "after_held": null,
+        "after_local": "comfortable",
+        "after_published": "comfortable",
+        "after_stand_in": null,
+        "held": null,
+        "local": "comfortable",
+        "published": "comfortable",
+        "stand_in": null
+      }
+    },
+    {
+      "after": "balanced",
+      "incoming": "1a06667574757265",
+      "initial": "comfortable",
+      "key": "layoutMode",
+      "result": {
+        "after_held": null,
+        "after_local": "balanced",
+        "after_published": "balanced",
+        "after_stand_in": null,
+        "held": null,
+        "local": "comfortable",
+        "published": "comfortable",
+        "stand_in": null
+      }
+    },
+    {
+      "after": "comfortable",
+      "incoming": "1a06667574757265",
+      "initial": "comfortable",
+      "key": "layoutMode",
+      "result": {
+        "after_held": null,
+        "after_local": "comfortable",
+        "after_published": "comfortable",
+        "after_stand_in": null,
+        "held": null,
+        "local": "comfortable",
+        "published": "comfortable",
+        "stand_in": null
+      }
+    },
+    {
+      "after": null,
+      "incoming": "1a02c3a9",
+      "initial": "comfortable",
+      "key": "layoutMode",
+      "result": {
+        "after_held": null,
+        "after_local": "comfortable",
+        "after_published": "comfortable",
+        "after_stand_in": null,
+        "held": null,
+        "local": "comfortable",
+        "published": "comfortable",
+        "stand_in": null
+      }
+    },
+    {
+      "after": "same",
+      "incoming": "1a02c3a9",
+      "initial": "comfortable",
+      "key": "layoutMode",
+      "result": {
+        "after_held": null,
+        "after_local": "comfortable",
+        "after_published": "comfortable",
+        "after_stand_in": null,
+        "held": null,
+        "local": "comfortable",
+        "published": "comfortable",
+        "stand_in": null
+      }
+    },
+    {
+      "after": "balanced",
+      "incoming": "1a02c3a9",
+      "initial": "comfortable",
+      "key": "layoutMode",
+      "result": {
+        "after_held": null,
+        "after_local": "balanced",
+        "after_published": "balanced",
+        "after_stand_in": null,
+        "held": null,
+        "local": "comfortable",
+        "published": "comfortable",
+        "stand_in": null
+      }
+    },
+    {
+      "after": "comfortable",
+      "incoming": "1a02c3a9",
+      "initial": "comfortable",
+      "key": "layoutMode",
+      "result": {
+        "after_held": null,
+        "after_local": "comfortable",
+        "after_published": "comfortable",
+        "after_stand_in": null,
+        "held": null,
+        "local": "comfortable",
+        "published": "comfortable",
+        "stand_in": null
+      }
+    },
+    {
+      "after": null,
+      "incoming": "1a00",
+      "initial": "pure",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": null,
+        "after_local": "pure",
+        "after_published": "pure",
+        "after_stand_in": null,
+        "held": null,
+        "local": "pure",
+        "published": "pure",
+        "stand_in": null
+      }
+    },
+    {
+      "after": "same",
+      "incoming": "1a00",
+      "initial": "pure",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": null,
+        "after_local": "pure",
+        "after_published": "pure",
+        "after_stand_in": null,
+        "held": null,
+        "local": "pure",
+        "published": "pure",
+        "stand_in": null
+      }
+    },
+    {
+      "after": "pure",
+      "incoming": "1a00",
+      "initial": "pure",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": null,
+        "after_local": "pure",
+        "after_published": "pure",
+        "after_stand_in": null,
+        "held": null,
+        "local": "pure",
+        "published": "pure",
+        "stand_in": null
+      }
+    },
+    {
+      "after": "known",
+      "incoming": "1a00",
+      "initial": "pure",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": null,
+        "after_local": "known",
+        "after_published": "known",
+        "after_stand_in": null,
+        "held": null,
+        "local": "pure",
+        "published": "pure",
+        "stand_in": null
+      }
+    },
+    {
+      "after": null,
+      "incoming": "1a0862616c616e636564",
+      "initial": "pure",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": "balanced",
+        "after_local": "pure",
+        "after_published": "balanced",
+        "after_stand_in": "pure",
+        "held": "balanced",
+        "local": "pure",
+        "published": "balanced",
+        "stand_in": "pure"
+      }
+    },
+    {
+      "after": "same",
+      "incoming": "1a0862616c616e636564",
+      "initial": "pure",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": "balanced",
+        "after_local": "pure",
+        "after_published": "balanced",
+        "after_stand_in": "pure",
+        "held": "balanced",
+        "local": "pure",
+        "published": "balanced",
+        "stand_in": "pure"
+      }
+    },
+    {
+      "after": "pure",
+      "incoming": "1a0862616c616e636564",
+      "initial": "pure",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": "balanced",
+        "after_local": "pure",
+        "after_published": "balanced",
+        "after_stand_in": "pure",
+        "held": "balanced",
+        "local": "pure",
+        "published": "balanced",
+        "stand_in": "pure"
+      }
+    },
+    {
+      "after": "known",
+      "incoming": "1a0862616c616e636564",
+      "initial": "pure",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": null,
+        "after_local": "known",
+        "after_published": "known",
+        "after_stand_in": null,
+        "held": "balanced",
+        "local": "pure",
+        "published": "balanced",
+        "stand_in": "pure"
+      }
+    },
+    {
+      "after": null,
+      "incoming": "1a0b636f6d666f727461626c65",
+      "initial": "pure",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": "comfortable",
+        "after_local": "pure",
+        "after_published": "comfortable",
+        "after_stand_in": "pure",
+        "held": "comfortable",
+        "local": "pure",
+        "published": "comfortable",
+        "stand_in": "pure"
+      }
+    },
+    {
+      "after": "same",
+      "incoming": "1a0b636f6d666f727461626c65",
+      "initial": "pure",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": "comfortable",
+        "after_local": "pure",
+        "after_published": "comfortable",
+        "after_stand_in": "pure",
+        "held": "comfortable",
+        "local": "pure",
+        "published": "comfortable",
+        "stand_in": "pure"
+      }
+    },
+    {
+      "after": "pure",
+      "incoming": "1a0b636f6d666f727461626c65",
+      "initial": "pure",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": "comfortable",
+        "after_local": "pure",
+        "after_published": "comfortable",
+        "after_stand_in": "pure",
+        "held": "comfortable",
+        "local": "pure",
+        "published": "comfortable",
+        "stand_in": "pure"
+      }
+    },
+    {
+      "after": "known",
+      "incoming": "1a0b636f6d666f727461626c65",
+      "initial": "pure",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": null,
+        "after_local": "known",
+        "after_published": "known",
+        "after_stand_in": null,
+        "held": "comfortable",
+        "local": "pure",
+        "published": "comfortable",
+        "stand_in": "pure"
+      }
+    },
+    {
+      "after": null,
+      "incoming": "1a0b706572666f726d616e6365",
+      "initial": "pure",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": "performance",
+        "after_local": "pure",
+        "after_published": "performance",
+        "after_stand_in": "pure",
+        "held": "performance",
+        "local": "pure",
+        "published": "performance",
+        "stand_in": "pure"
+      }
+    },
+    {
+      "after": "same",
+      "incoming": "1a0b706572666f726d616e6365",
+      "initial": "pure",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": "performance",
+        "after_local": "pure",
+        "after_published": "performance",
+        "after_stand_in": "pure",
+        "held": "performance",
+        "local": "pure",
+        "published": "performance",
+        "stand_in": "pure"
+      }
+    },
+    {
+      "after": "pure",
+      "incoming": "1a0b706572666f726d616e6365",
+      "initial": "pure",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": "performance",
+        "after_local": "pure",
+        "after_published": "performance",
+        "after_stand_in": "pure",
+        "held": "performance",
+        "local": "pure",
+        "published": "performance",
+        "stand_in": "pure"
+      }
+    },
+    {
+      "after": "known",
+      "incoming": "1a0b706572666f726d616e6365",
+      "initial": "pure",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": null,
+        "after_local": "known",
+        "after_published": "known",
+        "after_stand_in": null,
+        "held": "performance",
+        "local": "pure",
+        "published": "performance",
+        "stand_in": "pure"
+      }
+    },
+    {
+      "after": null,
+      "incoming": "1a0764656661756c74",
+      "initial": "pure",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": "default",
+        "after_local": "pure",
+        "after_published": "default",
+        "after_stand_in": "pure",
+        "held": "default",
+        "local": "pure",
+        "published": "default",
+        "stand_in": "pure"
+      }
+    },
+    {
+      "after": "same",
+      "incoming": "1a0764656661756c74",
+      "initial": "pure",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": "default",
+        "after_local": "pure",
+        "after_published": "default",
+        "after_stand_in": "pure",
+        "held": "default",
+        "local": "pure",
+        "published": "default",
+        "stand_in": "pure"
+      }
+    },
+    {
+      "after": "pure",
+      "incoming": "1a0764656661756c74",
+      "initial": "pure",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": "default",
+        "after_local": "pure",
+        "after_published": "default",
+        "after_stand_in": "pure",
+        "held": "default",
+        "local": "pure",
+        "published": "default",
+        "stand_in": "pure"
+      }
+    },
+    {
+      "after": "known",
+      "incoming": "1a0764656661756c74",
+      "initial": "pure",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": null,
+        "after_local": "known",
+        "after_published": "known",
+        "after_stand_in": null,
+        "held": "default",
+        "local": "pure",
+        "published": "default",
+        "stand_in": "pure"
+      }
+    },
+    {
+      "after": null,
+      "incoming": "1a0470757265",
+      "initial": "pure",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": null,
+        "after_local": "pure",
+        "after_published": "pure",
+        "after_stand_in": null,
+        "held": null,
+        "local": "pure",
+        "published": "pure",
+        "stand_in": null
+      }
+    },
+    {
+      "after": "same",
+      "incoming": "1a0470757265",
+      "initial": "pure",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": null,
+        "after_local": "pure",
+        "after_published": "pure",
+        "after_stand_in": null,
+        "held": null,
+        "local": "pure",
+        "published": "pure",
+        "stand_in": null
+      }
+    },
+    {
+      "after": "pure",
+      "incoming": "1a0470757265",
+      "initial": "pure",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": null,
+        "after_local": "pure",
+        "after_published": "pure",
+        "after_stand_in": null,
+        "held": null,
+        "local": "pure",
+        "published": "pure",
+        "stand_in": null
+      }
+    },
+    {
+      "after": "known",
+      "incoming": "1a0470757265",
+      "initial": "pure",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": null,
+        "after_local": "known",
+        "after_published": "known",
+        "after_stand_in": null,
+        "held": null,
+        "local": "pure",
+        "published": "pure",
+        "stand_in": null
+      }
+    },
+    {
+      "after": null,
+      "incoming": "1a056b6e6f776e",
+      "initial": "pure",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": null,
+        "after_local": "known",
+        "after_published": "known",
+        "after_stand_in": null,
+        "held": null,
+        "local": "known",
+        "published": "known",
+        "stand_in": null
+      }
+    },
+    {
+      "after": "same",
+      "incoming": "1a056b6e6f776e",
+      "initial": "pure",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": null,
+        "after_local": "known",
+        "after_published": "known",
+        "after_stand_in": null,
+        "held": null,
+        "local": "known",
+        "published": "known",
+        "stand_in": null
+      }
+    },
+    {
+      "after": "pure",
+      "incoming": "1a056b6e6f776e",
+      "initial": "pure",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": null,
+        "after_local": "pure",
+        "after_published": "pure",
+        "after_stand_in": null,
+        "held": null,
+        "local": "known",
+        "published": "known",
+        "stand_in": null
+      }
+    },
+    {
+      "after": "known",
+      "incoming": "1a056b6e6f776e",
+      "initial": "pure",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": null,
+        "after_local": "known",
+        "after_published": "known",
+        "after_stand_in": null,
+        "held": null,
+        "local": "known",
+        "published": "known",
+        "stand_in": null
+      }
+    },
+    {
+      "after": null,
+      "incoming": "1a06667574757265",
+      "initial": "pure",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": "future",
+        "after_local": "pure",
+        "after_published": "future",
+        "after_stand_in": "pure",
+        "held": "future",
+        "local": "pure",
+        "published": "future",
+        "stand_in": "pure"
+      }
+    },
+    {
+      "after": "same",
+      "incoming": "1a06667574757265",
+      "initial": "pure",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": "future",
+        "after_local": "pure",
+        "after_published": "future",
+        "after_stand_in": "pure",
+        "held": "future",
+        "local": "pure",
+        "published": "future",
+        "stand_in": "pure"
+      }
+    },
+    {
+      "after": "pure",
+      "incoming": "1a06667574757265",
+      "initial": "pure",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": "future",
+        "after_local": "pure",
+        "after_published": "future",
+        "after_stand_in": "pure",
+        "held": "future",
+        "local": "pure",
+        "published": "future",
+        "stand_in": "pure"
+      }
+    },
+    {
+      "after": "known",
+      "incoming": "1a06667574757265",
+      "initial": "pure",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": null,
+        "after_local": "known",
+        "after_published": "known",
+        "after_stand_in": null,
+        "held": "future",
+        "local": "pure",
+        "published": "future",
+        "stand_in": "pure"
+      }
+    },
+    {
+      "after": null,
+      "incoming": "1a02c3a9",
+      "initial": "pure",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": "é",
+        "after_local": "pure",
+        "after_published": "é",
+        "after_stand_in": "pure",
+        "held": "é",
+        "local": "pure",
+        "published": "é",
+        "stand_in": "pure"
+      }
+    },
+    {
+      "after": "same",
+      "incoming": "1a02c3a9",
+      "initial": "pure",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": "é",
+        "after_local": "pure",
+        "after_published": "é",
+        "after_stand_in": "pure",
+        "held": "é",
+        "local": "pure",
+        "published": "é",
+        "stand_in": "pure"
+      }
+    },
+    {
+      "after": "pure",
+      "incoming": "1a02c3a9",
+      "initial": "pure",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": "é",
+        "after_local": "pure",
+        "after_published": "é",
+        "after_stand_in": "pure",
+        "held": "é",
+        "local": "pure",
+        "published": "é",
+        "stand_in": "pure"
+      }
+    },
+    {
+      "after": "known",
+      "incoming": "1a02c3a9",
+      "initial": "pure",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": null,
+        "after_local": "known",
+        "after_published": "known",
+        "after_stand_in": null,
+        "held": "é",
+        "local": "pure",
+        "published": "é",
+        "stand_in": "pure"
+      }
+    },
+    {
+      "after": null,
+      "incoming": "1a00",
+      "initial": "known",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": null,
+        "after_local": "known",
+        "after_published": "known",
+        "after_stand_in": null,
+        "held": null,
+        "local": "known",
+        "published": "known",
+        "stand_in": null
+      }
+    },
+    {
+      "after": "same",
+      "incoming": "1a00",
+      "initial": "known",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": null,
+        "after_local": "known",
+        "after_published": "known",
+        "after_stand_in": null,
+        "held": null,
+        "local": "known",
+        "published": "known",
+        "stand_in": null
+      }
+    },
+    {
+      "after": "pure",
+      "incoming": "1a00",
+      "initial": "known",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": null,
+        "after_local": "pure",
+        "after_published": "pure",
+        "after_stand_in": null,
+        "held": null,
+        "local": "known",
+        "published": "known",
+        "stand_in": null
+      }
+    },
+    {
+      "after": "known",
+      "incoming": "1a00",
+      "initial": "known",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": null,
+        "after_local": "known",
+        "after_published": "known",
+        "after_stand_in": null,
+        "held": null,
+        "local": "known",
+        "published": "known",
+        "stand_in": null
+      }
+    },
+    {
+      "after": null,
+      "incoming": "1a0862616c616e636564",
+      "initial": "known",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": "balanced",
+        "after_local": "known",
+        "after_published": "balanced",
+        "after_stand_in": "known",
+        "held": "balanced",
+        "local": "known",
+        "published": "balanced",
+        "stand_in": "known"
+      }
+    },
+    {
+      "after": "same",
+      "incoming": "1a0862616c616e636564",
+      "initial": "known",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": "balanced",
+        "after_local": "known",
+        "after_published": "balanced",
+        "after_stand_in": "known",
+        "held": "balanced",
+        "local": "known",
+        "published": "balanced",
+        "stand_in": "known"
+      }
+    },
+    {
+      "after": "pure",
+      "incoming": "1a0862616c616e636564",
+      "initial": "known",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": null,
+        "after_local": "pure",
+        "after_published": "pure",
+        "after_stand_in": null,
+        "held": "balanced",
+        "local": "known",
+        "published": "balanced",
+        "stand_in": "known"
+      }
+    },
+    {
+      "after": "known",
+      "incoming": "1a0862616c616e636564",
+      "initial": "known",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": "balanced",
+        "after_local": "known",
+        "after_published": "balanced",
+        "after_stand_in": "known",
+        "held": "balanced",
+        "local": "known",
+        "published": "balanced",
+        "stand_in": "known"
+      }
+    },
+    {
+      "after": null,
+      "incoming": "1a0b636f6d666f727461626c65",
+      "initial": "known",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": "comfortable",
+        "after_local": "known",
+        "after_published": "comfortable",
+        "after_stand_in": "known",
+        "held": "comfortable",
+        "local": "known",
+        "published": "comfortable",
+        "stand_in": "known"
+      }
+    },
+    {
+      "after": "same",
+      "incoming": "1a0b636f6d666f727461626c65",
+      "initial": "known",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": "comfortable",
+        "after_local": "known",
+        "after_published": "comfortable",
+        "after_stand_in": "known",
+        "held": "comfortable",
+        "local": "known",
+        "published": "comfortable",
+        "stand_in": "known"
+      }
+    },
+    {
+      "after": "pure",
+      "incoming": "1a0b636f6d666f727461626c65",
+      "initial": "known",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": null,
+        "after_local": "pure",
+        "after_published": "pure",
+        "after_stand_in": null,
+        "held": "comfortable",
+        "local": "known",
+        "published": "comfortable",
+        "stand_in": "known"
+      }
+    },
+    {
+      "after": "known",
+      "incoming": "1a0b636f6d666f727461626c65",
+      "initial": "known",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": "comfortable",
+        "after_local": "known",
+        "after_published": "comfortable",
+        "after_stand_in": "known",
+        "held": "comfortable",
+        "local": "known",
+        "published": "comfortable",
+        "stand_in": "known"
+      }
+    },
+    {
+      "after": null,
+      "incoming": "1a0b706572666f726d616e6365",
+      "initial": "known",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": "performance",
+        "after_local": "known",
+        "after_published": "performance",
+        "after_stand_in": "known",
+        "held": "performance",
+        "local": "known",
+        "published": "performance",
+        "stand_in": "known"
+      }
+    },
+    {
+      "after": "same",
+      "incoming": "1a0b706572666f726d616e6365",
+      "initial": "known",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": "performance",
+        "after_local": "known",
+        "after_published": "performance",
+        "after_stand_in": "known",
+        "held": "performance",
+        "local": "known",
+        "published": "performance",
+        "stand_in": "known"
+      }
+    },
+    {
+      "after": "pure",
+      "incoming": "1a0b706572666f726d616e6365",
+      "initial": "known",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": null,
+        "after_local": "pure",
+        "after_published": "pure",
+        "after_stand_in": null,
+        "held": "performance",
+        "local": "known",
+        "published": "performance",
+        "stand_in": "known"
+      }
+    },
+    {
+      "after": "known",
+      "incoming": "1a0b706572666f726d616e6365",
+      "initial": "known",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": "performance",
+        "after_local": "known",
+        "after_published": "performance",
+        "after_stand_in": "known",
+        "held": "performance",
+        "local": "known",
+        "published": "performance",
+        "stand_in": "known"
+      }
+    },
+    {
+      "after": null,
+      "incoming": "1a0764656661756c74",
+      "initial": "known",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": "default",
+        "after_local": "pure",
+        "after_published": "default",
+        "after_stand_in": "pure",
+        "held": "default",
+        "local": "pure",
+        "published": "default",
+        "stand_in": "pure"
+      }
+    },
+    {
+      "after": "same",
+      "incoming": "1a0764656661756c74",
+      "initial": "known",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": "default",
+        "after_local": "pure",
+        "after_published": "default",
+        "after_stand_in": "pure",
+        "held": "default",
+        "local": "pure",
+        "published": "default",
+        "stand_in": "pure"
+      }
+    },
+    {
+      "after": "pure",
+      "incoming": "1a0764656661756c74",
+      "initial": "known",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": "default",
+        "after_local": "pure",
+        "after_published": "default",
+        "after_stand_in": "pure",
+        "held": "default",
+        "local": "pure",
+        "published": "default",
+        "stand_in": "pure"
+      }
+    },
+    {
+      "after": "known",
+      "incoming": "1a0764656661756c74",
+      "initial": "known",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": null,
+        "after_local": "known",
+        "after_published": "known",
+        "after_stand_in": null,
+        "held": "default",
+        "local": "pure",
+        "published": "default",
+        "stand_in": "pure"
+      }
+    },
+    {
+      "after": null,
+      "incoming": "1a0470757265",
+      "initial": "known",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": null,
+        "after_local": "pure",
+        "after_published": "pure",
+        "after_stand_in": null,
+        "held": null,
+        "local": "pure",
+        "published": "pure",
+        "stand_in": null
+      }
+    },
+    {
+      "after": "same",
+      "incoming": "1a0470757265",
+      "initial": "known",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": null,
+        "after_local": "pure",
+        "after_published": "pure",
+        "after_stand_in": null,
+        "held": null,
+        "local": "pure",
+        "published": "pure",
+        "stand_in": null
+      }
+    },
+    {
+      "after": "pure",
+      "incoming": "1a0470757265",
+      "initial": "known",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": null,
+        "after_local": "pure",
+        "after_published": "pure",
+        "after_stand_in": null,
+        "held": null,
+        "local": "pure",
+        "published": "pure",
+        "stand_in": null
+      }
+    },
+    {
+      "after": "known",
+      "incoming": "1a0470757265",
+      "initial": "known",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": null,
+        "after_local": "known",
+        "after_published": "known",
+        "after_stand_in": null,
+        "held": null,
+        "local": "pure",
+        "published": "pure",
+        "stand_in": null
+      }
+    },
+    {
+      "after": null,
+      "incoming": "1a056b6e6f776e",
+      "initial": "known",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": null,
+        "after_local": "known",
+        "after_published": "known",
+        "after_stand_in": null,
+        "held": null,
+        "local": "known",
+        "published": "known",
+        "stand_in": null
+      }
+    },
+    {
+      "after": "same",
+      "incoming": "1a056b6e6f776e",
+      "initial": "known",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": null,
+        "after_local": "known",
+        "after_published": "known",
+        "after_stand_in": null,
+        "held": null,
+        "local": "known",
+        "published": "known",
+        "stand_in": null
+      }
+    },
+    {
+      "after": "pure",
+      "incoming": "1a056b6e6f776e",
+      "initial": "known",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": null,
+        "after_local": "pure",
+        "after_published": "pure",
+        "after_stand_in": null,
+        "held": null,
+        "local": "known",
+        "published": "known",
+        "stand_in": null
+      }
+    },
+    {
+      "after": "known",
+      "incoming": "1a056b6e6f776e",
+      "initial": "known",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": null,
+        "after_local": "known",
+        "after_published": "known",
+        "after_stand_in": null,
+        "held": null,
+        "local": "known",
+        "published": "known",
+        "stand_in": null
+      }
+    },
+    {
+      "after": null,
+      "incoming": "1a06667574757265",
+      "initial": "known",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": "future",
+        "after_local": "known",
+        "after_published": "future",
+        "after_stand_in": "known",
+        "held": "future",
+        "local": "known",
+        "published": "future",
+        "stand_in": "known"
+      }
+    },
+    {
+      "after": "same",
+      "incoming": "1a06667574757265",
+      "initial": "known",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": "future",
+        "after_local": "known",
+        "after_published": "future",
+        "after_stand_in": "known",
+        "held": "future",
+        "local": "known",
+        "published": "future",
+        "stand_in": "known"
+      }
+    },
+    {
+      "after": "pure",
+      "incoming": "1a06667574757265",
+      "initial": "known",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": null,
+        "after_local": "pure",
+        "after_published": "pure",
+        "after_stand_in": null,
+        "held": "future",
+        "local": "known",
+        "published": "future",
+        "stand_in": "known"
+      }
+    },
+    {
+      "after": "known",
+      "incoming": "1a06667574757265",
+      "initial": "known",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": "future",
+        "after_local": "known",
+        "after_published": "future",
+        "after_stand_in": "known",
+        "held": "future",
+        "local": "known",
+        "published": "future",
+        "stand_in": "known"
+      }
+    },
+    {
+      "after": null,
+      "incoming": "1a02c3a9",
+      "initial": "known",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": "é",
+        "after_local": "known",
+        "after_published": "é",
+        "after_stand_in": "known",
+        "held": "é",
+        "local": "known",
+        "published": "é",
+        "stand_in": "known"
+      }
+    },
+    {
+      "after": "same",
+      "incoming": "1a02c3a9",
+      "initial": "known",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": "é",
+        "after_local": "known",
+        "after_published": "é",
+        "after_stand_in": "known",
+        "held": "é",
+        "local": "known",
+        "published": "é",
+        "stand_in": "known"
+      }
+    },
+    {
+      "after": "pure",
+      "incoming": "1a02c3a9",
+      "initial": "known",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": null,
+        "after_local": "pure",
+        "after_published": "pure",
+        "after_stand_in": null,
+        "held": "é",
+        "local": "known",
+        "published": "é",
+        "stand_in": "known"
+      }
+    },
+    {
+      "after": "known",
+      "incoming": "1a02c3a9",
+      "initial": "known",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": "é",
+        "after_local": "known",
+        "after_published": "é",
+        "after_stand_in": "known",
+        "held": "é",
+        "local": "known",
+        "published": "é",
+        "stand_in": "known"
+      }
+    },
+    {
+      "after": null,
+      "incoming": "",
+      "initial": "balanced",
+      "key": "layoutMode",
+      "result": {
+        "after_held": null,
+        "after_local": "balanced",
+        "after_published": "balanced",
+        "after_stand_in": null,
+        "held": null,
+        "local": "balanced",
+        "published": "balanced",
+        "stand_in": null
+      }
+    },
+    {
+      "after": null,
+      "incoming": "1001",
+      "initial": "balanced",
+      "key": "layoutMode",
+      "result": {
+        "after_held": null,
+        "after_local": "balanced",
+        "after_published": "balanced",
+        "after_stand_in": null,
+        "held": null,
+        "local": "balanced",
+        "published": "balanced",
+        "stand_in": null
+      }
+    },
+    {
+      "after": null,
+      "incoming": "2002",
+      "initial": "balanced",
+      "key": "layoutMode",
+      "result": {
+        "after_held": null,
+        "after_local": "balanced",
+        "after_published": "balanced",
+        "after_stand_in": null,
+        "held": null,
+        "local": "balanced",
+        "published": "balanced",
+        "stand_in": null
+      }
+    },
+    {
+      "after": null,
+      "incoming": "",
+      "initial": "known",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": null,
+        "after_local": "known",
+        "after_published": "known",
+        "after_stand_in": null,
+        "held": null,
+        "local": "known",
+        "published": "known",
+        "stand_in": null
+      }
+    },
+    {
+      "after": null,
+      "incoming": "1001",
+      "initial": "known",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": null,
+        "after_local": "known",
+        "after_published": "known",
+        "after_stand_in": null,
+        "held": null,
+        "local": "known",
+        "published": "known",
+        "stand_in": null
+      }
+    },
+    {
+      "after": null,
+      "incoming": "2002",
+      "initial": "known",
+      "key": "PhiCurrentThemeId",
+      "result": {
+        "after_held": null,
+        "after_local": "known",
+        "after_published": "known",
+        "after_stand_in": null,
+        "held": null,
+        "local": "known",
+        "published": "known",
+        "stand_in": null
+      }
+    }
+  ],
+  "catalog": [
+    "pure",
+    "known"
+  ],
+  "source_revision": "f4d61a7c9e7833b4bf79cc7692c0b24bcc1fc2ef",
+  "source_sha256": "7e3765831f5d029a20fb544aefd34d494a51f5fe256077e8dbd2e80bb6ac9960",
+  "storage": "in_memory_synchronous_ports"
+}

@@ -1,0 +1,20 @@
+{
+  "classification": "legacy_data_loss_do_not_copy",
+  "format": 1,
+  "observations": [
+    {
+      "after": "é é 中文",
+      "before": "é é 中文\u0000end",
+      "entity": "ProfileModel",
+      "field": "displayName",
+      "id": "profile-guid"
+    },
+    {
+      "after": "é é 中文",
+      "before": "é é 中文\u0000tail",
+      "entity": "TabDataModel",
+      "field": "title",
+      "id": "bookmark"
+    }
+  ]
+}

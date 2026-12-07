@@ -1,0 +1,20 @@
+[package]
+name = "phi-runtime"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+phi-core = { path = "../phi-core" }
+phi-store = { path = "../phi-store" }
+getrandom.workspace = true
+
+[dev-dependencies]
+base64.workspace = true
+rusqlite.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,70 @@
+{
+  "format": 1,
+  "source_revision": "a5a32f60619f5ea15891dd4a5a02dbc6d7cab401",
+  "source_hashes": {
+    "internal/data/keys_join.go": "d28815a44916b1aec59f6264d1115ccd3e903006bfbee5a10e597916439b0bb4",
+    "internal/migrations/20260825120000_key_envelopes.sql": "c268197494e5af0b7343a7b41988cb6b64bbae030daeb602d203d50d6bb7c739"
+  },
+  "cases": [
+    {
+      "case": "pending_only",
+      "ids": [
+        "pending"
+      ]
+    },
+    {
+      "case": "known_approved_id",
+      "rows": [
+        {
+          "id": "approved",
+          "status": "approved",
+          "envelope": "\\x73796e7468657469632d656e76656c6f7065"
+        }
+      ]
+    },
+    {
+      "case": "other_account_cannot_read_id",
+      "rows": []
+    },
+    {
+      "case": "resolved_cannot_be_denied_again",
+      "changed": []
+    },
+    {
+      "case": "expired_cannot_be_resolved",
+      "changed": []
+    },
+    {
+      "case": "empty_list_with_unobserved_approval",
+      "ids": []
+    },
+    {
+      "case": "empty_list_without_any_request",
+      "ids": []
+    },
+    {
+      "case": "known_id_still_reads_after_empty_list",
+      "rows": [
+        {
+          "id": "approved",
+          "status": "approved",
+          "envelope": "\\x73796e7468657469632d656e76656c6f7065"
+        }
+      ]
+    },
+    {
+      "case": "quota_first",
+      "changed": [
+        "first"
+      ]
+    },
+    {
+      "case": "quota_over-cap",
+      "changed": []
+    },
+    {
+      "case": "over_cap_not_inserted",
+      "rows": []
+    }
+  ]
+}

@@ -1,0 +1,187 @@
+{
+  "format": 1,
+  "source_revision": "686381487f281e9cd6278bd002666a5fef1f283b",
+  "source_hashes": {
+    "Sources/Sync/Keys/DeviceKeyStore.swift": "13a19800a1b8e1185195a1f17dadc7d4b976bd04927b750625b5b620a7a3a6da",
+    "Sources/Sync/Keys/PhiKeyCrypto.swift": "6a9a85d2afe78e1ec47bf1989bf2c83f053be0d1d1d58239bd611ef340bfc224"
+  },
+  "cases": [
+    {
+      "attempts": 1,
+      "calls": [
+        "update"
+      ],
+      "case": "existing",
+      "distinct_candidates": 1,
+      "has_key": true,
+      "old_retained": false,
+      "outcomes": [
+        "ok"
+      ]
+    },
+    {
+      "attempts": 2,
+      "calls": [
+        "update",
+        "update"
+      ],
+      "case": "existing",
+      "distinct_candidates": 2,
+      "has_key": true,
+      "old_retained": false,
+      "outcomes": [
+        "ok",
+        "ok"
+      ]
+    },
+    {
+      "attempts": 1,
+      "calls": [
+        "update",
+        "add"
+      ],
+      "case": "missing",
+      "distinct_candidates": 1,
+      "has_key": true,
+      "old_retained": false,
+      "outcomes": [
+        "ok"
+      ]
+    },
+    {
+      "attempts": 2,
+      "calls": [
+        "update",
+        "add",
+        "update",
+        "add"
+      ],
+      "case": "missing",
+      "distinct_candidates": 2,
+      "has_key": true,
+      "old_retained": false,
+      "outcomes": [
+        "ok",
+        "ok"
+      ]
+    },
+    {
+      "attempts": 1,
+      "calls": [
+        "update"
+      ],
+      "case": "update_failed",
+      "distinct_candidates": 1,
+      "has_key": true,
+      "old_retained": true,
+      "outcomes": [
+        "error"
+      ]
+    },
+    {
+      "attempts": 2,
+      "calls": [
+        "update",
+        "update"
+      ],
+      "case": "update_failed",
+      "distinct_candidates": 2,
+      "has_key": true,
+      "old_retained": true,
+      "outcomes": [
+        "error",
+        "error"
+      ]
+    },
+    {
+      "attempts": 1,
+      "calls": [
+        "update",
+        "add"
+      ],
+      "case": "missing_add_failed",
+      "distinct_candidates": 1,
+      "has_key": false,
+      "old_retained": true,
+      "outcomes": [
+        "error"
+      ]
+    },
+    {
+      "attempts": 2,
+      "calls": [
+        "update",
+        "add",
+        "update",
+        "add"
+      ],
+      "case": "missing_add_failed",
+      "distinct_candidates": 2,
+      "has_key": false,
+      "old_retained": true,
+      "outcomes": [
+        "error",
+        "error"
+      ]
+    },
+    {
+      "attempts": 1,
+      "calls": [
+        "update"
+      ],
+      "case": "lost_update_reply",
+      "distinct_candidates": 1,
+      "has_key": true,
+      "old_retained": false,
+      "outcomes": [
+        "error"
+      ]
+    },
+    {
+      "attempts": 2,
+      "calls": [
+        "update",
+        "update"
+      ],
+      "case": "lost_update_reply",
+      "distinct_candidates": 2,
+      "has_key": true,
+      "old_retained": false,
+      "outcomes": [
+        "error",
+        "ok"
+      ]
+    },
+    {
+      "attempts": 1,
+      "calls": [
+        "update",
+        "add"
+      ],
+      "case": "missing_lost_add_reply",
+      "distinct_candidates": 1,
+      "has_key": true,
+      "old_retained": false,
+      "outcomes": [
+        "error"
+      ]
+    },
+    {
+      "attempts": 2,
+      "calls": [
+        "update",
+        "add",
+        "update",
+        "add"
+      ],
+      "case": "missing_lost_add_reply",
+      "distinct_candidates": 2,
+      "has_key": true,
+      "old_retained": false,
+      "outcomes": [
+        "error",
+        "ok"
+      ]
+    }
+  ]
+}

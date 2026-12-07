@@ -1,0 +1,3111 @@
+{
+ "cases": [
+  {
+   "input": {
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "bookmark",
+    "label": "bookmark created typical",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "parentUuid": 0,
+    "rank": 0,
+    "secondaryTitle": 1764307200250,
+    "secondaryURL": 1764307200250,
+    "spaceUuid": 0,
+    "title": 1764307200250,
+    "url": 1764307200250
+   }
+  },
+  {
+   "input": {
+    "content": "41c76cb440200000",
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "bookmark",
+    "label": "bookmark created typical, content typical",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "parentUuid": 0,
+    "rank": 0,
+    "secondaryTitle": 1764307200250,
+    "secondaryURL": 1764307200250,
+    "spaceUuid": 0,
+    "title": 1764307200250,
+    "url": 1764307200250
+   }
+  },
+  {
+   "input": {
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "pin",
+    "label": "pin created typical",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "rank": 0,
+    "splitPartnerUuid": 9999999999999,
+    "title": 1764307200250,
+    "url": 1764307200250
+   }
+  },
+  {
+   "input": {
+    "content": "41c76cb440200000",
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "pin",
+    "label": "pin created typical, content typical",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "rank": 0,
+    "splitPartnerUuid": 9999999999999,
+    "title": 1764307200250,
+    "url": 1764307200250
+   }
+  },
+  {
+   "input": {
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "rule",
+    "label": "rule created typical",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "ask": 1764307200250,
+    "host": 1764307200250,
+    "pathPrefix": 1764307200250,
+    "rank": 0,
+    "targetSpaceUuid": 1764307200250
+   }
+  },
+  {
+   "input": {
+    "content": "41c76cb440200000",
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "rule",
+    "label": "rule created typical, content typical",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "ask": 1764307200250,
+    "host": 1764307200250,
+    "pathPrefix": 1764307200250,
+    "rank": 0,
+    "targetSpaceUuid": 1764307200250
+   }
+  },
+  {
+   "input": {
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "bookmark",
+    "label": "bookmark created typical, location typical",
+    "location": "41c76cb440200000",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "parentUuid": 1764307200250,
+    "rank": 0,
+    "secondaryTitle": 1764307200250,
+    "secondaryURL": 1764307200250,
+    "spaceUuid": 1764307200250,
+    "title": 1764307200250,
+    "url": 1764307200250
+   }
+  },
+  {
+   "input": {
+    "content": "41c76cb4400fbe77",
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "bookmark",
+    "label": "bookmark created typical, content and location typical_fraction",
+    "location": "41c76cb4400fbe77",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "parentUuid": 1764307200123,
+    "rank": 0,
+    "secondaryTitle": 1764307200123,
+    "secondaryURL": 1764307200123,
+    "spaceUuid": 1764307200123,
+    "title": 1764307200123,
+    "url": 1764307200123
+   }
+  },
+  {
+   "input": {
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "rule",
+    "label": "rule created typical, target typical",
+    "now": 9999999999999,
+    "rank": "U",
+    "target": "41c76cb440200000",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "ask": 1764307200250,
+    "host": 1764307200250,
+    "pathPrefix": 1764307200250,
+    "rank": 0,
+    "targetSpaceUuid": 1764307200250
+   }
+  },
+  {
+   "input": {
+    "content": "41c76cb4400fbe77",
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "rule",
+    "label": "rule created typical, content and target typical_fraction",
+    "now": 9999999999999,
+    "rank": "U",
+    "target": "41c76cb4400fbe77",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "ask": 1764307200123,
+    "host": 1764307200123,
+    "pathPrefix": 1764307200123,
+    "rank": 0,
+    "targetSpaceUuid": 1764307200123
+   }
+  },
+  {
+   "input": {
+    "content": "41c76cb440200000",
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "rule",
+    "label": "rule created typical, content typical, target typical_fraction",
+    "now": 9999999999999,
+    "rank": "U",
+    "target": "41c76cb4400fbe77",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "ask": 1764307200250,
+    "host": 1764307200250,
+    "pathPrefix": 1764307200250,
+    "rank": 0,
+    "targetSpaceUuid": 1764307200123
+   }
+  },
+  {
+   "input": {
+    "created": "41c76cb4400fbe77",
+    "hlcMax": 0,
+    "kind": "bookmark",
+    "label": "bookmark created typical_fraction",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "parentUuid": 0,
+    "rank": 0,
+    "secondaryTitle": 1764307200123,
+    "secondaryURL": 1764307200123,
+    "spaceUuid": 0,
+    "title": 1764307200123,
+    "url": 1764307200123
+   }
+  },
+  {
+   "input": {
+    "content": "41c76cb4400fbe77",
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "bookmark",
+    "label": "bookmark created typical, content typical_fraction",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "parentUuid": 0,
+    "rank": 0,
+    "secondaryTitle": 1764307200123,
+    "secondaryURL": 1764307200123,
+    "spaceUuid": 0,
+    "title": 1764307200123,
+    "url": 1764307200123
+   }
+  },
+  {
+   "input": {
+    "created": "41c76cb4400fbe77",
+    "hlcMax": 0,
+    "kind": "pin",
+    "label": "pin created typical_fraction",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "rank": 0,
+    "splitPartnerUuid": 9999999999999,
+    "title": 1764307200123,
+    "url": 1764307200123
+   }
+  },
+  {
+   "input": {
+    "content": "41c76cb4400fbe77",
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "pin",
+    "label": "pin created typical, content typical_fraction",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "rank": 0,
+    "splitPartnerUuid": 9999999999999,
+    "title": 1764307200123,
+    "url": 1764307200123
+   }
+  },
+  {
+   "input": {
+    "created": "41c76cb4400fbe77",
+    "hlcMax": 0,
+    "kind": "rule",
+    "label": "rule created typical_fraction",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "ask": 1764307200123,
+    "host": 1764307200123,
+    "pathPrefix": 1764307200123,
+    "rank": 0,
+    "targetSpaceUuid": 1764307200123
+   }
+  },
+  {
+   "input": {
+    "content": "41c76cb4400fbe77",
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "rule",
+    "label": "rule created typical, content typical_fraction",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "ask": 1764307200123,
+    "host": 1764307200123,
+    "pathPrefix": 1764307200123,
+    "rank": 0,
+    "targetSpaceUuid": 1764307200250
+   }
+  },
+  {
+   "input": {
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "bookmark",
+    "label": "bookmark created typical, location typical_fraction",
+    "location": "41c76cb4400fbe77",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "parentUuid": 1764307200123,
+    "rank": 0,
+    "secondaryTitle": 1764307200250,
+    "secondaryURL": 1764307200250,
+    "spaceUuid": 1764307200123,
+    "title": 1764307200250,
+    "url": 1764307200250
+   }
+  },
+  {
+   "input": {
+    "content": "41c76cb4400fbe77",
+    "created": "41c76cb4400fbe77",
+    "hlcMax": 0,
+    "kind": "bookmark",
+    "label": "bookmark created typical_fraction, content and location typical_fraction",
+    "location": "41c76cb4400fbe77",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "parentUuid": 1764307200123,
+    "rank": 0,
+    "secondaryTitle": 1764307200123,
+    "secondaryURL": 1764307200123,
+    "spaceUuid": 1764307200123,
+    "title": 1764307200123,
+    "url": 1764307200123
+   }
+  },
+  {
+   "input": {
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "rule",
+    "label": "rule created typical, target typical_fraction",
+    "now": 9999999999999,
+    "rank": "U",
+    "target": "41c76cb4400fbe77",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "ask": 1764307200250,
+    "host": 1764307200250,
+    "pathPrefix": 1764307200250,
+    "rank": 0,
+    "targetSpaceUuid": 1764307200123
+   }
+  },
+  {
+   "input": {
+    "content": "41c76cb4400fbe77",
+    "created": "41c76cb4400fbe77",
+    "hlcMax": 0,
+    "kind": "rule",
+    "label": "rule created typical_fraction, content and target typical_fraction",
+    "now": 9999999999999,
+    "rank": "U",
+    "target": "41c76cb4400fbe77",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "ask": 1764307200123,
+    "host": 1764307200123,
+    "pathPrefix": 1764307200123,
+    "rank": 0,
+    "targetSpaceUuid": 1764307200123
+   }
+  },
+  {
+   "input": {
+    "content": "41c76cb4400fbe77",
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "rule",
+    "label": "rule created typical, content typical_fraction, target typical_fraction",
+    "now": 9999999999999,
+    "rank": "U",
+    "target": "41c76cb4400fbe77",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "ask": 1764307200123,
+    "host": 1764307200123,
+    "pathPrefix": 1764307200123,
+    "rank": 0,
+    "targetSpaceUuid": 1764307200123
+   }
+  },
+  {
+   "input": {
+    "created": "41c76cb440000d1b",
+    "hlcMax": 0,
+    "kind": "bookmark",
+    "label": "bookmark created sub_ms_below_half",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "parentUuid": 0,
+    "rank": 0,
+    "secondaryTitle": 1764307200000,
+    "secondaryURL": 1764307200000,
+    "spaceUuid": 0,
+    "title": 1764307200000,
+    "url": 1764307200000
+   }
+  },
+  {
+   "input": {
+    "content": "41c76cb440000d1b",
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "bookmark",
+    "label": "bookmark created typical, content sub_ms_below_half",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "parentUuid": 0,
+    "rank": 0,
+    "secondaryTitle": 1764307200000,
+    "secondaryURL": 1764307200000,
+    "spaceUuid": 0,
+    "title": 1764307200000,
+    "url": 1764307200000
+   }
+  },
+  {
+   "input": {
+    "created": "41c76cb440000d1b",
+    "hlcMax": 0,
+    "kind": "pin",
+    "label": "pin created sub_ms_below_half",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "rank": 0,
+    "splitPartnerUuid": 9999999999999,
+    "title": 1764307200000,
+    "url": 1764307200000
+   }
+  },
+  {
+   "input": {
+    "content": "41c76cb440000d1b",
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "pin",
+    "label": "pin created typical, content sub_ms_below_half",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "rank": 0,
+    "splitPartnerUuid": 9999999999999,
+    "title": 1764307200000,
+    "url": 1764307200000
+   }
+  },
+  {
+   "input": {
+    "created": "41c76cb440000d1b",
+    "hlcMax": 0,
+    "kind": "rule",
+    "label": "rule created sub_ms_below_half",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "ask": 1764307200000,
+    "host": 1764307200000,
+    "pathPrefix": 1764307200000,
+    "rank": 0,
+    "targetSpaceUuid": 1764307200000
+   }
+  },
+  {
+   "input": {
+    "content": "41c76cb440000d1b",
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "rule",
+    "label": "rule created typical, content sub_ms_below_half",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "ask": 1764307200000,
+    "host": 1764307200000,
+    "pathPrefix": 1764307200000,
+    "rank": 0,
+    "targetSpaceUuid": 1764307200250
+   }
+  },
+  {
+   "input": {
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "bookmark",
+    "label": "bookmark created typical, location sub_ms_below_half",
+    "location": "41c76cb440000d1b",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "parentUuid": 1764307200000,
+    "rank": 0,
+    "secondaryTitle": 1764307200250,
+    "secondaryURL": 1764307200250,
+    "spaceUuid": 1764307200000,
+    "title": 1764307200250,
+    "url": 1764307200250
+   }
+  },
+  {
+   "input": {
+    "content": "41c76cb4400fbe77",
+    "created": "41c76cb440000d1b",
+    "hlcMax": 0,
+    "kind": "bookmark",
+    "label": "bookmark created sub_ms_below_half, content and location typical_fraction",
+    "location": "41c76cb4400fbe77",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "parentUuid": 1764307200123,
+    "rank": 0,
+    "secondaryTitle": 1764307200123,
+    "secondaryURL": 1764307200123,
+    "spaceUuid": 1764307200123,
+    "title": 1764307200123,
+    "url": 1764307200123
+   }
+  },
+  {
+   "input": {
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "rule",
+    "label": "rule created typical, target sub_ms_below_half",
+    "now": 9999999999999,
+    "rank": "U",
+    "target": "41c76cb440000d1b",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "ask": 1764307200250,
+    "host": 1764307200250,
+    "pathPrefix": 1764307200250,
+    "rank": 0,
+    "targetSpaceUuid": 1764307200000
+   }
+  },
+  {
+   "input": {
+    "content": "41c76cb4400fbe77",
+    "created": "41c76cb440000d1b",
+    "hlcMax": 0,
+    "kind": "rule",
+    "label": "rule created sub_ms_below_half, content and target typical_fraction",
+    "now": 9999999999999,
+    "rank": "U",
+    "target": "41c76cb4400fbe77",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "ask": 1764307200123,
+    "host": 1764307200123,
+    "pathPrefix": 1764307200123,
+    "rank": 0,
+    "targetSpaceUuid": 1764307200123
+   }
+  },
+  {
+   "input": {
+    "content": "41c76cb440000d1b",
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "rule",
+    "label": "rule created typical, content sub_ms_below_half, target typical_fraction",
+    "now": 9999999999999,
+    "rank": "U",
+    "target": "41c76cb4400fbe77",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "ask": 1764307200000,
+    "host": 1764307200000,
+    "pathPrefix": 1764307200000,
+    "rank": 0,
+    "targetSpaceUuid": 1764307200123
+   }
+  },
+  {
+   "input": {
+    "created": "41c76cb4400013a9",
+    "hlcMax": 0,
+    "kind": "bookmark",
+    "label": "bookmark created sub_ms_above_half",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "parentUuid": 0,
+    "rank": 0,
+    "secondaryTitle": 1764307200001,
+    "secondaryURL": 1764307200001,
+    "spaceUuid": 0,
+    "title": 1764307200001,
+    "url": 1764307200001
+   }
+  },
+  {
+   "input": {
+    "content": "41c76cb4400013a9",
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "bookmark",
+    "label": "bookmark created typical, content sub_ms_above_half",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "parentUuid": 0,
+    "rank": 0,
+    "secondaryTitle": 1764307200001,
+    "secondaryURL": 1764307200001,
+    "spaceUuid": 0,
+    "title": 1764307200001,
+    "url": 1764307200001
+   }
+  },
+  {
+   "input": {
+    "created": "41c76cb4400013a9",
+    "hlcMax": 0,
+    "kind": "pin",
+    "label": "pin created sub_ms_above_half",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "rank": 0,
+    "splitPartnerUuid": 9999999999999,
+    "title": 1764307200001,
+    "url": 1764307200001
+   }
+  },
+  {
+   "input": {
+    "content": "41c76cb4400013a9",
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "pin",
+    "label": "pin created typical, content sub_ms_above_half",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "rank": 0,
+    "splitPartnerUuid": 9999999999999,
+    "title": 1764307200001,
+    "url": 1764307200001
+   }
+  },
+  {
+   "input": {
+    "created": "41c76cb4400013a9",
+    "hlcMax": 0,
+    "kind": "rule",
+    "label": "rule created sub_ms_above_half",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "ask": 1764307200001,
+    "host": 1764307200001,
+    "pathPrefix": 1764307200001,
+    "rank": 0,
+    "targetSpaceUuid": 1764307200001
+   }
+  },
+  {
+   "input": {
+    "content": "41c76cb4400013a9",
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "rule",
+    "label": "rule created typical, content sub_ms_above_half",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "ask": 1764307200001,
+    "host": 1764307200001,
+    "pathPrefix": 1764307200001,
+    "rank": 0,
+    "targetSpaceUuid": 1764307200250
+   }
+  },
+  {
+   "input": {
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "bookmark",
+    "label": "bookmark created typical, location sub_ms_above_half",
+    "location": "41c76cb4400013a9",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "parentUuid": 1764307200001,
+    "rank": 0,
+    "secondaryTitle": 1764307200250,
+    "secondaryURL": 1764307200250,
+    "spaceUuid": 1764307200001,
+    "title": 1764307200250,
+    "url": 1764307200250
+   }
+  },
+  {
+   "input": {
+    "content": "41c76cb4400fbe77",
+    "created": "41c76cb4400013a9",
+    "hlcMax": 0,
+    "kind": "bookmark",
+    "label": "bookmark created sub_ms_above_half, content and location typical_fraction",
+    "location": "41c76cb4400fbe77",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "parentUuid": 1764307200123,
+    "rank": 0,
+    "secondaryTitle": 1764307200123,
+    "secondaryURL": 1764307200123,
+    "spaceUuid": 1764307200123,
+    "title": 1764307200123,
+    "url": 1764307200123
+   }
+  },
+  {
+   "input": {
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "rule",
+    "label": "rule created typical, target sub_ms_above_half",
+    "now": 9999999999999,
+    "rank": "U",
+    "target": "41c76cb4400013a9",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "ask": 1764307200250,
+    "host": 1764307200250,
+    "pathPrefix": 1764307200250,
+    "rank": 0,
+    "targetSpaceUuid": 1764307200001
+   }
+  },
+  {
+   "input": {
+    "content": "41c76cb4400fbe77",
+    "created": "41c76cb4400013a9",
+    "hlcMax": 0,
+    "kind": "rule",
+    "label": "rule created sub_ms_above_half, content and target typical_fraction",
+    "now": 9999999999999,
+    "rank": "U",
+    "target": "41c76cb4400fbe77",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "ask": 1764307200123,
+    "host": 1764307200123,
+    "pathPrefix": 1764307200123,
+    "rank": 0,
+    "targetSpaceUuid": 1764307200123
+   }
+  },
+  {
+   "input": {
+    "content": "41c76cb4400013a9",
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "rule",
+    "label": "rule created typical, content sub_ms_above_half, target typical_fraction",
+    "now": 9999999999999,
+    "rank": "U",
+    "target": "41c76cb4400fbe77",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "ask": 1764307200001,
+    "host": 1764307200001,
+    "pathPrefix": 1764307200001,
+    "rank": 0,
+    "targetSpaceUuid": 1764307200123
+   }
+  },
+  {
+   "input": {
+    "created": "41c4dc93800fcd6e",
+    "hlcMax": 0,
+    "kind": "bookmark",
+    "label": "bookmark created sub_ms_many_digits",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "parentUuid": 0,
+    "rank": 0,
+    "secondaryTitle": 1678307200123,
+    "secondaryURL": 1678307200123,
+    "spaceUuid": 0,
+    "title": 1678307200123,
+    "url": 1678307200123
+   }
+  },
+  {
+   "input": {
+    "content": "41c4dc93800fcd6e",
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "bookmark",
+    "label": "bookmark created typical, content sub_ms_many_digits",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "parentUuid": 0,
+    "rank": 0,
+    "secondaryTitle": 1678307200123,
+    "secondaryURL": 1678307200123,
+    "spaceUuid": 0,
+    "title": 1678307200123,
+    "url": 1678307200123
+   }
+  },
+  {
+   "input": {
+    "created": "41c4dc93800fcd6e",
+    "hlcMax": 0,
+    "kind": "pin",
+    "label": "pin created sub_ms_many_digits",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "rank": 0,
+    "splitPartnerUuid": 9999999999999,
+    "title": 1678307200123,
+    "url": 1678307200123
+   }
+  },
+  {
+   "input": {
+    "content": "41c4dc93800fcd6e",
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "pin",
+    "label": "pin created typical, content sub_ms_many_digits",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "rank": 0,
+    "splitPartnerUuid": 9999999999999,
+    "title": 1678307200123,
+    "url": 1678307200123
+   }
+  },
+  {
+   "input": {
+    "created": "41c4dc93800fcd6e",
+    "hlcMax": 0,
+    "kind": "rule",
+    "label": "rule created sub_ms_many_digits",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "ask": 1678307200123,
+    "host": 1678307200123,
+    "pathPrefix": 1678307200123,
+    "rank": 0,
+    "targetSpaceUuid": 1678307200123
+   }
+  },
+  {
+   "input": {
+    "content": "41c4dc93800fcd6e",
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "rule",
+    "label": "rule created typical, content sub_ms_many_digits",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "ask": 1678307200123,
+    "host": 1678307200123,
+    "pathPrefix": 1678307200123,
+    "rank": 0,
+    "targetSpaceUuid": 1764307200250
+   }
+  },
+  {
+   "input": {
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "bookmark",
+    "label": "bookmark created typical, location sub_ms_many_digits",
+    "location": "41c4dc93800fcd6e",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "parentUuid": 1678307200123,
+    "rank": 0,
+    "secondaryTitle": 1764307200250,
+    "secondaryURL": 1764307200250,
+    "spaceUuid": 1678307200123,
+    "title": 1764307200250,
+    "url": 1764307200250
+   }
+  },
+  {
+   "input": {
+    "content": "41c76cb4400fbe77",
+    "created": "41c4dc93800fcd6e",
+    "hlcMax": 0,
+    "kind": "bookmark",
+    "label": "bookmark created sub_ms_many_digits, content and location typical_fraction",
+    "location": "41c76cb4400fbe77",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "parentUuid": 1764307200123,
+    "rank": 0,
+    "secondaryTitle": 1764307200123,
+    "secondaryURL": 1764307200123,
+    "spaceUuid": 1764307200123,
+    "title": 1764307200123,
+    "url": 1764307200123
+   }
+  },
+  {
+   "input": {
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "rule",
+    "label": "rule created typical, target sub_ms_many_digits",
+    "now": 9999999999999,
+    "rank": "U",
+    "target": "41c4dc93800fcd6e",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "ask": 1764307200250,
+    "host": 1764307200250,
+    "pathPrefix": 1764307200250,
+    "rank": 0,
+    "targetSpaceUuid": 1678307200123
+   }
+  },
+  {
+   "input": {
+    "content": "41c76cb4400fbe77",
+    "created": "41c4dc93800fcd6e",
+    "hlcMax": 0,
+    "kind": "rule",
+    "label": "rule created sub_ms_many_digits, content and target typical_fraction",
+    "now": 9999999999999,
+    "rank": "U",
+    "target": "41c76cb4400fbe77",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "ask": 1764307200123,
+    "host": 1764307200123,
+    "pathPrefix": 1764307200123,
+    "rank": 0,
+    "targetSpaceUuid": 1764307200123
+   }
+  },
+  {
+   "input": {
+    "content": "41c4dc93800fcd6e",
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "rule",
+    "label": "rule created typical, content sub_ms_many_digits, target typical_fraction",
+    "now": 9999999999999,
+    "rank": "U",
+    "target": "41c76cb4400fbe77",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "ask": 1678307200123,
+    "host": 1678307200123,
+    "pathPrefix": 1678307200123,
+    "rank": 0,
+    "targetSpaceUuid": 1764307200123
+   }
+  },
+  {
+   "input": {
+    "created": "c1cd27e43ff80000",
+    "hlcMax": 0,
+    "kind": "bookmark",
+    "label": "bookmark created tie_positive_small",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "parentUuid": 0,
+    "rank": 0,
+    "secondaryTitle": 63,
+    "secondaryURL": 63,
+    "spaceUuid": 0,
+    "title": 63,
+    "url": 63
+   }
+  },
+  {
+   "input": {
+    "content": "c1cd27e43ff80000",
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "bookmark",
+    "label": "bookmark created typical, content tie_positive_small",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "parentUuid": 0,
+    "rank": 0,
+    "secondaryTitle": 63,
+    "secondaryURL": 63,
+    "spaceUuid": 0,
+    "title": 63,
+    "url": 63
+   }
+  },
+  {
+   "input": {
+    "created": "c1cd27e43ff80000",
+    "hlcMax": 0,
+    "kind": "pin",
+    "label": "pin created tie_positive_small",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "rank": 0,
+    "splitPartnerUuid": 9999999999999,
+    "title": 63,
+    "url": 63
+   }
+  },
+  {
+   "input": {
+    "content": "c1cd27e43ff80000",
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "pin",
+    "label": "pin created typical, content tie_positive_small",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "rank": 0,
+    "splitPartnerUuid": 9999999999999,
+    "title": 63,
+    "url": 63
+   }
+  },
+  {
+   "input": {
+    "created": "c1cd27e43ff80000",
+    "hlcMax": 0,
+    "kind": "rule",
+    "label": "rule created tie_positive_small",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "ask": 63,
+    "host": 63,
+    "pathPrefix": 63,
+    "rank": 0,
+    "targetSpaceUuid": 63
+   }
+  },
+  {
+   "input": {
+    "content": "c1cd27e43ff80000",
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "rule",
+    "label": "rule created typical, content tie_positive_small",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "ask": 63,
+    "host": 63,
+    "pathPrefix": 63,
+    "rank": 0,
+    "targetSpaceUuid": 1764307200250
+   }
+  },
+  {
+   "input": {
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "bookmark",
+    "label": "bookmark created typical, location tie_positive_small",
+    "location": "c1cd27e43ff80000",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "parentUuid": 63,
+    "rank": 0,
+    "secondaryTitle": 1764307200250,
+    "secondaryURL": 1764307200250,
+    "spaceUuid": 63,
+    "title": 1764307200250,
+    "url": 1764307200250
+   }
+  },
+  {
+   "input": {
+    "content": "41c76cb4400fbe77",
+    "created": "c1cd27e43ff80000",
+    "hlcMax": 0,
+    "kind": "bookmark",
+    "label": "bookmark created tie_positive_small, content and location typical_fraction",
+    "location": "41c76cb4400fbe77",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "parentUuid": 1764307200123,
+    "rank": 0,
+    "secondaryTitle": 1764307200123,
+    "secondaryURL": 1764307200123,
+    "spaceUuid": 1764307200123,
+    "title": 1764307200123,
+    "url": 1764307200123
+   }
+  },
+  {
+   "input": {
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "rule",
+    "label": "rule created typical, target tie_positive_small",
+    "now": 9999999999999,
+    "rank": "U",
+    "target": "c1cd27e43ff80000",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "ask": 1764307200250,
+    "host": 1764307200250,
+    "pathPrefix": 1764307200250,
+    "rank": 0,
+    "targetSpaceUuid": 63
+   }
+  },
+  {
+   "input": {
+    "content": "41c76cb4400fbe77",
+    "created": "c1cd27e43ff80000",
+    "hlcMax": 0,
+    "kind": "rule",
+    "label": "rule created tie_positive_small, content and target typical_fraction",
+    "now": 9999999999999,
+    "rank": "U",
+    "target": "41c76cb4400fbe77",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "ask": 1764307200123,
+    "host": 1764307200123,
+    "pathPrefix": 1764307200123,
+    "rank": 0,
+    "targetSpaceUuid": 1764307200123
+   }
+  },
+  {
+   "input": {
+    "content": "c1cd27e43ff80000",
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "rule",
+    "label": "rule created typical, content tie_positive_small, target typical_fraction",
+    "now": 9999999999999,
+    "rank": "U",
+    "target": "41c76cb4400fbe77",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "ask": 63,
+    "host": 63,
+    "pathPrefix": 63,
+    "rank": 0,
+    "targetSpaceUuid": 1764307200123
+   }
+  },
+  {
+   "input": {
+    "created": "c1cd27e43fd80000",
+    "hlcMax": 0,
+    "kind": "bookmark",
+    "label": "bookmark created tie_positive_odd",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "parentUuid": 0,
+    "rank": 0,
+    "secondaryTitle": 313,
+    "secondaryURL": 313,
+    "spaceUuid": 0,
+    "title": 313,
+    "url": 313
+   }
+  },
+  {
+   "input": {
+    "content": "c1cd27e43fd80000",
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "bookmark",
+    "label": "bookmark created typical, content tie_positive_odd",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "parentUuid": 0,
+    "rank": 0,
+    "secondaryTitle": 313,
+    "secondaryURL": 313,
+    "spaceUuid": 0,
+    "title": 313,
+    "url": 313
+   }
+  },
+  {
+   "input": {
+    "created": "c1cd27e43fd80000",
+    "hlcMax": 0,
+    "kind": "pin",
+    "label": "pin created tie_positive_odd",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "rank": 0,
+    "splitPartnerUuid": 9999999999999,
+    "title": 313,
+    "url": 313
+   }
+  },
+  {
+   "input": {
+    "content": "c1cd27e43fd80000",
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "pin",
+    "label": "pin created typical, content tie_positive_odd",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "rank": 0,
+    "splitPartnerUuid": 9999999999999,
+    "title": 313,
+    "url": 313
+   }
+  },
+  {
+   "input": {
+    "created": "c1cd27e43fd80000",
+    "hlcMax": 0,
+    "kind": "rule",
+    "label": "rule created tie_positive_odd",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "ask": 313,
+    "host": 313,
+    "pathPrefix": 313,
+    "rank": 0,
+    "targetSpaceUuid": 313
+   }
+  },
+  {
+   "input": {
+    "content": "c1cd27e43fd80000",
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "rule",
+    "label": "rule created typical, content tie_positive_odd",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "ask": 313,
+    "host": 313,
+    "pathPrefix": 313,
+    "rank": 0,
+    "targetSpaceUuid": 1764307200250
+   }
+  },
+  {
+   "input": {
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "bookmark",
+    "label": "bookmark created typical, location tie_positive_odd",
+    "location": "c1cd27e43fd80000",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "parentUuid": 313,
+    "rank": 0,
+    "secondaryTitle": 1764307200250,
+    "secondaryURL": 1764307200250,
+    "spaceUuid": 313,
+    "title": 1764307200250,
+    "url": 1764307200250
+   }
+  },
+  {
+   "input": {
+    "content": "41c76cb4400fbe77",
+    "created": "c1cd27e43fd80000",
+    "hlcMax": 0,
+    "kind": "bookmark",
+    "label": "bookmark created tie_positive_odd, content and location typical_fraction",
+    "location": "41c76cb4400fbe77",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "parentUuid": 1764307200123,
+    "rank": 0,
+    "secondaryTitle": 1764307200123,
+    "secondaryURL": 1764307200123,
+    "spaceUuid": 1764307200123,
+    "title": 1764307200123,
+    "url": 1764307200123
+   }
+  },
+  {
+   "input": {
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "rule",
+    "label": "rule created typical, target tie_positive_odd",
+    "now": 9999999999999,
+    "rank": "U",
+    "target": "c1cd27e43fd80000",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "ask": 1764307200250,
+    "host": 1764307200250,
+    "pathPrefix": 1764307200250,
+    "rank": 0,
+    "targetSpaceUuid": 313
+   }
+  },
+  {
+   "input": {
+    "content": "41c76cb4400fbe77",
+    "created": "c1cd27e43fd80000",
+    "hlcMax": 0,
+    "kind": "rule",
+    "label": "rule created tie_positive_odd, content and target typical_fraction",
+    "now": 9999999999999,
+    "rank": "U",
+    "target": "41c76cb4400fbe77",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "ask": 1764307200123,
+    "host": 1764307200123,
+    "pathPrefix": 1764307200123,
+    "rank": 0,
+    "targetSpaceUuid": 1764307200123
+   }
+  },
+  {
+   "input": {
+    "content": "c1cd27e43fd80000",
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "rule",
+    "label": "rule created typical, content tie_positive_odd, target typical_fraction",
+    "now": 9999999999999,
+    "rank": "U",
+    "target": "41c76cb4400fbe77",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "ask": 313,
+    "host": 313,
+    "pathPrefix": 313,
+    "rank": 0,
+    "targetSpaceUuid": 1764307200123
+   }
+  },
+  {
+   "input": {
+    "created": "41c5821440080000",
+    "hlcMax": 0,
+    "kind": "bookmark",
+    "label": "bookmark created tie_positive_recent",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "parentUuid": 0,
+    "rank": 0,
+    "secondaryTitle": 1700000000063,
+    "secondaryURL": 1700000000063,
+    "spaceUuid": 0,
+    "title": 1700000000063,
+    "url": 1700000000063
+   }
+  },
+  {
+   "input": {
+    "content": "41c5821440080000",
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "bookmark",
+    "label": "bookmark created typical, content tie_positive_recent",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "parentUuid": 0,
+    "rank": 0,
+    "secondaryTitle": 1700000000063,
+    "secondaryURL": 1700000000063,
+    "spaceUuid": 0,
+    "title": 1700000000063,
+    "url": 1700000000063
+   }
+  },
+  {
+   "input": {
+    "created": "41c5821440080000",
+    "hlcMax": 0,
+    "kind": "pin",
+    "label": "pin created tie_positive_recent",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "rank": 0,
+    "splitPartnerUuid": 9999999999999,
+    "title": 1700000000063,
+    "url": 1700000000063
+   }
+  },
+  {
+   "input": {
+    "content": "41c5821440080000",
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "pin",
+    "label": "pin created typical, content tie_positive_recent",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "rank": 0,
+    "splitPartnerUuid": 9999999999999,
+    "title": 1700000000063,
+    "url": 1700000000063
+   }
+  },
+  {
+   "input": {
+    "created": "41c5821440080000",
+    "hlcMax": 0,
+    "kind": "rule",
+    "label": "rule created tie_positive_recent",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "ask": 1700000000063,
+    "host": 1700000000063,
+    "pathPrefix": 1700000000063,
+    "rank": 0,
+    "targetSpaceUuid": 1700000000063
+   }
+  },
+  {
+   "input": {
+    "content": "41c5821440080000",
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "rule",
+    "label": "rule created typical, content tie_positive_recent",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "ask": 1700000000063,
+    "host": 1700000000063,
+    "pathPrefix": 1700000000063,
+    "rank": 0,
+    "targetSpaceUuid": 1764307200250
+   }
+  },
+  {
+   "input": {
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "bookmark",
+    "label": "bookmark created typical, location tie_positive_recent",
+    "location": "41c5821440080000",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "parentUuid": 1700000000063,
+    "rank": 0,
+    "secondaryTitle": 1764307200250,
+    "secondaryURL": 1764307200250,
+    "spaceUuid": 1700000000063,
+    "title": 1764307200250,
+    "url": 1764307200250
+   }
+  },
+  {
+   "input": {
+    "content": "41c76cb4400fbe77",
+    "created": "41c5821440080000",
+    "hlcMax": 0,
+    "kind": "bookmark",
+    "label": "bookmark created tie_positive_recent, content and location typical_fraction",
+    "location": "41c76cb4400fbe77",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "parentUuid": 1764307200123,
+    "rank": 0,
+    "secondaryTitle": 1764307200123,
+    "secondaryURL": 1764307200123,
+    "spaceUuid": 1764307200123,
+    "title": 1764307200123,
+    "url": 1764307200123
+   }
+  },
+  {
+   "input": {
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "rule",
+    "label": "rule created typical, target tie_positive_recent",
+    "now": 9999999999999,
+    "rank": "U",
+    "target": "41c5821440080000",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "ask": 1764307200250,
+    "host": 1764307200250,
+    "pathPrefix": 1764307200250,
+    "rank": 0,
+    "targetSpaceUuid": 1700000000063
+   }
+  },
+  {
+   "input": {
+    "content": "41c76cb4400fbe77",
+    "created": "41c5821440080000",
+    "hlcMax": 0,
+    "kind": "rule",
+    "label": "rule created tie_positive_recent, content and target typical_fraction",
+    "now": 9999999999999,
+    "rank": "U",
+    "target": "41c76cb4400fbe77",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "ask": 1764307200123,
+    "host": 1764307200123,
+    "pathPrefix": 1764307200123,
+    "rank": 0,
+    "targetSpaceUuid": 1764307200123
+   }
+  },
+  {
+   "input": {
+    "content": "41c5821440080000",
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "rule",
+    "label": "rule created typical, content tie_positive_recent, target typical_fraction",
+    "now": 9999999999999,
+    "rank": "U",
+    "target": "41c76cb4400fbe77",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "ask": 1700000000063,
+    "host": 1700000000063,
+    "pathPrefix": 1700000000063,
+    "rank": 0,
+    "targetSpaceUuid": 1764307200123
+   }
+  },
+  {
+   "input": {
+    "created": "c1cd27e440080000",
+    "hlcMax": 0,
+    "kind": "bookmark",
+    "label": "bookmark created tie_negative_small",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "parentUuid": 0,
+    "rank": 0,
+    "secondaryTitle": 1,
+    "secondaryURL": 1,
+    "spaceUuid": 0,
+    "title": 1,
+    "url": 1
+   }
+  },
+  {
+   "input": {
+    "content": "c1cd27e440080000",
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "bookmark",
+    "label": "bookmark created typical, content tie_negative_small",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "parentUuid": 0,
+    "rank": 0,
+    "secondaryTitle": 1,
+    "secondaryURL": 1,
+    "spaceUuid": 0,
+    "title": 1,
+    "url": 1
+   }
+  },
+  {
+   "input": {
+    "created": "c1cd27e440080000",
+    "hlcMax": 0,
+    "kind": "pin",
+    "label": "pin created tie_negative_small",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "rank": 0,
+    "splitPartnerUuid": 9999999999999,
+    "title": 1,
+    "url": 1
+   }
+  },
+  {
+   "input": {
+    "content": "c1cd27e440080000",
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "pin",
+    "label": "pin created typical, content tie_negative_small",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "rank": 0,
+    "splitPartnerUuid": 9999999999999,
+    "title": 1,
+    "url": 1
+   }
+  },
+  {
+   "input": {
+    "created": "c1cd27e440080000",
+    "hlcMax": 0,
+    "kind": "rule",
+    "label": "rule created tie_negative_small",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "ask": 1,
+    "host": 1,
+    "pathPrefix": 1,
+    "rank": 0,
+    "targetSpaceUuid": 1
+   }
+  },
+  {
+   "input": {
+    "content": "c1cd27e440080000",
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "rule",
+    "label": "rule created typical, content tie_negative_small",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "ask": 1,
+    "host": 1,
+    "pathPrefix": 1,
+    "rank": 0,
+    "targetSpaceUuid": 1764307200250
+   }
+  },
+  {
+   "input": {
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "bookmark",
+    "label": "bookmark created typical, location tie_negative_small",
+    "location": "c1cd27e440080000",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "parentUuid": 1,
+    "rank": 0,
+    "secondaryTitle": 1764307200250,
+    "secondaryURL": 1764307200250,
+    "spaceUuid": 1,
+    "title": 1764307200250,
+    "url": 1764307200250
+   }
+  },
+  {
+   "input": {
+    "content": "41c76cb4400fbe77",
+    "created": "c1cd27e440080000",
+    "hlcMax": 0,
+    "kind": "bookmark",
+    "label": "bookmark created tie_negative_small, content and location typical_fraction",
+    "location": "41c76cb4400fbe77",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "parentUuid": 1764307200123,
+    "rank": 0,
+    "secondaryTitle": 1764307200123,
+    "secondaryURL": 1764307200123,
+    "spaceUuid": 1764307200123,
+    "title": 1764307200123,
+    "url": 1764307200123
+   }
+  },
+  {
+   "input": {
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "rule",
+    "label": "rule created typical, target tie_negative_small",
+    "now": 9999999999999,
+    "rank": "U",
+    "target": "c1cd27e440080000",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "ask": 1764307200250,
+    "host": 1764307200250,
+    "pathPrefix": 1764307200250,
+    "rank": 0,
+    "targetSpaceUuid": 1
+   }
+  },
+  {
+   "input": {
+    "content": "41c76cb4400fbe77",
+    "created": "c1cd27e440080000",
+    "hlcMax": 0,
+    "kind": "rule",
+    "label": "rule created tie_negative_small, content and target typical_fraction",
+    "now": 9999999999999,
+    "rank": "U",
+    "target": "41c76cb4400fbe77",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "ask": 1764307200123,
+    "host": 1764307200123,
+    "pathPrefix": 1764307200123,
+    "rank": 0,
+    "targetSpaceUuid": 1764307200123
+   }
+  },
+  {
+   "input": {
+    "content": "c1cd27e440080000",
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "rule",
+    "label": "rule created typical, content tie_negative_small, target typical_fraction",
+    "now": 9999999999999,
+    "rank": "U",
+    "target": "41c76cb4400fbe77",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "ask": 1,
+    "host": 1,
+    "pathPrefix": 1,
+    "rank": 0,
+    "targetSpaceUuid": 1764307200123
+   }
+  },
+  {
+   "input": {
+    "created": "c1dd7aa4a0040000",
+    "hlcMax": 0,
+    "kind": "bookmark",
+    "label": "bookmark created tie_negative_old",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "parentUuid": 0,
+    "rank": 0,
+    "secondaryTitle": 1,
+    "secondaryURL": 1,
+    "spaceUuid": 0,
+    "title": 1,
+    "url": 1
+   }
+  },
+  {
+   "input": {
+    "content": "c1dd7aa4a0040000",
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "bookmark",
+    "label": "bookmark created typical, content tie_negative_old",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "parentUuid": 0,
+    "rank": 0,
+    "secondaryTitle": 1,
+    "secondaryURL": 1,
+    "spaceUuid": 0,
+    "title": 1,
+    "url": 1
+   }
+  },
+  {
+   "input": {
+    "created": "c1dd7aa4a0040000",
+    "hlcMax": 0,
+    "kind": "pin",
+    "label": "pin created tie_negative_old",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "rank": 0,
+    "splitPartnerUuid": 9999999999999,
+    "title": 1,
+    "url": 1
+   }
+  },
+  {
+   "input": {
+    "content": "c1dd7aa4a0040000",
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "pin",
+    "label": "pin created typical, content tie_negative_old",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "rank": 0,
+    "splitPartnerUuid": 9999999999999,
+    "title": 1,
+    "url": 1
+   }
+  },
+  {
+   "input": {
+    "created": "c1dd7aa4a0040000",
+    "hlcMax": 0,
+    "kind": "rule",
+    "label": "rule created tie_negative_old",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "ask": 1,
+    "host": 1,
+    "pathPrefix": 1,
+    "rank": 0,
+    "targetSpaceUuid": 1
+   }
+  },
+  {
+   "input": {
+    "content": "c1dd7aa4a0040000",
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "rule",
+    "label": "rule created typical, content tie_negative_old",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "ask": 1,
+    "host": 1,
+    "pathPrefix": 1,
+    "rank": 0,
+    "targetSpaceUuid": 1764307200250
+   }
+  },
+  {
+   "input": {
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "bookmark",
+    "label": "bookmark created typical, location tie_negative_old",
+    "location": "c1dd7aa4a0040000",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "parentUuid": 1,
+    "rank": 0,
+    "secondaryTitle": 1764307200250,
+    "secondaryURL": 1764307200250,
+    "spaceUuid": 1,
+    "title": 1764307200250,
+    "url": 1764307200250
+   }
+  },
+  {
+   "input": {
+    "content": "41c76cb4400fbe77",
+    "created": "c1dd7aa4a0040000",
+    "hlcMax": 0,
+    "kind": "bookmark",
+    "label": "bookmark created tie_negative_old, content and location typical_fraction",
+    "location": "41c76cb4400fbe77",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "parentUuid": 1764307200123,
+    "rank": 0,
+    "secondaryTitle": 1764307200123,
+    "secondaryURL": 1764307200123,
+    "spaceUuid": 1764307200123,
+    "title": 1764307200123,
+    "url": 1764307200123
+   }
+  },
+  {
+   "input": {
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "rule",
+    "label": "rule created typical, target tie_negative_old",
+    "now": 9999999999999,
+    "rank": "U",
+    "target": "c1dd7aa4a0040000",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "ask": 1764307200250,
+    "host": 1764307200250,
+    "pathPrefix": 1764307200250,
+    "rank": 0,
+    "targetSpaceUuid": 1
+   }
+  },
+  {
+   "input": {
+    "content": "41c76cb4400fbe77",
+    "created": "c1dd7aa4a0040000",
+    "hlcMax": 0,
+    "kind": "rule",
+    "label": "rule created tie_negative_old, content and target typical_fraction",
+    "now": 9999999999999,
+    "rank": "U",
+    "target": "41c76cb4400fbe77",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "ask": 1764307200123,
+    "host": 1764307200123,
+    "pathPrefix": 1764307200123,
+    "rank": 0,
+    "targetSpaceUuid": 1764307200123
+   }
+  },
+  {
+   "input": {
+    "content": "c1dd7aa4a0040000",
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "rule",
+    "label": "rule created typical, content tie_negative_old, target typical_fraction",
+    "now": 9999999999999,
+    "rank": "U",
+    "target": "41c76cb4400fbe77",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "ask": 1,
+    "host": 1,
+    "pathPrefix": 1,
+    "rank": 0,
+    "targetSpaceUuid": 1764307200123
+   }
+  },
+  {
+   "input": {
+    "created": "c1cd288d000fbe77",
+    "hlcMax": 0,
+    "kind": "bookmark",
+    "label": "bookmark created before_1970_day",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "parentUuid": 0,
+    "rank": 0,
+    "secondaryTitle": 1,
+    "secondaryURL": 1,
+    "spaceUuid": 0,
+    "title": 1,
+    "url": 1
+   }
+  },
+  {
+   "input": {
+    "content": "c1cd288d000fbe77",
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "bookmark",
+    "label": "bookmark created typical, content before_1970_day",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "parentUuid": 0,
+    "rank": 0,
+    "secondaryTitle": 1,
+    "secondaryURL": 1,
+    "spaceUuid": 0,
+    "title": 1,
+    "url": 1
+   }
+  },
+  {
+   "input": {
+    "created": "c1cd288d000fbe77",
+    "hlcMax": 0,
+    "kind": "pin",
+    "label": "pin created before_1970_day",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "rank": 0,
+    "splitPartnerUuid": 9999999999999,
+    "title": 1,
+    "url": 1
+   }
+  },
+  {
+   "input": {
+    "content": "c1cd288d000fbe77",
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "pin",
+    "label": "pin created typical, content before_1970_day",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "rank": 0,
+    "splitPartnerUuid": 9999999999999,
+    "title": 1,
+    "url": 1
+   }
+  },
+  {
+   "input": {
+    "created": "c1cd288d000fbe77",
+    "hlcMax": 0,
+    "kind": "rule",
+    "label": "rule created before_1970_day",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "ask": 1,
+    "host": 1,
+    "pathPrefix": 1,
+    "rank": 0,
+    "targetSpaceUuid": 1
+   }
+  },
+  {
+   "input": {
+    "content": "c1cd288d000fbe77",
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "rule",
+    "label": "rule created typical, content before_1970_day",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "ask": 1,
+    "host": 1,
+    "pathPrefix": 1,
+    "rank": 0,
+    "targetSpaceUuid": 1764307200250
+   }
+  },
+  {
+   "input": {
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "bookmark",
+    "label": "bookmark created typical, location before_1970_day",
+    "location": "c1cd288d000fbe77",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "parentUuid": 1,
+    "rank": 0,
+    "secondaryTitle": 1764307200250,
+    "secondaryURL": 1764307200250,
+    "spaceUuid": 1,
+    "title": 1764307200250,
+    "url": 1764307200250
+   }
+  },
+  {
+   "input": {
+    "content": "41c76cb4400fbe77",
+    "created": "c1cd288d000fbe77",
+    "hlcMax": 0,
+    "kind": "bookmark",
+    "label": "bookmark created before_1970_day, content and location typical_fraction",
+    "location": "41c76cb4400fbe77",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "parentUuid": 1764307200123,
+    "rank": 0,
+    "secondaryTitle": 1764307200123,
+    "secondaryURL": 1764307200123,
+    "spaceUuid": 1764307200123,
+    "title": 1764307200123,
+    "url": 1764307200123
+   }
+  },
+  {
+   "input": {
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "rule",
+    "label": "rule created typical, target before_1970_day",
+    "now": 9999999999999,
+    "rank": "U",
+    "target": "c1cd288d000fbe77",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "ask": 1764307200250,
+    "host": 1764307200250,
+    "pathPrefix": 1764307200250,
+    "rank": 0,
+    "targetSpaceUuid": 1
+   }
+  },
+  {
+   "input": {
+    "content": "41c76cb4400fbe77",
+    "created": "c1cd288d000fbe77",
+    "hlcMax": 0,
+    "kind": "rule",
+    "label": "rule created before_1970_day, content and target typical_fraction",
+    "now": 9999999999999,
+    "rank": "U",
+    "target": "41c76cb4400fbe77",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "ask": 1764307200123,
+    "host": 1764307200123,
+    "pathPrefix": 1764307200123,
+    "rank": 0,
+    "targetSpaceUuid": 1764307200123
+   }
+  },
+  {
+   "input": {
+    "content": "c1cd288d000fbe77",
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "rule",
+    "label": "rule created typical, content before_1970_day, target typical_fraction",
+    "now": 9999999999999,
+    "rank": "U",
+    "target": "41c76cb4400fbe77",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "ask": 1,
+    "host": 1,
+    "pathPrefix": 1,
+    "rank": 0,
+    "targetSpaceUuid": 1764307200123
+   }
+  },
+  {
+   "input": {
+    "created": "c1cd27e440000d1b",
+    "hlcMax": 0,
+    "kind": "bookmark",
+    "label": "bookmark created before_1970_sub_ms",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "parentUuid": 0,
+    "rank": 0,
+    "secondaryTitle": 1,
+    "secondaryURL": 1,
+    "spaceUuid": 0,
+    "title": 1,
+    "url": 1
+   }
+  },
+  {
+   "input": {
+    "content": "c1cd27e440000d1b",
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "bookmark",
+    "label": "bookmark created typical, content before_1970_sub_ms",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "parentUuid": 0,
+    "rank": 0,
+    "secondaryTitle": 1,
+    "secondaryURL": 1,
+    "spaceUuid": 0,
+    "title": 1,
+    "url": 1
+   }
+  },
+  {
+   "input": {
+    "created": "c1cd27e440000d1b",
+    "hlcMax": 0,
+    "kind": "pin",
+    "label": "pin created before_1970_sub_ms",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "rank": 0,
+    "splitPartnerUuid": 9999999999999,
+    "title": 1,
+    "url": 1
+   }
+  },
+  {
+   "input": {
+    "content": "c1cd27e440000d1b",
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "pin",
+    "label": "pin created typical, content before_1970_sub_ms",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "rank": 0,
+    "splitPartnerUuid": 9999999999999,
+    "title": 1,
+    "url": 1
+   }
+  },
+  {
+   "input": {
+    "created": "c1cd27e440000d1b",
+    "hlcMax": 0,
+    "kind": "rule",
+    "label": "rule created before_1970_sub_ms",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "ask": 1,
+    "host": 1,
+    "pathPrefix": 1,
+    "rank": 0,
+    "targetSpaceUuid": 1
+   }
+  },
+  {
+   "input": {
+    "content": "c1cd27e440000d1b",
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "rule",
+    "label": "rule created typical, content before_1970_sub_ms",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "ask": 1,
+    "host": 1,
+    "pathPrefix": 1,
+    "rank": 0,
+    "targetSpaceUuid": 1764307200250
+   }
+  },
+  {
+   "input": {
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "bookmark",
+    "label": "bookmark created typical, location before_1970_sub_ms",
+    "location": "c1cd27e440000d1b",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "parentUuid": 1,
+    "rank": 0,
+    "secondaryTitle": 1764307200250,
+    "secondaryURL": 1764307200250,
+    "spaceUuid": 1,
+    "title": 1764307200250,
+    "url": 1764307200250
+   }
+  },
+  {
+   "input": {
+    "content": "41c76cb4400fbe77",
+    "created": "c1cd27e440000d1b",
+    "hlcMax": 0,
+    "kind": "bookmark",
+    "label": "bookmark created before_1970_sub_ms, content and location typical_fraction",
+    "location": "41c76cb4400fbe77",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "parentUuid": 1764307200123,
+    "rank": 0,
+    "secondaryTitle": 1764307200123,
+    "secondaryURL": 1764307200123,
+    "spaceUuid": 1764307200123,
+    "title": 1764307200123,
+    "url": 1764307200123
+   }
+  },
+  {
+   "input": {
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "rule",
+    "label": "rule created typical, target before_1970_sub_ms",
+    "now": 9999999999999,
+    "rank": "U",
+    "target": "c1cd27e440000d1b",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "ask": 1764307200250,
+    "host": 1764307200250,
+    "pathPrefix": 1764307200250,
+    "rank": 0,
+    "targetSpaceUuid": 1
+   }
+  },
+  {
+   "input": {
+    "content": "41c76cb4400fbe77",
+    "created": "c1cd27e440000d1b",
+    "hlcMax": 0,
+    "kind": "rule",
+    "label": "rule created before_1970_sub_ms, content and target typical_fraction",
+    "now": 9999999999999,
+    "rank": "U",
+    "target": "41c76cb4400fbe77",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "ask": 1764307200123,
+    "host": 1764307200123,
+    "pathPrefix": 1764307200123,
+    "rank": 0,
+    "targetSpaceUuid": 1764307200123
+   }
+  },
+  {
+   "input": {
+    "content": "c1cd27e440000d1b",
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "rule",
+    "label": "rule created typical, content before_1970_sub_ms, target typical_fraction",
+    "now": 9999999999999,
+    "rank": "U",
+    "target": "41c76cb4400fbe77",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "ask": 1,
+    "host": 1,
+    "pathPrefix": 1,
+    "rank": 0,
+    "targetSpaceUuid": 1764307200123
+   }
+  },
+  {
+   "input": {
+    "created": "c1cd27e440000000",
+    "hlcMax": 0,
+    "kind": "bookmark",
+    "label": "bookmark created unix_epoch",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "parentUuid": 0,
+    "rank": 0,
+    "secondaryTitle": 1,
+    "secondaryURL": 1,
+    "spaceUuid": 0,
+    "title": 1,
+    "url": 1
+   }
+  },
+  {
+   "input": {
+    "content": "c1cd27e440000000",
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "bookmark",
+    "label": "bookmark created typical, content unix_epoch",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "parentUuid": 0,
+    "rank": 0,
+    "secondaryTitle": 1,
+    "secondaryURL": 1,
+    "spaceUuid": 0,
+    "title": 1,
+    "url": 1
+   }
+  },
+  {
+   "input": {
+    "created": "c1cd27e440000000",
+    "hlcMax": 0,
+    "kind": "pin",
+    "label": "pin created unix_epoch",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "rank": 0,
+    "splitPartnerUuid": 9999999999999,
+    "title": 1,
+    "url": 1
+   }
+  },
+  {
+   "input": {
+    "content": "c1cd27e440000000",
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "pin",
+    "label": "pin created typical, content unix_epoch",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "rank": 0,
+    "splitPartnerUuid": 9999999999999,
+    "title": 1,
+    "url": 1
+   }
+  },
+  {
+   "input": {
+    "created": "c1cd27e440000000",
+    "hlcMax": 0,
+    "kind": "rule",
+    "label": "rule created unix_epoch",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "ask": 1,
+    "host": 1,
+    "pathPrefix": 1,
+    "rank": 0,
+    "targetSpaceUuid": 1
+   }
+  },
+  {
+   "input": {
+    "content": "c1cd27e440000000",
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "rule",
+    "label": "rule created typical, content unix_epoch",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "ask": 1,
+    "host": 1,
+    "pathPrefix": 1,
+    "rank": 0,
+    "targetSpaceUuid": 1764307200250
+   }
+  },
+  {
+   "input": {
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "bookmark",
+    "label": "bookmark created typical, location unix_epoch",
+    "location": "c1cd27e440000000",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "parentUuid": 1,
+    "rank": 0,
+    "secondaryTitle": 1764307200250,
+    "secondaryURL": 1764307200250,
+    "spaceUuid": 1,
+    "title": 1764307200250,
+    "url": 1764307200250
+   }
+  },
+  {
+   "input": {
+    "content": "41c76cb4400fbe77",
+    "created": "c1cd27e440000000",
+    "hlcMax": 0,
+    "kind": "bookmark",
+    "label": "bookmark created unix_epoch, content and location typical_fraction",
+    "location": "41c76cb4400fbe77",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "parentUuid": 1764307200123,
+    "rank": 0,
+    "secondaryTitle": 1764307200123,
+    "secondaryURL": 1764307200123,
+    "spaceUuid": 1764307200123,
+    "title": 1764307200123,
+    "url": 1764307200123
+   }
+  },
+  {
+   "input": {
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "rule",
+    "label": "rule created typical, target unix_epoch",
+    "now": 9999999999999,
+    "rank": "U",
+    "target": "c1cd27e440000000",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "ask": 1764307200250,
+    "host": 1764307200250,
+    "pathPrefix": 1764307200250,
+    "rank": 0,
+    "targetSpaceUuid": 1
+   }
+  },
+  {
+   "input": {
+    "content": "41c76cb4400fbe77",
+    "created": "c1cd27e440000000",
+    "hlcMax": 0,
+    "kind": "rule",
+    "label": "rule created unix_epoch, content and target typical_fraction",
+    "now": 9999999999999,
+    "rank": "U",
+    "target": "41c76cb4400fbe77",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "ask": 1764307200123,
+    "host": 1764307200123,
+    "pathPrefix": 1764307200123,
+    "rank": 0,
+    "targetSpaceUuid": 1764307200123
+   }
+  },
+  {
+   "input": {
+    "content": "c1cd27e440000000",
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "rule",
+    "label": "rule created typical, content unix_epoch, target typical_fraction",
+    "now": 9999999999999,
+    "rank": "U",
+    "target": "41c76cb4400fbe77",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "ask": 1,
+    "host": 1,
+    "pathPrefix": 1,
+    "rank": 0,
+    "targetSpaceUuid": 1764307200123
+   }
+  },
+  {
+   "input": {
+    "created": "0000000000000000",
+    "hlcMax": 0,
+    "kind": "bookmark",
+    "label": "bookmark created apple_epoch",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "parentUuid": 0,
+    "rank": 0,
+    "secondaryTitle": 978307200000,
+    "secondaryURL": 978307200000,
+    "spaceUuid": 0,
+    "title": 978307200000,
+    "url": 978307200000
+   }
+  },
+  {
+   "input": {
+    "content": "0000000000000000",
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "bookmark",
+    "label": "bookmark created typical, content apple_epoch",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "parentUuid": 0,
+    "rank": 0,
+    "secondaryTitle": 978307200000,
+    "secondaryURL": 978307200000,
+    "spaceUuid": 0,
+    "title": 978307200000,
+    "url": 978307200000
+   }
+  },
+  {
+   "input": {
+    "created": "0000000000000000",
+    "hlcMax": 0,
+    "kind": "pin",
+    "label": "pin created apple_epoch",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "rank": 0,
+    "splitPartnerUuid": 9999999999999,
+    "title": 978307200000,
+    "url": 978307200000
+   }
+  },
+  {
+   "input": {
+    "content": "0000000000000000",
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "pin",
+    "label": "pin created typical, content apple_epoch",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "rank": 0,
+    "splitPartnerUuid": 9999999999999,
+    "title": 978307200000,
+    "url": 978307200000
+   }
+  },
+  {
+   "input": {
+    "created": "0000000000000000",
+    "hlcMax": 0,
+    "kind": "rule",
+    "label": "rule created apple_epoch",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "ask": 978307200000,
+    "host": 978307200000,
+    "pathPrefix": 978307200000,
+    "rank": 0,
+    "targetSpaceUuid": 978307200000
+   }
+  },
+  {
+   "input": {
+    "content": "0000000000000000",
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "rule",
+    "label": "rule created typical, content apple_epoch",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "ask": 978307200000,
+    "host": 978307200000,
+    "pathPrefix": 978307200000,
+    "rank": 0,
+    "targetSpaceUuid": 1764307200250
+   }
+  },
+  {
+   "input": {
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "bookmark",
+    "label": "bookmark created typical, location apple_epoch",
+    "location": "0000000000000000",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "parentUuid": 978307200000,
+    "rank": 0,
+    "secondaryTitle": 1764307200250,
+    "secondaryURL": 1764307200250,
+    "spaceUuid": 978307200000,
+    "title": 1764307200250,
+    "url": 1764307200250
+   }
+  },
+  {
+   "input": {
+    "content": "41c76cb4400fbe77",
+    "created": "0000000000000000",
+    "hlcMax": 0,
+    "kind": "bookmark",
+    "label": "bookmark created apple_epoch, content and location typical_fraction",
+    "location": "41c76cb4400fbe77",
+    "now": 9999999999999,
+    "rank": "U",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "parentUuid": 1764307200123,
+    "rank": 0,
+    "secondaryTitle": 1764307200123,
+    "secondaryURL": 1764307200123,
+    "spaceUuid": 1764307200123,
+    "title": 1764307200123,
+    "url": 1764307200123
+   }
+  },
+  {
+   "input": {
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "rule",
+    "label": "rule created typical, target apple_epoch",
+    "now": 9999999999999,
+    "rank": "U",
+    "target": "0000000000000000",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "ask": 1764307200250,
+    "host": 1764307200250,
+    "pathPrefix": 1764307200250,
+    "rank": 0,
+    "targetSpaceUuid": 978307200000
+   }
+  },
+  {
+   "input": {
+    "content": "41c76cb4400fbe77",
+    "created": "0000000000000000",
+    "hlcMax": 0,
+    "kind": "rule",
+    "label": "rule created apple_epoch, content and target typical_fraction",
+    "now": 9999999999999,
+    "rank": "U",
+    "target": "41c76cb4400fbe77",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "ask": 1764307200123,
+    "host": 1764307200123,
+    "pathPrefix": 1764307200123,
+    "rank": 0,
+    "targetSpaceUuid": 1764307200123
+   }
+  },
+  {
+   "input": {
+    "content": "0000000000000000",
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "rule",
+    "label": "rule created typical, content apple_epoch, target typical_fraction",
+    "now": 9999999999999,
+    "rank": "U",
+    "target": "41c76cb4400fbe77",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "ask": 978307200000,
+    "host": 978307200000,
+    "pathPrefix": 978307200000,
+    "rank": 0,
+    "targetSpaceUuid": 1764307200123
+   }
+  },
+  {
+   "input": {
+    "content": "41c76cb4400fbe77",
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "bookmark",
+    "label": "bookmark in a split of three panes",
+    "now": 9999999999999,
+    "rank": "U",
+    "split": "wide",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "parentUuid": 0,
+    "rank": 0,
+    "secondaryTitle": 1764307200123,
+    "secondaryURL": 1764307200123,
+    "spaceUuid": 0,
+    "splitExtraPanes": 1764307200123,
+    "splitLayout": 9999999999999,
+    "title": 1764307200123,
+    "url": 1764307200123
+   }
+  },
+  {
+   "input": {
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "pin",
+    "label": "pin in a split pair",
+    "now": 9999999999999,
+    "rank": "U",
+    "split": "pair",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "rank": 0,
+    "splitLayout": 9999999999999,
+    "splitPartnerUuid": 9999999999999,
+    "title": 1764307200250,
+    "url": 1764307200250
+   }
+  },
+  {
+   "input": {
+    "content": "41c76cb4400fbe77",
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "pin",
+    "label": "pin in a split pair, content edited",
+    "now": 9999999999999,
+    "rank": "U",
+    "split": "pair",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "rank": 0,
+    "splitLayout": 9999999999999,
+    "splitPartnerUuid": 9999999999999,
+    "title": 1764307200123,
+    "url": 1764307200123
+   }
+  },
+  {
+   "input": {
+    "content": "41c76cb4400fbe77",
+    "created": "41c76cb440200000",
+    "hlcMax": 0,
+    "kind": "pin",
+    "label": "pin in a split of three",
+    "now": 9999999999999,
+    "rank": "U",
+    "split": "wide",
+    "wallOffsetMs": 0
+   },
+   "output": {
+    "rank": 0,
+    "splitPaneUuids": 9999999999999,
+    "splitPartnerUuid": 9999999999999,
+    "title": 1764307200123,
+    "url": 1764307200123
+   }
+  }
+ ],
+ "format": 1,
+ "source_hashes": {
+  "Phi.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved": "4631aa4b676dde4dc7a15f770a9e9e621ff7972226f4786cbfe7a40d723e04bb",
+  "Sources/Sync/Phi/BookmarkKind.swift": "43accdb6fc629dc939a6654246fb9076fb76a22288855f880393b7dab2c6e3d9",
+  "Sources/Sync/Phi/PhiBookmarkLocalAccess.swift": "74377c48987611a7c938c97c7a49cdebc400d37061a1412fc9b46ab4fb76c37d",
+  "Sources/Sync/Phi/PhiHybridClock.swift": "2025638556cc60a3446ca03dbf6ccd637a6b8bd2497606771824beec1f391647",
+  "Sources/Sync/Phi/PhiPinnedTabLocalAccess.swift": "e06984bed6203e2f1764b837f6f583af3fdfb148d32ab77796a78f07a86b6e7d",
+  "Sources/Sync/Phi/PhiURLRuleLocalAccess.swift": "714b4e8fd3486a6d1094b1ea917c77259f546aae2573c4a4e90a1a22f5ccaca0",
+  "Sources/Sync/Phi/PinKind.swift": "034f11d85a98dda1aacf82aa7b1b9f4ae6256ddef0c56e079c63fc51f201ae2c",
+  "Sources/Sync/Phi/Proto/Generated/phi_entity.pb.swift": "1d9b366af0738b66e5fdb907fa0e1734b949b0cd60dcd903719b2aee412b5749",
+  "Sources/Sync/Phi/SyncableSettings.swift": "da163fc373c210d69664cbf9806e62f0cf30ca042ddf1302eff02a6eeab515b1",
+  "Sources/Sync/Phi/URLRuleKind.swift": "6eba24c462d6d199ab60a881835dae3dcda728b8ca3cccee57a38c1fd1a53613"
+ },
+ "source_revision": "461fd42daf4496597c0fad5d9dc03ecda4678685"
+}

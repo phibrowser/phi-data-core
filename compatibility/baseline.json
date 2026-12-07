@@ -1,0 +1,540 @@
+{
+  "artifacts": {
+    "compatibility/account-setup-http.json": {
+      "sha256": "d836fc9b604b2603a89fe2823fc7b14df6af813a8035905266a41b1100e33b87",
+      "source": "mac"
+    },
+    "compatibility/approval-registration.json": {
+      "sha256": "db05cbb950967d6fa7cf595557e3848d1d16034c899ab5f5c859a5c74dfefa2b",
+      "source": "mac"
+    },
+    "compatibility/approval-service.json": {
+      "sha256": "779ac7553e6def36eb658eb592c9f102fb6fba3392b8367e15903c83585fc393",
+      "source": "service"
+    },
+    "compatibility/approval.json": {
+      "sha256": "010ca3c8ed7d8d3bd8843587d6b59b7ac2b45b8665a2c08dfdee10720f1b47d2",
+      "source": "mac"
+    },
+    "compatibility/commit-protocol.json": {
+      "sha256": "e2b98df329e7df653a01fe958feb6d7cdd6888552e2f58d266a6692622d45756",
+      "source": "mac"
+    },
+    "compatibility/current-mac.json": {
+      "sha256": "dea25f9a984be124dd3b8f588610f1b45b7df089cfd89fd2617cbe374ad632cc",
+      "source": "mac"
+    },
+    "compatibility/default-space-role.json": {
+      "sha256": "2cb09089c1791cfdd0c0801c9cad8b51d794e9bdb43a95150fdb31fece5fead4",
+      "source": "mac"
+    },
+    "compatibility/device-registration.json": {
+      "sha256": "a6db7205909de20cb5972dcc9f099984db9b241ca00c67249d1319e90bf0ff7c",
+      "source": "service"
+    },
+    "compatibility/device-revocation.json": {
+      "sha256": "7e6f3d5cef45d7f5a41da040f94da49474835f6bb7dde370a3e72d17d48072c8",
+      "source": "service"
+    },
+    "compatibility/device-rotation.json": {
+      "sha256": "1d0eb2c5f61fe4ce08e874abe1bd6b87b6d063cb21b53c5f80924bf02ae1f630",
+      "source": "mac"
+    },
+    "compatibility/domain-key-service.json": {
+      "sha256": "57d679a0bdc3009f6c10d4e4decb335f6a2946e6bb1ee75b6505f12ffad41583",
+      "source": "service"
+    },
+    "compatibility/domain-key.json": {
+      "sha256": "d31740a07fb74772c18d002105053062ad356d6be13f2e6f4eba45a98169f8d4",
+      "source": "mac"
+    },
+    "compatibility/enrollment.json": {
+      "sha256": "cd275aa37c203cd794435c3738e4f6242437f91bb9a8c2cca7fa1156644540f0",
+      "source": "mac"
+    },
+    "compatibility/http-date.json": {
+      "sha256": "0183d031b3ce3119a689ba76428d13a7bec8c45be0f9126cc1e6f46fc328e56c",
+      "source": "mac"
+    },
+    "compatibility/join-request-http.json": {
+      "sha256": "699db343708b4b0cf20173455b1d93c8c6b253e76d233c0e07b8fe89c0375b21",
+      "source": "mac"
+    },
+    "compatibility/key-service-http.json": {
+      "sha256": "ccd1d5ec987f4bd41c88ac957b5ba929cc2b00734774a6b53f8c0b421f518a85",
+      "source": "mac"
+    },
+    "compatibility/local-space-deletion.json": {
+      "sha256": "d55946b55a2ae10946c2822cebd708d074e82803a9ec1d2bed9a0be829823d18",
+      "source": "mac"
+    },
+    "compatibility/owned-cursor-expiry.json": {
+      "sha256": "cf27b05f4ce472752d89c3aebaa82a3c10294d06751af665e67af802b4b3aa7f",
+      "source": "mac"
+    },
+    "compatibility/owned-retention.json": {
+      "sha256": "0de6947e72c3522e52774a7713cad05e244f0df5c78d006847fe0d85df39c535",
+      "source": "mac"
+    },
+    "compatibility/pairing-input.json": {
+      "sha256": "5f8f8a1f2bcfd83bd286fe112c255777f8314f9d7e193d95c093a72b0cad1f6c",
+      "source": "mac"
+    },
+    "compatibility/pairing-preview.json": {
+      "sha256": "d8d10ce708b30364c80f8247ba76ce472a0e4e7fb86b3e0fbc71e91611f21fed",
+      "source": "mac"
+    },
+    "compatibility/pin-local-finalization.json": {
+      "sha256": "90308aea9173be1c0fe66f763b09cac7652de90905cc2c07a66cda5e7843baf0",
+      "source": "mac"
+    },
+    "compatibility/profile-creation.json": {
+      "sha256": "f2e6ff9a174336e2baa5b8c46e09610ef9aaa68c132d13d5ccb603e23c7341db",
+      "source": "mac"
+    },
+    "compatibility/profile-deletion-lifecycle.json": {
+      "sha256": "7fc2d4f3fd559d1812aea4d5c8a6bab18ef5e0453e85da5633eef50dc8f9d9ed",
+      "source": "mac"
+    },
+    "compatibility/profile-deletion.json": {
+      "sha256": "b0f3a212410faaf5609291c413ef6b83a2b2a94a6d2e99efd8867be65628e296",
+      "source": "mac"
+    },
+    "compatibility/profile-envelopes.json": {
+      "sha256": "519aab76607a92c53eda6e4a956daf6117feb4a158a06ee21f6ac785816bd47d",
+      "source": "mac"
+    },
+    "compatibility/profile-evidence.json": {
+      "sha256": "833abf4939f064e7116bd0271ddb2a74205cc9934a05593f2e7b759e552d729e",
+      "source": "mac"
+    },
+    "compatibility/profile-key-http.json": {
+      "sha256": "cacf6072adfd21e8aea612836ffaf1750dfe8a1f124315fd3c17e0ff8b29966d",
+      "source": "mac"
+    },
+    "compatibility/profile-key-replace-http.json": {
+      "sha256": "5d417341606d9258164284cef8ce487f3225a1fea8678f5c05c9259f172ba679",
+      "source": "mac"
+    },
+    "compatibility/profile-key-service.json": {
+      "sha256": "b5bb81cb20ec95d21b0146d715b8622b27144eb8cf3991a3cb95c017a7df0d82",
+      "source": "service"
+    },
+    "compatibility/profile-listing.json": {
+      "sha256": "1a7c8160d1547ff14cd96475fce331d6c2bf8ac809f63725d48039f92e242c29",
+      "source": "mac"
+    },
+    "compatibility/profile-live-deletion.json": {
+      "sha256": "b94940b8cfbcdb463bb18447c28b9856eb04bae3d993932a9bb728cb01c89c54",
+      "source": "mac"
+    },
+    "compatibility/profile-names.json": {
+      "sha256": "dc2f726a782eae204d138423f552b7fb330ecce85782eb43889609ef8734e1c3",
+      "source": "mac"
+    },
+    "compatibility/profile-pairing.json": {
+      "sha256": "e46af543d153751c0a5400da4f438911483df7ee60c71c1c8f5d183ac929f27a",
+      "source": "mac"
+    },
+    "compatibility/profile-registration.json": {
+      "sha256": "7c31644ac6af6eee8364a08b3c44d0c4fe340d2091022d0db13d3efd299a3790",
+      "source": "mac"
+    },
+    "compatibility/profile-retry.json": {
+      "sha256": "a1e4eab42534ba09ba83829ac00174f5bda665c9f24606baedfb204f7cb505c9",
+      "source": "mac"
+    },
+    "compatibility/recovery-registration.json": {
+      "sha256": "2d6552f175979396ed909e9276f82e21cdc611433c7a14c4c5df406d362c876a",
+      "source": "mac"
+    },
+    "compatibility/runtime-profiles.json": {
+      "sha256": "2882d18b0ecc895b7af33d36ae5af86d10bf9fde7f29090d3133459b49a02a72",
+      "source": "mac"
+    },
+    "compatibility/runtime-registration.json": {
+      "sha256": "c13519a590b7afcfb5c82b640c016dfeeb78e7e135084cb6612493f3ede8806e",
+      "source": "mac"
+    },
+    "compatibility/schema/phi_entity.proto": {
+      "sha256": "c3648f050a84323c33b7bb2829b50f7bd9b282bb1820e7c5a18496d7e7d2a7bc",
+      "source": "mac"
+    },
+    "compatibility/space-delete-receipts.json": {
+      "sha256": "d9e5a4fef238073f6b646f8dca605ad415cf645b622658cd7d771e39b1aef8a9",
+      "source": "mac"
+    },
+    "compatibility/space-deletion.json": {
+      "sha256": "1d5f3c12565b9a8a92eefbff8db06ed8ce1b312a17439c7a26b0d0f1964f3d31",
+      "source": "mac"
+    },
+    "compatibility/space-local-arrivals.json": {
+      "sha256": "cffd68d66e1839f3e3b323233cdb081f6282b63c34ad20a8fcffc146a94be7ca",
+      "source": "mac"
+    },
+    "compatibility/space-pairing.json": {
+      "sha256": "fcc54a743c098f60a95a2aec5e7ecd8dd99319f7575849220659d508ee6ff044",
+      "source": "mac"
+    },
+    "compatibility/space-routing.json": {
+      "sha256": "0ae3aead56ac668908796313cbd04bd44affc4ad406333b8ef4c84e70f4f666c",
+      "source": "mac"
+    },
+    "compatibility/store/commands.json": {
+      "sha256": "8c9cfeea41f0bcebb58da621f16822051ec002d8230b7bb33df009ccadbe9470",
+      "source": "windows"
+    },
+    "compatibility/store/core-schema-v11.sql": {
+      "sha256": "96720ea23ed4e4e310181c605355e593e527d2416381ea9fecf0902c27d4dec4",
+      "source": "core"
+    },
+    "compatibility/store/core-schema-v5.sql": {
+      "sha256": "c3ec26b2592349d0c7c1a15dcec52805663edb5c375ad0877076bbf580d20c9f",
+      "source": "core"
+    },
+    "compatibility/store/core-schema-v6.sql": {
+      "sha256": "7420cf9d26df4a8f6a5e08d5c2f5b4c218557f45c5bcfececb7ea875773c80cc",
+      "source": "core"
+    },
+    "compatibility/store/core-schema-v7.sql": {
+      "sha256": "1c47f2160913488be04668221ff1c18b72e78a98cf6d6403dfeb735a806e9395",
+      "source": "core"
+    },
+    "compatibility/store/core-schema-v8.sql": {
+      "sha256": "8708f165b4a84cfa5417d79378b17141b9c3f683e8eae3faa3b6b5dc9412f2e5",
+      "source": "core"
+    },
+    "compatibility/store/core-schema-v9.sql": {
+      "sha256": "81110b98a8f0e0986f70a9bf979d0c8cb01533353b5103ed93d2bd0c53402617",
+      "source": "core"
+    },
+    "compatibility/store/mac-bookmark-cloning.json": {
+      "sha256": "9618a712a04ae82a2ad2aaa5e8722b6dc2f042f56e5611affba1186988c406bf",
+      "source": "mac"
+    },
+    "compatibility/store/mac-bookmark-import.json": {
+      "sha256": "df1e496868f0ae6bba69f6c10669af54995c905001589d0f80e2086cb327e9ff",
+      "source": "mac"
+    },
+    "compatibility/store/mac-bookmark-movement.json": {
+      "sha256": "9acca423e31d328a024098d6e358aa3eb7fdab385e06ba61039d8a6c0bc5335d",
+      "source": "mac"
+    },
+    "compatibility/store/mac-bookmarks.json": {
+      "sha256": "8f8895382829f26b74cc4108d973cda96794d07323c307d1d77103712d865550",
+      "source": "mac"
+    },
+    "compatibility/store/mac-compatibility-interruption.json": {
+      "sha256": "5c059e0ea35cabde81afa95812bb4c8d8336c6ee40568a887e4816d91eafa6eb",
+      "source": "mac"
+    },
+    "compatibility/store/mac-first-launch.json": {
+      "sha256": "3f163dcde7c285b2a386f104dec807ce6a9afbc3b0a2abc43c9af10847b39f4e",
+      "source": "mac"
+    },
+    "compatibility/store/mac-folder-bookmarks.json": {
+      "sha256": "f83c8db8c24b8cfdd880a53a31b0b89926f7920165ab705fc6d09365dae6c217",
+      "source": "mac"
+    },
+    "compatibility/store/mac-local-tab-cascade.json": {
+      "sha256": "2b5336952f19dc24dac5aaa49e60a74c51728a55c6863d2d9ef73b47ab6c86c8",
+      "source": "mac"
+    },
+    "compatibility/store/mac-local-tabs.json": {
+      "sha256": "69c8aa38ac0b1253b71f45391924d4a98b6f8c599a078681e087b33ef602a092",
+      "source": "mac"
+    },
+    "compatibility/store/mac-metadata.json": {
+      "sha256": "a400f33a8e2a35ecec13135624de09e7522cfe53851a7bd74e5a15ce02c5ceae",
+      "source": "mac"
+    },
+    "compatibility/store/mac-pin-conversion.json": {
+      "sha256": "5c90240e3169e1c4ca9dd1c41269994973832279cc9d22db38699d504762b838",
+      "source": "mac"
+    },
+    "compatibility/store/mac-pin-default-scope.json": {
+      "sha256": "d798964fe4e4f8203bb4e6fe72f63ed03dab0ba201458973b81e30d3d8871e4a",
+      "source": "mac"
+    },
+    "compatibility/store/mac-pin-dormancy.json": {
+      "sha256": "bab0059643b846e5d2d35de89a03d83b6ca3bf16d6551a6143a115b1634e0de8",
+      "source": "mac"
+    },
+    "compatibility/store/mac-pin-import.json": {
+      "sha256": "ec94857dbb4b8754e4892238c405ff84bad150c236d918e00c5cd3e325e2f123",
+      "source": "mac"
+    },
+    "compatibility/store/mac-profile-cascade.json": {
+      "sha256": "901703405cf11ff3cca1f429041f7c52b1cfb23c9f1f18fc85b53edf4d1e0538",
+      "source": "mac"
+    },
+    "compatibility/store/mac-profile-names.json": {
+      "sha256": "16f921aa258b986ea0913b1b5c0c813a5624abc71d87f6e9905f7137f25f55c1",
+      "source": "mac"
+    },
+    "compatibility/store/mac-row-images.json": {
+      "sha256": "42ffdc3f46f49a1dd5a8e45d9ee52175ebfb016c6dec9a8885d9d7fadcf21786",
+      "source": "mac"
+    },
+    "compatibility/store/mac-space-cascade.json": {
+      "sha256": "7bc84a7345638f370dae23386c993ec30e4dda27f85bbfddb878cb5285f8728f",
+      "source": "mac"
+    },
+    "compatibility/store/mac-space-commands.json": {
+      "sha256": "6b2d3ccf1db5d0957d5910b7b563536933a0f45a5496a8abdeda889cab941dd1",
+      "source": "mac"
+    },
+    "compatibility/store/mac-space-insert-after.json": {
+      "sha256": "d89a03770ae36b6d1671583b57f36e00874d9ccd3500efb7426de8d492eaca8b",
+      "source": "mac"
+    },
+    "compatibility/store/mac-space-preferences.json": {
+      "sha256": "9aa5c21db485d183fda17f0b67837f2973abf091ecd5eb12fe737e432c509824",
+      "source": "mac"
+    },
+    "compatibility/store/mac-space-presentation.json": {
+      "sha256": "e5d016f4a6a49115b7ba74142b9cd08c3979962d6827dc1c5786fa4c5c4aebaf",
+      "source": "mac"
+    },
+    "compatibility/store/mac-theme-palettes.json": {
+      "sha256": "02b006a22e594ead418d1e970ecbafeae23eac585cf769c56a187b9209d8393e",
+      "source": "mac"
+    },
+    "compatibility/store/mac-v13-nul-loss.json": {
+      "sha256": "a8ba5dbf4da69a3e4736337a2f30d9bfab7beda313a764784ea2e9bb3b4fcda4",
+      "source": "mac"
+    },
+    "compatibility/store/mac-v13.json": {
+      "sha256": "85e04cb984513bb30f6c6eefc6e0a20dde9c0371d0c4a5032d97db0a042ee724",
+      "source": "mac"
+    },
+    "compatibility/store/mac-v14.json": {
+      "sha256": "c4ef3a88c957029bd7b5c8832ddcc69427c53bcbbec630146024ff4e8c20e135",
+      "source": "mac"
+    },
+    "compatibility/store/mac-v15.json": {
+      "sha256": "a7b67ab14b3be8e078618c7442f09330b4933cdadd9dc25b51cd439a223865f7",
+      "source": "mac"
+    },
+    "compatibility/store/windows-v13.json": {
+      "sha256": "5c2849ce44d87186ce6ce4374ee4eb71c35ef6aa45201e5cad8648510fe26ccc",
+      "source": "windows"
+    },
+    "compatibility/sync-cleanup.json": {
+      "sha256": "b6b58f8f98cafe4022052d09bd917c6272b7d9f5c8f8ccef71a6cf9b4486eeac",
+      "source": "mac"
+    },
+    "compatibility/sync-invalidation.json": {
+      "sha256": "2ebb613462812fd8b56fcd8bfcce320ea2676ee87799f8b923fbd66c40cdbeb3",
+      "source": "mac"
+    },
+    "compatibility/sync-stream-request.json": {
+      "sha256": "0f2e662db1da74571cbe4a8a8353adb2be3432bfa93bc15a8ae9714ce7b2ff56",
+      "source": "mac"
+    },
+    "compatibility/sync-transport.json": {
+      "sha256": "db667a246744b685c4cd30ee8ba0fecac857773cbfa17c210b1fa97ce9948e4a",
+      "source": "service"
+    },
+    "compatibility/unlock-retry.json": {
+      "sha256": "73156aa0c066da396b3d24bf6796abc94ac24ecf075287fb904b4b070ff40eec",
+      "source": "mac"
+    },
+    "compatibility/vectors/bookmarks_merge.json": {
+      "sha256": "54c0e5b3e0e6243a5d5590cd504d463fbdc033a8bf2ccf79075d20c157434412",
+      "source": "windows"
+    },
+    "compatibility/vectors/client_tag_hash.json": {
+      "sha256": "9f0b213d61b6ffcfd2ffb1d824652b4cfe5039f18bd8d492a6f1782a9b197b42",
+      "source": "windows"
+    },
+    "compatibility/vectors/clock_functions.json": {
+      "sha256": "c0d9312237a8876411f5d079446f9cff9e54340bafd2b8e4a852d5f575ec79ae",
+      "source": "windows"
+    },
+    "compatibility/vectors/clock_sequence.json": {
+      "sha256": "e008dd1c1dafb2a0701b0d56ad0130c25120b22fe8a51df3a5b9866474c121e1",
+      "source": "windows"
+    },
+    "compatibility/vectors/lww_winner.json": {
+      "sha256": "ca9d7103bc154e788e02ae122110d22440a55f703e40a5f851bd7bc6985a7a6f",
+      "source": "windows"
+    },
+    "compatibility/vectors/manifest.json": {
+      "sha256": "00412dadb35c1526dbbc9af7c3f6f33bedf4a663a950741dc7a324b219f869a3",
+      "source": "windows"
+    },
+    "compatibility/vectors/pins_merge.json": {
+      "sha256": "d13e1093206398c2ae03dbde6db6473512a4299db819f4ca54d4e5eaa8d1092c",
+      "source": "windows"
+    },
+    "compatibility/vectors/rank_assign.json": {
+      "sha256": "6a1fe1fafae0024816f69bd03abd0dc33b1cfdfe35d25209c20917b5bc412ffd",
+      "source": "windows"
+    },
+    "compatibility/vectors/rank_between.json": {
+      "sha256": "4efc2ca82542528264d7574b71d05fd603ade61687c0600e71896955de28f3a9",
+      "source": "windows"
+    },
+    "compatibility/vectors/rank_is_legal.json": {
+      "sha256": "93773ef28afd2b2c2a602f4df2594815f0865aff246e8459d7767e2bfb3183a3",
+      "source": "windows"
+    },
+    "compatibility/vectors/settings_merge.json": {
+      "sha256": "9099b5cabd5f8c9f74917d50e68515a5eb0220874b0b8c77ba46ac9a256cc285",
+      "source": "windows"
+    },
+    "compatibility/vectors/spaces_merge.json": {
+      "sha256": "c738306ae4af5e65ce218befbf337f1363ee91e0e8335fc42df4f4af10627ba0",
+      "source": "windows"
+    },
+    "compatibility/vectors/urlrule_normalized_host.json": {
+      "sha256": "898ea9d36a32c9b413ddd9f8c6c0c6e65196f56e8a2c28a9f836de2c30265bfe",
+      "source": "windows"
+    },
+    "compatibility/vectors/urlrule_normalized_path_prefix.json": {
+      "sha256": "f2f0f3082ea6b123f68197f7054221a24e6384860e0798f428d60a0add02748b",
+      "source": "windows"
+    },
+    "compatibility/vectors/urlrules_merge.json": {
+      "sha256": "79295844339d9413538d6d03094eff05b5d35f2716e2d60e57ad0e52d4b7825d",
+      "source": "windows"
+    },
+    "crates/phi-core/tests/fixtures/bookmark_adoption.json": {
+      "sha256": "4b69d20bda0ee7fcb527c6a70f5335cba24623cb1fc29b5b7a6434deee4979a5",
+      "source": "mac"
+    },
+    "crates/phi-core/tests/fixtures/bookmark_application.json": {
+      "sha256": "3cff39e4f46a6c66aa52e434e678d88abbe042ae7106884a7b273bb9ba742341",
+      "source": "mac"
+    },
+    "crates/phi-core/tests/fixtures/bookmark_application_deletion_edges.json": {
+      "sha256": "119dbf8e7e879d0a4ca9ec1677ee8430e357de8652c17ac0ffda06e36069bd9d",
+      "source": "mac"
+    },
+    "crates/phi-core/tests/fixtures/bookmark_application_existing_edges.json": {
+      "sha256": "ee18f19d1fd4014ce84e73416f83e4092ee7230583dc7a33f4b5268793493bae",
+      "source": "mac"
+    },
+    "crates/phi-core/tests/fixtures/bookmark_landing.json": {
+      "sha256": "a924ee3c975f8265f061d2db839031a263f85ceae694e9f622b73cfba4a4966d",
+      "source": "mac"
+    },
+    "crates/phi-core/tests/fixtures/first_publication.json": {
+      "sha256": "51d64fee376d659b68df00265e98f25eb9d5ca81bb9ce826dd50dc0f1cf0551e",
+      "source": "mac"
+    },
+    "crates/phi-core/tests/fixtures/key_crypto.json": {
+      "sha256": "1f415c4829ecde11942c593822635a013761d337c5d5ff647c5e3b61ea6fdcca",
+      "source": "mac"
+    },
+    "crates/phi-core/tests/fixtures/legacy_sync_state.json": {
+      "sha256": "ad0cf7eeed191a3c274938f7cd22cfc02783f64ea45a81882502283262551f77",
+      "source": "mac"
+    },
+    "crates/phi-core/tests/fixtures/owned_queue.json": {
+      "sha256": "a17673ace4f73795cd263d4788d286c6ca5e4e74a1551bcf59e9d74b453fa133",
+      "source": "mac"
+    },
+    "crates/phi-core/tests/fixtures/pin_application.json": {
+      "sha256": "cf6569716738600a1b87ba136027532d7fa81011d0298130b6f00c895d08d7b1",
+      "source": "mac"
+    },
+    "crates/phi-core/tests/fixtures/pin_application_edges.json": {
+      "sha256": "d9cce88b406f040dfa781a46ce0b18d826b2c1b8418460aafc334faef5d367f7",
+      "source": "mac"
+    },
+    "crates/phi-core/tests/fixtures/pin_landing.json": {
+      "sha256": "919965a72d9fc7c77b6f2f9ad76632ff3c728ccd7f2cb9cf277f2febf0ec2401",
+      "source": "mac"
+    },
+    "crates/phi-core/tests/fixtures/pin_scope.json": {
+      "sha256": "0e7a9d25774c8c41a0f4bb00d889eb91d61333e24280595ca1a4d00357198349",
+      "source": "mac"
+    },
+    "crates/phi-core/tests/fixtures/pin_scope_signature.json": {
+      "sha256": "48c7ff966dc586a755ad7bc97f804d1b258f967db74587fbd1dadb728b8f7d54",
+      "source": "mac"
+    },
+    "crates/phi-core/tests/fixtures/recovery_unicode.json": {
+      "sha256": "1c07929b497acc7bd0a5d50c1642342e370939d39a393972c55f08bbfbdc6314",
+      "source": "mac"
+    },
+    "crates/phi-core/tests/fixtures/rule_adoption.json": {
+      "sha256": "eb4fe622495eb197fc6fcad507660552f552e395e11cf2bac8d3256b5487d1c8",
+      "source": "mac"
+    },
+    "crates/phi-core/tests/fixtures/rule_app_hosts.json": {
+      "sha256": "402c0993a0a3139539f18a22b0808f30acb4a4faf3a76e9fbaa042bed08a7a58",
+      "source": "mac"
+    },
+    "crates/phi-core/tests/fixtures/rule_convergence.json": {
+      "sha256": "d244895ebbbf6a7a8d5588e8ee199d6d21b7bf5ee6dc3d09cf816d0dd6ff23a4",
+      "source": "mac"
+    },
+    "crates/phi-core/tests/fixtures/rule_guards.json": {
+      "sha256": "8d3ac6d2d0d163d2bf2fbd0300bbde0a8e3d0a99af4c0f4d85c5bb50319f55fd",
+      "source": "mac"
+    },
+    "crates/phi-core/tests/fixtures/rule_landing.json": {
+      "sha256": "40724fec262e32921a0a6ad02d9dcb53780f2a78173b55dcfc08cdd667189625",
+      "source": "mac"
+    },
+    "crates/phi-core/tests/fixtures/rule_landing_edges.json": {
+      "sha256": "35cad2ec889d07874cef3687af26f50979fea6a652f6c8cb6514c923af6e6dbd",
+      "source": "mac"
+    },
+    "crates/phi-core/tests/fixtures/rule_normalization.json": {
+      "sha256": "d4e3f9f45386004e89760545b5180cf7c29447df019dc7b73e2628a046f30f8c",
+      "source": "mac"
+    },
+    "crates/phi-core/tests/fixtures/rule_partner_selection.json": {
+      "sha256": "1167fcc9d4e3b57a8bbc9ee46e383e3f200b08118c8acac370a465dac5be0e11",
+      "source": "mac"
+    },
+    "crates/phi-core/tests/fixtures/rule_partners.json": {
+      "sha256": "3c34c108f497eff6bd0150f550c1f695e83e9fe9263d1455423fecf6d13ad1dd",
+      "source": "mac"
+    },
+    "crates/phi-core/tests/fixtures/rule_rest.json": {
+      "sha256": "db89709077459c102c35e076e90c0e2e573f2b8a755018f69a4fb06f5c5a585c",
+      "source": "mac"
+    },
+    "crates/phi-core/tests/fixtures/rule_retention.json": {
+      "sha256": "da47a3359b028843553ed7a341ba0ffaa0001988c3d842189b3b494062bab2cf",
+      "source": "mac"
+    },
+    "crates/phi-core/tests/fixtures/rule_stamps.json": {
+      "sha256": "58b4bab0c23827e30834176fc33774945a8f0ce9d297d5a465b8346169560f7d",
+      "source": "mac"
+    },
+    "crates/phi-core/tests/fixtures/rule_tail.json": {
+      "sha256": "701ec178515c327fdaafef5e69da5ab0f405997c97bb6686f809768422c7bcec",
+      "source": "mac"
+    },
+    "crates/phi-core/tests/fixtures/rule_transfer.json": {
+      "sha256": "e371f51150f0021b5c18a009f41be3e404e89d30ed548c99bcb9299c3ae97fa0",
+      "source": "mac"
+    },
+    "crates/phi-core/tests/fixtures/wide_split_wire.json": {
+      "sha256": "95aa6fede89682fd035e8e440da9b12bcb0e88f4a238540dbaad7c3f07be6188",
+      "source": "mac"
+    }
+  },
+  "format": 1,
+  "sources": {
+    "mac": {
+      "reviewed": "461fd42daf4496597c0fad5d9dc03ecda4678685",
+      "reviewed_v15": "52a6f6e2f461f5259aed51b9ea280e6fea5635b6",
+      "revision": "686381487f281e9cd6278bd002666a5fef1f283b"
+    },
+    "service": {
+      "reviewed": "f82283c076be0d5fda360c88958eb8fdf715f2ca",
+      "revision": "a5a32f60619f5ea15891dd4a5a02dbc6d7cab401"
+    },
+    "windows": {
+      "reviewed": "cfc90d68dcb436c2f39bffae360247a18763344f",
+      "revision": "f4d61a7c9e7833b4bf79cc7692c0b24bcc1fc2ef"
+    }
+  }
+}

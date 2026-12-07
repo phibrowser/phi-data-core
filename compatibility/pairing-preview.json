@@ -1,0 +1,1115 @@
+{
+  "format": 1,
+  "source_revision": "686381487f281e9cd6278bd002666a5fef1f283b",
+  "source_hashes": {
+    "Sources/Sync/Phi/PhiSyncEngine.swift": "07eb53c2bcf89abb4eb22d3c84cdbe99d0c46abe58685718541a520d0f95a6e8",
+    "Sources/Sync/Phi/PhiSyncProtocolClient.swift": "b0561bb0fe6fe8d0791b6bba75a8d1ade72c657d018ac5e998402f2331278cd0",
+    "Sources/Sync/Keys/PhiKeyCrypto.swift": "6a9a85d2afe78e1ec47bf1989bf2c83f053be0d1d1d58239bd611ef340bfc224",
+    "Sources/Sync/Phi/PhiEntityCodec.swift": "489333b4dc3ee2092016d4abb39b66bd3b2501c97926d695a7939489632ebaa4",
+    "Sources/States/AgentSpace/AgentSpaceManager.swift": "4c7f960ebb90524444ea4132a969aef50a65975805f158fb6d56aa9882548375",
+    "Sources/Sync/Phi/SyncableSpaces.swift": "04370846dddeac289a08bc1da26e630aa783c5267b64d1c4dc235a780a54cc7a",
+    "Sources/Sync/Phi/Proto/Generated/data_type_progress_marker.pb.swift": "223229a3474119281c9e2039e1467a0aa6761953c43c584427588248069492f6",
+    "Sources/Sync/Phi/Proto/Generated/encryption.pb.swift": "4f15a1431f2dd5f83e38bf8a3e6b8ad42739acfd8cadaf4a5e3839c4bcf0da9f",
+    "Sources/Sync/Phi/Proto/Generated/entity_specifics.pb.swift": "00cdaf2260263e19a3305fa055aa9efc0846f25814930288d413a5dd4783ddb7",
+    "Sources/Sync/Phi/Proto/Generated/get_updates_caller_info.pb.swift": "7e471431147141c3b022885acb10e551387596218958862c42c1df14b8cb3f3d",
+    "Sources/Sync/Phi/Proto/Generated/phi_entity.pb.swift": "48a00a460d075e7151c52d4b88637ce05e258881a46d35b1d51f12f5e90efc94",
+    "Sources/Sync/Phi/Proto/Generated/phi_specifics.pb.swift": "26dec675208b4d7848bf7c6e096b5e6fb24d1163e73c1c73f74875d2c3d76290",
+    "Sources/Sync/Phi/Proto/Generated/sync.pb.swift": "f42eb2f06b0e3c45161970a022393fc0ad6dc17f6390ba26a744ca030d277980",
+    "Sources/Sync/Phi/Proto/Generated/sync_entity.pb.swift": "537cbbb6bbf086e989b52d3ed47c0cceede12cdb84a90d43757a176b32962b49",
+    "Sources/Sync/Phi/Proto/Generated/sync_enums.pb.swift": "42335474fcd13d9f7c4032878b137fa4c707e305ae1602aeea52f57c6c08425f"
+  },
+  "cases": [
+    {
+      "case": "empty",
+      "pages": [
+        {
+          "entries": []
+        }
+      ],
+      "reconfiguration": false,
+      "requests": [
+        "0a00106318022a09320508d00f120048043a00"
+      ],
+      "responses": [
+        "120b20002a0708d00f12026d3132026231"
+      ],
+      "result": {
+        "names": {},
+        "skipped": 0,
+        "spaces": [],
+        "tombstones": []
+      },
+      "stats": [
+        1,
+        0
+      ]
+    },
+    {
+      "case": "ordinary",
+      "pages": [
+        {
+          "entries": [
+            {
+              "id": "s1",
+              "kind": "space"
+            },
+            {
+              "id": "p1",
+              "kind": "profile"
+            }
+          ]
+        }
+      ],
+      "reconfiguration": false,
+      "requests": [
+        "0a00106318022a09320508d00f120048043a00"
+      ],
+      "responses": [
+        "1289020a97010a097365727665722d73312001aa0168827d650a6301c8cb9dd66524d3545898b7fed709314bcdf2ca26f97615ae02b991d57a691878d5e8819f3bc2bdd1641aa29e337093625895de8b1a320235463a3344253ee6a1401e6187f09ff8c3fa589d257d704ae90b2eac66fb7eb693641f9d2b7218f3fc2cd6ba011c4b6c383642442b61567443744b665635465a4e456b4f624f396e4d3d0a620a097365727665722d70312001aa0133827d300a2e0171796e5d212d63e713dd91930677274ddfdc938768218d8c84187428bf2b825bdb9e3aa8c47c418f4197900087ba011c7051466d457262455470484e304a6b53366250303157424a59504d3d20002a0708d00f12026d3132026231"
+      ],
+      "result": {
+        "names": {
+          "p1": "Profile"
+        },
+        "skipped": 0,
+        "spaces": [
+          {
+            "color": "#FFFFFF",
+            "dark": -1,
+            "icon": "globe",
+            "id": "s1",
+            "light": -1,
+            "name": "Work",
+            "profile": "p1",
+            "theme": ""
+          }
+        ],
+        "tombstones": []
+      },
+      "stats": [
+        1,
+        2
+      ]
+    },
+    {
+      "case": "pagination",
+      "pages": [
+        {
+          "entries": [
+            {
+              "id": "s1",
+              "kind": "space"
+            }
+          ],
+          "marker": "first",
+          "more": true
+        },
+        {
+          "entries": [
+            {
+              "id": "p1",
+              "kind": "profile"
+            }
+          ],
+          "marker": "last"
+        }
+      ],
+      "reconfiguration": false,
+      "requests": [
+        "0a00106318022a09320508d00f120048043a00",
+        "0a00106318022a0e320a08d00f1205666972737448043a026231"
+      ],
+      "responses": [
+        "12a8010a97010a097365727665722d73312001aa0168827d650a6301cb7fcc9fc544a0f7d5c465baa582ebf7a9cecb561500e8d924ec63e5fb79fad9abeec14bd53f49a8a106dbf740c2069b0c46e70ab910f1f585ee45f110bad75cb5b8581ae86cf9e3ca2dfaee329222b0d69690bde4e47379b6d49f051c89590fbfcaba011c4b6c383642442b61567443744b665635465a4e456b4f624f396e4d3d20012a0a08d00f1205666972737432026231",
+        "12710a620a097365727665722d70312001aa0133827d300a2e01cb1223d092a40becf701dcf5d8c14e646498ab546d9aab1f86ae6a09c6b6f3cbcbf8578d139a30dab1782d7c42ba011c7051466d457262455470484e304a6b53366250303157424a59504d3d20002a0908d00f12046c61737432026231"
+      ],
+      "result": {
+        "names": {
+          "p1": "Profile"
+        },
+        "skipped": 0,
+        "spaces": [
+          {
+            "color": "#FFFFFF",
+            "dark": -1,
+            "icon": "globe",
+            "id": "s1",
+            "light": -1,
+            "name": "Work",
+            "profile": "p1",
+            "theme": ""
+          }
+        ],
+        "tombstones": []
+      },
+      "stats": [
+        2,
+        2
+      ]
+    },
+    {
+      "case": "omitted-marker",
+      "pages": [
+        {
+          "entries": [
+            {
+              "id": "s1",
+              "kind": "space"
+            }
+          ],
+          "more": true
+        },
+        {
+          "entries": [
+            {
+              "id": "p1",
+              "kind": "profile"
+            }
+          ],
+          "omit_marker": true
+        }
+      ],
+      "reconfiguration": false,
+      "requests": [
+        "0a00106318022a09320508d00f120048043a00",
+        "0a00106318022a0b320708d00f12026d3148043a026231"
+      ],
+      "responses": [
+        "12a5010a97010a097365727665722d73312001aa0168827d650a6301484ce05a82b78ab7b43719bb1d3c81b53d463834ee71ac4ebd015d34311e34f19b3cb2090e3314976e9deb5ab9f713edf97a38090f9002a818d2c3ec4fd8631c2dc6440af96e635e0fee8497b21df4c5b0500759e5ece52bc4b4b41e6c27f6880368ba011c4b6c383642442b61567443744b665635465a4e456b4f624f396e4d3d20012a0708d00f12026d3132026231",
+        "12660a620a097365727665722d70312001aa0133827d300a2e01e936e5432640d2b1760b5650c98182ed3485214a6ba6376b11bd1057314bfbd5bef981754f0d006b0816b5de2aba011c7051466d457262455470484e304a6b53366250303157424a59504d3d200032026231"
+      ],
+      "result": {
+        "names": {
+          "p1": "Profile"
+        },
+        "skipped": 0,
+        "spaces": [
+          {
+            "color": "#FFFFFF",
+            "dark": -1,
+            "icon": "globe",
+            "id": "s1",
+            "light": -1,
+            "name": "Work",
+            "profile": "p1",
+            "theme": ""
+          }
+        ],
+        "tombstones": []
+      },
+      "stats": [
+        2,
+        2
+      ]
+    },
+    {
+      "case": "settings-and-other",
+      "pages": [
+        {
+          "entries": [
+            {
+              "kind": "setting",
+              "unreadable": true
+            },
+            {
+              "kind": "bookmark"
+            },
+            {
+              "id": "s1",
+              "kind": "space"
+            }
+          ]
+        }
+      ],
+      "reconfiguration": false,
+      "requests": [
+        "0a00106318022a09320508d00f120048043a00"
+      ],
+      "responses": [
+        "12b3020a370a097365727665722d73312001aa0108827d050a03010203ba011c30626a44635761614b4d2f3175494f45456f61637633386d4d4b673d0a530a097365727665722d73312001aa0124827d210a1f0129b31bdf4954145f389f423d1493c2ad1a74316f87b574d164ebffc05fd8ba011c4d4a756e4d4472303536416568624c4e714f6c477770694f4766593d0a97010a097365727665722d73312001aa0168827d650a63013206ff3367b6019d13b385636225d12f4bf784cc559380eba27e272955e0a889c42ac9a73948482a83215fedd4a5024c426e62f0075c29164c84002f022712573980e847faa4c043e7348a93a9c5533a098aeb8a472f7c82be3b763547bb8a02f7e0ba011c4b6c383642442b61567443744b665635465a4e456b4f624f396e4d3d20002a0708d00f12026d3132026231"
+      ],
+      "result": {
+        "names": {},
+        "skipped": 0,
+        "spaces": [
+          {
+            "color": "#FFFFFF",
+            "dark": -1,
+            "icon": "globe",
+            "id": "s1",
+            "light": -1,
+            "name": "Work",
+            "profile": "p1",
+            "theme": ""
+          }
+        ],
+        "tombstones": []
+      },
+      "stats": [
+        1,
+        3
+      ]
+    },
+    {
+      "case": "default",
+      "pages": [
+        {
+          "entries": [
+            {
+              "id": "default-space",
+              "kind": "space"
+            },
+            {
+              "id": "s1",
+              "kind": "space"
+            }
+          ]
+        }
+      ],
+      "reconfiguration": false,
+      "requests": [
+        "0a00106318022a09320508d00f120048043a00"
+      ],
+      "responses": [
+        "12d5020aad010a147365727665722d64656661756c742d73706163652001aa0173827d700a6e01079c6698a1f3927e7a466932cfd564a450e054da7bf2f07fe58b1d1fca01c109a1c128f7a1b1f2c5a43c8e6ff4f4ca9b37b426e78378164c72229a83f94b67cf0b3d787ba2453c5780b52bba3fe4542a70f3ba289b0fbb0bb276f81783b2955ae312570c4105334d15710e1571ba011c686e556d71786d4261764761647158576d4a525a6d496d43434d673d0a97010a097365727665722d73312001aa0168827d650a63016256fa043f55000f2c4bcfa52a98a785b353e668cd35304076de6c29c50b46efe1b447adc70a011965fd3fd0a7e6f779b7ccaea37c0a2918ffa92f1fc8c5eba26f09f2aed6c14226dcc38dbb1a0f5af16f8c3ec7e1bf27477609eb7372a4b67c5440ba011c4b6c383642442b61567443744b665635465a4e456b4f624f396e4d3d20002a0708d00f12026d3132026231"
+      ],
+      "result": {
+        "names": {},
+        "skipped": 0,
+        "spaces": [
+          {
+            "color": "#FFFFFF",
+            "dark": -1,
+            "icon": "globe",
+            "id": "s1",
+            "light": -1,
+            "name": "Work",
+            "profile": "p1",
+            "theme": ""
+          }
+        ],
+        "tombstones": []
+      },
+      "stats": [
+        1,
+        2
+      ]
+    },
+    {
+      "case": "agents",
+      "pages": [
+        {
+          "entries": [
+            {
+              "color": "#8E8E93",
+              "icon": "emoji:1F916",
+              "id": "agent1",
+              "kind": "space",
+              "name": "R١٢"
+            },
+            {
+              "color": "#5856D6",
+              "icon": "emoji:1F916",
+              "id": "agent2",
+              "kind": "space"
+            },
+            {
+              "id": "s1",
+              "kind": "space"
+            }
+          ]
+        }
+      ],
+      "reconfiguration": false,
+      "requests": [
+        "0a00106318022a09320508d00f120048043a00"
+      ],
+      "responses": [
+        "12f6030aa6010a0d7365727665722d6167656e74312001aa0173827d700a6e019598a7b266744a66ac8dd021a181b5055de042fd7a4cab5c9fb5c1d612cde305524c9ada3ffaf498a9e0b453e8bef1afb96ac75580283f0f402a4fdbf8707fec0c9b413d2eea2c2b0e245d6faab21ea700113fe97212426192b5359981ff1d2ed6b3da1554d73bfb118d18c12fba011c65444f734d674f415752755a6f395552563078666a32493041644d3d0aa5010a0d7365727665722d6167656e74322001aa0172827d6f0a6d017e8d66a85719fb08a966963598c1a668f5a581e21c521f8de3fca066daf7063952b06b9565003f7feaee49255a29ce71a16f64ce87b6bce6ed434cb82ffe7fb4eb3d050a4d11ffe48ed0db68ebc5f084192e0e96ce6da93575cb549545d00cb9af13f85786189279aa33167bba011c4375314e36506a7066633077694a674a587373517a64474678326f3d0a97010a097365727665722d73312001aa0168827d650a63016c2ea0a3dc7e7b850c49965636180d4dbcedc6d5617fe5dc706526ac1d10c83d8c926d6a33eec15ffffe715221fc0e78f8544d4b0f4abca038a1881239592c21488d865d9379e2351f366258ef583e2ba18fdb111d19b0d62e12cadd70e6306a441aba011c4b6c383642442b61567443744b665635465a4e456b4f624f396e4d3d20002a0708d00f12026d3132026231"
+      ],
+      "result": {
+        "names": {},
+        "skipped": 2,
+        "spaces": [
+          {
+            "color": "#FFFFFF",
+            "dark": -1,
+            "icon": "globe",
+            "id": "s1",
+            "light": -1,
+            "name": "Work",
+            "profile": "p1",
+            "theme": ""
+          }
+        ],
+        "tombstones": []
+      },
+      "stats": [
+        1,
+        3
+      ]
+    },
+    {
+      "case": "unreadable-and-unknown",
+      "pages": [
+        {
+          "entries": [
+            {
+              "id": "s1",
+              "kind": "space",
+              "unreadable": true
+            },
+            {
+              "kind": "future"
+            },
+            {
+              "id": "readable",
+              "kind": "space"
+            }
+          ]
+        }
+      ],
+      "reconfiguration": false,
+      "requests": [
+        "0a00106318022a09320508d00f120048043a00"
+      ],
+      "responses": [
+        "12bd020a370a097365727665722d73312001aa0108827d050a03010203ba011c4b6c383642442b61567443744b665635465a4e456b4f624f396e4d3d0a510a097365727665722d73312001aa0122827d1f0a1d01030d72d1a052f933408e67461f9dcabd8052393a6802e0e2696b8795ba011c6e497a61436f2f4a736a346644324141577037644e515a6b51654d3d0aa3010a0f7365727665722d7265616461626c652001aa016e827d6b0a6901b94e03cd0e6f80a6db278cfa180de98b0ff0d4c2f376cb8e6adbc6d17cd29baf28629b9c38af79c5e6f1a28d6531a4fb12efc54bd73065472c79a42067d8ba7d8dcb02ea55c1e62858f32e5b252b047bc467b3ce0422369c783d0c4afff73c0f423f0f9fa8a3ac83ba011c31375434574477457a3965455443486158375046654e50687369733d20002a0708d00f12026d3132026231"
+      ],
+      "result": {
+        "names": {},
+        "skipped": 2,
+        "spaces": [
+          {
+            "color": "#FFFFFF",
+            "dark": -1,
+            "icon": "globe",
+            "id": "readable",
+            "light": -1,
+            "name": "Work",
+            "profile": "p1",
+            "theme": ""
+          }
+        ],
+        "tombstones": []
+      },
+      "stats": [
+        1,
+        3
+      ]
+    },
+    {
+      "case": "forged-tags",
+      "pages": [
+        {
+          "entries": [
+            {
+              "id": "s1",
+              "kind": "space",
+              "tag": "forged"
+            },
+            {
+              "id": "p1",
+              "kind": "profile",
+              "tag": "forged"
+            },
+            {
+              "id": "readable",
+              "kind": "space"
+            }
+          ]
+        }
+      ],
+      "reconfiguration": false,
+      "requests": [
+        "0a00106318022a09320508d00f120048043a00"
+      ],
+      "responses": [
+        "1283030a81010a097365727665722d73312001aa0168827d650a630133881e78e1560fe266153433a4b4e5606da3ec44aaf90053e9be64ea5c61630be568f223988e66a2cd3499161b0ac8233899259f3f6635a9b83256297eabd599b9a7d9c14afd6daaee5acead122c9dc2d480ded32ea0c2dbe3094913d992d7158927ba0106666f726765640a4c0a097365727665722d70312001aa0133827d300a2e0119f0342db23e56d7c4697bc61f8c9b3f68de09d7e90420cf9306ffa65471c63aa08ff19b57f09894d297b419a2ba0106666f726765640aa3010a0f7365727665722d7265616461626c652001aa016e827d6b0a6901153e35289ff10aedc1af1bd7bab8c861be74e0c11ef3a459ab07590dff745a7002c0d2a516023bda6ac98f54cae5c7594bd15ec04ea9f1af2a4cdd2654e0bd7234950e1775b7691acd20a4efa91d26023449486cb4b1db257b4690d00aa4cbdfc77598c034879ac1ba011c31375434574477457a3965455443486158375046654e50687369733d20002a0708d00f12026d3132026231"
+      ],
+      "result": {
+        "names": {},
+        "skipped": 2,
+        "spaces": [
+          {
+            "color": "#FFFFFF",
+            "dark": -1,
+            "icon": "globe",
+            "id": "readable",
+            "light": -1,
+            "name": "Work",
+            "profile": "p1",
+            "theme": ""
+          }
+        ],
+        "tombstones": []
+      },
+      "stats": [
+        1,
+        3
+      ]
+    },
+    {
+      "case": "highest-version",
+      "pages": [
+        {
+          "entries": [
+            {
+              "id": "s1",
+              "kind": "space",
+              "name": "New",
+              "version": 3
+            },
+            {
+              "id": "p1",
+              "kind": "profile",
+              "name": "New profile",
+              "version": 3
+            }
+          ],
+          "more": true
+        },
+        {
+          "entries": [
+            {
+              "id": "s1",
+              "kind": "space",
+              "version": 2
+            },
+            {
+              "id": "p1",
+              "kind": "profile",
+              "version": 2
+            }
+          ]
+        }
+      ],
+      "reconfiguration": false,
+      "requests": [
+        "0a00106318022a09320508d00f120048043a00",
+        "0a00106318022a0b320708d00f12026d3148043a026231"
+      ],
+      "responses": [
+        "128c020a96010a097365727665722d73312003aa0167827d640a62019be2a41f91ec2a2abe8a0c4aaf98637b980cab773c7f229acc4b9bc3faecf8b6180d4555e50457857dd3f3ae8547ac197728b80b60def140f6a234e2ad8f6d9f21f7b9c7355808ff0c6a61dacb4e4ed4f079d8c148e028c2be67a85920640a9207ba011c4b6c383642442b61567443744b665635465a4e456b4f624f396e4d3d0a660a097365727665722d70312003aa0137827d340a320111d733dbc34f92863dd3c109419ae68160f3562230627689cb1c4830b31ba89fdffe9712862a0f9b0a769eb8267300e035ba011c7051466d457262455470484e304a6b53366250303157424a59504d3d20012a0708d00f12026d3132026231",
+        "1289020a97010a097365727665722d73312002aa0168827d650a6301a19a09da4c8263ccd1beed9937acf2e0e53c07972de9aa132988aa594611378c84d509a5a2a097c3a6f51e738c1f365ebfe0475eb84335527cf176b48547133a2d9baddd3eb8811abdbb28e91df6fe733e80720d976570ad43bd137d75fa672d8bcbba011c4b6c383642442b61567443744b665635465a4e456b4f624f396e4d3d0a620a097365727665722d70312002aa0133827d300a2e01e2e4967c607807e100ca3989279a35d7837cfc322ec693a32ea5a51e67b381050c48b3a153dc38a6fa2e91fa3cba011c7051466d457262455470484e304a6b53366250303157424a59504d3d20002a0708d00f12026d3132026231"
+      ],
+      "result": {
+        "names": {
+          "p1": "New profile"
+        },
+        "skipped": 0,
+        "spaces": [
+          {
+            "color": "#FFFFFF",
+            "dark": -1,
+            "icon": "globe",
+            "id": "s1",
+            "light": -1,
+            "name": "New",
+            "profile": "p1",
+            "theme": ""
+          }
+        ],
+        "tombstones": []
+      },
+      "stats": [
+        2,
+        4
+      ]
+    },
+    {
+      "case": "equal-version",
+      "pages": [
+        {
+          "entries": [
+            {
+              "id": "s1",
+              "kind": "space"
+            },
+            {
+              "id": "s1",
+              "kind": "space",
+              "name": "Other"
+            },
+            {
+              "id": "p1",
+              "kind": "profile"
+            },
+            {
+              "id": "p1",
+              "kind": "profile",
+              "name": "Other"
+            }
+          ]
+        }
+      ],
+      "reconfiguration": false,
+      "requests": [
+        "0a00106318022a09320508d00f120048043a00"
+      ],
+      "responses": [
+        "1286040a97010a097365727665722d73312001aa0168827d650a630176a6d096cdfd1cb3d4db12c7eb641f37187dc9da8d3c7eb2c49d5a523a389cbc14cae38bb3bf5af2530f7bf2f9813fe7e5e758008b0ba1135980f1b8e2349b5ea66af2576b376fa617f0d987298896e87cc368cffef782d224528a04fd03eb0eaca6ba011c4b6c383642442b61567443744b665635465a4e456b4f624f396e4d3d0a98010a097365727665722d73312001aa0169827d660a640119fd66bce6e7870e692a5ed3b9e0f8f987f3b0444325a986dcd34718541898189ab6bd8ef00318d7f43d9c37916debbaee8e76a8c3da5dd851d49f79e456db3d109b5738edc958d7a44c74b95020d1813e9464ce21fc1fcdeddb36757054cdd58820b3ba011c4b6c383642442b61567443744b665635465a4e456b4f624f396e4d3d0a620a097365727665722d70312001aa0133827d300a2e010e3e23276e2fde0840c561154bf991b9b5a42f550d12ae33c507c07a7108c244e8d0d5dbbcb250161e8d0e2c1fba011c7051466d457262455470484e304a6b53366250303157424a59504d3d0a600a097365727665722d70312001aa0131827d2e0a2c01a9c1cb04794d3a49fc512d6a1e938fc38af8fa8e8a4b9d5f1ae8ae6cafc5df8d502dc728ae0723df49ba8cba011c7051466d457262455470484e304a6b53366250303157424a59504d3d20002a0708d00f12026d3132026231"
+      ],
+      "result": {
+        "names": {
+          "p1": "Profile"
+        },
+        "skipped": 0,
+        "spaces": [
+          {
+            "color": "#FFFFFF",
+            "dark": -1,
+            "icon": "globe",
+            "id": "s1",
+            "light": -1,
+            "name": "Work",
+            "profile": "p1",
+            "theme": ""
+          }
+        ],
+        "tombstones": []
+      },
+      "stats": [
+        1,
+        4
+      ]
+    },
+    {
+      "case": "tombstones",
+      "pages": [
+        {
+          "entries": [
+            {
+              "deleted": true,
+              "id": "s1",
+              "kind": "space"
+            },
+            {
+              "deleted": true,
+              "id": "p1",
+              "kind": "profile"
+            },
+            {
+              "deleted": true,
+              "kind": "setting"
+            }
+          ]
+        }
+      ],
+      "reconfiguration": false,
+      "requests": [
+        "0a00106318022a09320508d00f120048043a00"
+      ],
+      "responses": [
+        "129e010a2f0a097365727665722d73312001900101ba011c4b6c383642442b61567443744b665635465a4e456b4f624f396e4d3d0a2f0a097365727665722d70312001900101ba011c7051466d457262455470484e304a6b53366250303157424a59504d3d0a2f0a097365727665722d73312001900101ba011c30626a44635761614b4d2f3175494f45456f61637633386d4d4b673d20002a0708d00f12026d3132026231"
+      ],
+      "result": {
+        "names": {},
+        "skipped": 0,
+        "spaces": [],
+        "tombstones": [
+          "Kl86BD+aVtCtKfV5FZNEkObO9nM=",
+          "pQFmErbETpHN0JkS6bP01WBJYPM="
+        ]
+      },
+      "stats": [
+        1,
+        3
+      ]
+    },
+    {
+      "case": "live-then-deleted",
+      "pages": [
+        {
+          "entries": [
+            {
+              "id": "s1",
+              "kind": "space"
+            },
+            {
+              "id": "p1",
+              "kind": "profile"
+            }
+          ],
+          "more": true
+        },
+        {
+          "entries": [
+            {
+              "deleted": true,
+              "id": "s1",
+              "kind": "space",
+              "version": 2
+            },
+            {
+              "deleted": true,
+              "id": "p1",
+              "kind": "profile",
+              "version": 2
+            }
+          ]
+        }
+      ],
+      "reconfiguration": false,
+      "requests": [
+        "0a00106318022a09320508d00f120048043a00",
+        "0a00106318022a0b320708d00f12026d3148043a026231"
+      ],
+      "responses": [
+        "1289020a97010a097365727665722d73312001aa0168827d650a6301a2963d9aca5cc5bf436357859eb005069c8b135ad44f26e2e322f3d71017cbdb249b5abf67a4e67176251830b788bcff653ebe8c66a637059c5b06935c8396b9ccb92bef3c4c469c6291c2cb312690e7f0a80916bde074d137f307daa8216888c875ba011c4b6c383642442b61567443744b665635465a4e456b4f624f396e4d3d0a620a097365727665722d70312001aa0133827d300a2e01820e6b71f038d9ecd6858454416d523b411a3b4698c4a221261f92ae62ccdeadc0e138884fa8a12da03fadf26dba011c7051466d457262455470484e304a6b53366250303157424a59504d3d20012a0708d00f12026d3132026231",
+        "126d0a2f0a097365727665722d73312002900101ba011c4b6c383642442b61567443744b665635465a4e456b4f624f396e4d3d0a2f0a097365727665722d70312002900101ba011c7051466d457262455470484e304a6b53366250303157424a59504d3d20002a0708d00f12026d3132026231"
+      ],
+      "result": {
+        "names": {
+          "p1": "Profile"
+        },
+        "skipped": 0,
+        "spaces": [
+          {
+            "color": "#FFFFFF",
+            "dark": -1,
+            "icon": "globe",
+            "id": "s1",
+            "light": -1,
+            "name": "Work",
+            "profile": "p1",
+            "theme": ""
+          }
+        ],
+        "tombstones": [
+          "Kl86BD+aVtCtKfV5FZNEkObO9nM=",
+          "pQFmErbETpHN0JkS6bP01WBJYPM="
+        ]
+      },
+      "stats": [
+        2,
+        4
+      ]
+    },
+    {
+      "case": "unreadable-newer",
+      "pages": [
+        {
+          "entries": [
+            {
+              "id": "s1",
+              "kind": "space"
+            }
+          ],
+          "more": true
+        },
+        {
+          "entries": [
+            {
+              "id": "s1",
+              "kind": "space",
+              "unreadable": true,
+              "version": 2
+            }
+          ]
+        }
+      ],
+      "reconfiguration": false,
+      "requests": [
+        "0a00106318022a09320508d00f120048043a00",
+        "0a00106318022a0b320708d00f12026d3148043a026231"
+      ],
+      "responses": [
+        "12a5010a97010a097365727665722d73312001aa0168827d650a63018266879efce75814c4fc5e4ac78c26b51b7de6d4fc313e148fa2d9d6bde1bd19cb3d102421be13213683a8dd1095421f4145db2ab2ef82178ac46da0555595dbec25bba24a209fa282ff4efa4001397e6dcc48af30e8105d5d5b4585fac3168ef83fba011c4b6c383642442b61567443744b665635465a4e456b4f624f396e4d3d20012a0708d00f12026d3132026231",
+        "12440a370a097365727665722d73312002aa0108827d050a03010203ba011c4b6c383642442b61567443744b665635465a4e456b4f624f396e4d3d20002a0708d00f12026d3132026231"
+      ],
+      "result": {
+        "names": {},
+        "skipped": 1,
+        "spaces": [
+          {
+            "color": "#FFFFFF",
+            "dark": -1,
+            "icon": "globe",
+            "id": "s1",
+            "light": -1,
+            "name": "Work",
+            "profile": "p1",
+            "theme": ""
+          }
+        ],
+        "tombstones": []
+      },
+      "stats": [
+        2,
+        2
+      ]
+    },
+    {
+      "case": "fields",
+      "pages": [
+        {
+          "entries": [
+            {
+              "color": "#123456",
+              "dark": -99,
+              "icon": "x",
+              "id": "s1",
+              "kind": "space",
+              "light": 250,
+              "name": "工作",
+              "theme": "Night"
+            }
+          ]
+        }
+      ],
+      "reconfiguration": false,
+      "requests": [
+        "0a00106318022a09320508d00f120048043a00"
+      ],
+      "responses": [
+        "12a0010a92010a097365727665722d73312001aa0163827d600a5e01f0b53a61122a04a09d2d325a12cfb234eef314f8b710e77301daa72b0a2a0e5b04cb9df6b4b23d760f36be7d9c1323cb87d87f80f5a94772e134183e058c09d38e00108228cf20c99a753e740d7791054cf81ad93206cac540afe1fcebba011c4b6c383642442b61567443744b665635465a4e456b4f624f396e4d3d20002a0708d00f12026d3132026231"
+      ],
+      "result": {
+        "names": {},
+        "skipped": 0,
+        "spaces": [
+          {
+            "color": "#123456",
+            "dark": -99,
+            "icon": "x",
+            "id": "s1",
+            "light": 250,
+            "name": "工作",
+            "profile": "p1",
+            "theme": "Night"
+          }
+        ],
+        "tombstones": []
+      },
+      "stats": [
+        1,
+        1
+      ]
+    },
+    {
+      "case": "empty-owner",
+      "pages": [
+        {
+          "entries": [
+            {
+              "id": "s1",
+              "kind": "space",
+              "profile": ""
+            }
+          ]
+        }
+      ],
+      "reconfiguration": false,
+      "requests": [
+        "0a00106318022a09320508d00f120048043a00"
+      ],
+      "responses": [
+        "12a3010a95010a097365727665722d73312001aa0166827d630a6101a752926a66173896c3624a0a03b8f3cfe79cdc8bc2558a68b2f4c811812284f35c2560de09fb306dda91f4f7745fb8f6e15644009c6295b819398e042cd0c5701f7f2bcc29083cdcf4607a634f707e72c738dd3d02832cbbc5ea22fa38693a5fba011c4b6c383642442b61567443744b665635465a4e456b4f624f396e4d3d20002a0708d00f12026d3132026231"
+      ],
+      "result": {
+        "names": {},
+        "skipped": 0,
+        "spaces": [
+          {
+            "color": "#FFFFFF",
+            "dark": -1,
+            "icon": "globe",
+            "id": "s1",
+            "light": -1,
+            "name": "Work",
+            "profile": "",
+            "theme": ""
+          }
+        ],
+        "tombstones": []
+      },
+      "stats": [
+        1,
+        1
+      ]
+    },
+    {
+      "case": "locked",
+      "locked": true,
+      "pages": [
+        {
+          "entries": []
+        }
+      ],
+      "reconfiguration": false,
+      "requests": [],
+      "responses": [
+        "120b20002a0708d00f12026d3132026231"
+      ],
+      "result": {
+        "error": "transport(\"domain_key\")"
+      },
+      "stats": [
+        0,
+        0
+      ]
+    },
+    {
+      "case": "retired",
+      "pages": [
+        {
+          "entries": []
+        }
+      ],
+      "reconfiguration": false,
+      "requests": [],
+      "responses": [
+        "120b20002a0708d00f12026d3132026231"
+      ],
+      "result": {
+        "error": "retired"
+      },
+      "retired": true,
+      "stats": [
+        0,
+        0
+      ]
+    },
+    {
+      "case": "retired-response",
+      "pages": [
+        {
+          "entries": [
+            {
+              "id": "s1",
+              "kind": "space"
+            }
+          ]
+        }
+      ],
+      "reconfiguration": false,
+      "requests": [
+        "0a00106318022a09320508d00f120048043a00"
+      ],
+      "responses": [
+        "12a5010a97010a097365727665722d73312001aa0168827d650a6301a289a84706ed711f789944e25b1e38d970f9124aebbb0668158ef9d47efe97c55c87bab1cab72c7a4a326056db72a74f26064f09465639e055683fdd6eb3f426cd177084d684f5d1868f4ca4d006719bc9ba9a954d9826df42c1a8d3a0d4e0727050ba011c4b6c383642442b61567443744b665635465a4e456b4f624f396e4d3d20002a0708d00f12026d3132026231"
+      ],
+      "result": {
+        "error": "retired"
+      },
+      "stats": [
+        0,
+        0
+      ],
+      "stop_at": 0
+    },
+    {
+      "case": "transport",
+      "fail_at": 0,
+      "pages": [
+        {
+          "entries": [
+            {
+              "id": "s1",
+              "kind": "space"
+            }
+          ]
+        }
+      ],
+      "reconfiguration": false,
+      "requests": [
+        "0a00106318022a09320508d00f120048043a00"
+      ],
+      "responses": [
+        "12a5010a97010a097365727665722d73312001aa0168827d650a630111f4c0d29464ecf0575dcbdaa9752a54b9fc149b466fa98eb6a216e5b8a6d18caf2b4c482d2e90a977f616e0a333948231c710eb9afca75c39e12e29583c60eb71353a63f8f13da43d456b897a6802d2b17915dfc826f225a6c27ba057e353550aeaba011c4b6c383642442b61567443744b665635465a4e456b4f624f396e4d3d20002a0708d00f12026d3132026231"
+      ],
+      "result": {
+        "error": "transport(\"http(503)\")"
+      },
+      "stats": [
+        0,
+        0
+      ]
+    },
+    {
+      "budget": 1,
+      "case": "truncated",
+      "pages": [
+        {
+          "entries": [
+            {
+              "id": "s1",
+              "kind": "space"
+            }
+          ],
+          "more": true
+        }
+      ],
+      "reconfiguration": false,
+      "requests": [
+        "0a00106318022a09320508d00f120048043a00"
+      ],
+      "responses": [
+        "12a5010a97010a097365727665722d73312001aa0168827d650a6301ac3d040f09fd757c266fef1cbe2dd00ac309c662c442a24aaa1e173b7c69bd737e7936f8ddba26024b7751ea769e6fb0b34f8ae161dd63d6f470e7663f8a586b238d2d2be11b4bcc75d42ec8eec8ec241a76045665e7a3b7ee34264e37cf4c75ce70ba011c4b6c383642442b61567443744b665635465a4e456b4f624f396e4d3d20012a0708d00f12026d3132026231"
+      ],
+      "result": {
+        "error": "truncated"
+      },
+      "stats": [
+        1,
+        1
+      ]
+    },
+    {
+      "case": "timeout",
+      "pages": [
+        {
+          "entries": [
+            {
+              "id": "s1",
+              "kind": "space"
+            }
+          ]
+        }
+      ],
+      "reconfiguration": false,
+      "requests": [],
+      "responses": [
+        "12a5010a97010a097365727665722d73312001aa0168827d650a6301acdc5f936e2076716d73e9f49ae72d9b5d751fc42c56c0c66580f9f548d50d26a601634ca5b78f88197f0cac6793c3af54317c28d728f259bdd8487ef5110bb0d29c022b8f2bdc8525a31d0cbca85b405d235811b6df2c5c506595972f5045f80a5fba011c4b6c383642442b61567443744b665635465a4e456b4f624f396e4d3d20002a0708d00f12026d3132026231"
+      ],
+      "result": {
+        "error": "timedOut"
+      },
+      "stats": [
+        0,
+        0
+      ],
+      "step": 120000
+    },
+    {
+      "case": "birthday-stored-mismatch",
+      "pages": [
+        {
+          "entries": [
+            {
+              "id": "s1",
+              "kind": "space"
+            }
+          ]
+        }
+      ],
+      "reconfiguration": true,
+      "requests": [
+        "0a00106318022a09320508d00f120048043a00"
+      ],
+      "responses": [
+        "12a5010a97010a097365727665722d73312001aa0168827d650a6301ee833530c4b8f61b30230e646ed8dedc04621c687fb85c5d8e3877b527bc7ade163f429025f84b93c49bea09a7acdc00350e005f026835b74b3ae694173fcb2e95ec5474a59a4a0baeafd99670bfca041a31f83bcd5f6477f65d8f80f13203f44f59ba011c4b6c383642442b61567443744b665635465a4e456b4f624f396e4d3d20002a0708d00f12026d3132026231"
+      ],
+      "result": {
+        "error": "transport(\"not_my_birthday\")"
+      },
+      "stats": [
+        0,
+        0
+      ],
+      "stored": "old"
+    },
+    {
+      "case": "birthday-mid-preview",
+      "pages": [
+        {
+          "entries": [
+            {
+              "id": "s1",
+              "kind": "space"
+            }
+          ],
+          "more": true
+        },
+        {
+          "birthday": "b2",
+          "entries": [
+            {
+              "id": "p1",
+              "kind": "profile"
+            }
+          ]
+        }
+      ],
+      "reconfiguration": false,
+      "requests": [
+        "0a00106318022a09320508d00f120048043a00",
+        "0a00106318022a0b320708d00f12026d3148043a026231"
+      ],
+      "responses": [
+        "12a5010a97010a097365727665722d73312001aa0168827d650a63018ad095bed7f62b275caea4d0c5ee9b65aff3bd7f6b7d4303bdfdb1cfb96c563d02887fe98755da8abbb3b243babf7bbe2f25e7e37056d78984ddb58d0a0f2a3159e3f681cd33b3d9d5fed9c16b56a4e841b0acc5b647cc4bc8c8e36440314fdd05c4ba011c4b6c383642442b61567443744b665635465a4e456b4f624f396e4d3d20012a0708d00f12026d3132026231",
+        "126f0a620a097365727665722d70312001aa0133827d300a2e011b9f6b52d43e00f33bc8d69b48647f7601b9eaac7efa1b481b0428f68c3970d019239a20e0319374b4e91eae4cba011c7051466d457262455470484e304a6b53366250303157424a59504d3d20002a0708d00f12026d3132026232"
+      ],
+      "result": {
+        "names": {
+          "p1": "Profile"
+        },
+        "skipped": 0,
+        "spaces": [
+          {
+            "color": "#FFFFFF",
+            "dark": -1,
+            "icon": "globe",
+            "id": "s1",
+            "light": -1,
+            "name": "Work",
+            "profile": "p1",
+            "theme": ""
+          }
+        ],
+        "tombstones": []
+      },
+      "stats": [
+        2,
+        2
+      ]
+    },
+    {
+      "case": "not-my-birthday",
+      "pages": [
+        {
+          "entries": [],
+          "error": 2
+        }
+      ],
+      "reconfiguration": true,
+      "requests": [
+        "0a00106318022a09320508d00f120048043a00"
+      ],
+      "responses": [
+        "120b20002a0708d00f12026d31200232026231"
+      ],
+      "result": {
+        "error": "transport(\"not_my_birthday\")"
+      },
+      "stats": [
+        0,
+        0
+      ]
+    },
+    {
+      "case": "server-error",
+      "pages": [
+        {
+          "entries": [],
+          "error": 3
+        }
+      ],
+      "reconfiguration": false,
+      "requests": [
+        "0a00106318022a09320508d00f120048043a00"
+      ],
+      "responses": [
+        "120b20002a0708d00f12026d31200332026231"
+      ],
+      "result": {
+        "error": "transport(\"server(Reference.SyncPb_SyncEnums.ErrorType.throttled)\")"
+      },
+      "stats": [
+        0,
+        0
+      ]
+    }
+  ]
+}

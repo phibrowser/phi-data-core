@@ -1,0 +1,112 @@
+{
+  "classification": "legacy_restore_is_not_atomic_do_not_use_for_common_store_activation",
+  "format": 1,
+  "observations": [
+    {
+      "boundaries": [
+        "copy:LocalStore.sqlite",
+        "copy:LocalStore.sqlite-wal",
+        "copy:LocalStore.sqlite-shm"
+      ],
+      "failure_and_crash_cases": 12,
+      "operation": "upgrade",
+      "partial_active_store_witnesses": []
+    },
+    {
+      "boundaries": [
+        "remove:LocalStore.sqlite",
+        "copy:LocalStore.sqlite",
+        "remove:LocalStore.sqlite-wal",
+        "copy:LocalStore.sqlite-wal",
+        "remove:LocalStore.sqlite-shm",
+        "copy:LocalStore.sqlite-shm"
+      ],
+      "failure_and_crash_cases": 24,
+      "operation": "restore",
+      "partial_active_store_witnesses": [
+        {
+          "boundary": 1,
+          "mode": "error-after"
+        },
+        {
+          "boundary": 1,
+          "mode": "crash-after"
+        },
+        {
+          "boundary": 2,
+          "mode": "error-before"
+        },
+        {
+          "boundary": 2,
+          "mode": "error-after"
+        },
+        {
+          "boundary": 2,
+          "mode": "crash-before"
+        },
+        {
+          "boundary": 2,
+          "mode": "crash-after"
+        },
+        {
+          "boundary": 3,
+          "mode": "error-before"
+        },
+        {
+          "boundary": 3,
+          "mode": "error-after"
+        },
+        {
+          "boundary": 3,
+          "mode": "crash-before"
+        },
+        {
+          "boundary": 3,
+          "mode": "crash-after"
+        },
+        {
+          "boundary": 4,
+          "mode": "error-before"
+        },
+        {
+          "boundary": 4,
+          "mode": "error-after"
+        },
+        {
+          "boundary": 4,
+          "mode": "crash-before"
+        },
+        {
+          "boundary": 4,
+          "mode": "crash-after"
+        },
+        {
+          "boundary": 5,
+          "mode": "error-before"
+        },
+        {
+          "boundary": 5,
+          "mode": "error-after"
+        },
+        {
+          "boundary": 5,
+          "mode": "crash-before"
+        },
+        {
+          "boundary": 5,
+          "mode": "crash-after"
+        },
+        {
+          "boundary": 6,
+          "mode": "error-before"
+        },
+        {
+          "boundary": 6,
+          "mode": "crash-before"
+        }
+      ]
+    }
+  ],
+  "source_revision": "686381487f281e9cd6278bd002666a5fef1f283b",
+  "unsupported_without_backup_is_unchanged": true
+}

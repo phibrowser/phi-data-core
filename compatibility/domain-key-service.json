@@ -1,0 +1,100 @@
+{
+  "format": 1,
+  "source_revision": "a5a32f60619f5ea15891dd4a5a02dbc6d7cab401",
+  "source_hashes": {
+    "internal/data/keys_domains.go": "9409026514fc1ed83ea8b19bb886e57e51c02df0898ff7d71345f61b5084db2c",
+    "internal/migrations/20260825120000_key_envelopes.sql": "c268197494e5af0b7343a7b41988cb6b64bbae030daeb602d203d50d6bb7c739",
+    "internal/migrations/20260906120000_domain_keys.sql": "04d5c708ca9711d1781dad7d5a0a42ff70874ddbd328c76865af69354665c70e"
+  },
+  "cases": [
+    {
+      "case": "absent",
+      "rows": []
+    },
+    {
+      "case": "create_first",
+      "changed": [
+        "phi"
+      ],
+      "rows": [
+        {
+          "domain": "phi",
+          "envelope": "\\x77696e6e6572"
+        }
+      ]
+    },
+    {
+      "case": "exact_retry_conflicts",
+      "changed": [],
+      "rows": [
+        {
+          "domain": "phi",
+          "envelope": "\\x77696e6e6572"
+        }
+      ]
+    },
+    {
+      "case": "different_retry_preserves_winner",
+      "changed": [],
+      "rows": [
+        {
+          "domain": "phi",
+          "envelope": "\\x77696e6e6572"
+        }
+      ]
+    },
+    {
+      "case": "same_domain_other_account",
+      "changed": [
+        "phi"
+      ],
+      "rows": [
+        {
+          "domain": "phi",
+          "envelope": "\\x6f746865722d6163636f756e74"
+        }
+      ]
+    },
+    {
+      "case": "other_domain",
+      "changed": [
+        "other"
+      ],
+      "rows": [
+        {
+          "domain": "other",
+          "envelope": "\\x6f746865722d646f6d61696e"
+        }
+      ]
+    },
+    {
+      "case": "case_sensitive_domain",
+      "changed": [
+        "Phi"
+      ],
+      "rows": [
+        {
+          "domain": "Phi",
+          "envelope": "\\x636173652d73656e736974697665"
+        }
+      ]
+    },
+    {
+      "case": "account_scoped_absence",
+      "rows": []
+    },
+    {
+      "case": "rollback_preserves_absence",
+      "rows": []
+    },
+    {
+      "case": "profile_namespace_is_independent",
+      "rows": [
+        {
+          "domain": "phi",
+          "envelope": "\\x77696e6e6572"
+        }
+      ]
+    }
+  ]
+}

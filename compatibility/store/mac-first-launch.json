@@ -1,0 +1,1415 @@
+{
+ "cases": [
+  {
+   "name": "first_launch",
+   "snapshots": [
+    {},
+    {
+     "ProfileModel": [
+      {
+       "bookmarkRoot": null,
+       "createdDate": "date-1",
+       "displayName": "Person 1",
+       "guid": "guid-0",
+       "profileId": "Default",
+       "syncId": null,
+       "tabs": []
+      }
+     ]
+    },
+    {
+     "ProfileModel": [
+      {
+       "bookmarkRoot": null,
+       "createdDate": "date-1",
+       "displayName": "Person 1",
+       "guid": "guid-0",
+       "profileId": "Default",
+       "syncId": null,
+       "tabs": []
+      }
+     ],
+     "SpaceModel": [
+      {
+       "bookmarkRoot": null,
+       "colorHex": "#3A6FF8",
+       "createdDate": "date-2",
+       "iconName": "phi:phi-icon-view-grid-add",
+       "name": "Default",
+       "profileId": "Default",
+       "sortOrder": 0,
+       "spaceId": "default-space",
+       "updatedDate": "date-2"
+      }
+     ]
+    },
+    {
+     "ProfileModel": [
+      {
+       "bookmarkRoot": "guid-1",
+       "createdDate": "date-1",
+       "displayName": "Person 1",
+       "guid": "guid-0",
+       "profileId": "Default",
+       "syncId": null,
+       "tabs": [
+        "guid-1"
+       ]
+      }
+     ],
+     "SpaceModel": [
+      {
+       "bookmarkRoot": "guid-1",
+       "colorHex": "#3A6FF8",
+       "createdDate": "date-2",
+       "iconName": "phi:phi-icon-view-grid-add",
+       "name": "Default",
+       "profileId": "Default",
+       "sortOrder": 0,
+       "spaceId": "default-space",
+       "updatedDate": "date-2"
+      }
+     ],
+     "TabDataModel": [
+      {
+       "children": [],
+       "contentUpdatedDate": null,
+       "createdDate": "date-3",
+       "favicon": null,
+       "guid": "guid-1",
+       "icon": "default",
+       "index": 0,
+       "isCreatedByChromium": false,
+       "isOpenned": false,
+       "isPinnedTabDormant": false,
+       "lastSeen": null,
+       "layout": null,
+       "locationUpdatedDate": null,
+       "needUpdateMetaData": false,
+       "overrideTitle": null,
+       "parent": null,
+       "pinLineageId": null,
+       "profile": "guid-0",
+       "profileId": "Default",
+       "secondaryTitle": null,
+       "secondaryUrl": null,
+       "source": 0,
+       "spaceId": "default-space",
+       "splitExtraPanes": null,
+       "splitPaneGuids": null,
+       "splitPartnerGuid": null,
+       "syncId": null,
+       "title": "Bookmarks",
+       "type": 3,
+       "updatedDate": "date-3",
+       "url": "https://bookmark.phi/folder"
+      }
+     ]
+    }
+   ],
+   "steps": [
+    [
+     "names",
+     {
+      "Default": "Person 1"
+     }
+    ],
+    [
+     "space",
+     "Default"
+    ],
+    [
+     "root",
+     "Default",
+     "default-space"
+    ]
+   ]
+  },
+  {
+   "name": "space_before_profile",
+   "snapshots": [
+    {},
+    {
+     "SpaceModel": [
+      {
+       "bookmarkRoot": null,
+       "colorHex": "#3A6FF8",
+       "createdDate": "date-1",
+       "iconName": "phi:phi-icon-view-grid-add",
+       "name": "Default",
+       "profileId": "Default",
+       "sortOrder": 0,
+       "spaceId": "default-space",
+       "updatedDate": "date-1"
+      }
+     ]
+    },
+    {
+     "ProfileModel": [
+      {
+       "bookmarkRoot": null,
+       "createdDate": "date-2",
+       "displayName": "Person 1",
+       "guid": "guid-0",
+       "profileId": "Default",
+       "syncId": null,
+       "tabs": []
+      }
+     ],
+     "SpaceModel": [
+      {
+       "bookmarkRoot": null,
+       "colorHex": "#3A6FF8",
+       "createdDate": "date-1",
+       "iconName": "phi:phi-icon-view-grid-add",
+       "name": "Default",
+       "profileId": "Default",
+       "sortOrder": 0,
+       "spaceId": "default-space",
+       "updatedDate": "date-1"
+      }
+     ]
+    },
+    {
+     "ProfileModel": [
+      {
+       "bookmarkRoot": "guid-1",
+       "createdDate": "date-2",
+       "displayName": "Person 1",
+       "guid": "guid-0",
+       "profileId": "Default",
+       "syncId": null,
+       "tabs": [
+        "guid-1"
+       ]
+      }
+     ],
+     "SpaceModel": [
+      {
+       "bookmarkRoot": "guid-1",
+       "colorHex": "#3A6FF8",
+       "createdDate": "date-1",
+       "iconName": "phi:phi-icon-view-grid-add",
+       "name": "Default",
+       "profileId": "Default",
+       "sortOrder": 0,
+       "spaceId": "default-space",
+       "updatedDate": "date-1"
+      }
+     ],
+     "TabDataModel": [
+      {
+       "children": [],
+       "contentUpdatedDate": null,
+       "createdDate": "date-3",
+       "favicon": null,
+       "guid": "guid-1",
+       "icon": "default",
+       "index": 0,
+       "isCreatedByChromium": false,
+       "isOpenned": false,
+       "isPinnedTabDormant": false,
+       "lastSeen": null,
+       "layout": null,
+       "locationUpdatedDate": null,
+       "needUpdateMetaData": false,
+       "overrideTitle": null,
+       "parent": null,
+       "pinLineageId": null,
+       "profile": "guid-0",
+       "profileId": "Default",
+       "secondaryTitle": null,
+       "secondaryUrl": null,
+       "source": 0,
+       "spaceId": "default-space",
+       "splitExtraPanes": null,
+       "splitPaneGuids": null,
+       "splitPartnerGuid": null,
+       "syncId": null,
+       "title": "Bookmarks",
+       "type": 3,
+       "updatedDate": "date-3",
+       "url": "https://bookmark.phi/folder"
+      }
+     ]
+    }
+   ],
+   "steps": [
+    [
+     "space",
+     "Default"
+    ],
+    [
+     "names",
+     {
+      "Default": "Person 1"
+     }
+    ],
+    [
+     "root",
+     "Default",
+     "default-space"
+    ]
+   ]
+  },
+  {
+   "name": "root_before_space",
+   "snapshots": [
+    {},
+    {
+     "ProfileModel": [
+      {
+       "bookmarkRoot": null,
+       "createdDate": "date-1",
+       "displayName": "Person 1",
+       "guid": "guid-0",
+       "profileId": "Default",
+       "syncId": null,
+       "tabs": []
+      }
+     ]
+    },
+    {
+     "ProfileModel": [
+      {
+       "bookmarkRoot": "guid-1",
+       "createdDate": "date-1",
+       "displayName": "Person 1",
+       "guid": "guid-0",
+       "profileId": "Default",
+       "syncId": null,
+       "tabs": [
+        "guid-1"
+       ]
+      }
+     ],
+     "TabDataModel": [
+      {
+       "children": [],
+       "contentUpdatedDate": null,
+       "createdDate": "date-2",
+       "favicon": null,
+       "guid": "guid-1",
+       "icon": "default",
+       "index": 0,
+       "isCreatedByChromium": false,
+       "isOpenned": false,
+       "isPinnedTabDormant": false,
+       "lastSeen": null,
+       "layout": null,
+       "locationUpdatedDate": null,
+       "needUpdateMetaData": false,
+       "overrideTitle": null,
+       "parent": null,
+       "pinLineageId": null,
+       "profile": "guid-0",
+       "profileId": "Default",
+       "secondaryTitle": null,
+       "secondaryUrl": null,
+       "source": 0,
+       "spaceId": "default-space",
+       "splitExtraPanes": null,
+       "splitPaneGuids": null,
+       "splitPartnerGuid": null,
+       "syncId": null,
+       "title": "Bookmarks",
+       "type": 3,
+       "updatedDate": "date-2",
+       "url": "https://bookmark.phi/folder"
+      }
+     ]
+    },
+    {
+     "ProfileModel": [
+      {
+       "bookmarkRoot": "guid-1",
+       "createdDate": "date-1",
+       "displayName": "Person 1",
+       "guid": "guid-0",
+       "profileId": "Default",
+       "syncId": null,
+       "tabs": [
+        "guid-1"
+       ]
+      }
+     ],
+     "SpaceModel": [
+      {
+       "bookmarkRoot": "guid-1",
+       "colorHex": "#3A6FF8",
+       "createdDate": "date-3",
+       "iconName": "phi:phi-icon-view-grid-add",
+       "name": "Default",
+       "profileId": "Default",
+       "sortOrder": 0,
+       "spaceId": "default-space",
+       "updatedDate": "date-3"
+      }
+     ],
+     "TabDataModel": [
+      {
+       "children": [],
+       "contentUpdatedDate": null,
+       "createdDate": "date-2",
+       "favicon": null,
+       "guid": "guid-1",
+       "icon": "default",
+       "index": 0,
+       "isCreatedByChromium": false,
+       "isOpenned": false,
+       "isPinnedTabDormant": false,
+       "lastSeen": null,
+       "layout": null,
+       "locationUpdatedDate": null,
+       "needUpdateMetaData": false,
+       "overrideTitle": null,
+       "parent": null,
+       "pinLineageId": null,
+       "profile": "guid-0",
+       "profileId": "Default",
+       "secondaryTitle": null,
+       "secondaryUrl": null,
+       "source": 0,
+       "spaceId": "default-space",
+       "splitExtraPanes": null,
+       "splitPaneGuids": null,
+       "splitPartnerGuid": null,
+       "syncId": null,
+       "title": "Bookmarks",
+       "type": 3,
+       "updatedDate": "date-2",
+       "url": "https://bookmark.phi/folder"
+      }
+     ]
+    }
+   ],
+   "steps": [
+    [
+     "names",
+     {
+      "Default": "Person 1"
+     }
+    ],
+    [
+     "root",
+     "Default",
+     "default-space"
+    ],
+    [
+     "space",
+     "Default"
+    ]
+   ]
+  },
+  {
+   "name": "space_repeated",
+   "snapshots": [
+    {},
+    {
+     "SpaceModel": [
+      {
+       "bookmarkRoot": null,
+       "colorHex": "#3A6FF8",
+       "createdDate": "date-1",
+       "iconName": "phi:phi-icon-view-grid-add",
+       "name": "Default",
+       "profileId": "Default",
+       "sortOrder": 0,
+       "spaceId": "default-space",
+       "updatedDate": "date-1"
+      }
+     ]
+    },
+    {
+     "SpaceModel": [
+      {
+       "bookmarkRoot": null,
+       "colorHex": "#3A6FF8",
+       "createdDate": "date-1",
+       "iconName": "phi:phi-icon-view-grid-add",
+       "name": "Default",
+       "profileId": "Default",
+       "sortOrder": 0,
+       "spaceId": "default-space",
+       "updatedDate": "date-1"
+      }
+     ]
+    }
+   ],
+   "steps": [
+    [
+     "space",
+     "Default"
+    ],
+    [
+     "space",
+     "Default"
+    ]
+   ]
+  },
+  {
+   "name": "other_space_exists",
+   "snapshots": [
+    {},
+    {
+     "ProfileModel": [
+      {
+       "bookmarkRoot": null,
+       "createdDate": "date-1",
+       "displayName": null,
+       "guid": "guid-0",
+       "profileId": "Default",
+       "syncId": null,
+       "tabs": [
+        "guid-1"
+       ]
+      }
+     ],
+     "SpaceModel": [
+      {
+       "bookmarkRoot": "guid-1",
+       "colorHex": "#123456",
+       "createdDate": "date-1",
+       "iconName": "phi:test",
+       "name": "Work",
+       "profileId": "Default",
+       "sortOrder": 0,
+       "spaceId": "work",
+       "updatedDate": "date-1"
+      }
+     ],
+     "TabDataModel": [
+      {
+       "children": [],
+       "contentUpdatedDate": null,
+       "createdDate": "date-1",
+       "favicon": null,
+       "guid": "guid-1",
+       "icon": "default",
+       "index": 0,
+       "isCreatedByChromium": false,
+       "isOpenned": false,
+       "isPinnedTabDormant": false,
+       "lastSeen": null,
+       "layout": null,
+       "locationUpdatedDate": null,
+       "needUpdateMetaData": false,
+       "overrideTitle": null,
+       "parent": null,
+       "pinLineageId": null,
+       "profile": "guid-0",
+       "profileId": "Default",
+       "secondaryTitle": null,
+       "secondaryUrl": null,
+       "source": 0,
+       "spaceId": "work",
+       "splitExtraPanes": null,
+       "splitPaneGuids": null,
+       "splitPartnerGuid": null,
+       "syncId": null,
+       "title": "Bookmarks",
+       "type": 3,
+       "updatedDate": "date-1",
+       "url": "https://bookmark.phi/folder"
+      }
+     ]
+    },
+    {
+     "ProfileModel": [
+      {
+       "bookmarkRoot": null,
+       "createdDate": "date-1",
+       "displayName": null,
+       "guid": "guid-0",
+       "profileId": "Default",
+       "syncId": null,
+       "tabs": [
+        "guid-1"
+       ]
+      }
+     ],
+     "SpaceModel": [
+      {
+       "bookmarkRoot": "guid-1",
+       "colorHex": "#123456",
+       "createdDate": "date-1",
+       "iconName": "phi:test",
+       "name": "Work",
+       "profileId": "Default",
+       "sortOrder": 0,
+       "spaceId": "work",
+       "updatedDate": "date-1"
+      }
+     ],
+     "TabDataModel": [
+      {
+       "children": [],
+       "contentUpdatedDate": null,
+       "createdDate": "date-1",
+       "favicon": null,
+       "guid": "guid-1",
+       "icon": "default",
+       "index": 0,
+       "isCreatedByChromium": false,
+       "isOpenned": false,
+       "isPinnedTabDormant": false,
+       "lastSeen": null,
+       "layout": null,
+       "locationUpdatedDate": null,
+       "needUpdateMetaData": false,
+       "overrideTitle": null,
+       "parent": null,
+       "pinLineageId": null,
+       "profile": "guid-0",
+       "profileId": "Default",
+       "secondaryTitle": null,
+       "secondaryUrl": null,
+       "source": 0,
+       "spaceId": "work",
+       "splitExtraPanes": null,
+       "splitPaneGuids": null,
+       "splitPartnerGuid": null,
+       "syncId": null,
+       "title": "Bookmarks",
+       "type": 3,
+       "updatedDate": "date-1",
+       "url": "https://bookmark.phi/folder"
+      }
+     ]
+    }
+   ],
+   "steps": [
+    [
+     "create_space",
+     "work",
+     "Default"
+    ],
+    [
+     "space",
+     "Default"
+    ]
+   ]
+  },
+  {
+   "name": "default_space_deleted",
+   "snapshots": [
+    {},
+    {
+     "SpaceModel": [
+      {
+       "bookmarkRoot": null,
+       "colorHex": "#3A6FF8",
+       "createdDate": "date-1",
+       "iconName": "phi:phi-icon-view-grid-add",
+       "name": "Default",
+       "profileId": "Default",
+       "sortOrder": 0,
+       "spaceId": "default-space",
+       "updatedDate": "date-1"
+      }
+     ]
+    },
+    {
+     "ProfileModel": [
+      {
+       "bookmarkRoot": null,
+       "createdDate": "date-2",
+       "displayName": null,
+       "guid": "guid-0",
+       "profileId": "Default",
+       "syncId": null,
+       "tabs": [
+        "guid-1"
+       ]
+      }
+     ],
+     "SpaceModel": [
+      {
+       "bookmarkRoot": null,
+       "colorHex": "#3A6FF8",
+       "createdDate": "date-1",
+       "iconName": "phi:phi-icon-view-grid-add",
+       "name": "Default",
+       "profileId": "Default",
+       "sortOrder": 0,
+       "spaceId": "default-space",
+       "updatedDate": "date-1"
+      },
+      {
+       "bookmarkRoot": "guid-1",
+       "colorHex": "#123456",
+       "createdDate": "date-2",
+       "iconName": "phi:test",
+       "name": "Work",
+       "profileId": "Default",
+       "sortOrder": 1,
+       "spaceId": "work",
+       "updatedDate": "date-2"
+      }
+     ],
+     "TabDataModel": [
+      {
+       "children": [],
+       "contentUpdatedDate": null,
+       "createdDate": "date-2",
+       "favicon": null,
+       "guid": "guid-1",
+       "icon": "default",
+       "index": 0,
+       "isCreatedByChromium": false,
+       "isOpenned": false,
+       "isPinnedTabDormant": false,
+       "lastSeen": null,
+       "layout": null,
+       "locationUpdatedDate": null,
+       "needUpdateMetaData": false,
+       "overrideTitle": null,
+       "parent": null,
+       "pinLineageId": null,
+       "profile": "guid-0",
+       "profileId": "Default",
+       "secondaryTitle": null,
+       "secondaryUrl": null,
+       "source": 0,
+       "spaceId": "work",
+       "splitExtraPanes": null,
+       "splitPaneGuids": null,
+       "splitPartnerGuid": null,
+       "syncId": null,
+       "title": "Bookmarks",
+       "type": 3,
+       "updatedDate": "date-2",
+       "url": "https://bookmark.phi/folder"
+      }
+     ]
+    },
+    {
+     "ProfileModel": [
+      {
+       "bookmarkRoot": null,
+       "createdDate": "date-2",
+       "displayName": null,
+       "guid": "guid-0",
+       "profileId": "Default",
+       "syncId": null,
+       "tabs": [
+        "guid-1"
+       ]
+      }
+     ],
+     "SpaceModel": [
+      {
+       "bookmarkRoot": "guid-1",
+       "colorHex": "#123456",
+       "createdDate": "date-2",
+       "iconName": "phi:test",
+       "name": "Work",
+       "profileId": "Default",
+       "sortOrder": 1,
+       "spaceId": "work",
+       "updatedDate": "date-2"
+      }
+     ],
+     "TabDataModel": [
+      {
+       "children": [],
+       "contentUpdatedDate": null,
+       "createdDate": "date-2",
+       "favicon": null,
+       "guid": "guid-1",
+       "icon": "default",
+       "index": 0,
+       "isCreatedByChromium": false,
+       "isOpenned": false,
+       "isPinnedTabDormant": false,
+       "lastSeen": null,
+       "layout": null,
+       "locationUpdatedDate": null,
+       "needUpdateMetaData": false,
+       "overrideTitle": null,
+       "parent": null,
+       "pinLineageId": null,
+       "profile": "guid-0",
+       "profileId": "Default",
+       "secondaryTitle": null,
+       "secondaryUrl": null,
+       "source": 0,
+       "spaceId": "work",
+       "splitExtraPanes": null,
+       "splitPaneGuids": null,
+       "splitPartnerGuid": null,
+       "syncId": null,
+       "title": "Bookmarks",
+       "type": 3,
+       "updatedDate": "date-2",
+       "url": "https://bookmark.phi/folder"
+      }
+     ]
+    },
+    {
+     "ProfileModel": [
+      {
+       "bookmarkRoot": null,
+       "createdDate": "date-2",
+       "displayName": null,
+       "guid": "guid-0",
+       "profileId": "Default",
+       "syncId": null,
+       "tabs": [
+        "guid-1"
+       ]
+      }
+     ],
+     "SpaceModel": [
+      {
+       "bookmarkRoot": "guid-1",
+       "colorHex": "#123456",
+       "createdDate": "date-2",
+       "iconName": "phi:test",
+       "name": "Work",
+       "profileId": "Default",
+       "sortOrder": 1,
+       "spaceId": "work",
+       "updatedDate": "date-2"
+      }
+     ],
+     "TabDataModel": [
+      {
+       "children": [],
+       "contentUpdatedDate": null,
+       "createdDate": "date-2",
+       "favicon": null,
+       "guid": "guid-1",
+       "icon": "default",
+       "index": 0,
+       "isCreatedByChromium": false,
+       "isOpenned": false,
+       "isPinnedTabDormant": false,
+       "lastSeen": null,
+       "layout": null,
+       "locationUpdatedDate": null,
+       "needUpdateMetaData": false,
+       "overrideTitle": null,
+       "parent": null,
+       "pinLineageId": null,
+       "profile": "guid-0",
+       "profileId": "Default",
+       "secondaryTitle": null,
+       "secondaryUrl": null,
+       "source": 0,
+       "spaceId": "work",
+       "splitExtraPanes": null,
+       "splitPaneGuids": null,
+       "splitPartnerGuid": null,
+       "syncId": null,
+       "title": "Bookmarks",
+       "type": 3,
+       "updatedDate": "date-2",
+       "url": "https://bookmark.phi/folder"
+      }
+     ]
+    }
+   ],
+   "steps": [
+    [
+     "space",
+     "Default"
+    ],
+    [
+     "create_space",
+     "work",
+     "Default"
+    ],
+    [
+     "delete_space",
+     "default-space"
+    ],
+    [
+     "space",
+     "Default"
+    ]
+   ]
+  },
+  {
+   "name": "names_edges",
+   "snapshots": [
+    {},
+    {
+     "ProfileModel": [
+      {
+       "bookmarkRoot": null,
+       "createdDate": "date-1",
+       "displayName": "Person 1",
+       "guid": "guid-0",
+       "profileId": "Default",
+       "syncId": null,
+       "tabs": []
+      },
+      {
+       "bookmarkRoot": null,
+       "createdDate": "date-1",
+       "displayName": "Work 工作",
+       "guid": "guid-1",
+       "profileId": "Profile 3",
+       "syncId": null,
+       "tabs": []
+      }
+     ]
+    }
+   ],
+   "steps": [
+    [
+     "names",
+     {
+      "": "No identifier",
+      "Default": "  Person 1 \n",
+      "Profile 1": "",
+      "Profile 2": " \t ",
+      "Profile 3": "Work 工作"
+     }
+    ]
+   ]
+  },
+  {
+   "name": "names_repeated_and_renamed",
+   "snapshots": [
+    {},
+    {
+     "ProfileModel": [
+      {
+       "bookmarkRoot": null,
+       "createdDate": "date-1",
+       "displayName": "A",
+       "guid": "guid-0",
+       "profileId": "Default",
+       "syncId": null,
+       "tabs": []
+      }
+     ]
+    },
+    {
+     "ProfileModel": [
+      {
+       "bookmarkRoot": null,
+       "createdDate": "date-1",
+       "displayName": "A",
+       "guid": "guid-0",
+       "profileId": "Default",
+       "syncId": null,
+       "tabs": []
+      }
+     ]
+    },
+    {
+     "ProfileModel": [
+      {
+       "bookmarkRoot": null,
+       "createdDate": "date-1",
+       "displayName": "B",
+       "guid": "guid-0",
+       "profileId": "Default",
+       "syncId": null,
+       "tabs": []
+      }
+     ]
+    }
+   ],
+   "steps": [
+    [
+     "names",
+     {
+      "Default": "A"
+     }
+    ],
+    [
+     "names",
+     {
+      "Default": "A"
+     }
+    ],
+    [
+     "names",
+     {
+      "Default": "B"
+     }
+    ]
+   ]
+  },
+  {
+   "name": "other_owner",
+   "snapshots": [
+    {},
+    {
+     "SpaceModel": [
+      {
+       "bookmarkRoot": null,
+       "colorHex": "#3A6FF8",
+       "createdDate": "date-1",
+       "iconName": "phi:phi-icon-view-grid-add",
+       "name": "Default",
+       "profileId": "Profile 7",
+       "sortOrder": 0,
+       "spaceId": "default-space",
+       "updatedDate": "date-1"
+      }
+     ]
+    },
+    {
+     "ProfileModel": [
+      {
+       "bookmarkRoot": null,
+       "createdDate": "date-2",
+       "displayName": "Guest",
+       "guid": "guid-0",
+       "profileId": "Profile 7",
+       "syncId": null,
+       "tabs": []
+      }
+     ],
+     "SpaceModel": [
+      {
+       "bookmarkRoot": null,
+       "colorHex": "#3A6FF8",
+       "createdDate": "date-1",
+       "iconName": "phi:phi-icon-view-grid-add",
+       "name": "Default",
+       "profileId": "Profile 7",
+       "sortOrder": 0,
+       "spaceId": "default-space",
+       "updatedDate": "date-1"
+      }
+     ]
+    },
+    {
+     "ProfileModel": [
+      {
+       "bookmarkRoot": "guid-1",
+       "createdDate": "date-2",
+       "displayName": "Guest",
+       "guid": "guid-0",
+       "profileId": "Profile 7",
+       "syncId": null,
+       "tabs": [
+        "guid-1"
+       ]
+      }
+     ],
+     "SpaceModel": [
+      {
+       "bookmarkRoot": "guid-1",
+       "colorHex": "#3A6FF8",
+       "createdDate": "date-1",
+       "iconName": "phi:phi-icon-view-grid-add",
+       "name": "Default",
+       "profileId": "Profile 7",
+       "sortOrder": 0,
+       "spaceId": "default-space",
+       "updatedDate": "date-1"
+      }
+     ],
+     "TabDataModel": [
+      {
+       "children": [],
+       "contentUpdatedDate": null,
+       "createdDate": "date-3",
+       "favicon": null,
+       "guid": "guid-1",
+       "icon": "default",
+       "index": 0,
+       "isCreatedByChromium": false,
+       "isOpenned": false,
+       "isPinnedTabDormant": false,
+       "lastSeen": null,
+       "layout": null,
+       "locationUpdatedDate": null,
+       "needUpdateMetaData": false,
+       "overrideTitle": null,
+       "parent": null,
+       "pinLineageId": null,
+       "profile": "guid-0",
+       "profileId": "Profile 7",
+       "secondaryTitle": null,
+       "secondaryUrl": null,
+       "source": 0,
+       "spaceId": "default-space",
+       "splitExtraPanes": null,
+       "splitPaneGuids": null,
+       "splitPartnerGuid": null,
+       "syncId": null,
+       "title": "Bookmarks",
+       "type": 3,
+       "updatedDate": "date-3",
+       "url": "https://bookmark.phi/folder"
+      }
+     ]
+    }
+   ],
+   "steps": [
+    [
+     "space",
+     "Profile 7"
+    ],
+    [
+     "names",
+     {
+      "Profile 7": "Guest"
+     }
+    ],
+    [
+     "root",
+     "Profile 7",
+     "default-space"
+    ]
+   ]
+  },
+  {
+   "name": "second_profile_root",
+   "snapshots": [
+    {},
+    {
+     "ProfileModel": [
+      {
+       "bookmarkRoot": null,
+       "createdDate": "date-1",
+       "displayName": "Person 1",
+       "guid": "guid-0",
+       "profileId": "Default",
+       "syncId": null,
+       "tabs": []
+      },
+      {
+       "bookmarkRoot": null,
+       "createdDate": "date-1",
+       "displayName": "Work",
+       "guid": "guid-1",
+       "profileId": "Profile 1",
+       "syncId": null,
+       "tabs": []
+      }
+     ]
+    },
+    {
+     "ProfileModel": [
+      {
+       "bookmarkRoot": null,
+       "createdDate": "date-1",
+       "displayName": "Person 1",
+       "guid": "guid-0",
+       "profileId": "Default",
+       "syncId": null,
+       "tabs": []
+      },
+      {
+       "bookmarkRoot": null,
+       "createdDate": "date-1",
+       "displayName": "Work",
+       "guid": "guid-1",
+       "profileId": "Profile 1",
+       "syncId": null,
+       "tabs": []
+      }
+     ],
+     "SpaceModel": [
+      {
+       "bookmarkRoot": null,
+       "colorHex": "#3A6FF8",
+       "createdDate": "date-2",
+       "iconName": "phi:phi-icon-view-grid-add",
+       "name": "Default",
+       "profileId": "Default",
+       "sortOrder": 0,
+       "spaceId": "default-space",
+       "updatedDate": "date-2"
+      }
+     ]
+    },
+    {
+     "ProfileModel": [
+      {
+       "bookmarkRoot": "guid-2",
+       "createdDate": "date-1",
+       "displayName": "Person 1",
+       "guid": "guid-0",
+       "profileId": "Default",
+       "syncId": null,
+       "tabs": [
+        "guid-2"
+       ]
+      },
+      {
+       "bookmarkRoot": null,
+       "createdDate": "date-1",
+       "displayName": "Work",
+       "guid": "guid-1",
+       "profileId": "Profile 1",
+       "syncId": null,
+       "tabs": []
+      }
+     ],
+     "SpaceModel": [
+      {
+       "bookmarkRoot": "guid-2",
+       "colorHex": "#3A6FF8",
+       "createdDate": "date-2",
+       "iconName": "phi:phi-icon-view-grid-add",
+       "name": "Default",
+       "profileId": "Default",
+       "sortOrder": 0,
+       "spaceId": "default-space",
+       "updatedDate": "date-2"
+      }
+     ],
+     "TabDataModel": [
+      {
+       "children": [],
+       "contentUpdatedDate": null,
+       "createdDate": "date-3",
+       "favicon": null,
+       "guid": "guid-2",
+       "icon": "default",
+       "index": 0,
+       "isCreatedByChromium": false,
+       "isOpenned": false,
+       "isPinnedTabDormant": false,
+       "lastSeen": null,
+       "layout": null,
+       "locationUpdatedDate": null,
+       "needUpdateMetaData": false,
+       "overrideTitle": null,
+       "parent": null,
+       "pinLineageId": null,
+       "profile": "guid-0",
+       "profileId": "Default",
+       "secondaryTitle": null,
+       "secondaryUrl": null,
+       "source": 0,
+       "spaceId": "default-space",
+       "splitExtraPanes": null,
+       "splitPaneGuids": null,
+       "splitPartnerGuid": null,
+       "syncId": null,
+       "title": "Bookmarks",
+       "type": 3,
+       "updatedDate": "date-3",
+       "url": "https://bookmark.phi/folder"
+      }
+     ]
+    },
+    {
+     "ProfileModel": [
+      {
+       "bookmarkRoot": "guid-2",
+       "createdDate": "date-1",
+       "displayName": "Person 1",
+       "guid": "guid-0",
+       "profileId": "Default",
+       "syncId": null,
+       "tabs": [
+        "guid-2"
+       ]
+      },
+      {
+       "bookmarkRoot": "guid-3",
+       "createdDate": "date-1",
+       "displayName": "Work",
+       "guid": "guid-1",
+       "profileId": "Profile 1",
+       "syncId": null,
+       "tabs": [
+        "guid-3"
+       ]
+      }
+     ],
+     "SpaceModel": [
+      {
+       "bookmarkRoot": "guid-2",
+       "colorHex": "#3A6FF8",
+       "createdDate": "date-2",
+       "iconName": "phi:phi-icon-view-grid-add",
+       "name": "Default",
+       "profileId": "Default",
+       "sortOrder": 0,
+       "spaceId": "default-space",
+       "updatedDate": "date-2"
+      }
+     ],
+     "TabDataModel": [
+      {
+       "children": [],
+       "contentUpdatedDate": null,
+       "createdDate": "date-3",
+       "favicon": null,
+       "guid": "guid-2",
+       "icon": "default",
+       "index": 0,
+       "isCreatedByChromium": false,
+       "isOpenned": false,
+       "isPinnedTabDormant": false,
+       "lastSeen": null,
+       "layout": null,
+       "locationUpdatedDate": null,
+       "needUpdateMetaData": false,
+       "overrideTitle": null,
+       "parent": null,
+       "pinLineageId": null,
+       "profile": "guid-0",
+       "profileId": "Default",
+       "secondaryTitle": null,
+       "secondaryUrl": null,
+       "source": 0,
+       "spaceId": "default-space",
+       "splitExtraPanes": null,
+       "splitPaneGuids": null,
+       "splitPartnerGuid": null,
+       "syncId": null,
+       "title": "Bookmarks",
+       "type": 3,
+       "updatedDate": "date-3",
+       "url": "https://bookmark.phi/folder"
+      },
+      {
+       "children": [],
+       "contentUpdatedDate": null,
+       "createdDate": "date-4",
+       "favicon": null,
+       "guid": "guid-3",
+       "icon": "default",
+       "index": 0,
+       "isCreatedByChromium": false,
+       "isOpenned": false,
+       "isPinnedTabDormant": false,
+       "lastSeen": null,
+       "layout": null,
+       "locationUpdatedDate": null,
+       "needUpdateMetaData": false,
+       "overrideTitle": null,
+       "parent": null,
+       "pinLineageId": null,
+       "profile": "guid-1",
+       "profileId": "Profile 1",
+       "secondaryTitle": null,
+       "secondaryUrl": null,
+       "source": 0,
+       "spaceId": "default-space",
+       "splitExtraPanes": null,
+       "splitPaneGuids": null,
+       "splitPartnerGuid": null,
+       "syncId": null,
+       "title": "Bookmarks",
+       "type": 3,
+       "updatedDate": "date-4",
+       "url": "https://bookmark.phi/folder"
+      }
+     ]
+    }
+   ],
+   "steps": [
+    [
+     "names",
+     {
+      "Default": "Person 1",
+      "Profile 1": "Work"
+     }
+    ],
+    [
+     "space",
+     "Default"
+    ],
+    [
+     "root",
+     "Default",
+     "default-space"
+    ],
+    [
+     "root",
+     "Profile 1",
+     "default-space"
+    ]
+   ]
+  }
+ ],
+ "format": 1,
+ "inventory": {
+  "BrowserDataSettingsModel": [
+   "id",
+   "pinnedTabScopeRawValue"
+  ],
+  "ProfileModel": [
+   "bookmarkRoot",
+   "createdDate",
+   "displayName",
+   "guid",
+   "profileId",
+   "syncId",
+   "tabs"
+  ],
+  "SpaceModel": [
+   "bookmarkRoot",
+   "colorHex",
+   "createdDate",
+   "iconName",
+   "name",
+   "profileId",
+   "sortOrder",
+   "spaceId",
+   "updatedDate"
+  ],
+  "SpaceURLRule": [
+   "askBeforeRouting",
+   "contentUpdatedDate",
+   "createdDate",
+   "deletedDate",
+   "host",
+   "id",
+   "mergePartnerSyncId",
+   "pathPrefix",
+   "pendingLocalEdit",
+   "sortOrder",
+   "spaceId",
+   "syncId",
+   "targetUpdatedDate"
+  ],
+  "TabDataModel": [
+   "children",
+   "contentUpdatedDate",
+   "createdDate",
+   "favicon",
+   "guid",
+   "icon",
+   "index",
+   "isCreatedByChromium",
+   "isOpenned",
+   "isPinnedTabDormant",
+   "lastSeen",
+   "layout",
+   "locationUpdatedDate",
+   "needUpdateMetaData",
+   "overrideTitle",
+   "parent",
+   "pinLineageId",
+   "profile",
+   "profileId",
+   "secondaryTitle",
+   "secondaryUrl",
+   "source",
+   "spaceId",
+   "splitExtraPanes",
+   "splitPaneGuids",
+   "splitPartnerGuid",
+   "syncId",
+   "title",
+   "type",
+   "updatedDate",
+   "url"
+  ]
+ },
+ "source_hashes": {
+  "Sources/LocalStorage/LocalStore+Bookmark.swift": "0d0bde4590cf684b2b844a93d64e185889ced853b9f674a89f24a84cd988b119",
+  "Sources/LocalStorage/LocalStore+PinnedTabScope.swift": "08c108bfa5b29b115a82b84d235ea54ec61812b6dd5724631fdf0a7b5d711df1",
+  "Sources/LocalStorage/LocalStore+Space.swift": "de4f1c6ed01a97b005451b1c6545f18cdba8624addaf5401495b7bf525090873",
+  "Sources/LocalStorage/LocalStore.swift": "85cd3e92dc3aae42a6ed41d8c96de7dc74f8e7401ece03af8f9e56675f464103",
+  "Sources/LocalStorage/TabDataModel/TabDataModel.swift": "485a829ce501e5881e5fe1f387a5a3a4bc8cecbe4b5235b4b716f51c66a514cc",
+  "Sources/LocalStorage/TabDataModel/TabDataModelSchemaV14.swift": "b7c22ffbcc9ec8e6ca5f642552f15fcc227072a8ce44a91de667909f99626344"
+ },
+ "source_revision": "461fd42daf4496597c0fad5d9dc03ecda4678685"
+}

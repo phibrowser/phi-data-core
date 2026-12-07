@@ -1,0 +1,228 @@
+{
+  "format": 1,
+  "source_revision": "686381487f281e9cd6278bd002666a5fef1f283b",
+  "source_hashes": {
+    "Sources/Sync/Keys/AccountKeyManager.swift": "1ca916b52c94522d184e100ccc7806ef2f7b0a788c9b887b01af7fb287c20d0d",
+    "Sources/Sync/Keys/PhiKeyCrypto.swift": "6a9a85d2afe78e1ec47bf1989bf2c83f053be0d1d1d58239bd611ef340bfc224",
+    "Sources/Sync/Keys/RecoveryCode.swift": "3666d96eb68cdef2f5b1eeea2668c3a8ae575b579a01f1f01766c5a0b902ce4b"
+  },
+  "cases": [
+    {
+      "cached_key_size": 32,
+      "calls": [
+        "get-account",
+        "post:0"
+      ],
+      "case": "valid",
+      "posted_key_sizes": [
+        32
+      ],
+      "result": "joined",
+      "rotations": 0
+    },
+    {
+      "cached_key_size": 0,
+      "calls": [],
+      "case": "invalid_code",
+      "posted_key_sizes": [],
+      "result": "error",
+      "rotations": 0
+    },
+    {
+      "cached_key_size": 0,
+      "calls": [
+        "get-account"
+      ],
+      "case": "wrong_code",
+      "posted_key_sizes": [],
+      "result": "error",
+      "rotations": 0
+    },
+    {
+      "cached_key_size": 0,
+      "calls": [
+        "get-account"
+      ],
+      "case": "missing",
+      "posted_key_sizes": [],
+      "result": "error",
+      "rotations": 0
+    },
+    {
+      "cached_key_size": 0,
+      "calls": [
+        "get-account"
+      ],
+      "case": "unavailable",
+      "posted_key_sizes": [],
+      "result": "error",
+      "rotations": 0
+    },
+    {
+      "cached_key_size": 0,
+      "calls": [
+        "get-account"
+      ],
+      "case": "wrong_salt",
+      "posted_key_sizes": [],
+      "result": "error",
+      "rotations": 0
+    },
+    {
+      "cached_key_size": 32,
+      "calls": [
+        "get-account",
+        "post:0"
+      ],
+      "case": "empty_salt",
+      "posted_key_sizes": [
+        32
+      ],
+      "result": "joined",
+      "rotations": 0
+    },
+    {
+      "cached_key_size": 32,
+      "calls": [
+        "get-account",
+        "post:0"
+      ],
+      "case": "long_salt",
+      "posted_key_sizes": [
+        32
+      ],
+      "result": "joined",
+      "rotations": 0
+    },
+    {
+      "cached_key_size": 0,
+      "calls": [
+        "get-account"
+      ],
+      "case": "corrupt_envelope",
+      "posted_key_sizes": [],
+      "result": "error",
+      "rotations": 0
+    },
+    {
+      "cached_key_size": 0,
+      "calls": [
+        "get-account"
+      ],
+      "case": "wrong_version",
+      "posted_key_sizes": [],
+      "result": "error",
+      "rotations": 0
+    },
+    {
+      "cached_key_size": 32,
+      "calls": [
+        "get-account",
+        "post:0"
+      ],
+      "case": "future_kdf",
+      "posted_key_sizes": [
+        32
+      ],
+      "result": "joined",
+      "rotations": 0
+    },
+    {
+      "cached_key_size": 31,
+      "calls": [
+        "get-account",
+        "post:0"
+      ],
+      "case": "short_ark",
+      "posted_key_sizes": [
+        31
+      ],
+      "result": "joined",
+      "rotations": 0
+    },
+    {
+      "cached_key_size": 33,
+      "calls": [
+        "get-account",
+        "post:0"
+      ],
+      "case": "long_ark",
+      "posted_key_sizes": [
+        33
+      ],
+      "result": "joined",
+      "rotations": 0
+    },
+    {
+      "cached_key_size": 32,
+      "calls": [
+        "get-account",
+        "post:0",
+        "rotate",
+        "post:1"
+      ],
+      "case": "revoked_once",
+      "posted_key_sizes": [
+        32,
+        32
+      ],
+      "result": "joined",
+      "rotations": 1
+    },
+    {
+      "cached_key_size": 0,
+      "calls": [
+        "get-account",
+        "post:0",
+        "rotate",
+        "post:1"
+      ],
+      "case": "revoked_twice",
+      "posted_key_sizes": [
+        32,
+        32
+      ],
+      "result": "error",
+      "rotations": 1
+    },
+    {
+      "cached_key_size": 0,
+      "calls": [
+        "get-account",
+        "post:0"
+      ],
+      "case": "post_failed",
+      "posted_key_sizes": [
+        32
+      ],
+      "result": "error",
+      "rotations": 0
+    },
+    {
+      "cached_key_size": 32,
+      "calls": [
+        "get-account",
+        "post:0"
+      ],
+      "case": "cancel_after_get",
+      "posted_key_sizes": [
+        32
+      ],
+      "result": "joined",
+      "rotations": 0
+    },
+    {
+      "cached_key_size": 32,
+      "calls": [
+        "get-account",
+        "post:0"
+      ],
+      "case": "cancel_after_post",
+      "posted_key_sizes": [
+        32
+      ],
+      "result": "joined",
+      "rotations": 0
+    }
+  ]
+}

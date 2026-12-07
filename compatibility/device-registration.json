@@ -1,0 +1,226 @@
+{
+  "format": 1,
+  "source_revision": "a5a32f60619f5ea15891dd4a5a02dbc6d7cab401",
+  "source_hashes": {
+    "internal/data/keys_devices.go": "2f9d128ca9c44e6fd71a33a036f542a354a27d0d73dea53879e69dae2d3731a2",
+    "internal/model/keys.go": "e5eb4d3a6af60049994ad3939823baf9b49a4ea4e929cf300e4f24e9338c4e81"
+  },
+  "cases": [
+    {
+      "bindings_match": false,
+      "envelope": "nil",
+      "exec_called": false,
+      "outcome": "public_key_mismatch",
+      "same_public_key": false,
+      "status": "active",
+      "write_fails": false
+    },
+    {
+      "bindings_match": false,
+      "envelope": "nil",
+      "exec_called": false,
+      "outcome": "public_key_mismatch",
+      "same_public_key": false,
+      "status": "active",
+      "write_fails": true
+    },
+    {
+      "bindings_match": false,
+      "envelope": "empty",
+      "exec_called": false,
+      "outcome": "public_key_mismatch",
+      "same_public_key": false,
+      "status": "active",
+      "write_fails": false
+    },
+    {
+      "bindings_match": false,
+      "envelope": "empty",
+      "exec_called": false,
+      "outcome": "public_key_mismatch",
+      "same_public_key": false,
+      "status": "active",
+      "write_fails": true
+    },
+    {
+      "bindings_match": false,
+      "envelope": "present",
+      "exec_called": false,
+      "outcome": "public_key_mismatch",
+      "same_public_key": false,
+      "status": "active",
+      "write_fails": false
+    },
+    {
+      "bindings_match": false,
+      "envelope": "present",
+      "exec_called": false,
+      "outcome": "public_key_mismatch",
+      "same_public_key": false,
+      "status": "active",
+      "write_fails": true
+    },
+    {
+      "bindings_match": true,
+      "envelope": "nil",
+      "exec_called": true,
+      "outcome": "ok",
+      "same_public_key": true,
+      "status": "active",
+      "write_fails": false
+    },
+    {
+      "bindings_match": true,
+      "envelope": "nil",
+      "exec_called": true,
+      "outcome": "write_failed",
+      "same_public_key": true,
+      "status": "active",
+      "write_fails": true
+    },
+    {
+      "bindings_match": true,
+      "envelope": "empty",
+      "exec_called": true,
+      "outcome": "ok",
+      "same_public_key": true,
+      "status": "active",
+      "write_fails": false
+    },
+    {
+      "bindings_match": true,
+      "envelope": "empty",
+      "exec_called": true,
+      "outcome": "write_failed",
+      "same_public_key": true,
+      "status": "active",
+      "write_fails": true
+    },
+    {
+      "bindings_match": true,
+      "envelope": "present",
+      "exec_called": true,
+      "outcome": "ok",
+      "same_public_key": true,
+      "status": "active",
+      "write_fails": false
+    },
+    {
+      "bindings_match": true,
+      "envelope": "present",
+      "exec_called": true,
+      "outcome": "write_failed",
+      "same_public_key": true,
+      "status": "active",
+      "write_fails": true
+    },
+    {
+      "bindings_match": false,
+      "envelope": "nil",
+      "exec_called": false,
+      "outcome": "revoked",
+      "same_public_key": false,
+      "status": "revoked",
+      "write_fails": false
+    },
+    {
+      "bindings_match": false,
+      "envelope": "nil",
+      "exec_called": false,
+      "outcome": "revoked",
+      "same_public_key": false,
+      "status": "revoked",
+      "write_fails": true
+    },
+    {
+      "bindings_match": false,
+      "envelope": "empty",
+      "exec_called": false,
+      "outcome": "revoked",
+      "same_public_key": false,
+      "status": "revoked",
+      "write_fails": false
+    },
+    {
+      "bindings_match": false,
+      "envelope": "empty",
+      "exec_called": false,
+      "outcome": "revoked",
+      "same_public_key": false,
+      "status": "revoked",
+      "write_fails": true
+    },
+    {
+      "bindings_match": false,
+      "envelope": "present",
+      "exec_called": false,
+      "outcome": "revoked",
+      "same_public_key": false,
+      "status": "revoked",
+      "write_fails": false
+    },
+    {
+      "bindings_match": false,
+      "envelope": "present",
+      "exec_called": false,
+      "outcome": "revoked",
+      "same_public_key": false,
+      "status": "revoked",
+      "write_fails": true
+    },
+    {
+      "bindings_match": false,
+      "envelope": "nil",
+      "exec_called": false,
+      "outcome": "revoked",
+      "same_public_key": true,
+      "status": "revoked",
+      "write_fails": false
+    },
+    {
+      "bindings_match": false,
+      "envelope": "nil",
+      "exec_called": false,
+      "outcome": "revoked",
+      "same_public_key": true,
+      "status": "revoked",
+      "write_fails": true
+    },
+    {
+      "bindings_match": false,
+      "envelope": "empty",
+      "exec_called": false,
+      "outcome": "revoked",
+      "same_public_key": true,
+      "status": "revoked",
+      "write_fails": false
+    },
+    {
+      "bindings_match": false,
+      "envelope": "empty",
+      "exec_called": false,
+      "outcome": "revoked",
+      "same_public_key": true,
+      "status": "revoked",
+      "write_fails": true
+    },
+    {
+      "bindings_match": false,
+      "envelope": "present",
+      "exec_called": false,
+      "outcome": "revoked",
+      "same_public_key": true,
+      "status": "revoked",
+      "write_fails": false
+    },
+    {
+      "bindings_match": false,
+      "envelope": "present",
+      "exec_called": false,
+      "outcome": "revoked",
+      "same_public_key": true,
+      "status": "revoked",
+      "write_fails": true
+    }
+  ]
+}

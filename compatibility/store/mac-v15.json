@@ -1,0 +1,549 @@
+{
+  "entities": {
+    "BrowserDataSettingsModel": [
+      {
+        "id": "browser-data-settings",
+        "pinnedTabScopeRawValue": "space"
+      }
+    ],
+    "ProfileModel": [
+      {
+        "bookmarkRoot": "root",
+        "createdDate": {
+          "reference_seconds_f64_bits": "41c4dc93800fcd6e"
+        },
+        "displayName": "é é 中文 end",
+        "guid": "profile-guid",
+        "profileId": "Default",
+        "syncId": "profile-sync-id",
+        "tabs": [
+          "bookmark",
+          "empty-bookmark",
+          "folder",
+          "ordinary-tab",
+          "root"
+        ]
+      },
+      {
+        "bookmarkRoot": null,
+        "createdDate": null,
+        "displayName": "",
+        "guid": "other-profile-guid",
+        "profileId": "No Space",
+        "syncId": null,
+        "tabs": [
+          "dormant-pin"
+        ]
+      }
+    ],
+    "SpaceModel": [
+      {
+        "bookmarkRoot": "root",
+        "colorHex": "#123456",
+        "createdDate": {
+          "reference_seconds_f64_bits": "41c4dc93800fcd6e"
+        },
+        "iconName": "phi:work",
+        "name": "Work 工作",
+        "profileId": "Default",
+        "sortOrder": -1,
+        "spaceId": "work",
+        "updatedDate": {
+          "reference_seconds_f64_bits": "41c4dc9380e1f9ae"
+        }
+      },
+      {
+        "bookmarkRoot": null,
+        "colorHex": "#abcdef",
+        "createdDate": {
+          "reference_seconds_f64_bits": "41c4dc93800fcd6e"
+        },
+        "iconName": "phi:empty",
+        "name": "Empty",
+        "profileId": "Default",
+        "sortOrder": 2,
+        "spaceId": "without-root",
+        "updatedDate": {
+          "reference_seconds_f64_bits": "41c4dc93800fcd6e"
+        }
+      }
+    ],
+    "SpaceURLRule": [
+      {
+        "askBeforeRouting": false,
+        "contentUpdatedDate": null,
+        "createdDate": {
+          "reference_seconds_f64_bits": "41c4dc93800fcd6e"
+        },
+        "deletedDate": null,
+        "host": "active.test",
+        "id": "active-rule",
+        "mergePartnerSyncId": null,
+        "pathPrefix": null,
+        "pendingLocalEdit": false,
+        "sortOrder": 0,
+        "spaceId": "work",
+        "syncId": null,
+        "targetUpdatedDate": null
+      },
+      {
+        "askBeforeRouting": true,
+        "contentUpdatedDate": {
+          "reference_seconds_f64_bits": "41c4dc9380e1f9ae"
+        },
+        "createdDate": {
+          "reference_seconds_f64_bits": "41c4dc93800fcd6e"
+        },
+        "deletedDate": {
+          "reference_seconds_f64_bits": "41c4dc9380e1f9ae"
+        },
+        "host": "example.test",
+        "id": "deleted-rule",
+        "mergePartnerSyncId": "rule-merge-partner",
+        "pathPrefix": "/docs",
+        "pendingLocalEdit": true,
+        "sortOrder": 5,
+        "spaceId": "work",
+        "syncId": "rule-sync-id",
+        "targetUpdatedDate": {
+          "reference_seconds_f64_bits": "41c4dc93800fcd6e"
+        }
+      }
+    ],
+    "TabArchiveActivityModel": [
+      {
+        "key": "tab-key",
+        "lastUsedAt": {
+          "reference_seconds_f64_bits": "41c4dc93800fcd6e"
+        },
+        "profileId": "Default"
+      }
+    ],
+    "TabArchiveModel": [
+      {
+        "archivedAt": {
+          "reference_seconds_f64_bits": "41c4dc9380e1f9ae"
+        },
+        "id": "archive",
+        "isPending": true,
+        "payload": "AAH/",
+        "profileId": "Default",
+        "reason": "autoArchived",
+        "spaceId": "work"
+      }
+    ],
+    "TabArchivePreferenceModel": [
+      {
+        "enabledAt": {
+          "reference_seconds_f64_bits": "41c4dc93800fcd6e"
+        },
+        "idleMinutes": 720,
+        "profileId": "Default"
+      }
+    ],
+    "TabDataModel": [
+      {
+        "children": [
+          "bookmark"
+        ],
+        "contentUpdatedDate": null,
+        "createdDate": {
+          "reference_seconds_f64_bits": "41c4dc93800fcd6e"
+        },
+        "favicon": null,
+        "guid": "folder",
+        "icon": "phi:folder",
+        "index": 0,
+        "isCreatedByChromium": false,
+        "isOpenned": false,
+        "isPinnedTabDormant": false,
+        "lastSeen": null,
+        "layout": null,
+        "locationUpdatedDate": null,
+        "needUpdateMetaData": false,
+        "overrideTitle": null,
+        "parent": "root",
+        "pinLineageId": null,
+        "profile": "profile-guid",
+        "profileId": "Default",
+        "secondaryTitle": null,
+        "secondaryUrl": null,
+        "source": 0,
+        "spaceId": "work",
+        "splitExtraPanes": null,
+        "splitPaneGuids": null,
+        "splitPartnerGuid": null,
+        "syncId": "folder-sync-id",
+        "title": "folder",
+        "type": 3,
+        "updatedDate": {
+          "reference_seconds_f64_bits": "41c4dc9380e1f9ae"
+        },
+        "url": "https://example.test/folder?q=%E4%B8%AD#part"
+      },
+      {
+        "children": [
+          "empty-bookmark",
+          "folder"
+        ],
+        "contentUpdatedDate": null,
+        "createdDate": {
+          "reference_seconds_f64_bits": "41c4dc93800fcd6e"
+        },
+        "favicon": null,
+        "guid": "root",
+        "icon": "phi:root",
+        "index": 0,
+        "isCreatedByChromium": false,
+        "isOpenned": false,
+        "isPinnedTabDormant": false,
+        "lastSeen": null,
+        "layout": null,
+        "locationUpdatedDate": null,
+        "needUpdateMetaData": false,
+        "overrideTitle": null,
+        "parent": null,
+        "pinLineageId": null,
+        "profile": "profile-guid",
+        "profileId": "Default",
+        "secondaryTitle": null,
+        "secondaryUrl": null,
+        "source": 0,
+        "spaceId": "work",
+        "splitExtraPanes": null,
+        "splitPaneGuids": null,
+        "splitPartnerGuid": null,
+        "syncId": null,
+        "title": "root",
+        "type": 3,
+        "updatedDate": {
+          "reference_seconds_f64_bits": "41c4dc9380e1f9ae"
+        },
+        "url": "https://example.test/root?q=%E4%B8%AD#part"
+      },
+      {
+        "children": [],
+        "contentUpdatedDate": null,
+        "createdDate": {
+          "reference_seconds_f64_bits": "41c4dc93800fcd6e"
+        },
+        "favicon": "",
+        "guid": "empty-bookmark",
+        "icon": "default",
+        "index": 0,
+        "isCreatedByChromium": false,
+        "isOpenned": false,
+        "isPinnedTabDormant": false,
+        "lastSeen": null,
+        "layout": null,
+        "locationUpdatedDate": null,
+        "needUpdateMetaData": false,
+        "overrideTitle": null,
+        "parent": "root",
+        "pinLineageId": null,
+        "profile": "profile-guid",
+        "profileId": "Default",
+        "secondaryTitle": null,
+        "secondaryUrl": null,
+        "source": 0,
+        "spaceId": "work",
+        "splitExtraPanes": null,
+        "splitPaneGuids": null,
+        "splitPartnerGuid": null,
+        "syncId": null,
+        "title": "",
+        "type": 2,
+        "updatedDate": {
+          "reference_seconds_f64_bits": "41c4dc9380e1f9ae"
+        },
+        "url": "https://example.test/empty-bookmark?q=%E4%B8%AD#part"
+      },
+      {
+        "children": [],
+        "contentUpdatedDate": null,
+        "createdDate": {
+          "reference_seconds_f64_bits": "41c4dc93800fcd6e"
+        },
+        "favicon": null,
+        "guid": "dormant-pin",
+        "icon": "default",
+        "index": 0,
+        "isCreatedByChromium": false,
+        "isOpenned": false,
+        "isPinnedTabDormant": true,
+        "lastSeen": null,
+        "layout": null,
+        "locationUpdatedDate": null,
+        "needUpdateMetaData": false,
+        "overrideTitle": null,
+        "parent": null,
+        "pinLineageId": "lineage-dormant",
+        "profile": "other-profile-guid",
+        "profileId": "No Space",
+        "secondaryTitle": null,
+        "secondaryUrl": null,
+        "source": 0,
+        "spaceId": null,
+        "splitExtraPanes": null,
+        "splitPaneGuids": null,
+        "splitPartnerGuid": null,
+        "syncId": null,
+        "title": "dormant-pin",
+        "type": 1,
+        "updatedDate": {
+          "reference_seconds_f64_bits": "41c4dc9380e1f9ae"
+        },
+        "url": "https://example.test/dormant-pin?q=%E4%B8%AD#part"
+      },
+      {
+        "children": [],
+        "contentUpdatedDate": null,
+        "createdDate": {
+          "reference_seconds_f64_bits": "41c4dc93800fcd6e"
+        },
+        "favicon": null,
+        "guid": "ordinary-tab",
+        "icon": "default",
+        "index": 0,
+        "isCreatedByChromium": false,
+        "isOpenned": false,
+        "isPinnedTabDormant": false,
+        "lastSeen": null,
+        "layout": null,
+        "locationUpdatedDate": null,
+        "needUpdateMetaData": false,
+        "overrideTitle": null,
+        "parent": null,
+        "pinLineageId": null,
+        "profile": "profile-guid",
+        "profileId": "Default",
+        "secondaryTitle": null,
+        "secondaryUrl": null,
+        "source": 0,
+        "spaceId": "work",
+        "splitExtraPanes": null,
+        "splitPaneGuids": null,
+        "splitPartnerGuid": null,
+        "syncId": null,
+        "title": "ordinary-tab",
+        "type": 0,
+        "updatedDate": {
+          "reference_seconds_f64_bits": "41c4dc9380e1f9ae"
+        },
+        "url": "https://example.test/ordinary-tab?q=%E4%B8%AD#part"
+      },
+      {
+        "children": [],
+        "contentUpdatedDate": null,
+        "createdDate": {
+          "reference_seconds_f64_bits": "41c4dc93800fcd6e"
+        },
+        "favicon": null,
+        "guid": "pin-a",
+        "icon": "default",
+        "index": 0,
+        "isCreatedByChromium": false,
+        "isOpenned": false,
+        "isPinnedTabDormant": false,
+        "lastSeen": null,
+        "layout": "vertical",
+        "locationUpdatedDate": null,
+        "needUpdateMetaData": false,
+        "overrideTitle": null,
+        "parent": null,
+        "pinLineageId": "lineage-a",
+        "profile": null,
+        "profileId": null,
+        "secondaryTitle": null,
+        "secondaryUrl": null,
+        "source": 0,
+        "spaceId": null,
+        "splitExtraPanes": null,
+        "splitPaneGuids": null,
+        "splitPartnerGuid": "pin-b",
+        "syncId": null,
+        "title": "pin-a",
+        "type": 1,
+        "updatedDate": {
+          "reference_seconds_f64_bits": "41c4dc9380e1f9ae"
+        },
+        "url": "https://example.test/pin-a?q=%E4%B8%AD#part"
+      },
+      {
+        "children": [],
+        "contentUpdatedDate": null,
+        "createdDate": {
+          "reference_seconds_f64_bits": "41c4dc93800fcd6e"
+        },
+        "favicon": null,
+        "guid": "pin-b",
+        "icon": "default",
+        "index": 1,
+        "isCreatedByChromium": false,
+        "isOpenned": false,
+        "isPinnedTabDormant": false,
+        "lastSeen": null,
+        "layout": "vertical",
+        "locationUpdatedDate": null,
+        "needUpdateMetaData": false,
+        "overrideTitle": null,
+        "parent": null,
+        "pinLineageId": "lineage-b",
+        "profile": null,
+        "profileId": null,
+        "secondaryTitle": null,
+        "secondaryUrl": null,
+        "source": 0,
+        "spaceId": null,
+        "splitExtraPanes": null,
+        "splitPaneGuids": null,
+        "splitPartnerGuid": "pin-a",
+        "syncId": null,
+        "title": "pin-b",
+        "type": 1,
+        "updatedDate": {
+          "reference_seconds_f64_bits": "41c4dc9380e1f9ae"
+        },
+        "url": "https://example.test/pin-b?q=%E4%B8%AD#part"
+      },
+      {
+        "children": [],
+        "contentUpdatedDate": {
+          "reference_seconds_f64_bits": "41c4dc9380e1f9ae"
+        },
+        "createdDate": {
+          "reference_seconds_f64_bits": "41c4dc93800fcd6e"
+        },
+        "favicon": "AP8A/w==",
+        "guid": "bookmark",
+        "icon": "default",
+        "index": 4,
+        "isCreatedByChromium": true,
+        "isOpenned": true,
+        "isPinnedTabDormant": false,
+        "lastSeen": {
+          "reference_seconds_f64_bits": "41c4dc93800fcd6e"
+        },
+        "layout": "horizontal",
+        "locationUpdatedDate": {
+          "reference_seconds_f64_bits": "41c4dc93800fcd6e"
+        },
+        "needUpdateMetaData": true,
+        "overrideTitle": "",
+        "parent": "folder",
+        "pinLineageId": null,
+        "profile": "profile-guid",
+        "profileId": "Default",
+        "secondaryTitle": "",
+        "secondaryUrl": "https://second.test/?a=%00",
+        "source": 3,
+        "spaceId": "work",
+        "splitExtraPanes": null,
+        "splitPaneGuids": null,
+        "splitPartnerGuid": null,
+        "syncId": "bookmark-sync-id",
+        "title": "é é 中文 tail",
+        "type": 2,
+        "updatedDate": {
+          "reference_seconds_f64_bits": "41c4dc9380e1f9ae"
+        },
+        "url": "https://example.test/bookmark?q=%E4%B8%AD#part"
+      }
+    ]
+  },
+  "format": 1,
+  "inventory": {
+    "BrowserDataSettingsModel": [
+      "id",
+      "pinnedTabScopeRawValue"
+    ],
+    "ProfileModel": [
+      "bookmarkRoot",
+      "createdDate",
+      "displayName",
+      "guid",
+      "profileId",
+      "syncId",
+      "tabs"
+    ],
+    "SpaceModel": [
+      "bookmarkRoot",
+      "colorHex",
+      "createdDate",
+      "iconName",
+      "name",
+      "profileId",
+      "sortOrder",
+      "spaceId",
+      "updatedDate"
+    ],
+    "SpaceURLRule": [
+      "askBeforeRouting",
+      "contentUpdatedDate",
+      "createdDate",
+      "deletedDate",
+      "host",
+      "id",
+      "mergePartnerSyncId",
+      "pathPrefix",
+      "pendingLocalEdit",
+      "sortOrder",
+      "spaceId",
+      "syncId",
+      "targetUpdatedDate"
+    ],
+    "TabArchiveActivityModel": [
+      "key",
+      "lastUsedAt",
+      "profileId"
+    ],
+    "TabArchiveModel": [
+      "archivedAt",
+      "id",
+      "isPending",
+      "payload",
+      "profileId",
+      "reason",
+      "spaceId"
+    ],
+    "TabArchivePreferenceModel": [
+      "enabledAt",
+      "idleMinutes",
+      "profileId"
+    ],
+    "TabDataModel": [
+      "children",
+      "contentUpdatedDate",
+      "createdDate",
+      "favicon",
+      "guid",
+      "icon",
+      "index",
+      "isCreatedByChromium",
+      "isOpenned",
+      "isPinnedTabDormant",
+      "lastSeen",
+      "layout",
+      "locationUpdatedDate",
+      "needUpdateMetaData",
+      "overrideTitle",
+      "parent",
+      "pinLineageId",
+      "profile",
+      "profileId",
+      "secondaryTitle",
+      "secondaryUrl",
+      "source",
+      "spaceId",
+      "splitExtraPanes",
+      "splitPaneGuids",
+      "splitPartnerGuid",
+      "syncId",
+      "title",
+      "type",
+      "updatedDate",
+      "url"
+    ]
+  },
+  "schema_version": "15.0.0"
+}

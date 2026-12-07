@@ -1,0 +1,221 @@
+{
+  "checks": [
+    "all_space_profile_flags_baselines_and_pending_work_round_trip",
+    "bookmarks_all_cursor_fields_round_trip",
+    "pins_all_cursor_fields_round_trip",
+    "urlrules_all_cursor_fields_round_trip",
+    "marker_birthday_and_cleanup_intent_round_trip",
+    "failed_raw_set_rolls_back_memory_and_disk",
+    "failed_typed_set_rolls_back_memory_and_disk",
+    "failed_remove_rolls_back_memory_and_disk",
+    "failed_codable_set_rolls_back_memory_and_disk",
+    "failed_cas_rolls_back_memory_and_disk",
+    "failed_remove_all_rolls_back_memory_and_disk",
+    "failed_space_state_save_rolls_back_memory_and_disk",
+    "encoding_failure_does_not_write",
+    "cas_retry_succeeds_and_stale_expected_value_is_rejected",
+    "failed_owned_save_keeps_file",
+    "failed_marker_save_restores_mirror_and_counts_failure",
+    "marker_retry_and_empty_marker_normalization",
+    "unchanged_and_stopped_marker_paths_do_not_write",
+    "missing_owned_loss_respects_had_records_and_never_writes_back",
+    "malformed_owned_loss_respects_had_records_and_never_writes_back",
+    "old_format_owned_loss_respects_had_records_and_never_writes_back",
+    "empty_owned_loss_respects_had_records_and_never_writes_back",
+    "malformed_marker_load_is_empty_without_writeback",
+    "old_format_marker_load_is_empty_without_writeback",
+    "older_owned_cursor_preserves_baselines_without_optional_rekey_counter",
+    "older_space_flags_default_without_reset",
+    "missing_required_space_field_is_corruption",
+    "unmatched_tombstones_survive_above_warning_threshold",
+    "overlapping_account_keys_are_isolated"
+  ],
+  "format": 1,
+  "inventory": {
+    "marker": [
+      "formatVersion",
+      "marker",
+      "removalPending",
+      "requiresReconfiguration",
+      "storeBirthday"
+    ],
+    "owned_cursor": [
+      "deleteDecidedAtMs",
+      "deleteRejectRounds",
+      "deletedAtMs",
+      "entityId",
+      "ownerUuid",
+      "pendingApply",
+      "pendingDelete",
+      "pendingOwnerUuid",
+      "pendingPartnerLineage",
+      "pendingTombstone",
+      "reconciled",
+      "rekeyRejectRounds",
+      "server",
+      "version"
+    ],
+    "owned_table": [
+      "cursors",
+      "formatVersion"
+    ],
+    "profile_cursor": [
+      "convergedLocalName",
+      "deleteRejectRounds",
+      "deletedAtMs",
+      "deletedBeforePublish",
+      "entityId",
+      "firstDeferredAtMs",
+      "localNameAtBaseline",
+      "pendingApply",
+      "pendingDelete",
+      "pendingProjection",
+      "pendingTombstone",
+      "purgedAtMs",
+      "reconciled",
+      "server",
+      "tombstoneDeferRounds",
+      "version"
+    ],
+    "space_cursor": [
+      "deleteRejectRounds",
+      "deletedAtMs",
+      "entityId",
+      "heldForLocalProfileId",
+      "heldProfileUuid",
+      "hidden",
+      "pendingApply",
+      "pendingDelete",
+      "pendingProjection",
+      "pendingTombstone",
+      "purgedAtMs",
+      "reconciled",
+      "refusedAtMs",
+      "server",
+      "version"
+    ],
+    "space_table": [
+      "bookmarksHadRecords",
+      "bookmarksReplayedForEmptyTable",
+      "cursors",
+      "didReplayForEmptyTable",
+      "drainInProgress",
+      "formatVersion",
+      "hadRecords",
+      "hasDrainedFullReplay",
+      "lastDrainedBirthday",
+      "lastEnrollmentReplayToken",
+      "markerMovedWhileGateShut",
+      "pinsHadRecords",
+      "pinsReplayedForEmptyTable",
+      "profileCursors",
+      "profilesReplayedForEmptyTable",
+      "spaceSectionEnabled",
+      "unmatchedTombstones",
+      "unreadableTagHashes",
+      "urlRulesHadRecords",
+      "urlRulesReplayedForEmptyTable"
+    ],
+    "unmatched_tombstone": [
+      "clientTagHash",
+      "entityId",
+      "version"
+    ]
+  },
+  "marker": {
+    "formatVersion": 1,
+    "marker": "AP8AgA==",
+    "removalPending": true,
+    "requiresReconfiguration": true,
+    "storeBirthday": "synthetic-birthday"
+  },
+  "owned": {
+    "cursors": {
+      "lineage:owner": {
+        "deleteDecidedAtMs": 1700000000001,
+        "deleteRejectRounds": 2,
+        "deletedAtMs": 1700000000002,
+        "entityId": "server-owned-id",
+        "ownerUuid": "space-uuid",
+        "pendingApply": "AP8D",
+        "pendingDelete": true,
+        "pendingOwnerUuid": "unresolved-owner",
+        "pendingPartnerLineage": "unresolved-partner",
+        "pendingTombstone": true,
+        "reconciled": "AP8B",
+        "rekeyRejectRounds": 3,
+        "server": "AP8C",
+        "version": 9223372036854775807
+      }
+    },
+    "formatVersion": 1
+  },
+  "source_revision": "686381487f281e9cd6278bd002666a5fef1f283b",
+  "space": {
+    "bookmarksHadRecords": true,
+    "bookmarksReplayedForEmptyTable": true,
+    "cursors": {
+      "space-uuid": {
+        "deleteRejectRounds": 2,
+        "deletedAtMs": 1700000000003,
+        "entityId": "server-space-id",
+        "heldForLocalProfileId": "Default",
+        "heldProfileUuid": "held-profile",
+        "hidden": true,
+        "pendingApply": "AAM=",
+        "pendingDelete": true,
+        "pendingProjection": "AAQ=",
+        "pendingTombstone": true,
+        "purgedAtMs": 1700000000005,
+        "reconciled": "AAE=",
+        "refusedAtMs": 1700000000004,
+        "server": "AAI=",
+        "version": 9007199254740993
+      }
+    },
+    "didReplayForEmptyTable": true,
+    "drainInProgress": true,
+    "formatVersion": 2,
+    "hadRecords": true,
+    "hasDrainedFullReplay": true,
+    "lastDrainedBirthday": "synthetic-birthday",
+    "lastEnrollmentReplayToken": "12345678-1234-4567-8900-123456789ABC",
+    "markerMovedWhileGateShut": true,
+    "pinsHadRecords": true,
+    "pinsReplayedForEmptyTable": true,
+    "profileCursors": {
+      "profile-uuid": {
+        "convergedLocalName": "Converged name",
+        "deleteRejectRounds": 2,
+        "deletedAtMs": 1700000000007,
+        "deletedBeforePublish": true,
+        "entityId": "server-profile-id",
+        "firstDeferredAtMs": 1700000000006,
+        "localNameAtBaseline": "Local name",
+        "pendingApply": "AQM=",
+        "pendingDelete": true,
+        "pendingProjection": "AQQ=",
+        "pendingTombstone": true,
+        "purgedAtMs": 1700000000008,
+        "reconciled": "AQE=",
+        "server": "AQI=",
+        "tombstoneDeferRounds": 4,
+        "version": 9223372036854775806
+      }
+    },
+    "profilesReplayedForEmptyTable": true,
+    "spaceSectionEnabled": true,
+    "unmatchedTombstones": [
+      {
+        "clientTagHash": "unknown-tag",
+        "entityId": "tombstone-id",
+        "version": 9223372036854775807
+      }
+    ],
+    "unreadableTagHashes": {
+      "unreadable-tag": -9223372036854775808
+    },
+    "urlRulesHadRecords": true,
+    "urlRulesReplayedForEmptyTable": true
+  }
+}

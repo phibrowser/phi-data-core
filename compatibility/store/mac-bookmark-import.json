@@ -1,0 +1,1452 @@
+{
+  "format": 1,
+  "scenarios": [
+    {
+      "input": {
+        "chromium": [
+          {
+            "children": [
+              {
+                "children": [],
+                "indexInParent": 0,
+                "isFolder": false,
+                "title": "Lost",
+                "url": "https://lost.test/"
+              }
+            ],
+            "indexInParent": 1,
+            "isFolder": true,
+            "title": "Other bookmarks",
+            "url": null
+          },
+          {
+            "children": [
+              {
+                "children": [
+                  {
+                    "children": [],
+                    "indexInParent": 0,
+                    "isFolder": false,
+                    "title": "S",
+                    "url": "https://s.test/"
+                  }
+                ],
+                "indexInParent": 2,
+                "isFolder": true,
+                "title": "Imported from Safari",
+                "url": null
+              },
+              {
+                "children": [
+                  {
+                    "children": [],
+                    "indexInParent": 0,
+                    "isFolder": false,
+                    "title": "One",
+                    "url": "https://one.test/"
+                  },
+                  {
+                    "children": [],
+                    "indexInParent": 1,
+                    "isFolder": false,
+                    "title": "",
+                    "url": "two.test"
+                  },
+                  {
+                    "children": [],
+                    "indexInParent": 2,
+                    "isFolder": false,
+                    "title": null,
+                    "url": "  three.test/x  "
+                  },
+                  {
+                    "children": [],
+                    "indexInParent": 3,
+                    "isFolder": false,
+                    "title": "Blank",
+                    "url": "   "
+                  },
+                  {
+                    "children": [],
+                    "indexInParent": 4,
+                    "isFolder": false,
+                    "title": "Space",
+                    "url": "https://a/a b"
+                  },
+                  {
+                    "children": [
+                      {
+                        "children": [],
+                        "indexInParent": 0,
+                        "isFolder": false,
+                        "title": "Deep",
+                        "url": "https://deep.test/"
+                      }
+                    ],
+                    "indexInParent": 5,
+                    "isFolder": true,
+                    "title": "Nested",
+                    "url": null
+                  },
+                  {
+                    "children": [],
+                    "indexInParent": 6,
+                    "isFolder": false,
+                    "title": "After",
+                    "url": "https://after.test/"
+                  }
+                ],
+                "indexInParent": 0,
+                "isFolder": true,
+                "title": "Imported from Chrome",
+                "url": null
+              },
+              {
+                "children": [
+                  {
+                    "children": [],
+                    "indexInParent": 0,
+                    "isFolder": false,
+                    "title": "P",
+                    "url": "https://p.test/"
+                  }
+                ],
+                "indexInParent": 1,
+                "isFolder": true,
+                "title": "Toolbar",
+                "url": null
+              },
+              {
+                "children": [],
+                "indexInParent": 3,
+                "isFolder": false,
+                "title": "Top",
+                "url": "https://top.test/"
+              }
+            ],
+            "indexInParent": 0,
+            "isFolder": true,
+            "title": "Bookmarks bar",
+            "url": null
+          }
+        ]
+      },
+      "label": "chromium",
+      "reordered": [
+        {
+          "createdIsFixed": true,
+          "favicon": null,
+          "index": 5,
+          "isCreatedByChromium": false,
+          "layout": null,
+          "name": "a",
+          "parent": "root",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "source": 0,
+          "title": "A",
+          "type": "bookmark",
+          "url": "https://example.test/"
+        },
+        {
+          "createdIsFixed": false,
+          "favicon": null,
+          "index": 2,
+          "isCreatedByChromium": false,
+          "layout": null,
+          "name": "root/Imported from Chrome",
+          "parent": "root",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "source": 1,
+          "title": "Imported from Chrome",
+          "type": "folder",
+          "url": "https://bookmark.phi/folder"
+        },
+        {
+          "createdIsFixed": false,
+          "favicon": null,
+          "index": 2,
+          "isCreatedByChromium": false,
+          "layout": null,
+          "name": "root/Imported from Chrome/  three.test/x  ",
+          "parent": "root/Imported from Chrome",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "source": 1,
+          "title": "  three.test/x  ",
+          "type": "bookmark",
+          "url": "https://three.test/x"
+        },
+        {
+          "createdIsFixed": false,
+          "favicon": null,
+          "index": 5,
+          "isCreatedByChromium": false,
+          "layout": null,
+          "name": "root/Imported from Chrome/After",
+          "parent": "root/Imported from Chrome",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "source": 1,
+          "title": "After",
+          "type": "bookmark",
+          "url": "https://after.test/"
+        },
+        {
+          "createdIsFixed": false,
+          "favicon": null,
+          "index": 4,
+          "isCreatedByChromium": false,
+          "layout": null,
+          "name": "root/Imported from Chrome/Nested",
+          "parent": "root/Imported from Chrome",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "source": 1,
+          "title": "Nested",
+          "type": "folder",
+          "url": "https://bookmark.phi/folder"
+        },
+        {
+          "createdIsFixed": false,
+          "favicon": null,
+          "index": 0,
+          "isCreatedByChromium": false,
+          "layout": null,
+          "name": "root/Imported from Chrome/Nested/Deep",
+          "parent": "root/Imported from Chrome/Nested",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "source": 1,
+          "title": "Deep",
+          "type": "bookmark",
+          "url": "https://deep.test/"
+        },
+        {
+          "createdIsFixed": false,
+          "favicon": null,
+          "index": 0,
+          "isCreatedByChromium": false,
+          "layout": null,
+          "name": "root/Imported from Chrome/One",
+          "parent": "root/Imported from Chrome",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "source": 1,
+          "title": "One",
+          "type": "bookmark",
+          "url": "https://one.test/"
+        },
+        {
+          "createdIsFixed": false,
+          "favicon": null,
+          "index": 3,
+          "isCreatedByChromium": false,
+          "layout": null,
+          "name": "root/Imported from Chrome/Space",
+          "parent": "root/Imported from Chrome",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "source": 1,
+          "title": "Space",
+          "type": "bookmark",
+          "url": "https://a/a%20b"
+        },
+        {
+          "createdIsFixed": false,
+          "favicon": null,
+          "index": 1,
+          "isCreatedByChromium": false,
+          "layout": null,
+          "name": "root/Imported from Chrome/two.test",
+          "parent": "root/Imported from Chrome",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "source": 1,
+          "title": "two.test",
+          "type": "bookmark",
+          "url": "https://two.test"
+        },
+        {
+          "createdIsFixed": false,
+          "favicon": null,
+          "index": 3,
+          "isCreatedByChromium": false,
+          "layout": null,
+          "name": "root/Imported from Safari",
+          "parent": "root",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "source": 2,
+          "title": "Imported from Safari",
+          "type": "folder",
+          "url": "https://bookmark.phi/folder"
+        },
+        {
+          "createdIsFixed": false,
+          "favicon": null,
+          "index": 0,
+          "isCreatedByChromium": false,
+          "layout": null,
+          "name": "root/Imported from Safari/S",
+          "parent": "root/Imported from Safari",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "source": 2,
+          "title": "S",
+          "type": "bookmark",
+          "url": "https://s.test/"
+        },
+        {
+          "createdIsFixed": false,
+          "favicon": null,
+          "index": 0,
+          "isCreatedByChromium": false,
+          "layout": null,
+          "name": "root/Toolbar",
+          "parent": "root",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "source": 1,
+          "title": "Toolbar",
+          "type": "folder",
+          "url": "https://bookmark.phi/folder"
+        },
+        {
+          "createdIsFixed": false,
+          "favicon": null,
+          "index": 0,
+          "isCreatedByChromium": false,
+          "layout": null,
+          "name": "root/Toolbar/P",
+          "parent": "root/Toolbar",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "source": 1,
+          "title": "P",
+          "type": "bookmark",
+          "url": "https://p.test/"
+        },
+        {
+          "createdIsFixed": false,
+          "favicon": null,
+          "index": 4,
+          "isCreatedByChromium": false,
+          "layout": null,
+          "name": "root/Top",
+          "parent": "root",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "source": 1,
+          "title": "Top",
+          "type": "bookmark",
+          "url": "https://top.test/"
+        },
+        {
+          "createdIsFixed": true,
+          "favicon": null,
+          "index": 1,
+          "isCreatedByChromium": false,
+          "layout": null,
+          "name": "work",
+          "parent": "root",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "source": 0,
+          "title": "Work",
+          "type": "folder",
+          "url": "https://bookmark.phi/folder"
+        }
+      ],
+      "result": null,
+      "rows": [
+        {
+          "createdIsFixed": true,
+          "favicon": null,
+          "index": 4,
+          "isCreatedByChromium": false,
+          "layout": null,
+          "name": "a",
+          "parent": "root",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "source": 0,
+          "title": "A",
+          "type": "bookmark",
+          "url": "https://example.test/"
+        },
+        {
+          "createdIsFixed": false,
+          "favicon": null,
+          "index": 0,
+          "isCreatedByChromium": false,
+          "layout": null,
+          "name": "root/Imported from Chrome",
+          "parent": "root",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "source": 1,
+          "title": "Imported from Chrome",
+          "type": "folder",
+          "url": "https://bookmark.phi/folder"
+        },
+        {
+          "createdIsFixed": false,
+          "favicon": null,
+          "index": 2,
+          "isCreatedByChromium": false,
+          "layout": null,
+          "name": "root/Imported from Chrome/  three.test/x  ",
+          "parent": "root/Imported from Chrome",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "source": 1,
+          "title": "  three.test/x  ",
+          "type": "bookmark",
+          "url": "https://three.test/x"
+        },
+        {
+          "createdIsFixed": false,
+          "favicon": null,
+          "index": 5,
+          "isCreatedByChromium": false,
+          "layout": null,
+          "name": "root/Imported from Chrome/After",
+          "parent": "root/Imported from Chrome",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "source": 1,
+          "title": "After",
+          "type": "bookmark",
+          "url": "https://after.test/"
+        },
+        {
+          "createdIsFixed": false,
+          "favicon": null,
+          "index": 4,
+          "isCreatedByChromium": false,
+          "layout": null,
+          "name": "root/Imported from Chrome/Nested",
+          "parent": "root/Imported from Chrome",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "source": 1,
+          "title": "Nested",
+          "type": "folder",
+          "url": "https://bookmark.phi/folder"
+        },
+        {
+          "createdIsFixed": false,
+          "favicon": null,
+          "index": 0,
+          "isCreatedByChromium": false,
+          "layout": null,
+          "name": "root/Imported from Chrome/Nested/Deep",
+          "parent": "root/Imported from Chrome/Nested",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "source": 1,
+          "title": "Deep",
+          "type": "bookmark",
+          "url": "https://deep.test/"
+        },
+        {
+          "createdIsFixed": false,
+          "favicon": null,
+          "index": 0,
+          "isCreatedByChromium": false,
+          "layout": null,
+          "name": "root/Imported from Chrome/One",
+          "parent": "root/Imported from Chrome",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "source": 1,
+          "title": "One",
+          "type": "bookmark",
+          "url": "https://one.test/"
+        },
+        {
+          "createdIsFixed": false,
+          "favicon": null,
+          "index": 3,
+          "isCreatedByChromium": false,
+          "layout": null,
+          "name": "root/Imported from Chrome/Space",
+          "parent": "root/Imported from Chrome",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "source": 1,
+          "title": "Space",
+          "type": "bookmark",
+          "url": "https://a/a%20b"
+        },
+        {
+          "createdIsFixed": false,
+          "favicon": null,
+          "index": 1,
+          "isCreatedByChromium": false,
+          "layout": null,
+          "name": "root/Imported from Chrome/two.test",
+          "parent": "root/Imported from Chrome",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "source": 1,
+          "title": "two.test",
+          "type": "bookmark",
+          "url": "https://two.test"
+        },
+        {
+          "createdIsFixed": false,
+          "favicon": null,
+          "index": 2,
+          "isCreatedByChromium": false,
+          "layout": null,
+          "name": "root/Imported from Safari",
+          "parent": "root",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "source": 2,
+          "title": "Imported from Safari",
+          "type": "folder",
+          "url": "https://bookmark.phi/folder"
+        },
+        {
+          "createdIsFixed": false,
+          "favicon": null,
+          "index": 0,
+          "isCreatedByChromium": false,
+          "layout": null,
+          "name": "root/Imported from Safari/S",
+          "parent": "root/Imported from Safari",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "source": 2,
+          "title": "S",
+          "type": "bookmark",
+          "url": "https://s.test/"
+        },
+        {
+          "createdIsFixed": false,
+          "favicon": null,
+          "index": 1,
+          "isCreatedByChromium": false,
+          "layout": null,
+          "name": "root/Toolbar",
+          "parent": "root",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "source": 1,
+          "title": "Toolbar",
+          "type": "folder",
+          "url": "https://bookmark.phi/folder"
+        },
+        {
+          "createdIsFixed": false,
+          "favicon": null,
+          "index": 0,
+          "isCreatedByChromium": false,
+          "layout": null,
+          "name": "root/Toolbar/P",
+          "parent": "root/Toolbar",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "source": 1,
+          "title": "P",
+          "type": "bookmark",
+          "url": "https://p.test/"
+        },
+        {
+          "createdIsFixed": false,
+          "favicon": null,
+          "index": 3,
+          "isCreatedByChromium": false,
+          "layout": null,
+          "name": "root/Top",
+          "parent": "root",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "source": 1,
+          "title": "Top",
+          "type": "bookmark",
+          "url": "https://top.test/"
+        },
+        {
+          "createdIsFixed": true,
+          "favicon": null,
+          "index": 5,
+          "isCreatedByChromium": false,
+          "layout": null,
+          "name": "work",
+          "parent": "root",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "source": 0,
+          "title": "Work",
+          "type": "folder",
+          "url": "https://bookmark.phi/folder"
+        }
+      ]
+    },
+    {
+      "input": {
+        "chromium": [
+          {
+            "children": [
+              {
+                "children": [],
+                "indexInParent": 0,
+                "isFolder": false,
+                "title": "Lost",
+                "url": "https://lost.test/"
+              }
+            ],
+            "indexInParent": 1,
+            "isFolder": true,
+            "title": "Other bookmarks",
+            "url": null
+          }
+        ]
+      },
+      "label": "chromium-without-bar",
+      "reordered": [
+        {
+          "createdIsFixed": true,
+          "favicon": null,
+          "index": 0,
+          "isCreatedByChromium": false,
+          "layout": null,
+          "name": "a",
+          "parent": "root",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "source": 0,
+          "title": "A",
+          "type": "bookmark",
+          "url": "https://example.test/"
+        },
+        {
+          "createdIsFixed": true,
+          "favicon": null,
+          "index": 1,
+          "isCreatedByChromium": false,
+          "layout": null,
+          "name": "work",
+          "parent": "root",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "source": 0,
+          "title": "Work",
+          "type": "folder",
+          "url": "https://bookmark.phi/folder"
+        }
+      ],
+      "result": null,
+      "rows": [
+        {
+          "createdIsFixed": true,
+          "favicon": null,
+          "index": 0,
+          "isCreatedByChromium": false,
+          "layout": null,
+          "name": "a",
+          "parent": "root",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "source": 0,
+          "title": "A",
+          "type": "bookmark",
+          "url": "https://example.test/"
+        },
+        {
+          "createdIsFixed": true,
+          "favicon": null,
+          "index": 1,
+          "isCreatedByChromium": false,
+          "layout": null,
+          "name": "work",
+          "parent": "root",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "source": 0,
+          "title": "Work",
+          "type": "folder",
+          "url": "https://bookmark.phi/folder"
+        }
+      ]
+    },
+    {
+      "input": {
+        "arc": {
+          "children": [
+            {
+              "children": [],
+              "isFolder": false,
+              "split": null,
+              "title": "One",
+              "url": "https://one.test/"
+            },
+            {
+              "children": [
+                {
+                  "children": [],
+                  "isFolder": false,
+                  "split": null,
+                  "title": "",
+                  "url": "untitled.test"
+                },
+                {
+                  "children": [],
+                  "isFolder": false,
+                  "split": null,
+                  "title": "Blank",
+                  "url": ""
+                }
+              ],
+              "isFolder": true,
+              "split": null,
+              "title": "Folder",
+              "url": null
+            },
+            {
+              "children": [],
+              "isFolder": false,
+              "split": {
+                "layout": "vertical",
+                "secondaryTitle": "",
+                "secondaryURL": "split-b.test"
+              },
+              "title": "Split",
+              "url": "https://split-a.test/"
+            },
+            {
+              "children": [],
+              "isFolder": false,
+              "split": {
+                "layout": "horizontal",
+                "secondaryTitle": "Gone",
+                "secondaryURL": "  "
+              },
+              "title": "Broken split",
+              "url": "https://broken.test/"
+            },
+            {
+              "children": [],
+              "isFolder": true,
+              "split": null,
+              "title": "Empty",
+              "url": null
+            }
+          ],
+          "isFolder": true,
+          "split": null,
+          "title": "Personal",
+          "url": null
+        },
+        "landingFolder": true
+      },
+      "label": "arc",
+      "reordered": [
+        {
+          "createdIsFixed": true,
+          "favicon": null,
+          "index": 2,
+          "isCreatedByChromium": false,
+          "layout": null,
+          "name": "a",
+          "parent": "root",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "source": 0,
+          "title": "A",
+          "type": "bookmark",
+          "url": "https://example.test/"
+        },
+        {
+          "createdIsFixed": false,
+          "favicon": null,
+          "index": 1,
+          "isCreatedByChromium": false,
+          "layout": null,
+          "name": "root/Imported From Arc",
+          "parent": "root",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "source": 3,
+          "title": "Imported From Arc",
+          "type": "folder",
+          "url": "https://bookmark.phi/folder"
+        },
+        {
+          "createdIsFixed": false,
+          "favicon": null,
+          "index": 0,
+          "isCreatedByChromium": false,
+          "layout": null,
+          "name": "root/Imported From Arc/Personal",
+          "parent": "root/Imported From Arc",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "source": 3,
+          "title": "Personal",
+          "type": "folder",
+          "url": "https://bookmark.phi/folder"
+        },
+        {
+          "createdIsFixed": false,
+          "favicon": null,
+          "index": 3,
+          "isCreatedByChromium": false,
+          "layout": null,
+          "name": "root/Imported From Arc/Personal/Broken split",
+          "parent": "root/Imported From Arc/Personal",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "source": 3,
+          "title": "Broken split",
+          "type": "bookmark",
+          "url": "https://broken.test/"
+        },
+        {
+          "createdIsFixed": false,
+          "favicon": null,
+          "index": 4,
+          "isCreatedByChromium": false,
+          "layout": null,
+          "name": "root/Imported From Arc/Personal/Empty",
+          "parent": "root/Imported From Arc/Personal",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "source": 3,
+          "title": "Empty",
+          "type": "folder",
+          "url": "https://bookmark.phi/folder"
+        },
+        {
+          "createdIsFixed": false,
+          "favicon": null,
+          "index": 1,
+          "isCreatedByChromium": false,
+          "layout": null,
+          "name": "root/Imported From Arc/Personal/Folder",
+          "parent": "root/Imported From Arc/Personal",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "source": 3,
+          "title": "Folder",
+          "type": "folder",
+          "url": "https://bookmark.phi/folder"
+        },
+        {
+          "createdIsFixed": false,
+          "favicon": null,
+          "index": 0,
+          "isCreatedByChromium": false,
+          "layout": null,
+          "name": "root/Imported From Arc/Personal/Folder/Untitled",
+          "parent": "root/Imported From Arc/Personal/Folder",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "source": 3,
+          "title": "Untitled",
+          "type": "bookmark",
+          "url": "https://untitled.test"
+        },
+        {
+          "createdIsFixed": false,
+          "favicon": null,
+          "index": 0,
+          "isCreatedByChromium": false,
+          "layout": null,
+          "name": "root/Imported From Arc/Personal/One",
+          "parent": "root/Imported From Arc/Personal",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "source": 3,
+          "title": "One",
+          "type": "bookmark",
+          "url": "https://one.test/"
+        },
+        {
+          "createdIsFixed": false,
+          "favicon": null,
+          "index": 2,
+          "isCreatedByChromium": false,
+          "layout": "vertical",
+          "name": "root/Imported From Arc/Personal/Split",
+          "parent": "root/Imported From Arc/Personal",
+          "secondaryTitle": null,
+          "secondaryUrl": "https://split-b.test",
+          "source": 3,
+          "title": "Split",
+          "type": "bookmark",
+          "url": "https://split-a.test/"
+        },
+        {
+          "createdIsFixed": true,
+          "favicon": null,
+          "index": 0,
+          "isCreatedByChromium": false,
+          "layout": null,
+          "name": "work",
+          "parent": "root",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "source": 0,
+          "title": "Work",
+          "type": "folder",
+          "url": "https://bookmark.phi/folder"
+        }
+      ],
+      "result": 4,
+      "rows": [
+        {
+          "createdIsFixed": true,
+          "favicon": null,
+          "index": 0,
+          "isCreatedByChromium": false,
+          "layout": null,
+          "name": "a",
+          "parent": "root",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "source": 0,
+          "title": "A",
+          "type": "bookmark",
+          "url": "https://example.test/"
+        },
+        {
+          "createdIsFixed": false,
+          "favicon": null,
+          "index": 2,
+          "isCreatedByChromium": false,
+          "layout": null,
+          "name": "root/Imported From Arc",
+          "parent": "root",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "source": 3,
+          "title": "Imported From Arc",
+          "type": "folder",
+          "url": "https://bookmark.phi/folder"
+        },
+        {
+          "createdIsFixed": false,
+          "favicon": null,
+          "index": 0,
+          "isCreatedByChromium": false,
+          "layout": null,
+          "name": "root/Imported From Arc/Personal",
+          "parent": "root/Imported From Arc",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "source": 3,
+          "title": "Personal",
+          "type": "folder",
+          "url": "https://bookmark.phi/folder"
+        },
+        {
+          "createdIsFixed": false,
+          "favicon": null,
+          "index": 3,
+          "isCreatedByChromium": false,
+          "layout": null,
+          "name": "root/Imported From Arc/Personal/Broken split",
+          "parent": "root/Imported From Arc/Personal",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "source": 3,
+          "title": "Broken split",
+          "type": "bookmark",
+          "url": "https://broken.test/"
+        },
+        {
+          "createdIsFixed": false,
+          "favicon": null,
+          "index": 4,
+          "isCreatedByChromium": false,
+          "layout": null,
+          "name": "root/Imported From Arc/Personal/Empty",
+          "parent": "root/Imported From Arc/Personal",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "source": 3,
+          "title": "Empty",
+          "type": "folder",
+          "url": "https://bookmark.phi/folder"
+        },
+        {
+          "createdIsFixed": false,
+          "favicon": null,
+          "index": 1,
+          "isCreatedByChromium": false,
+          "layout": null,
+          "name": "root/Imported From Arc/Personal/Folder",
+          "parent": "root/Imported From Arc/Personal",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "source": 3,
+          "title": "Folder",
+          "type": "folder",
+          "url": "https://bookmark.phi/folder"
+        },
+        {
+          "createdIsFixed": false,
+          "favicon": null,
+          "index": 0,
+          "isCreatedByChromium": false,
+          "layout": null,
+          "name": "root/Imported From Arc/Personal/Folder/Untitled",
+          "parent": "root/Imported From Arc/Personal/Folder",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "source": 3,
+          "title": "Untitled",
+          "type": "bookmark",
+          "url": "https://untitled.test"
+        },
+        {
+          "createdIsFixed": false,
+          "favicon": null,
+          "index": 0,
+          "isCreatedByChromium": false,
+          "layout": null,
+          "name": "root/Imported From Arc/Personal/One",
+          "parent": "root/Imported From Arc/Personal",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "source": 3,
+          "title": "One",
+          "type": "bookmark",
+          "url": "https://one.test/"
+        },
+        {
+          "createdIsFixed": false,
+          "favicon": null,
+          "index": 2,
+          "isCreatedByChromium": false,
+          "layout": "vertical",
+          "name": "root/Imported From Arc/Personal/Split",
+          "parent": "root/Imported From Arc/Personal",
+          "secondaryTitle": null,
+          "secondaryUrl": "https://split-b.test",
+          "source": 3,
+          "title": "Split",
+          "type": "bookmark",
+          "url": "https://split-a.test/"
+        },
+        {
+          "createdIsFixed": true,
+          "favicon": null,
+          "index": 1,
+          "isCreatedByChromium": false,
+          "layout": null,
+          "name": "work",
+          "parent": "root",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "source": 0,
+          "title": "Work",
+          "type": "folder",
+          "url": "https://bookmark.phi/folder"
+        }
+      ]
+    },
+    {
+      "input": {
+        "arc": {
+          "children": [
+            {
+              "children": [],
+              "isFolder": false,
+              "split": null,
+              "title": "One",
+              "url": "https://one.test/"
+            },
+            {
+              "children": [
+                {
+                  "children": [],
+                  "isFolder": false,
+                  "split": null,
+                  "title": "",
+                  "url": "untitled.test"
+                },
+                {
+                  "children": [],
+                  "isFolder": false,
+                  "split": null,
+                  "title": "Blank",
+                  "url": ""
+                }
+              ],
+              "isFolder": true,
+              "split": null,
+              "title": "Folder",
+              "url": null
+            },
+            {
+              "children": [],
+              "isFolder": false,
+              "split": {
+                "layout": "vertical",
+                "secondaryTitle": "",
+                "secondaryURL": "split-b.test"
+              },
+              "title": "Split",
+              "url": "https://split-a.test/"
+            },
+            {
+              "children": [],
+              "isFolder": false,
+              "split": {
+                "layout": "horizontal",
+                "secondaryTitle": "Gone",
+                "secondaryURL": "  "
+              },
+              "title": "Broken split",
+              "url": "https://broken.test/"
+            },
+            {
+              "children": [],
+              "isFolder": true,
+              "split": null,
+              "title": "Empty",
+              "url": null
+            }
+          ],
+          "isFolder": true,
+          "split": null,
+          "title": "Personal",
+          "url": null
+        },
+        "landingFolder": false
+      },
+      "label": "arc-without-landing-folder",
+      "reordered": [
+        {
+          "createdIsFixed": true,
+          "favicon": null,
+          "index": 6,
+          "isCreatedByChromium": false,
+          "layout": null,
+          "name": "a",
+          "parent": "root",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "source": 0,
+          "title": "A",
+          "type": "bookmark",
+          "url": "https://example.test/"
+        },
+        {
+          "createdIsFixed": false,
+          "favicon": null,
+          "index": 5,
+          "isCreatedByChromium": false,
+          "layout": null,
+          "name": "root/Broken split",
+          "parent": "root",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "source": 3,
+          "title": "Broken split",
+          "type": "bookmark",
+          "url": "https://broken.test/"
+        },
+        {
+          "createdIsFixed": false,
+          "favicon": null,
+          "index": 2,
+          "isCreatedByChromium": false,
+          "layout": null,
+          "name": "root/Empty",
+          "parent": "root",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "source": 3,
+          "title": "Empty",
+          "type": "folder",
+          "url": "https://bookmark.phi/folder"
+        },
+        {
+          "createdIsFixed": false,
+          "favicon": null,
+          "index": 1,
+          "isCreatedByChromium": false,
+          "layout": null,
+          "name": "root/Folder",
+          "parent": "root",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "source": 3,
+          "title": "Folder",
+          "type": "folder",
+          "url": "https://bookmark.phi/folder"
+        },
+        {
+          "createdIsFixed": false,
+          "favicon": null,
+          "index": 0,
+          "isCreatedByChromium": false,
+          "layout": null,
+          "name": "root/Folder/Untitled",
+          "parent": "root/Folder",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "source": 3,
+          "title": "Untitled",
+          "type": "bookmark",
+          "url": "https://untitled.test"
+        },
+        {
+          "createdIsFixed": false,
+          "favicon": null,
+          "index": 3,
+          "isCreatedByChromium": false,
+          "layout": null,
+          "name": "root/One",
+          "parent": "root",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "source": 3,
+          "title": "One",
+          "type": "bookmark",
+          "url": "https://one.test/"
+        },
+        {
+          "createdIsFixed": false,
+          "favicon": null,
+          "index": 4,
+          "isCreatedByChromium": false,
+          "layout": "vertical",
+          "name": "root/Split",
+          "parent": "root",
+          "secondaryTitle": null,
+          "secondaryUrl": "https://split-b.test",
+          "source": 3,
+          "title": "Split",
+          "type": "bookmark",
+          "url": "https://split-a.test/"
+        },
+        {
+          "createdIsFixed": true,
+          "favicon": null,
+          "index": 0,
+          "isCreatedByChromium": false,
+          "layout": null,
+          "name": "work",
+          "parent": "root",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "source": 0,
+          "title": "Work",
+          "type": "folder",
+          "url": "https://bookmark.phi/folder"
+        }
+      ],
+      "result": 4,
+      "rows": [
+        {
+          "createdIsFixed": true,
+          "favicon": null,
+          "index": 5,
+          "isCreatedByChromium": false,
+          "layout": null,
+          "name": "a",
+          "parent": "root",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "source": 0,
+          "title": "A",
+          "type": "bookmark",
+          "url": "https://example.test/"
+        },
+        {
+          "createdIsFixed": false,
+          "favicon": null,
+          "index": 3,
+          "isCreatedByChromium": false,
+          "layout": null,
+          "name": "root/Broken split",
+          "parent": "root",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "source": 3,
+          "title": "Broken split",
+          "type": "bookmark",
+          "url": "https://broken.test/"
+        },
+        {
+          "createdIsFixed": false,
+          "favicon": null,
+          "index": 4,
+          "isCreatedByChromium": false,
+          "layout": null,
+          "name": "root/Empty",
+          "parent": "root",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "source": 3,
+          "title": "Empty",
+          "type": "folder",
+          "url": "https://bookmark.phi/folder"
+        },
+        {
+          "createdIsFixed": false,
+          "favicon": null,
+          "index": 1,
+          "isCreatedByChromium": false,
+          "layout": null,
+          "name": "root/Folder",
+          "parent": "root",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "source": 3,
+          "title": "Folder",
+          "type": "folder",
+          "url": "https://bookmark.phi/folder"
+        },
+        {
+          "createdIsFixed": false,
+          "favicon": null,
+          "index": 0,
+          "isCreatedByChromium": false,
+          "layout": null,
+          "name": "root/Folder/Untitled",
+          "parent": "root/Folder",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "source": 3,
+          "title": "Untitled",
+          "type": "bookmark",
+          "url": "https://untitled.test"
+        },
+        {
+          "createdIsFixed": false,
+          "favicon": null,
+          "index": 0,
+          "isCreatedByChromium": false,
+          "layout": null,
+          "name": "root/One",
+          "parent": "root",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "source": 3,
+          "title": "One",
+          "type": "bookmark",
+          "url": "https://one.test/"
+        },
+        {
+          "createdIsFixed": false,
+          "favicon": null,
+          "index": 2,
+          "isCreatedByChromium": false,
+          "layout": "vertical",
+          "name": "root/Split",
+          "parent": "root",
+          "secondaryTitle": null,
+          "secondaryUrl": "https://split-b.test",
+          "source": 3,
+          "title": "Split",
+          "type": "bookmark",
+          "url": "https://split-a.test/"
+        },
+        {
+          "createdIsFixed": true,
+          "favicon": null,
+          "index": 6,
+          "isCreatedByChromium": false,
+          "layout": null,
+          "name": "work",
+          "parent": "root",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "source": 0,
+          "title": "Work",
+          "type": "folder",
+          "url": "https://bookmark.phi/folder"
+        }
+      ]
+    },
+    {
+      "input": {
+        "arc": {
+          "children": [],
+          "isFolder": true,
+          "split": null,
+          "title": "Empty",
+          "url": null
+        },
+        "landingFolder": true
+      },
+      "label": "arc-empty-space",
+      "reordered": [
+        {
+          "createdIsFixed": true,
+          "favicon": null,
+          "index": 0,
+          "isCreatedByChromium": false,
+          "layout": null,
+          "name": "a",
+          "parent": "root",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "source": 0,
+          "title": "A",
+          "type": "bookmark",
+          "url": "https://example.test/"
+        },
+        {
+          "createdIsFixed": true,
+          "favicon": null,
+          "index": 1,
+          "isCreatedByChromium": false,
+          "layout": null,
+          "name": "work",
+          "parent": "root",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "source": 0,
+          "title": "Work",
+          "type": "folder",
+          "url": "https://bookmark.phi/folder"
+        }
+      ],
+      "result": 0,
+      "rows": [
+        {
+          "createdIsFixed": true,
+          "favicon": null,
+          "index": 0,
+          "isCreatedByChromium": false,
+          "layout": null,
+          "name": "a",
+          "parent": "root",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "source": 0,
+          "title": "A",
+          "type": "bookmark",
+          "url": "https://example.test/"
+        },
+        {
+          "createdIsFixed": true,
+          "favicon": null,
+          "index": 1,
+          "isCreatedByChromium": false,
+          "layout": null,
+          "name": "work",
+          "parent": "root",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "source": 0,
+          "title": "Work",
+          "type": "folder",
+          "url": "https://bookmark.phi/folder"
+        }
+      ]
+    }
+  ],
+  "source_revision": "461fd42daf4496597c0fad5d9dc03ecda4678685"
+}

@@ -1,0 +1,183 @@
+{
+  "cases": {
+    "foreign": {
+      "dangling_spaces": [
+        "hidden"
+      ],
+      "profiles": [
+        "Other"
+      ],
+      "rows": [
+        "global-pin",
+        "hidden-bookmark",
+        "hidden-ordinary",
+        "hidden-pin-a",
+        "hidden-pin-b",
+        "hidden-root"
+      ],
+      "rules": [
+        "hidden-deleted-rule",
+        "hidden-rule"
+      ],
+      "spaces": [
+        "hidden"
+      ]
+    },
+    "hidden": {
+      "dangling_spaces": [],
+      "profiles": [
+        "Other"
+      ],
+      "rows": [
+        "global-pin",
+        "other-space-bookmark",
+        "other-space-ordinary",
+        "other-space-pin-a",
+        "other-space-pin-b",
+        "other-space-root"
+      ],
+      "rules": [
+        "other-space-deleted-rule",
+        "other-space-rule"
+      ],
+      "spaces": [
+        "other-space"
+      ]
+    },
+    "live-left": {
+      "dangling_spaces": [
+        "live"
+      ],
+      "profiles": [
+        "Other"
+      ],
+      "rows": [
+        "global-pin",
+        "live-bookmark",
+        "live-ordinary",
+        "live-pin-a",
+        "live-pin-b",
+        "live-root",
+        "other-space-bookmark",
+        "other-space-ordinary",
+        "other-space-pin-a",
+        "other-space-pin-b",
+        "other-space-root"
+      ],
+      "rules": [
+        "live-deleted-rule",
+        "live-rule",
+        "other-space-deleted-rule",
+        "other-space-rule"
+      ],
+      "spaces": [
+        "live",
+        "other-space"
+      ]
+    },
+    "none": {
+      "dangling_spaces": [
+        "hidden"
+      ],
+      "profiles": [
+        "Other"
+      ],
+      "rows": [
+        "global-pin",
+        "hidden-bookmark",
+        "hidden-ordinary",
+        "hidden-pin-a",
+        "hidden-pin-b",
+        "hidden-root",
+        "other-space-bookmark",
+        "other-space-ordinary",
+        "other-space-pin-a",
+        "other-space-pin-b",
+        "other-space-root"
+      ],
+      "rules": [
+        "hidden-deleted-rule",
+        "hidden-rule",
+        "other-space-deleted-rule",
+        "other-space-rule"
+      ],
+      "spaces": [
+        "hidden",
+        "other-space"
+      ]
+    },
+    "readonly": {
+      "dangling_spaces": [],
+      "profiles": [
+        "Other",
+        "Target"
+      ],
+      "rows": [
+        "dormant",
+        "global-pin",
+        "hidden-bookmark",
+        "hidden-ordinary",
+        "hidden-pin-a",
+        "hidden-pin-b",
+        "hidden-root",
+        "other-space-bookmark",
+        "other-space-ordinary",
+        "other-space-pin-a",
+        "other-space-pin-b",
+        "other-space-root",
+        "profile-pin"
+      ],
+      "rules": [
+        "hidden-deleted-rule",
+        "hidden-rule",
+        "other-space-deleted-rule",
+        "other-space-rule"
+      ],
+      "spaces": [
+        "hidden",
+        "other-space"
+      ]
+    },
+    "rollback": {
+      "dangling_spaces": [],
+      "profiles": [
+        "Other",
+        "Target"
+      ],
+      "rows": [
+        "dormant",
+        "global-pin",
+        "hidden-bookmark",
+        "hidden-ordinary",
+        "hidden-pin-a",
+        "hidden-pin-b",
+        "hidden-root",
+        "other-space-bookmark",
+        "other-space-ordinary",
+        "other-space-pin-a",
+        "other-space-pin-b",
+        "other-space-root",
+        "profile-pin"
+      ],
+      "rules": [
+        "hidden-deleted-rule",
+        "hidden-rule",
+        "other-space-deleted-rule",
+        "other-space-rule"
+      ],
+      "spaces": [
+        "hidden",
+        "other-space"
+      ]
+    }
+  },
+  "format": 1,
+  "source_hashes": {
+    "Sources/LocalStorage/LocalStore+Space.swift": "76ed67a6696650e07580530834ea9d029406333deb038497c44630a952dd1b6f",
+    "Sources/LocalStorage/LocalStore.swift": "9c35d2a7c1465b6912859476c803f07b64f93089921500743ae01025d55da84a",
+    "Sources/LocalStorage/TabDataModel/TabDataModel.swift": "f8d25f014020518f57905a9a903c5e061a23c559ec1752a1ccbec77c6d37b60b",
+    "Sources/LocalStorage/TabDataModel/TabDataModelSchemaV13.swift": "1b212342533c9cf3e2847a81553c20f4546a3362662615df274aa4a716e75cf8"
+  },
+  "source_revision": "686381487f281e9cd6278bd002666a5fef1f283b",
+  "unsafe_controls": "none/live-left/foreign reproduce legacy unchecked caller input; Rust must reject these plans before native dispatch"
+}

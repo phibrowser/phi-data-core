@@ -1,0 +1,400 @@
+{
+  "format": 1,
+  "commands": [
+    {
+      "label": "default-space",
+      "op": "default_space",
+      "now": 1700000000000,
+      "profile": "Default"
+    },
+    {
+      "label": "default-space-repeated",
+      "op": "default_space",
+      "now": 1700000001000,
+      "profile": "Default"
+    },
+    {
+      "label": "work-space",
+      "op": "create_space",
+      "now": 1700000002000,
+      "id": "work",
+      "profile": "Default",
+      "name": "Work 工作"
+    },
+    {
+      "label": "other-profile-space",
+      "op": "create_space",
+      "now": 1700000003000,
+      "id": "personal",
+      "profile": "Profile 1",
+      "name": "Personal"
+    },
+    {
+      "label": "profile-display-names",
+      "op": "profile_names",
+      "now": 1700000004000,
+      "names": {
+        "Default": "Main 主账号",
+        "Profile 1": ""
+      }
+    },
+    {
+      "label": "folder",
+      "op": "create_folder",
+      "now": 1700000005000,
+      "id": "folder",
+      "profile": "Default",
+      "space": "work",
+      "title": "Folder"
+    },
+    {
+      "label": "nested-folder",
+      "op": "create_folder",
+      "now": 1700000006000,
+      "id": "nested",
+      "profile": "Default",
+      "space": "work",
+      "parent": "folder",
+      "title": "Nested"
+    },
+    {
+      "label": "empty-title-fallback",
+      "op": "create_bookmark",
+      "now": 1700000007000,
+      "id": "a",
+      "profile": "Default",
+      "space": "work",
+      "parent": "folder",
+      "title": "",
+      "url": "https://example.test/a"
+    },
+    {
+      "label": "split-bookmark",
+      "op": "create_bookmark",
+      "now": 1700000008000,
+      "id": "b",
+      "profile": "Default",
+      "space": "work",
+      "parent": "folder",
+      "title": "é é 中文\u0000tail",
+      "url": "https://example.test/b",
+      "secondary_url": "https://other.test/",
+      "secondary_title": "",
+      "layout": "vertical"
+    },
+    {
+      "label": "primary-favicon",
+      "op": "favicon",
+      "now": 1700000009000,
+      "id": "b",
+      "hex": "00ff00ff",
+      "pane_b": false
+    },
+    {
+      "label": "secondary-favicon",
+      "op": "favicon",
+      "now": 1700000010000,
+      "id": "b",
+      "hex": "ff0000ff",
+      "pane_b": true
+    },
+    {
+      "label": "last-seen-local-metadata",
+      "op": "last_seen",
+      "now": 1700000011000,
+      "id": "b",
+      "value": 1700000009001
+    },
+    {
+      "label": "content-update",
+      "op": "update_bookmark",
+      "now": 1700000012000,
+      "id": "a",
+      "title": "Renamed",
+      "url": "https://example.test/new"
+    },
+    {
+      "label": "same-parent-reorder",
+      "op": "move_bookmark",
+      "now": 1700000013000,
+      "id": "a",
+      "profile": "Default",
+      "parent": "folder",
+      "index": 2
+    },
+    {
+      "label": "cross-parent-move",
+      "op": "move_bookmark",
+      "now": 1700000014000,
+      "id": "a",
+      "profile": "Default",
+      "parent": "nested",
+      "index": 0
+    },
+    {
+      "label": "reject-folder-cycle",
+      "op": "move_bookmark",
+      "now": 1700000015000,
+      "id": "folder",
+      "profile": "Default",
+      "parent": "nested",
+      "index": 0,
+      "expect_result": false,
+      "expect_unchanged": true
+    },
+    {
+      "label": "split-layout",
+      "op": "bookmark_layout",
+      "now": 1700000016000,
+      "id": "b",
+      "layout": "horizontal"
+    },
+    {
+      "label": "split-swap",
+      "op": "swap_bookmark",
+      "now": 1700000017000,
+      "id": "b"
+    },
+    {
+      "label": "explicit-empty-title",
+      "op": "update_bookmark",
+      "now": 1700000018000,
+      "id": "b",
+      "title": "",
+      "allows_empty_title": true
+    },
+    {
+      "label": "clear-split-values",
+      "op": "update_bookmark",
+      "now": 1700000019000,
+      "id": "b",
+      "secondary_url": null,
+      "secondary_title": null
+    },
+    {
+      "label": "claim-sync-identities",
+      "op": "bookmark_batch",
+      "now": 1700000020000,
+      "ops": [
+        {
+          "kind": "claim",
+          "id": "a",
+          "sync_id": "wire-a"
+        },
+        {
+          "kind": "claim",
+          "id": "b",
+          "sync_id": "wire-b"
+        }
+      ]
+    },
+    {
+      "label": "failed-batch-restores-first-edit",
+      "op": "bookmark_batch",
+      "now": 1700000021000,
+      "ops": [
+        {
+          "kind": "update",
+          "id": "a",
+          "title": "Must roll back"
+        },
+        {
+          "kind": "update",
+          "id": "absent",
+          "title": "Missing"
+        }
+      ],
+      "expect_unchanged": true
+    },
+    {
+      "label": "move-subtree-across-profile",
+      "op": "move_to_space",
+      "now": 1700000022000,
+      "id": "folder",
+      "from_profile": "Default",
+      "profile": "Profile 1",
+      "space": "personal"
+    },
+    {
+      "label": "create-pin-a",
+      "op": "create_pin",
+      "now": 1700000023000,
+      "id": "pin-a",
+      "title": "Pinned",
+      "url": "https://pin.test/a",
+      "profile": "Default",
+      "space": "work",
+      "lineage": "lineage-a"
+    },
+    {
+      "label": "create-pin-b",
+      "op": "create_pin",
+      "now": 1700000024000,
+      "id": "pin-b",
+      "title": "Partner",
+      "url": "https://pin.test/b",
+      "profile": "Default",
+      "space": "work",
+      "lineage": "lineage-b"
+    },
+    {
+      "label": "pair-pins",
+      "op": "pin_pair",
+      "now": 1700000025000,
+      "id": "pin-a",
+      "partner": "pin-b",
+      "layout": "vertical"
+    },
+    {
+      "label": "edit-pin",
+      "op": "update_pin",
+      "now": 1700000026000,
+      "id": "pin-a",
+      "title": "Pinned edit",
+      "url": "https://pin.test/new"
+    },
+    {
+      "label": "scope-app",
+      "op": "pin_scope",
+      "now": 1700000027000,
+      "scope": "app",
+      "profile": "Default",
+      "space": "work"
+    },
+    {
+      "label": "scope-profile",
+      "op": "pin_scope",
+      "now": 1700000028000,
+      "scope": "profile",
+      "profile": "Default",
+      "space": "work"
+    },
+    {
+      "label": "scope-space",
+      "op": "pin_scope",
+      "now": 1700000029000,
+      "scope": "space",
+      "profile": "Default",
+      "space": "work"
+    },
+    {
+      "label": "scope-app-again",
+      "op": "pin_scope",
+      "now": 1700000030000,
+      "scope": "app",
+      "profile": "Default",
+      "space": "work"
+    },
+    {
+      "label": "scope-space-again",
+      "op": "pin_scope",
+      "now": 1700000031000,
+      "scope": "space",
+      "profile": "Default",
+      "space": "work"
+    },
+    {
+      "label": "create-rule",
+      "op": "rules",
+      "now": 1700000032000,
+      "upserts": [
+        {
+          "id": "rule-a",
+          "space": "work",
+          "host": " EXAMPLE.TEST. ",
+          "path": " docs/ ",
+          "ask": true,
+          "index": 2
+        }
+      ],
+      "delete": []
+    },
+    {
+      "label": "retarget-rule",
+      "op": "rules",
+      "now": 1700000033000,
+      "upserts": [
+        {
+          "id": "rule-a",
+          "space": "personal",
+          "index": 0
+        }
+      ],
+      "delete": []
+    },
+    {
+      "label": "clear-rule-path",
+      "op": "rules",
+      "now": 1700000034000,
+      "upserts": [
+        {
+          "id": "rule-a",
+          "host": "example.test",
+          "path": null,
+          "ask": false
+        }
+      ],
+      "delete": []
+    },
+    {
+      "label": "delete-rule",
+      "op": "rules",
+      "now": 1700000035000,
+      "upserts": [],
+      "delete": [
+        "rule-a"
+      ]
+    },
+    {
+      "label": "second-rule",
+      "op": "rules",
+      "now": 1700000036000,
+      "upserts": [
+        {
+          "id": "rule-b",
+          "space": "work",
+          "host": "second.test",
+          "path": "/",
+          "ask": true
+        }
+      ],
+      "delete": []
+    },
+    {
+      "label": "reorder-spaces",
+      "op": "reorder_spaces",
+      "now": 1700000037000,
+      "ids": [
+        "personal",
+        "work",
+        "default-space"
+      ]
+    },
+    {
+      "label": "change-space-profile",
+      "op": "change_space_profile",
+      "now": 1700000038000,
+      "id": "work",
+      "profile": "Profile 1"
+    },
+    {
+      "label": "delete-child",
+      "op": "delete_bookmark",
+      "now": 1700000039000,
+      "id": "a"
+    },
+    {
+      "label": "delete-folder-recursively",
+      "op": "delete_bookmark",
+      "now": 1700000040000,
+      "id": "folder"
+    },
+    {
+      "label": "user-delete-space",
+      "op": "delete_space",
+      "now": 1700000041000,
+      "id": "work",
+      "user_intent": true
+    }
+  ]
+}

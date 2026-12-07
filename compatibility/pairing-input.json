@@ -1,0 +1,1243 @@
+{
+  "format": 1,
+  "source_revision": "686381487f281e9cd6278bd002666a5fef1f283b",
+  "source_hashes": {
+    "Sources/Sync/Phi/PhiSpaceLocalAccess.swift": "5331e6ac4ac1b3b43f58400c2ad6c3ae134eb7cf518b646772bcdd0895685a8b",
+    "Sources/Sync/Keys/UI/PairingWizardViewModel.swift": "c298152329ab4caf3410ce5fa85045b5381348e67a935588d44346e287064764",
+    "Sources/States/AgentSpace/AgentSpaceManager.swift": "4c7f960ebb90524444ea4132a969aef50a65975805f158fb6d56aa9882548375",
+    "Sources/States/Space/SpaceManager.swift": "9d08c8a9f77ea7042911ab66a3b1a93aebc2a07d2e1eb5ae9f594e69292ee928",
+    "Sources/Sync/Phi/PhiSyncEngine.swift": "07eb53c2bcf89abb4eb22d3c84cdbe99d0c46abe58685718541a520d0f95a6e8",
+    "Sources/Sync/Keys/ProfileKeyManager.swift": "a9d388382617f1320c47ee907aa59eb4c6443b1dccfade3081b70dcb10e50175",
+    "Sources/LocalStorage/LocalStore+Space.swift": "76ed67a6696650e07580530834ea9d029406333deb038497c44630a952dd1b6f"
+  },
+  "cases": [
+    {
+      "case": "0",
+      "locals": [
+        {
+          "color": "#fff",
+          "created": 1.25,
+          "dark": 0.75,
+          "icon": "work",
+          "id": "default-space",
+          "light": null,
+          "name": "Default",
+          "profile": "Default",
+          "rank": 0,
+          "theme": null
+        },
+        {
+          "color": "#fff",
+          "created": 1.25,
+          "dark": 0.75,
+          "icon": "work",
+          "id": "s",
+          "light": null,
+          "name": "Work",
+          "profile": "Default",
+          "rank": 2,
+          "theme": null
+        },
+        {
+          "color": "#fff",
+          "created": 1.25,
+          "dark": 0.75,
+          "icon": "work",
+          "id": "unmapped",
+          "light": null,
+          "name": "Work",
+          "profile": "Other",
+          "rank": 2,
+          "theme": null
+        }
+      ],
+      "mappings": {
+        "Default": "p",
+        "Other": "q"
+      },
+      "profiles": [
+        {
+          "id": "Default",
+          "name": "Local"
+        },
+        {
+          "id": "Other",
+          "name": "Other"
+        }
+      ],
+      "remotes": [
+        {
+          "default": true,
+          "id": "p",
+          "name": "Remote"
+        }
+      ],
+      "result": {
+        "local_names": {
+          "Default": "Local",
+          "Other": "Other"
+        },
+        "locals": [
+          {
+            "color": "#fff",
+            "created": 1.25,
+            "dark": 0.75,
+            "icon": "work",
+            "id": "default-space",
+            "light": null,
+            "name": "Default",
+            "profile": "Default",
+            "rank": 0,
+            "theme": null
+          },
+          {
+            "color": "#fff",
+            "created": 1.25,
+            "dark": 0.75,
+            "icon": "work",
+            "id": "s",
+            "light": null,
+            "name": "Work",
+            "profile": "Default",
+            "rank": 2,
+            "theme": null
+          },
+          {
+            "color": "#fff",
+            "created": 1.25,
+            "dark": 0.75,
+            "icon": "work",
+            "id": "unmapped",
+            "light": null,
+            "name": "Work",
+            "profile": "Other",
+            "rank": 2,
+            "theme": null
+          }
+        ],
+        "remote_names": {
+          "p": "Remote",
+          "q": "Other"
+        }
+      },
+      "spaces": [
+        {
+          "id": "r",
+          "profile": "p"
+        },
+        {
+          "id": "t",
+          "profile": "q"
+        },
+        {
+          "id": "u",
+          "profile": "unknown"
+        }
+      ]
+    },
+    {
+      "case": "1",
+      "locals": [],
+      "mappings": {
+        "Default": "p",
+        "Other": "q"
+      },
+      "profiles": [
+        {
+          "id": "Default",
+          "name": "Local"
+        },
+        {
+          "id": "Other",
+          "name": "Other"
+        }
+      ],
+      "remotes": [
+        {
+          "default": true,
+          "id": "p",
+          "name": "Remote"
+        }
+      ],
+      "result": {
+        "local_names": {
+          "Default": "Local",
+          "Other": "Other"
+        },
+        "locals": [],
+        "remote_names": {
+          "p": "Remote",
+          "q": "Other"
+        }
+      },
+      "spaces": [
+        {
+          "id": "r",
+          "profile": "p"
+        },
+        {
+          "id": "t",
+          "profile": "q"
+        },
+        {
+          "id": "u",
+          "profile": "unknown"
+        }
+      ]
+    },
+    {
+      "case": "2",
+      "locals": [
+        {
+          "color": "#fff",
+          "created": 1.25,
+          "dark": 0.75,
+          "icon": "work",
+          "id": "default-space",
+          "light": null,
+          "name": "Default",
+          "profile": "Default",
+          "rank": 0,
+          "theme": null
+        },
+        {
+          "color": "#fff",
+          "created": 1.25,
+          "dark": 0.75,
+          "icon": "work",
+          "id": "s",
+          "light": null,
+          "name": "Work",
+          "profile": "Default",
+          "rank": 2,
+          "theme": null
+        },
+        {
+          "color": "#fff",
+          "created": 1.25,
+          "dark": 0.75,
+          "icon": "work",
+          "id": "unmapped",
+          "light": null,
+          "name": "Work",
+          "profile": "Other",
+          "rank": 2,
+          "theme": null
+        },
+        {
+          "color": "#fff",
+          "created": 1.25,
+          "dark": 0.75,
+          "icon": "work",
+          "id": "space.incognito.1",
+          "light": null,
+          "name": "Work",
+          "profile": "Default",
+          "rank": 2,
+          "theme": null
+        },
+        {
+          "color": "#fff",
+          "created": 1.25,
+          "dark": 0.75,
+          "icon": "work",
+          "id": "space.incognito",
+          "light": null,
+          "name": "Work",
+          "profile": "Default",
+          "rank": 2,
+          "theme": null
+        }
+      ],
+      "mappings": {
+        "Default": "p",
+        "Other": "q"
+      },
+      "profiles": [
+        {
+          "id": "Default",
+          "name": "Local"
+        },
+        {
+          "id": "Other",
+          "name": "Other"
+        }
+      ],
+      "remotes": [
+        {
+          "default": true,
+          "id": "p",
+          "name": "Remote"
+        }
+      ],
+      "result": {
+        "local_names": {
+          "Default": "Local",
+          "Other": "Other"
+        },
+        "locals": [
+          {
+            "color": "#fff",
+            "created": 1.25,
+            "dark": 0.75,
+            "icon": "work",
+            "id": "default-space",
+            "light": null,
+            "name": "Default",
+            "profile": "Default",
+            "rank": 0,
+            "theme": null
+          },
+          {
+            "color": "#fff",
+            "created": 1.25,
+            "dark": 0.75,
+            "icon": "work",
+            "id": "s",
+            "light": null,
+            "name": "Work",
+            "profile": "Default",
+            "rank": 2,
+            "theme": null
+          },
+          {
+            "color": "#fff",
+            "created": 1.25,
+            "dark": 0.75,
+            "icon": "work",
+            "id": "unmapped",
+            "light": null,
+            "name": "Work",
+            "profile": "Other",
+            "rank": 2,
+            "theme": null
+          }
+        ],
+        "remote_names": {
+          "p": "Remote",
+          "q": "Other"
+        }
+      },
+      "spaces": [
+        {
+          "id": "r",
+          "profile": "p"
+        },
+        {
+          "id": "t",
+          "profile": "q"
+        },
+        {
+          "id": "u",
+          "profile": "unknown"
+        }
+      ]
+    },
+    {
+      "case": "3",
+      "locals": [
+        {
+          "color": "#fff",
+          "created": 1.25,
+          "dark": 0.75,
+          "icon": "work",
+          "id": "default-space",
+          "light": null,
+          "name": "Default",
+          "profile": "Default",
+          "rank": 0,
+          "theme": null
+        },
+        {
+          "color": "#fff",
+          "created": 1.25,
+          "dark": 0.75,
+          "icon": "work",
+          "id": "s",
+          "light": null,
+          "name": "Work",
+          "profile": "Default",
+          "rank": 2,
+          "theme": null
+        },
+        {
+          "color": "#fff",
+          "created": 1.25,
+          "dark": 0.75,
+          "icon": "work",
+          "id": "unmapped",
+          "light": null,
+          "name": "Work",
+          "profile": "Other",
+          "rank": 2,
+          "theme": null
+        },
+        {
+          "color": "#8E8E93",
+          "created": 1.25,
+          "dark": 0.75,
+          "icon": "emoji:1F916",
+          "id": "agent",
+          "light": null,
+          "name": "R١₂",
+          "profile": "Default",
+          "rank": 2,
+          "theme": null
+        },
+        {
+          "color": "#5856D6",
+          "created": 1.25,
+          "dark": 0.75,
+          "icon": "emoji:1F916",
+          "id": "persistent",
+          "light": null,
+          "name": "anything",
+          "profile": "Default",
+          "rank": 2,
+          "theme": null
+        }
+      ],
+      "mappings": {
+        "Default": "p",
+        "Other": "q"
+      },
+      "profiles": [
+        {
+          "id": "Default",
+          "name": "Local"
+        },
+        {
+          "id": "Other",
+          "name": "Other"
+        }
+      ],
+      "remotes": [
+        {
+          "default": true,
+          "id": "p",
+          "name": "Remote"
+        }
+      ],
+      "result": {
+        "local_names": {
+          "Default": "Local",
+          "Other": "Other"
+        },
+        "locals": [
+          {
+            "color": "#fff",
+            "created": 1.25,
+            "dark": 0.75,
+            "icon": "work",
+            "id": "default-space",
+            "light": null,
+            "name": "Default",
+            "profile": "Default",
+            "rank": 0,
+            "theme": null
+          },
+          {
+            "color": "#fff",
+            "created": 1.25,
+            "dark": 0.75,
+            "icon": "work",
+            "id": "s",
+            "light": null,
+            "name": "Work",
+            "profile": "Default",
+            "rank": 2,
+            "theme": null
+          },
+          {
+            "color": "#fff",
+            "created": 1.25,
+            "dark": 0.75,
+            "icon": "work",
+            "id": "unmapped",
+            "light": null,
+            "name": "Work",
+            "profile": "Other",
+            "rank": 2,
+            "theme": null
+          }
+        ],
+        "remote_names": {
+          "p": "Remote",
+          "q": "Other"
+        }
+      },
+      "spaces": [
+        {
+          "id": "r",
+          "profile": "p"
+        },
+        {
+          "id": "t",
+          "profile": "q"
+        },
+        {
+          "id": "u",
+          "profile": "unknown"
+        }
+      ]
+    },
+    {
+      "case": "4",
+      "locals": [
+        {
+          "color": "#fff",
+          "created": 1.25,
+          "dark": 0.75,
+          "icon": "work",
+          "id": "default-space",
+          "light": null,
+          "name": "Default",
+          "profile": "Default",
+          "rank": 0,
+          "theme": null
+        },
+        {
+          "color": "#fff",
+          "created": 1.25,
+          "dark": 0.75,
+          "icon": "work",
+          "id": "s",
+          "light": null,
+          "name": "Work",
+          "profile": "Default",
+          "rank": 2,
+          "theme": null
+        },
+        {
+          "color": "#fff",
+          "created": 1.25,
+          "dark": 0.75,
+          "icon": "work",
+          "id": "unmapped",
+          "light": null,
+          "name": "Work",
+          "profile": "Other",
+          "rank": 2,
+          "theme": null
+        },
+        {
+          "color": "#8E8E93",
+          "created": 1.25,
+          "dark": 0.75,
+          "icon": "emoji:1F916",
+          "id": "ordinary",
+          "light": null,
+          "name": "Rx",
+          "profile": "Default",
+          "rank": 2,
+          "theme": null
+        }
+      ],
+      "mappings": {
+        "Default": "p",
+        "Other": "q"
+      },
+      "profiles": [
+        {
+          "id": "Default",
+          "name": "Local"
+        },
+        {
+          "id": "Other",
+          "name": "Other"
+        }
+      ],
+      "remotes": [
+        {
+          "default": true,
+          "id": "p",
+          "name": "Remote"
+        }
+      ],
+      "result": {
+        "local_names": {
+          "Default": "Local",
+          "Other": "Other"
+        },
+        "locals": [
+          {
+            "color": "#fff",
+            "created": 1.25,
+            "dark": 0.75,
+            "icon": "work",
+            "id": "default-space",
+            "light": null,
+            "name": "Default",
+            "profile": "Default",
+            "rank": 0,
+            "theme": null
+          },
+          {
+            "color": "#fff",
+            "created": 1.25,
+            "dark": 0.75,
+            "icon": "work",
+            "id": "s",
+            "light": null,
+            "name": "Work",
+            "profile": "Default",
+            "rank": 2,
+            "theme": null
+          },
+          {
+            "color": "#fff",
+            "created": 1.25,
+            "dark": 0.75,
+            "icon": "work",
+            "id": "unmapped",
+            "light": null,
+            "name": "Work",
+            "profile": "Other",
+            "rank": 2,
+            "theme": null
+          },
+          {
+            "color": "#8E8E93",
+            "created": 1.25,
+            "dark": 0.75,
+            "icon": "emoji:1F916",
+            "id": "ordinary",
+            "light": null,
+            "name": "Rx",
+            "profile": "Default",
+            "rank": 2,
+            "theme": null
+          }
+        ],
+        "remote_names": {
+          "p": "Remote",
+          "q": "Other"
+        }
+      },
+      "spaces": [
+        {
+          "id": "r",
+          "profile": "p"
+        },
+        {
+          "id": "t",
+          "profile": "q"
+        },
+        {
+          "id": "u",
+          "profile": "unknown"
+        }
+      ]
+    },
+    {
+      "case": "5",
+      "locals": [
+        {
+          "color": "#fff",
+          "created": 1.25,
+          "dark": 0.75,
+          "icon": "work",
+          "id": "default-space",
+          "light": null,
+          "name": "Default",
+          "profile": "Default",
+          "rank": 0,
+          "theme": null
+        },
+        {
+          "color": "#fff",
+          "created": 1.25,
+          "dark": 1.5,
+          "icon": "work",
+          "id": "s",
+          "light": -0.25,
+          "name": "Work",
+          "profile": "Default",
+          "rank": 2,
+          "theme": ""
+        },
+        {
+          "color": "#fff",
+          "created": 1.25,
+          "dark": 0.75,
+          "icon": "work",
+          "id": "unmapped",
+          "light": null,
+          "name": "Work",
+          "profile": "Other",
+          "rank": 2,
+          "theme": null
+        }
+      ],
+      "mappings": {
+        "Default": "p",
+        "Other": "q"
+      },
+      "profiles": [
+        {
+          "id": "Default",
+          "name": "Local"
+        },
+        {
+          "id": "Other",
+          "name": "Other"
+        }
+      ],
+      "remotes": [
+        {
+          "default": true,
+          "id": "p",
+          "name": "Remote"
+        }
+      ],
+      "result": {
+        "local_names": {
+          "Default": "Local",
+          "Other": "Other"
+        },
+        "locals": [
+          {
+            "color": "#fff",
+            "created": 1.25,
+            "dark": 0.75,
+            "icon": "work",
+            "id": "default-space",
+            "light": null,
+            "name": "Default",
+            "profile": "Default",
+            "rank": 0,
+            "theme": null
+          },
+          {
+            "color": "#fff",
+            "created": 1.25,
+            "dark": 1.5,
+            "icon": "work",
+            "id": "s",
+            "light": -0.25,
+            "name": "Work",
+            "profile": "Default",
+            "rank": 2,
+            "theme": ""
+          },
+          {
+            "color": "#fff",
+            "created": 1.25,
+            "dark": 0.75,
+            "icon": "work",
+            "id": "unmapped",
+            "light": null,
+            "name": "Work",
+            "profile": "Other",
+            "rank": 2,
+            "theme": null
+          }
+        ],
+        "remote_names": {
+          "p": "Remote",
+          "q": "Other"
+        }
+      },
+      "spaces": [
+        {
+          "id": "r",
+          "profile": "p"
+        },
+        {
+          "id": "t",
+          "profile": "q"
+        },
+        {
+          "id": "u",
+          "profile": "unknown"
+        }
+      ]
+    },
+    {
+      "case": "6",
+      "locals": [
+        {
+          "color": "#fff",
+          "created": 1.25,
+          "dark": 0.75,
+          "icon": "work",
+          "id": "unmapped",
+          "light": null,
+          "name": "Work",
+          "profile": "Other",
+          "rank": 2,
+          "theme": null
+        },
+        {
+          "color": "#fff",
+          "created": 1.25,
+          "dark": 0.75,
+          "icon": "work",
+          "id": "s",
+          "light": null,
+          "name": "Work",
+          "profile": "Default",
+          "rank": 2,
+          "theme": null
+        },
+        {
+          "color": "#fff",
+          "created": 1.25,
+          "dark": 0.75,
+          "icon": "work",
+          "id": "default-space",
+          "light": null,
+          "name": "Default",
+          "profile": "Default",
+          "rank": 0,
+          "theme": null
+        }
+      ],
+      "mappings": {},
+      "profiles": [
+        {
+          "id": "Default",
+          "name": "Local"
+        },
+        {
+          "id": "Other",
+          "name": "Other"
+        }
+      ],
+      "remotes": [
+        {
+          "default": true,
+          "id": "p",
+          "name": "Remote"
+        }
+      ],
+      "result": {
+        "local_names": {
+          "Default": "Local",
+          "Other": "Other"
+        },
+        "locals": [
+          {
+            "color": "#fff",
+            "created": 1.25,
+            "dark": 0.75,
+            "icon": "work",
+            "id": "unmapped",
+            "light": null,
+            "name": "Work",
+            "profile": "Other",
+            "rank": 2,
+            "theme": null
+          },
+          {
+            "color": "#fff",
+            "created": 1.25,
+            "dark": 0.75,
+            "icon": "work",
+            "id": "s",
+            "light": null,
+            "name": "Work",
+            "profile": "Default",
+            "rank": 2,
+            "theme": null
+          },
+          {
+            "color": "#fff",
+            "created": 1.25,
+            "dark": 0.75,
+            "icon": "work",
+            "id": "default-space",
+            "light": null,
+            "name": "Default",
+            "profile": "Default",
+            "rank": 0,
+            "theme": null
+          }
+        ],
+        "remote_names": {
+          "p": "Remote"
+        }
+      },
+      "spaces": [
+        {
+          "id": "r",
+          "profile": "p"
+        },
+        {
+          "id": "t",
+          "profile": "q"
+        },
+        {
+          "id": "u",
+          "profile": "unknown"
+        }
+      ]
+    },
+    {
+      "case": "7",
+      "locals": [
+        {
+          "color": "#fff",
+          "created": 1.25,
+          "dark": 0.75,
+          "icon": "work",
+          "id": "default-space",
+          "light": null,
+          "name": "Default",
+          "profile": "Default",
+          "rank": 0,
+          "theme": null
+        },
+        {
+          "color": "#fff",
+          "created": 1.25,
+          "dark": 0.75,
+          "icon": "work",
+          "id": "s",
+          "light": null,
+          "name": "Work",
+          "profile": "Default",
+          "rank": 2,
+          "theme": null
+        },
+        {
+          "color": "#fff",
+          "created": 1.25,
+          "dark": 0.75,
+          "icon": "work",
+          "id": "unmapped",
+          "light": null,
+          "name": "Work",
+          "profile": "Other",
+          "rank": 2,
+          "theme": null
+        }
+      ],
+      "mappings": {
+        "Default": "p",
+        "Other": "q"
+      },
+      "profiles": [
+        {
+          "id": "Default",
+          "name": "Local"
+        },
+        {
+          "id": "Other",
+          "name": "Other"
+        }
+      ],
+      "remotes": [],
+      "result": {
+        "local_names": {
+          "Default": "Local",
+          "Other": "Other"
+        },
+        "locals": [
+          {
+            "color": "#fff",
+            "created": 1.25,
+            "dark": 0.75,
+            "icon": "work",
+            "id": "default-space",
+            "light": null,
+            "name": "Default",
+            "profile": "Default",
+            "rank": 0,
+            "theme": null
+          },
+          {
+            "color": "#fff",
+            "created": 1.25,
+            "dark": 0.75,
+            "icon": "work",
+            "id": "s",
+            "light": null,
+            "name": "Work",
+            "profile": "Default",
+            "rank": 2,
+            "theme": null
+          },
+          {
+            "color": "#fff",
+            "created": 1.25,
+            "dark": 0.75,
+            "icon": "work",
+            "id": "unmapped",
+            "light": null,
+            "name": "Work",
+            "profile": "Other",
+            "rank": 2,
+            "theme": null
+          }
+        ],
+        "remote_names": {
+          "p": "Local",
+          "q": "Other"
+        }
+      },
+      "spaces": [
+        {
+          "id": "r",
+          "profile": "p"
+        },
+        {
+          "id": "t",
+          "profile": "q"
+        },
+        {
+          "id": "u",
+          "profile": "unknown"
+        }
+      ]
+    },
+    {
+      "case": "8",
+      "locals": [
+        {
+          "color": "#fff",
+          "created": 1.25,
+          "dark": 0.75,
+          "icon": "work",
+          "id": "default-space",
+          "light": null,
+          "name": "Default",
+          "profile": "Default",
+          "rank": 0,
+          "theme": null
+        },
+        {
+          "color": "#fff",
+          "created": 1.25,
+          "dark": 0.75,
+          "icon": "work",
+          "id": "s",
+          "light": null,
+          "name": "Work",
+          "profile": "Default",
+          "rank": 2,
+          "theme": null
+        },
+        {
+          "color": "#fff",
+          "created": 1.25,
+          "dark": 0.75,
+          "icon": "work",
+          "id": "unmapped",
+          "light": null,
+          "name": "Work",
+          "profile": "Other",
+          "rank": 2,
+          "theme": null
+        }
+      ],
+      "mappings": {
+        "Default": "p",
+        "Other": "q"
+      },
+      "profiles": [
+        {
+          "id": "Default",
+          "name": "Local"
+        },
+        {
+          "id": "Other",
+          "name": "Other"
+        }
+      ],
+      "remotes": [
+        {
+          "default": null,
+          "id": "q",
+          "name": null
+        }
+      ],
+      "result": {
+        "local_names": {
+          "Default": "Local",
+          "Other": "Other"
+        },
+        "locals": [
+          {
+            "color": "#fff",
+            "created": 1.25,
+            "dark": 0.75,
+            "icon": "work",
+            "id": "default-space",
+            "light": null,
+            "name": "Default",
+            "profile": "Default",
+            "rank": 0,
+            "theme": null
+          },
+          {
+            "color": "#fff",
+            "created": 1.25,
+            "dark": 0.75,
+            "icon": "work",
+            "id": "s",
+            "light": null,
+            "name": "Work",
+            "profile": "Default",
+            "rank": 2,
+            "theme": null
+          },
+          {
+            "color": "#fff",
+            "created": 1.25,
+            "dark": 0.75,
+            "icon": "work",
+            "id": "unmapped",
+            "light": null,
+            "name": "Work",
+            "profile": "Other",
+            "rank": 2,
+            "theme": null
+          }
+        ],
+        "remote_names": {
+          "p": "Local",
+          "q": "Other"
+        }
+      },
+      "spaces": [
+        {
+          "id": "r",
+          "profile": "p"
+        },
+        {
+          "id": "t",
+          "profile": "q"
+        },
+        {
+          "id": "u",
+          "profile": "unknown"
+        }
+      ]
+    },
+    {
+      "case": "9",
+      "locals": [
+        {
+          "color": "#fff",
+          "created": 1.25,
+          "dark": 0.75,
+          "icon": "work",
+          "id": "default-space",
+          "light": null,
+          "name": "Default",
+          "profile": "Default",
+          "rank": 0,
+          "theme": null
+        },
+        {
+          "color": "#fff",
+          "created": 1.25,
+          "dark": 0.75,
+          "icon": "work",
+          "id": "s",
+          "light": null,
+          "name": "A\u0000设备",
+          "profile": "Default",
+          "rank": 2,
+          "theme": "night"
+        },
+        {
+          "color": "#fff",
+          "created": 1.25,
+          "dark": 0.75,
+          "icon": "work",
+          "id": "unmapped",
+          "light": null,
+          "name": "Work",
+          "profile": "Other",
+          "rank": 2,
+          "theme": null
+        }
+      ],
+      "mappings": {
+        "Default": "p",
+        "Other": "q"
+      },
+      "profiles": [
+        {
+          "id": "Default",
+          "name": "Local"
+        },
+        {
+          "id": "Other",
+          "name": "Other"
+        }
+      ],
+      "remotes": [
+        {
+          "default": null,
+          "id": "q",
+          "name": ""
+        }
+      ],
+      "result": {
+        "local_names": {
+          "Default": "Local",
+          "Other": "Other"
+        },
+        "locals": [
+          {
+            "color": "#fff",
+            "created": 1.25,
+            "dark": 0.75,
+            "icon": "work",
+            "id": "default-space",
+            "light": null,
+            "name": "Default",
+            "profile": "Default",
+            "rank": 0,
+            "theme": null
+          },
+          {
+            "color": "#fff",
+            "created": 1.25,
+            "dark": 0.75,
+            "icon": "work",
+            "id": "s",
+            "light": null,
+            "name": "A\u0000设备",
+            "profile": "Default",
+            "rank": 2,
+            "theme": "night"
+          },
+          {
+            "color": "#fff",
+            "created": 1.25,
+            "dark": 0.75,
+            "icon": "work",
+            "id": "unmapped",
+            "light": null,
+            "name": "Work",
+            "profile": "Other",
+            "rank": 2,
+            "theme": null
+          }
+        ],
+        "remote_names": {
+          "p": "Local",
+          "q": ""
+        }
+      },
+      "spaces": [
+        {
+          "id": "r",
+          "profile": "p"
+        },
+        {
+          "id": "t",
+          "profile": "q"
+        },
+        {
+          "id": "u",
+          "profile": "unknown"
+        }
+      ]
+    }
+  ]
+}

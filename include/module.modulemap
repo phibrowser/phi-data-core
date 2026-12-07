@@ -1,0 +1,4 @@
+module PhiCore {
+    header "phi_core.h"
+    export *
+}

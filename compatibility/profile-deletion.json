@@ -1,0 +1,5204 @@
+{
+  "format": 1,
+  "source_hashes": {
+    "Sources/Sync/Phi/PhiSyncEngine.swift": "07eb53c2bcf89abb4eb22d3c84cdbe99d0c46abe58685718541a520d0f95a6e8",
+    "Sources/Sync/Phi/SyncableProfiles.swift": "0ae865b31a0f5513f190abee23e1621755c24e69a70d9d3d5896bb5c003d54f6"
+  },
+  "source_revision": "686381487f281e9cd6278bd002666a5fef1f283b",
+  "traces": [
+    {
+      "blockers": {},
+      "delete_results": {},
+      "deleting": [],
+      "hidden": [
+        "hidden-space"
+      ],
+      "intents": {},
+      "mappings": {
+        "local": "p"
+      },
+      "name": "delete-unprotected",
+      "observations": [
+        {
+          "cleaned": [
+            [
+              "local",
+              "hidden-space"
+            ]
+          ],
+          "delete_calls": [
+            "local"
+          ],
+          "finished": [],
+          "intents": {},
+          "present": [],
+          "profiles": {
+            "p": {
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": 100,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": false,
+              "pending_tombstone": false,
+              "purged": null,
+              "server": true,
+              "version": 2
+            }
+          },
+          "unreadable": []
+        }
+      ],
+      "present": [
+        "local"
+      ],
+      "profiles": {
+        "p": {
+          "id": "server-p",
+          "pending_apply": true,
+          "pending_projection": true,
+          "server": true,
+          "version": 1
+        }
+      },
+      "spaces": {},
+      "steps": [
+        {
+          "now": 100,
+          "tombstones": [
+            {
+              "id": "server-p",
+              "uuid": "p",
+              "version": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blockers": {
+        "local": {
+          "default": true
+        }
+      },
+      "delete_results": {},
+      "deleting": [],
+      "hidden": [
+        "hidden-space"
+      ],
+      "intents": {},
+      "mappings": {
+        "local": "p"
+      },
+      "name": "default-protected",
+      "observations": [
+        {
+          "cleaned": [],
+          "delete_calls": [],
+          "finished": [],
+          "intents": {},
+          "present": [
+            "local"
+          ],
+          "profiles": {
+            "p": {
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": true,
+              "pending_tombstone": false,
+              "purged": null,
+              "server": false,
+              "version": 2
+            }
+          },
+          "unreadable": []
+        }
+      ],
+      "present": [
+        "local"
+      ],
+      "profiles": {
+        "p": {
+          "id": "server-p",
+          "pending_apply": true,
+          "pending_projection": true,
+          "server": true,
+          "version": 1
+        }
+      },
+      "spaces": {},
+      "steps": [
+        {
+          "now": 100,
+          "tombstones": [
+            {
+              "id": "server-p",
+              "uuid": "p",
+              "version": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blockers": {
+        "local": {
+          "persistent_agent": true
+        }
+      },
+      "delete_results": {},
+      "deleting": [],
+      "hidden": [
+        "hidden-space"
+      ],
+      "intents": {},
+      "mappings": {
+        "local": "p"
+      },
+      "name": "persistent-agent-protected",
+      "observations": [
+        {
+          "cleaned": [],
+          "delete_calls": [],
+          "finished": [],
+          "intents": {},
+          "present": [
+            "local"
+          ],
+          "profiles": {
+            "p": {
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": true,
+              "pending_tombstone": false,
+              "purged": null,
+              "server": false,
+              "version": 2
+            }
+          },
+          "unreadable": []
+        }
+      ],
+      "present": [
+        "local"
+      ],
+      "profiles": {
+        "p": {
+          "id": "server-p",
+          "pending_apply": true,
+          "pending_projection": true,
+          "server": true,
+          "version": 1
+        }
+      },
+      "spaces": {},
+      "steps": [
+        {
+          "now": 100,
+          "tombstones": [
+            {
+              "id": "server-p",
+              "uuid": "p",
+              "version": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blockers": {
+        "local": {
+          "spaces": [
+            null
+          ]
+        }
+      },
+      "delete_results": {},
+      "deleting": [],
+      "hidden": [
+        "hidden-space"
+      ],
+      "intents": {},
+      "mappings": {
+        "local": "p"
+      },
+      "name": "unmapped-space-protected",
+      "observations": [
+        {
+          "cleaned": [],
+          "delete_calls": [],
+          "finished": [],
+          "intents": {},
+          "present": [
+            "local"
+          ],
+          "profiles": {
+            "p": {
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": true,
+              "pending_tombstone": false,
+              "purged": null,
+              "server": false,
+              "version": 2
+            }
+          },
+          "unreadable": []
+        }
+      ],
+      "present": [
+        "local"
+      ],
+      "profiles": {
+        "p": {
+          "id": "server-p",
+          "pending_apply": true,
+          "pending_projection": true,
+          "server": true,
+          "version": 1
+        }
+      },
+      "spaces": {},
+      "steps": [
+        {
+          "now": 100,
+          "tombstones": [
+            {
+              "id": "server-p",
+              "uuid": "p",
+              "version": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blockers": {
+        "local": {
+          "spaces": [
+            "s"
+          ]
+        }
+      },
+      "delete_results": {},
+      "deleting": [],
+      "hidden": [
+        "hidden-space"
+      ],
+      "intents": {},
+      "mappings": {
+        "local": "p"
+      },
+      "name": "missing-space-cursor-protected",
+      "observations": [
+        {
+          "cleaned": [],
+          "delete_calls": [],
+          "finished": [],
+          "intents": {},
+          "present": [
+            "local"
+          ],
+          "profiles": {
+            "p": {
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": true,
+              "pending_tombstone": false,
+              "purged": null,
+              "server": false,
+              "version": 2
+            }
+          },
+          "unreadable": []
+        }
+      ],
+      "present": [
+        "local"
+      ],
+      "profiles": {
+        "p": {
+          "id": "server-p",
+          "pending_apply": true,
+          "pending_projection": true,
+          "server": true,
+          "version": 1
+        }
+      },
+      "spaces": {},
+      "steps": [
+        {
+          "now": 100,
+          "tombstones": [
+            {
+              "id": "server-p",
+              "uuid": "p",
+              "version": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blockers": {
+        "local": {
+          "spaces": [
+            "s"
+          ]
+        }
+      },
+      "delete_results": {},
+      "deleting": [],
+      "hidden": [
+        "hidden-space"
+      ],
+      "intents": {},
+      "mappings": {
+        "local": "p"
+      },
+      "name": "space-hidden",
+      "observations": [
+        {
+          "cleaned": [
+            [
+              "local",
+              "hidden-space"
+            ]
+          ],
+          "delete_calls": [
+            "local"
+          ],
+          "finished": [],
+          "intents": {},
+          "present": [],
+          "profiles": {
+            "p": {
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": 100,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": false,
+              "pending_tombstone": false,
+              "purged": null,
+              "server": true,
+              "version": 2
+            }
+          },
+          "unreadable": []
+        }
+      ],
+      "present": [
+        "local"
+      ],
+      "profiles": {
+        "p": {
+          "id": "server-p",
+          "pending_apply": true,
+          "pending_projection": true,
+          "server": true,
+          "version": 1
+        }
+      },
+      "spaces": {
+        "s": {
+          "hidden": true
+        }
+      },
+      "steps": [
+        {
+          "now": 100,
+          "tombstones": [
+            {
+              "id": "server-p",
+              "uuid": "p",
+              "version": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blockers": {
+        "local": {
+          "spaces": [
+            "s"
+          ]
+        }
+      },
+      "delete_results": {},
+      "deleting": [],
+      "hidden": [
+        "hidden-space"
+      ],
+      "intents": {},
+      "mappings": {
+        "local": "p"
+      },
+      "name": "space-deleted",
+      "observations": [
+        {
+          "cleaned": [
+            [
+              "local",
+              "hidden-space"
+            ]
+          ],
+          "delete_calls": [
+            "local"
+          ],
+          "finished": [],
+          "intents": {},
+          "present": [],
+          "profiles": {
+            "p": {
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": 100,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": false,
+              "pending_tombstone": false,
+              "purged": null,
+              "server": true,
+              "version": 2
+            }
+          },
+          "unreadable": []
+        }
+      ],
+      "present": [
+        "local"
+      ],
+      "profiles": {
+        "p": {
+          "id": "server-p",
+          "pending_apply": true,
+          "pending_projection": true,
+          "server": true,
+          "version": 1
+        }
+      },
+      "spaces": {
+        "s": {
+          "deleted": 50
+        }
+      },
+      "steps": [
+        {
+          "now": 100,
+          "tombstones": [
+            {
+              "id": "server-p",
+              "uuid": "p",
+              "version": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blockers": {
+        "local": {
+          "spaces": [
+            "s"
+          ]
+        }
+      },
+      "delete_results": {},
+      "deleting": [],
+      "hidden": [
+        "hidden-space"
+      ],
+      "intents": {},
+      "mappings": {
+        "local": "p"
+      },
+      "name": "space-purged",
+      "observations": [
+        {
+          "cleaned": [
+            [
+              "local",
+              "hidden-space"
+            ]
+          ],
+          "delete_calls": [
+            "local"
+          ],
+          "finished": [],
+          "intents": {},
+          "present": [],
+          "profiles": {
+            "p": {
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": 100,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": false,
+              "pending_tombstone": false,
+              "purged": null,
+              "server": true,
+              "version": 2
+            }
+          },
+          "unreadable": []
+        }
+      ],
+      "present": [
+        "local"
+      ],
+      "profiles": {
+        "p": {
+          "id": "server-p",
+          "pending_apply": true,
+          "pending_projection": true,
+          "server": true,
+          "version": 1
+        }
+      },
+      "spaces": {
+        "s": {
+          "purged": 50
+        }
+      },
+      "steps": [
+        {
+          "now": 100,
+          "tombstones": [
+            {
+              "id": "server-p",
+              "uuid": "p",
+              "version": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blockers": {
+        "local": {
+          "spaces": [
+            "s"
+          ]
+        }
+      },
+      "delete_results": {},
+      "deleting": [],
+      "hidden": [
+        "hidden-space"
+      ],
+      "intents": {},
+      "mappings": {
+        "local": "p"
+      },
+      "name": "space-pending_delete",
+      "observations": [
+        {
+          "cleaned": [],
+          "delete_calls": [],
+          "finished": [],
+          "intents": {},
+          "present": [
+            "local"
+          ],
+          "profiles": {
+            "p": {
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": 100,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": true,
+              "pending_tombstone": true,
+              "purged": null,
+              "server": true,
+              "version": 2
+            }
+          },
+          "unreadable": []
+        }
+      ],
+      "present": [
+        "local"
+      ],
+      "profiles": {
+        "p": {
+          "id": "server-p",
+          "pending_apply": true,
+          "pending_projection": true,
+          "server": true,
+          "version": 1
+        }
+      },
+      "spaces": {
+        "s": {
+          "pending_delete": true
+        }
+      },
+      "steps": [
+        {
+          "now": 100,
+          "tombstones": [
+            {
+              "id": "server-p",
+              "uuid": "p",
+              "version": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blockers": {
+        "local": {
+          "spaces": [
+            "s"
+          ]
+        }
+      },
+      "delete_results": {},
+      "deleting": [],
+      "hidden": [
+        "hidden-space"
+      ],
+      "intents": {},
+      "mappings": {
+        "local": "p"
+      },
+      "name": "space-pending_tombstone",
+      "observations": [
+        {
+          "cleaned": [],
+          "delete_calls": [],
+          "finished": [],
+          "intents": {},
+          "present": [
+            "local"
+          ],
+          "profiles": {
+            "p": {
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": 100,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": true,
+              "pending_tombstone": true,
+              "purged": null,
+              "server": true,
+              "version": 2
+            }
+          },
+          "unreadable": []
+        }
+      ],
+      "present": [
+        "local"
+      ],
+      "profiles": {
+        "p": {
+          "id": "server-p",
+          "pending_apply": true,
+          "pending_projection": true,
+          "server": true,
+          "version": 1
+        }
+      },
+      "spaces": {
+        "s": {
+          "pending_tombstone": true
+        }
+      },
+      "steps": [
+        {
+          "now": 100,
+          "tombstones": [
+            {
+              "id": "server-p",
+              "uuid": "p",
+              "version": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blockers": {
+        "local": {
+          "spaces": [
+            "s"
+          ]
+        }
+      },
+      "delete_results": {},
+      "deleting": [],
+      "hidden": [
+        "hidden-space"
+      ],
+      "intents": {},
+      "mappings": {
+        "local": "p"
+      },
+      "name": "space-live",
+      "observations": [
+        {
+          "cleaned": [],
+          "delete_calls": [],
+          "finished": [],
+          "intents": {},
+          "present": [
+            "local"
+          ],
+          "profiles": {
+            "p": {
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": true,
+              "pending_tombstone": false,
+              "purged": null,
+              "server": false,
+              "version": 2
+            }
+          },
+          "unreadable": []
+        }
+      ],
+      "present": [
+        "local"
+      ],
+      "profiles": {
+        "p": {
+          "id": "server-p",
+          "pending_apply": true,
+          "pending_projection": true,
+          "server": true,
+          "version": 1
+        }
+      },
+      "spaces": {
+        "s": {}
+      },
+      "steps": [
+        {
+          "now": 100,
+          "tombstones": [
+            {
+              "id": "server-p",
+              "uuid": "p",
+              "version": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blockers": {
+        "local": {
+          "running_agent": true,
+          "spaces": [
+            "pending",
+            "live"
+          ]
+        }
+      },
+      "delete_results": {},
+      "deleting": [],
+      "hidden": [
+        "hidden-space"
+      ],
+      "intents": {},
+      "mappings": {
+        "local": "p"
+      },
+      "name": "live-dependency-dominates-defer",
+      "observations": [
+        {
+          "cleaned": [],
+          "delete_calls": [],
+          "finished": [],
+          "intents": {},
+          "present": [
+            "local"
+          ],
+          "profiles": {
+            "p": {
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": true,
+              "pending_tombstone": false,
+              "purged": null,
+              "server": false,
+              "version": 2
+            }
+          },
+          "unreadable": []
+        }
+      ],
+      "present": [
+        "local"
+      ],
+      "profiles": {
+        "p": {
+          "id": "server-p",
+          "pending_apply": true,
+          "pending_projection": true,
+          "server": true,
+          "version": 1
+        }
+      },
+      "spaces": {
+        "live": {},
+        "pending": {
+          "pending_delete": true
+        }
+      },
+      "steps": [
+        {
+          "now": 100,
+          "tombstones": [
+            {
+              "id": "server-p",
+              "uuid": "p",
+              "version": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blockers": {
+        "local": {
+          "running_agent": true
+        }
+      },
+      "delete_results": {},
+      "deleting": [],
+      "hidden": [
+        "hidden-space"
+      ],
+      "intents": {},
+      "mappings": {
+        "local": "p"
+      },
+      "name": "running_agent-two-hour-boundary",
+      "observations": [
+        {
+          "cleaned": [],
+          "delete_calls": [],
+          "finished": [],
+          "intents": {},
+          "present": [
+            "local"
+          ],
+          "profiles": {
+            "p": {
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": 100,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": true,
+              "pending_tombstone": true,
+              "purged": null,
+              "server": true,
+              "version": 2
+            }
+          },
+          "unreadable": []
+        },
+        {
+          "cleaned": [],
+          "delete_calls": [],
+          "finished": [],
+          "intents": {},
+          "present": [
+            "local"
+          ],
+          "profiles": {
+            "p": {
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": 100,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": true,
+              "pending_tombstone": true,
+              "purged": null,
+              "server": true,
+              "version": 2
+            }
+          },
+          "unreadable": []
+        },
+        {
+          "cleaned": [],
+          "delete_calls": [],
+          "finished": [],
+          "intents": {},
+          "present": [
+            "local"
+          ],
+          "profiles": {
+            "p": {
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": true,
+              "pending_tombstone": false,
+              "purged": null,
+              "server": false,
+              "version": 2
+            }
+          },
+          "unreadable": []
+        }
+      ],
+      "present": [
+        "local"
+      ],
+      "profiles": {
+        "p": {
+          "id": "server-p",
+          "pending_apply": true,
+          "pending_projection": true,
+          "server": true,
+          "version": 1
+        }
+      },
+      "spaces": {},
+      "steps": [
+        {
+          "now": 100,
+          "tombstones": [
+            {
+              "id": "server-p",
+              "uuid": "p",
+              "version": 2
+            }
+          ]
+        },
+        {
+          "now": 7200099,
+          "tombstones": []
+        },
+        {
+          "now": 7200100,
+          "tombstones": []
+        }
+      ]
+    },
+    {
+      "blockers": {
+        "local": {
+          "importing": true
+        }
+      },
+      "delete_results": {},
+      "deleting": [],
+      "hidden": [
+        "hidden-space"
+      ],
+      "intents": {},
+      "mappings": {
+        "local": "p"
+      },
+      "name": "importing-two-hour-boundary",
+      "observations": [
+        {
+          "cleaned": [],
+          "delete_calls": [],
+          "finished": [],
+          "intents": {},
+          "present": [
+            "local"
+          ],
+          "profiles": {
+            "p": {
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": 100,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": true,
+              "pending_tombstone": true,
+              "purged": null,
+              "server": true,
+              "version": 2
+            }
+          },
+          "unreadable": []
+        },
+        {
+          "cleaned": [],
+          "delete_calls": [],
+          "finished": [],
+          "intents": {},
+          "present": [
+            "local"
+          ],
+          "profiles": {
+            "p": {
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": 100,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": true,
+              "pending_tombstone": true,
+              "purged": null,
+              "server": true,
+              "version": 2
+            }
+          },
+          "unreadable": []
+        },
+        {
+          "cleaned": [],
+          "delete_calls": [],
+          "finished": [],
+          "intents": {},
+          "present": [
+            "local"
+          ],
+          "profiles": {
+            "p": {
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": true,
+              "pending_tombstone": false,
+              "purged": null,
+              "server": false,
+              "version": 2
+            }
+          },
+          "unreadable": []
+        }
+      ],
+      "present": [
+        "local"
+      ],
+      "profiles": {
+        "p": {
+          "id": "server-p",
+          "pending_apply": true,
+          "pending_projection": true,
+          "server": true,
+          "version": 1
+        }
+      },
+      "spaces": {},
+      "steps": [
+        {
+          "now": 100,
+          "tombstones": [
+            {
+              "id": "server-p",
+              "uuid": "p",
+              "version": 2
+            }
+          ]
+        },
+        {
+          "now": 7200099,
+          "tombstones": []
+        },
+        {
+          "now": 7200100,
+          "tombstones": []
+        }
+      ]
+    },
+    {
+      "blockers": {
+        "local": {
+          "importing": true
+        }
+      },
+      "delete_results": {},
+      "deleting": [],
+      "hidden": [
+        "hidden-space"
+      ],
+      "intents": {},
+      "mappings": {
+        "local": "p"
+      },
+      "name": "wall-regression-preserves-first-defer",
+      "observations": [
+        {
+          "cleaned": [],
+          "delete_calls": [],
+          "finished": [],
+          "intents": {},
+          "present": [
+            "local"
+          ],
+          "profiles": {
+            "p": {
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": 100,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": true,
+              "pending_tombstone": true,
+              "purged": null,
+              "server": true,
+              "version": 2
+            }
+          },
+          "unreadable": []
+        },
+        {
+          "cleaned": [],
+          "delete_calls": [],
+          "finished": [],
+          "intents": {},
+          "present": [
+            "local"
+          ],
+          "profiles": {
+            "p": {
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": 100,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": true,
+              "pending_tombstone": true,
+              "purged": null,
+              "server": true,
+              "version": 2
+            }
+          },
+          "unreadable": []
+        },
+        {
+          "cleaned": [],
+          "delete_calls": [],
+          "finished": [],
+          "intents": {},
+          "present": [
+            "local"
+          ],
+          "profiles": {
+            "p": {
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": true,
+              "pending_tombstone": false,
+              "purged": null,
+              "server": false,
+              "version": 2
+            }
+          },
+          "unreadable": []
+        }
+      ],
+      "present": [
+        "local"
+      ],
+      "profiles": {
+        "p": {
+          "id": "server-p",
+          "pending_apply": true,
+          "pending_projection": true,
+          "server": true,
+          "version": 1
+        }
+      },
+      "spaces": {},
+      "steps": [
+        {
+          "now": 100,
+          "tombstones": [
+            {
+              "id": "server-p",
+              "uuid": "p",
+              "version": 2
+            }
+          ]
+        },
+        {
+          "now": 50,
+          "tombstones": []
+        },
+        {
+          "now": 7200100,
+          "tombstones": []
+        }
+      ]
+    },
+    {
+      "blockers": {
+        "local": {
+          "importing": true
+        }
+      },
+      "delete_results": {},
+      "deleting": [],
+      "hidden": [
+        "hidden-space"
+      ],
+      "intents": {},
+      "mappings": {
+        "local": "p"
+      },
+      "name": "defer-then-unblocked",
+      "observations": [
+        {
+          "cleaned": [],
+          "delete_calls": [],
+          "finished": [],
+          "intents": {},
+          "present": [
+            "local"
+          ],
+          "profiles": {
+            "p": {
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": 100,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": true,
+              "pending_tombstone": true,
+              "purged": null,
+              "server": true,
+              "version": 2
+            }
+          },
+          "unreadable": []
+        },
+        {
+          "cleaned": [
+            [
+              "local",
+              "hidden-space"
+            ]
+          ],
+          "delete_calls": [
+            "local"
+          ],
+          "finished": [],
+          "intents": {},
+          "present": [],
+          "profiles": {
+            "p": {
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": 101,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": false,
+              "pending_tombstone": false,
+              "purged": null,
+              "server": true,
+              "version": 2
+            }
+          },
+          "unreadable": []
+        }
+      ],
+      "present": [
+        "local"
+      ],
+      "profiles": {
+        "p": {
+          "id": "server-p",
+          "pending_apply": true,
+          "pending_projection": true,
+          "server": true,
+          "version": 1
+        }
+      },
+      "spaces": {},
+      "steps": [
+        {
+          "now": 100,
+          "tombstones": [
+            {
+              "id": "server-p",
+              "uuid": "p",
+              "version": 2
+            }
+          ]
+        },
+        {
+          "blockers": {},
+          "now": 101,
+          "tombstones": []
+        }
+      ]
+    },
+    {
+      "blockers": {},
+      "delete_results": {
+        "local": [
+          false,
+          false,
+          false
+        ]
+      },
+      "deleting": [],
+      "hidden": [
+        "hidden-space"
+      ],
+      "intents": {},
+      "mappings": {
+        "local": "p"
+      },
+      "name": "three-native-refusals",
+      "observations": [
+        {
+          "cleaned": [],
+          "delete_calls": [
+            "local"
+          ],
+          "finished": [],
+          "intents": {},
+          "present": [
+            "local"
+          ],
+          "profiles": {
+            "p": {
+              "defer_rounds": 1,
+              "delete_rejections": 0,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": true,
+              "pending_tombstone": true,
+              "purged": null,
+              "server": true,
+              "version": 2
+            }
+          },
+          "unreadable": []
+        },
+        {
+          "cleaned": [],
+          "delete_calls": [
+            "local",
+            "local"
+          ],
+          "finished": [],
+          "intents": {},
+          "present": [
+            "local"
+          ],
+          "profiles": {
+            "p": {
+              "defer_rounds": 2,
+              "delete_rejections": 0,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": true,
+              "pending_tombstone": true,
+              "purged": null,
+              "server": true,
+              "version": 2
+            }
+          },
+          "unreadable": []
+        },
+        {
+          "cleaned": [],
+          "delete_calls": [
+            "local",
+            "local",
+            "local"
+          ],
+          "finished": [],
+          "intents": {},
+          "present": [
+            "local"
+          ],
+          "profiles": {
+            "p": {
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": true,
+              "pending_tombstone": false,
+              "purged": null,
+              "server": false,
+              "version": 2
+            }
+          },
+          "unreadable": []
+        },
+        {
+          "cleaned": [],
+          "delete_calls": [
+            "local",
+            "local",
+            "local"
+          ],
+          "finished": [],
+          "intents": {},
+          "present": [
+            "local"
+          ],
+          "profiles": {
+            "p": {
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": true,
+              "pending_tombstone": false,
+              "purged": null,
+              "server": false,
+              "version": 2
+            }
+          },
+          "unreadable": []
+        }
+      ],
+      "present": [
+        "local"
+      ],
+      "profiles": {
+        "p": {
+          "id": "server-p",
+          "pending_apply": true,
+          "pending_projection": true,
+          "server": true,
+          "version": 1
+        }
+      },
+      "spaces": {},
+      "steps": [
+        {
+          "now": 100,
+          "tombstones": [
+            {
+              "id": "server-p",
+              "uuid": "p",
+              "version": 2
+            }
+          ]
+        },
+        {
+          "now": 101,
+          "tombstones": []
+        },
+        {
+          "now": 102,
+          "tombstones": []
+        },
+        {
+          "now": 103,
+          "tombstones": []
+        }
+      ]
+    },
+    {
+      "blockers": {},
+      "delete_results": {
+        "local": [
+          false,
+          true
+        ]
+      },
+      "deleting": [],
+      "hidden": [
+        "hidden-space"
+      ],
+      "intents": {},
+      "mappings": {
+        "local": "p"
+      },
+      "name": "native-refusal-then-success",
+      "observations": [
+        {
+          "cleaned": [],
+          "delete_calls": [
+            "local"
+          ],
+          "finished": [],
+          "intents": {},
+          "present": [
+            "local"
+          ],
+          "profiles": {
+            "p": {
+              "defer_rounds": 1,
+              "delete_rejections": 0,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": true,
+              "pending_tombstone": true,
+              "purged": null,
+              "server": true,
+              "version": 2
+            }
+          },
+          "unreadable": []
+        },
+        {
+          "cleaned": [
+            [
+              "local",
+              "hidden-space"
+            ]
+          ],
+          "delete_calls": [
+            "local",
+            "local"
+          ],
+          "finished": [],
+          "intents": {},
+          "present": [],
+          "profiles": {
+            "p": {
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": 101,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": false,
+              "pending_tombstone": false,
+              "purged": null,
+              "server": true,
+              "version": 2
+            }
+          },
+          "unreadable": []
+        }
+      ],
+      "present": [
+        "local"
+      ],
+      "profiles": {
+        "p": {
+          "id": "server-p",
+          "pending_apply": true,
+          "pending_projection": true,
+          "server": true,
+          "version": 1
+        }
+      },
+      "spaces": {},
+      "steps": [
+        {
+          "now": 100,
+          "tombstones": [
+            {
+              "id": "server-p",
+              "uuid": "p",
+              "version": 2
+            }
+          ]
+        },
+        {
+          "now": 101,
+          "tombstones": []
+        }
+      ]
+    },
+    {
+      "blockers": {},
+      "delete_results": {
+        "local": [
+          false,
+          false,
+          false
+        ]
+      },
+      "deleting": [],
+      "hidden": [
+        "hidden-space"
+      ],
+      "intents": {},
+      "mappings": {
+        "local": "p"
+      },
+      "name": "refusal-counter-separate-from-time-limit",
+      "observations": [
+        {
+          "cleaned": [],
+          "delete_calls": [
+            "local"
+          ],
+          "finished": [],
+          "intents": {},
+          "present": [
+            "local"
+          ],
+          "profiles": {
+            "p": {
+              "defer_rounds": 1,
+              "delete_rejections": 0,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": true,
+              "pending_tombstone": true,
+              "purged": null,
+              "server": true,
+              "version": 2
+            }
+          },
+          "unreadable": []
+        },
+        {
+          "cleaned": [],
+          "delete_calls": [
+            "local",
+            "local"
+          ],
+          "finished": [],
+          "intents": {},
+          "present": [
+            "local"
+          ],
+          "profiles": {
+            "p": {
+              "defer_rounds": 2,
+              "delete_rejections": 0,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": true,
+              "pending_tombstone": true,
+              "purged": null,
+              "server": true,
+              "version": 2
+            }
+          },
+          "unreadable": []
+        },
+        {
+          "cleaned": [],
+          "delete_calls": [
+            "local",
+            "local",
+            "local"
+          ],
+          "finished": [],
+          "intents": {},
+          "present": [
+            "local"
+          ],
+          "profiles": {
+            "p": {
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": true,
+              "pending_tombstone": false,
+              "purged": null,
+              "server": false,
+              "version": 2
+            }
+          },
+          "unreadable": []
+        }
+      ],
+      "present": [
+        "local"
+      ],
+      "profiles": {
+        "p": {
+          "id": "server-p",
+          "pending_apply": true,
+          "pending_projection": true,
+          "server": true,
+          "version": 1
+        }
+      },
+      "spaces": {},
+      "steps": [
+        {
+          "now": 100,
+          "tombstones": [
+            {
+              "id": "server-p",
+              "uuid": "p",
+              "version": 2
+            }
+          ]
+        },
+        {
+          "now": 8000000,
+          "tombstones": []
+        },
+        {
+          "now": 9000000,
+          "tombstones": []
+        }
+      ]
+    },
+    {
+      "blockers": {},
+      "delete_results": {},
+      "deleting": [],
+      "hidden": [
+        "hidden-space"
+      ],
+      "intents": {},
+      "mappings": {},
+      "name": "no-local-mapping",
+      "observations": [
+        {
+          "cleaned": [],
+          "delete_calls": [],
+          "finished": [],
+          "intents": {},
+          "present": [
+            "local"
+          ],
+          "profiles": {
+            "p": {
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": 100,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": false,
+              "pending_tombstone": false,
+              "purged": null,
+              "server": true,
+              "version": 2
+            }
+          },
+          "unreadable": []
+        }
+      ],
+      "present": [
+        "local"
+      ],
+      "profiles": {
+        "p": {
+          "id": "server-p",
+          "pending_apply": true,
+          "pending_projection": true,
+          "server": true,
+          "version": 1
+        }
+      },
+      "spaces": {},
+      "steps": [
+        {
+          "now": 100,
+          "tombstones": [
+            {
+              "id": "server-p",
+              "uuid": "p",
+              "version": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blockers": {},
+      "delete_results": {},
+      "deleting": [],
+      "hidden": [
+        "hidden-space"
+      ],
+      "intents": {},
+      "mappings": {
+        "local": "p"
+      },
+      "name": "mapped-local-gone",
+      "observations": [
+        {
+          "cleaned": [
+            [
+              "local",
+              "hidden-space"
+            ]
+          ],
+          "delete_calls": [],
+          "finished": [],
+          "intents": {},
+          "present": [],
+          "profiles": {
+            "p": {
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": 100,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": false,
+              "pending_tombstone": false,
+              "purged": null,
+              "server": true,
+              "version": 2
+            }
+          },
+          "unreadable": []
+        }
+      ],
+      "present": [],
+      "profiles": {
+        "p": {
+          "id": "server-p",
+          "pending_apply": true,
+          "pending_projection": true,
+          "server": true,
+          "version": 1
+        }
+      },
+      "spaces": {},
+      "steps": [
+        {
+          "now": 100,
+          "tombstones": [
+            {
+              "id": "server-p",
+              "uuid": "p",
+              "version": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blockers": {},
+      "delete_results": {},
+      "deleting": [],
+      "hidden": [
+        "hidden-space"
+      ],
+      "intents": {
+        "p": "local"
+      },
+      "mappings": {
+        "local": "p"
+      },
+      "name": "local-intent-terminal",
+      "observations": [
+        {
+          "cleaned": [],
+          "delete_calls": [],
+          "finished": [
+            "p"
+          ],
+          "intents": {},
+          "present": [],
+          "profiles": {
+            "p": {
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": 100,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": false,
+              "pending_tombstone": false,
+              "purged": null,
+              "server": true,
+              "version": 2
+            }
+          },
+          "unreadable": []
+        }
+      ],
+      "present": [],
+      "profiles": {
+        "p": {
+          "id": "server-p",
+          "pending_apply": true,
+          "pending_projection": true,
+          "server": true,
+          "version": 1
+        }
+      },
+      "spaces": {},
+      "steps": [
+        {
+          "now": 100,
+          "tombstones": [
+            {
+              "id": "server-p",
+              "uuid": "p",
+              "version": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blockers": {},
+      "delete_results": {},
+      "deleting": [
+        "p"
+      ],
+      "hidden": [
+        "hidden-space"
+      ],
+      "intents": {
+        "p": "local"
+      },
+      "mappings": {
+        "local": "p"
+      },
+      "name": "local-inflight-defers-then-finalizes",
+      "observations": [
+        {
+          "cleaned": [],
+          "delete_calls": [],
+          "finished": [],
+          "intents": {
+            "p": "local"
+          },
+          "present": [
+            "local"
+          ],
+          "profiles": {
+            "p": {
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": true,
+              "pending_tombstone": true,
+              "purged": null,
+              "server": true,
+              "version": 2
+            }
+          },
+          "unreadable": []
+        },
+        {
+          "cleaned": [],
+          "delete_calls": [],
+          "finished": [
+            "p"
+          ],
+          "intents": {},
+          "present": [
+            "local"
+          ],
+          "profiles": {
+            "p": {
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": 101,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": false,
+              "pending_tombstone": false,
+              "purged": null,
+              "server": true,
+              "version": 2
+            }
+          },
+          "unreadable": []
+        }
+      ],
+      "present": [
+        "local"
+      ],
+      "profiles": {
+        "p": {
+          "id": "server-p",
+          "pending_apply": true,
+          "pending_projection": true,
+          "server": true,
+          "version": 1
+        }
+      },
+      "spaces": {},
+      "steps": [
+        {
+          "now": 100,
+          "tombstones": [
+            {
+              "id": "server-p",
+              "uuid": "p",
+              "version": 2
+            }
+          ]
+        },
+        {
+          "deleting": [],
+          "now": 101,
+          "tombstones": []
+        }
+      ]
+    },
+    {
+      "blockers": {},
+      "delete_results": {},
+      "deleting": [],
+      "hidden": [
+        "hidden-space"
+      ],
+      "intents": {},
+      "mappings": {
+        "local": "p"
+      },
+      "name": "already-deleted",
+      "observations": [
+        {
+          "cleaned": [],
+          "delete_calls": [],
+          "finished": [],
+          "intents": {},
+          "present": [
+            "local"
+          ],
+          "profiles": {
+            "p": {
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": 70,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": false,
+              "pending_tombstone": false,
+              "purged": null,
+              "server": false,
+              "version": 2
+            }
+          },
+          "unreadable": []
+        }
+      ],
+      "present": [
+        "local"
+      ],
+      "profiles": {
+        "p": {
+          "defer_rounds": 2,
+          "delete_rejections": 2,
+          "deleted": 70,
+          "first_deferred": 10,
+          "id": "server-p",
+          "pending_delete": true,
+          "version": 1
+        }
+      },
+      "spaces": {},
+      "steps": [
+        {
+          "now": 100,
+          "tombstones": [
+            {
+              "id": "server-p",
+              "uuid": "p",
+              "version": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blockers": {},
+      "delete_results": {},
+      "deleting": [],
+      "hidden": [
+        "hidden-space"
+      ],
+      "intents": {},
+      "mappings": {
+        "local": "p"
+      },
+      "name": "stale-tombstone-skips-live",
+      "observations": [
+        {
+          "cleaned": [],
+          "delete_calls": [],
+          "finished": [],
+          "intents": {},
+          "present": [
+            "local"
+          ],
+          "profiles": {
+            "p": {
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": true,
+              "pending_tombstone": false,
+              "purged": null,
+              "server": true,
+              "version": 3
+            }
+          },
+          "unreadable": [
+            "p"
+          ]
+        }
+      ],
+      "present": [
+        "local"
+      ],
+      "profiles": {
+        "p": {
+          "id": "server-p",
+          "pending_projection": true,
+          "server": true,
+          "version": 3
+        }
+      },
+      "spaces": {},
+      "steps": [
+        {
+          "now": 100,
+          "tombstones": [
+            {
+              "id": "server-p",
+              "uuid": "p",
+              "version": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blockers": {},
+      "delete_results": {},
+      "deleting": [],
+      "hidden": [
+        "hidden-space"
+      ],
+      "intents": {},
+      "mappings": {
+        "local": "p"
+      },
+      "name": "already-purged-keeps-guard",
+      "observations": [
+        {
+          "cleaned": [],
+          "delete_calls": [],
+          "finished": [],
+          "intents": {},
+          "present": [
+            "local"
+          ],
+          "profiles": {
+            "p": {
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": 50,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": false,
+              "pending_tombstone": false,
+              "purged": 70,
+              "server": false,
+              "version": 3
+            }
+          },
+          "unreadable": []
+        }
+      ],
+      "present": [
+        "local"
+      ],
+      "profiles": {
+        "p": {
+          "deleted": 50,
+          "id": "server-p",
+          "purged": 70,
+          "version": 3
+        }
+      },
+      "spaces": {},
+      "steps": [
+        {
+          "now": 100,
+          "tombstones": [
+            {
+              "id": "server-p",
+              "uuid": "p",
+              "version": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blockers": {},
+      "delete_results": {},
+      "deleting": [],
+      "hidden": [
+        "hidden-space"
+      ],
+      "intents": {},
+      "mappings": {
+        "local": "p"
+      },
+      "name": "deferred-no-new-page",
+      "observations": [
+        {
+          "cleaned": [
+            [
+              "local",
+              "hidden-space"
+            ]
+          ],
+          "delete_calls": [
+            "local"
+          ],
+          "finished": [],
+          "intents": {},
+          "present": [],
+          "profiles": {
+            "p": {
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": 100,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": false,
+              "pending_tombstone": false,
+              "purged": null,
+              "server": false,
+              "version": 2
+            }
+          },
+          "unreadable": []
+        }
+      ],
+      "present": [
+        "local"
+      ],
+      "profiles": {
+        "p": {
+          "id": "server-p",
+          "pending_tombstone": true,
+          "version": 2
+        }
+      },
+      "spaces": {},
+      "steps": [
+        {
+          "now": 100,
+          "tombstones": []
+        }
+      ]
+    },
+    {
+      "blockers": {},
+      "delete_results": {},
+      "deleting": [],
+      "hidden": [
+        "hidden-space"
+      ],
+      "intents": {},
+      "mappings": {
+        "local": "p"
+      },
+      "name": "stopped-no-side-effects",
+      "observations": [
+        {
+          "cleaned": [],
+          "delete_calls": [],
+          "finished": [],
+          "intents": {},
+          "present": [
+            "local"
+          ],
+          "profiles": {
+            "p": {
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "pending_apply": true,
+              "pending_delete": false,
+              "pending_projection": true,
+              "pending_tombstone": false,
+              "purged": null,
+              "server": true,
+              "version": 1
+            }
+          },
+          "unreadable": [
+            "p"
+          ]
+        }
+      ],
+      "present": [
+        "local"
+      ],
+      "profiles": {
+        "p": {
+          "id": "server-p",
+          "pending_apply": true,
+          "pending_projection": true,
+          "server": true,
+          "version": 1
+        }
+      },
+      "spaces": {},
+      "steps": [
+        {
+          "now": 100,
+          "stopped": true,
+          "tombstones": [
+            {
+              "id": "server-p",
+              "uuid": "p",
+              "version": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blockers": {},
+      "delete_results": {},
+      "deleting": [],
+      "hidden": [
+        "hidden-space"
+      ],
+      "intents": {},
+      "mappings": {
+        "local": "p"
+      },
+      "name": "empty-server-id-keeps-existing",
+      "observations": [
+        {
+          "cleaned": [
+            [
+              "local",
+              "hidden-space"
+            ]
+          ],
+          "delete_calls": [
+            "local"
+          ],
+          "finished": [],
+          "intents": {},
+          "present": [],
+          "profiles": {
+            "p": {
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": 100,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": false,
+              "pending_tombstone": false,
+              "purged": null,
+              "server": true,
+              "version": 2
+            }
+          },
+          "unreadable": []
+        }
+      ],
+      "present": [
+        "local"
+      ],
+      "profiles": {
+        "p": {
+          "id": "server-p",
+          "pending_apply": true,
+          "pending_projection": true,
+          "server": true,
+          "version": 1
+        }
+      },
+      "spaces": {},
+      "steps": [
+        {
+          "now": 100,
+          "tombstones": [
+            {
+              "id": "",
+              "uuid": "p",
+              "version": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blockers": {},
+      "delete_results": {},
+      "deleting": [],
+      "hidden": [
+        "hidden-space"
+      ],
+      "intents": {},
+      "mappings": {},
+      "name": "new-unmapped-tombstone",
+      "observations": [
+        {
+          "cleaned": [],
+          "delete_calls": [],
+          "finished": [],
+          "intents": {},
+          "present": [
+            "local"
+          ],
+          "profiles": {
+            "p": {
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": 100,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": false,
+              "pending_tombstone": false,
+              "purged": null,
+              "server": false,
+              "version": 2
+            }
+          },
+          "unreadable": []
+        }
+      ],
+      "present": [
+        "local"
+      ],
+      "profiles": {},
+      "spaces": {},
+      "steps": [
+        {
+          "now": 100,
+          "tombstones": [
+            {
+              "id": "server-p",
+              "uuid": "p",
+              "version": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blockers": {
+        "local": {
+          "default": false,
+          "importing": false,
+          "persistent_agent": false,
+          "running_agent": false,
+          "spaces": []
+        }
+      },
+      "delete_results": {},
+      "deleting": [],
+      "hidden": [
+        "hidden-space"
+      ],
+      "intents": {},
+      "mappings": {
+        "local": "p"
+      },
+      "name": "blocker-combination-0",
+      "observations": [
+        {
+          "cleaned": [
+            [
+              "local",
+              "hidden-space"
+            ]
+          ],
+          "delete_calls": [
+            "local"
+          ],
+          "finished": [],
+          "intents": {},
+          "present": [],
+          "profiles": {
+            "p": {
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": 100,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": false,
+              "pending_tombstone": false,
+              "purged": null,
+              "server": true,
+              "version": 2
+            }
+          },
+          "unreadable": []
+        }
+      ],
+      "present": [
+        "local"
+      ],
+      "profiles": {
+        "p": {
+          "id": "server-p",
+          "pending_apply": true,
+          "pending_projection": true,
+          "server": true,
+          "version": 1
+        }
+      },
+      "spaces": {
+        "s": {
+          "pending_delete": true
+        }
+      },
+      "steps": [
+        {
+          "now": 100,
+          "tombstones": [
+            {
+              "id": "server-p",
+              "uuid": "p",
+              "version": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blockers": {
+        "local": {
+          "default": true,
+          "importing": false,
+          "persistent_agent": false,
+          "running_agent": false,
+          "spaces": []
+        }
+      },
+      "delete_results": {},
+      "deleting": [],
+      "hidden": [
+        "hidden-space"
+      ],
+      "intents": {},
+      "mappings": {
+        "local": "p"
+      },
+      "name": "blocker-combination-1",
+      "observations": [
+        {
+          "cleaned": [],
+          "delete_calls": [],
+          "finished": [],
+          "intents": {},
+          "present": [
+            "local"
+          ],
+          "profiles": {
+            "p": {
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": true,
+              "pending_tombstone": false,
+              "purged": null,
+              "server": false,
+              "version": 2
+            }
+          },
+          "unreadable": []
+        }
+      ],
+      "present": [
+        "local"
+      ],
+      "profiles": {
+        "p": {
+          "id": "server-p",
+          "pending_apply": true,
+          "pending_projection": true,
+          "server": true,
+          "version": 1
+        }
+      },
+      "spaces": {
+        "s": {
+          "pending_delete": true
+        }
+      },
+      "steps": [
+        {
+          "now": 100,
+          "tombstones": [
+            {
+              "id": "server-p",
+              "uuid": "p",
+              "version": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blockers": {
+        "local": {
+          "default": false,
+          "importing": false,
+          "persistent_agent": true,
+          "running_agent": false,
+          "spaces": []
+        }
+      },
+      "delete_results": {},
+      "deleting": [],
+      "hidden": [
+        "hidden-space"
+      ],
+      "intents": {},
+      "mappings": {
+        "local": "p"
+      },
+      "name": "blocker-combination-2",
+      "observations": [
+        {
+          "cleaned": [],
+          "delete_calls": [],
+          "finished": [],
+          "intents": {},
+          "present": [
+            "local"
+          ],
+          "profiles": {
+            "p": {
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": true,
+              "pending_tombstone": false,
+              "purged": null,
+              "server": false,
+              "version": 2
+            }
+          },
+          "unreadable": []
+        }
+      ],
+      "present": [
+        "local"
+      ],
+      "profiles": {
+        "p": {
+          "id": "server-p",
+          "pending_apply": true,
+          "pending_projection": true,
+          "server": true,
+          "version": 1
+        }
+      },
+      "spaces": {
+        "s": {
+          "pending_delete": true
+        }
+      },
+      "steps": [
+        {
+          "now": 100,
+          "tombstones": [
+            {
+              "id": "server-p",
+              "uuid": "p",
+              "version": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blockers": {
+        "local": {
+          "default": true,
+          "importing": false,
+          "persistent_agent": true,
+          "running_agent": false,
+          "spaces": []
+        }
+      },
+      "delete_results": {},
+      "deleting": [],
+      "hidden": [
+        "hidden-space"
+      ],
+      "intents": {},
+      "mappings": {
+        "local": "p"
+      },
+      "name": "blocker-combination-3",
+      "observations": [
+        {
+          "cleaned": [],
+          "delete_calls": [],
+          "finished": [],
+          "intents": {},
+          "present": [
+            "local"
+          ],
+          "profiles": {
+            "p": {
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": true,
+              "pending_tombstone": false,
+              "purged": null,
+              "server": false,
+              "version": 2
+            }
+          },
+          "unreadable": []
+        }
+      ],
+      "present": [
+        "local"
+      ],
+      "profiles": {
+        "p": {
+          "id": "server-p",
+          "pending_apply": true,
+          "pending_projection": true,
+          "server": true,
+          "version": 1
+        }
+      },
+      "spaces": {
+        "s": {
+          "pending_delete": true
+        }
+      },
+      "steps": [
+        {
+          "now": 100,
+          "tombstones": [
+            {
+              "id": "server-p",
+              "uuid": "p",
+              "version": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blockers": {
+        "local": {
+          "default": false,
+          "importing": false,
+          "persistent_agent": false,
+          "running_agent": true,
+          "spaces": []
+        }
+      },
+      "delete_results": {},
+      "deleting": [],
+      "hidden": [
+        "hidden-space"
+      ],
+      "intents": {},
+      "mappings": {
+        "local": "p"
+      },
+      "name": "blocker-combination-4",
+      "observations": [
+        {
+          "cleaned": [],
+          "delete_calls": [],
+          "finished": [],
+          "intents": {},
+          "present": [
+            "local"
+          ],
+          "profiles": {
+            "p": {
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": 100,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": true,
+              "pending_tombstone": true,
+              "purged": null,
+              "server": true,
+              "version": 2
+            }
+          },
+          "unreadable": []
+        }
+      ],
+      "present": [
+        "local"
+      ],
+      "profiles": {
+        "p": {
+          "id": "server-p",
+          "pending_apply": true,
+          "pending_projection": true,
+          "server": true,
+          "version": 1
+        }
+      },
+      "spaces": {
+        "s": {
+          "pending_delete": true
+        }
+      },
+      "steps": [
+        {
+          "now": 100,
+          "tombstones": [
+            {
+              "id": "server-p",
+              "uuid": "p",
+              "version": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blockers": {
+        "local": {
+          "default": true,
+          "importing": false,
+          "persistent_agent": false,
+          "running_agent": true,
+          "spaces": []
+        }
+      },
+      "delete_results": {},
+      "deleting": [],
+      "hidden": [
+        "hidden-space"
+      ],
+      "intents": {},
+      "mappings": {
+        "local": "p"
+      },
+      "name": "blocker-combination-5",
+      "observations": [
+        {
+          "cleaned": [],
+          "delete_calls": [],
+          "finished": [],
+          "intents": {},
+          "present": [
+            "local"
+          ],
+          "profiles": {
+            "p": {
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": true,
+              "pending_tombstone": false,
+              "purged": null,
+              "server": false,
+              "version": 2
+            }
+          },
+          "unreadable": []
+        }
+      ],
+      "present": [
+        "local"
+      ],
+      "profiles": {
+        "p": {
+          "id": "server-p",
+          "pending_apply": true,
+          "pending_projection": true,
+          "server": true,
+          "version": 1
+        }
+      },
+      "spaces": {
+        "s": {
+          "pending_delete": true
+        }
+      },
+      "steps": [
+        {
+          "now": 100,
+          "tombstones": [
+            {
+              "id": "server-p",
+              "uuid": "p",
+              "version": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blockers": {
+        "local": {
+          "default": false,
+          "importing": false,
+          "persistent_agent": true,
+          "running_agent": true,
+          "spaces": []
+        }
+      },
+      "delete_results": {},
+      "deleting": [],
+      "hidden": [
+        "hidden-space"
+      ],
+      "intents": {},
+      "mappings": {
+        "local": "p"
+      },
+      "name": "blocker-combination-6",
+      "observations": [
+        {
+          "cleaned": [],
+          "delete_calls": [],
+          "finished": [],
+          "intents": {},
+          "present": [
+            "local"
+          ],
+          "profiles": {
+            "p": {
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": true,
+              "pending_tombstone": false,
+              "purged": null,
+              "server": false,
+              "version": 2
+            }
+          },
+          "unreadable": []
+        }
+      ],
+      "present": [
+        "local"
+      ],
+      "profiles": {
+        "p": {
+          "id": "server-p",
+          "pending_apply": true,
+          "pending_projection": true,
+          "server": true,
+          "version": 1
+        }
+      },
+      "spaces": {
+        "s": {
+          "pending_delete": true
+        }
+      },
+      "steps": [
+        {
+          "now": 100,
+          "tombstones": [
+            {
+              "id": "server-p",
+              "uuid": "p",
+              "version": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blockers": {
+        "local": {
+          "default": true,
+          "importing": false,
+          "persistent_agent": true,
+          "running_agent": true,
+          "spaces": []
+        }
+      },
+      "delete_results": {},
+      "deleting": [],
+      "hidden": [
+        "hidden-space"
+      ],
+      "intents": {},
+      "mappings": {
+        "local": "p"
+      },
+      "name": "blocker-combination-7",
+      "observations": [
+        {
+          "cleaned": [],
+          "delete_calls": [],
+          "finished": [],
+          "intents": {},
+          "present": [
+            "local"
+          ],
+          "profiles": {
+            "p": {
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": true,
+              "pending_tombstone": false,
+              "purged": null,
+              "server": false,
+              "version": 2
+            }
+          },
+          "unreadable": []
+        }
+      ],
+      "present": [
+        "local"
+      ],
+      "profiles": {
+        "p": {
+          "id": "server-p",
+          "pending_apply": true,
+          "pending_projection": true,
+          "server": true,
+          "version": 1
+        }
+      },
+      "spaces": {
+        "s": {
+          "pending_delete": true
+        }
+      },
+      "steps": [
+        {
+          "now": 100,
+          "tombstones": [
+            {
+              "id": "server-p",
+              "uuid": "p",
+              "version": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blockers": {
+        "local": {
+          "default": false,
+          "importing": true,
+          "persistent_agent": false,
+          "running_agent": false,
+          "spaces": []
+        }
+      },
+      "delete_results": {},
+      "deleting": [],
+      "hidden": [
+        "hidden-space"
+      ],
+      "intents": {},
+      "mappings": {
+        "local": "p"
+      },
+      "name": "blocker-combination-8",
+      "observations": [
+        {
+          "cleaned": [],
+          "delete_calls": [],
+          "finished": [],
+          "intents": {},
+          "present": [
+            "local"
+          ],
+          "profiles": {
+            "p": {
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": 100,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": true,
+              "pending_tombstone": true,
+              "purged": null,
+              "server": true,
+              "version": 2
+            }
+          },
+          "unreadable": []
+        }
+      ],
+      "present": [
+        "local"
+      ],
+      "profiles": {
+        "p": {
+          "id": "server-p",
+          "pending_apply": true,
+          "pending_projection": true,
+          "server": true,
+          "version": 1
+        }
+      },
+      "spaces": {
+        "s": {
+          "pending_delete": true
+        }
+      },
+      "steps": [
+        {
+          "now": 100,
+          "tombstones": [
+            {
+              "id": "server-p",
+              "uuid": "p",
+              "version": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blockers": {
+        "local": {
+          "default": true,
+          "importing": true,
+          "persistent_agent": false,
+          "running_agent": false,
+          "spaces": []
+        }
+      },
+      "delete_results": {},
+      "deleting": [],
+      "hidden": [
+        "hidden-space"
+      ],
+      "intents": {},
+      "mappings": {
+        "local": "p"
+      },
+      "name": "blocker-combination-9",
+      "observations": [
+        {
+          "cleaned": [],
+          "delete_calls": [],
+          "finished": [],
+          "intents": {},
+          "present": [
+            "local"
+          ],
+          "profiles": {
+            "p": {
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": true,
+              "pending_tombstone": false,
+              "purged": null,
+              "server": false,
+              "version": 2
+            }
+          },
+          "unreadable": []
+        }
+      ],
+      "present": [
+        "local"
+      ],
+      "profiles": {
+        "p": {
+          "id": "server-p",
+          "pending_apply": true,
+          "pending_projection": true,
+          "server": true,
+          "version": 1
+        }
+      },
+      "spaces": {
+        "s": {
+          "pending_delete": true
+        }
+      },
+      "steps": [
+        {
+          "now": 100,
+          "tombstones": [
+            {
+              "id": "server-p",
+              "uuid": "p",
+              "version": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blockers": {
+        "local": {
+          "default": false,
+          "importing": true,
+          "persistent_agent": true,
+          "running_agent": false,
+          "spaces": []
+        }
+      },
+      "delete_results": {},
+      "deleting": [],
+      "hidden": [
+        "hidden-space"
+      ],
+      "intents": {},
+      "mappings": {
+        "local": "p"
+      },
+      "name": "blocker-combination-10",
+      "observations": [
+        {
+          "cleaned": [],
+          "delete_calls": [],
+          "finished": [],
+          "intents": {},
+          "present": [
+            "local"
+          ],
+          "profiles": {
+            "p": {
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": true,
+              "pending_tombstone": false,
+              "purged": null,
+              "server": false,
+              "version": 2
+            }
+          },
+          "unreadable": []
+        }
+      ],
+      "present": [
+        "local"
+      ],
+      "profiles": {
+        "p": {
+          "id": "server-p",
+          "pending_apply": true,
+          "pending_projection": true,
+          "server": true,
+          "version": 1
+        }
+      },
+      "spaces": {
+        "s": {
+          "pending_delete": true
+        }
+      },
+      "steps": [
+        {
+          "now": 100,
+          "tombstones": [
+            {
+              "id": "server-p",
+              "uuid": "p",
+              "version": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blockers": {
+        "local": {
+          "default": true,
+          "importing": true,
+          "persistent_agent": true,
+          "running_agent": false,
+          "spaces": []
+        }
+      },
+      "delete_results": {},
+      "deleting": [],
+      "hidden": [
+        "hidden-space"
+      ],
+      "intents": {},
+      "mappings": {
+        "local": "p"
+      },
+      "name": "blocker-combination-11",
+      "observations": [
+        {
+          "cleaned": [],
+          "delete_calls": [],
+          "finished": [],
+          "intents": {},
+          "present": [
+            "local"
+          ],
+          "profiles": {
+            "p": {
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": true,
+              "pending_tombstone": false,
+              "purged": null,
+              "server": false,
+              "version": 2
+            }
+          },
+          "unreadable": []
+        }
+      ],
+      "present": [
+        "local"
+      ],
+      "profiles": {
+        "p": {
+          "id": "server-p",
+          "pending_apply": true,
+          "pending_projection": true,
+          "server": true,
+          "version": 1
+        }
+      },
+      "spaces": {
+        "s": {
+          "pending_delete": true
+        }
+      },
+      "steps": [
+        {
+          "now": 100,
+          "tombstones": [
+            {
+              "id": "server-p",
+              "uuid": "p",
+              "version": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blockers": {
+        "local": {
+          "default": false,
+          "importing": true,
+          "persistent_agent": false,
+          "running_agent": true,
+          "spaces": []
+        }
+      },
+      "delete_results": {},
+      "deleting": [],
+      "hidden": [
+        "hidden-space"
+      ],
+      "intents": {},
+      "mappings": {
+        "local": "p"
+      },
+      "name": "blocker-combination-12",
+      "observations": [
+        {
+          "cleaned": [],
+          "delete_calls": [],
+          "finished": [],
+          "intents": {},
+          "present": [
+            "local"
+          ],
+          "profiles": {
+            "p": {
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": 100,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": true,
+              "pending_tombstone": true,
+              "purged": null,
+              "server": true,
+              "version": 2
+            }
+          },
+          "unreadable": []
+        }
+      ],
+      "present": [
+        "local"
+      ],
+      "profiles": {
+        "p": {
+          "id": "server-p",
+          "pending_apply": true,
+          "pending_projection": true,
+          "server": true,
+          "version": 1
+        }
+      },
+      "spaces": {
+        "s": {
+          "pending_delete": true
+        }
+      },
+      "steps": [
+        {
+          "now": 100,
+          "tombstones": [
+            {
+              "id": "server-p",
+              "uuid": "p",
+              "version": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blockers": {
+        "local": {
+          "default": true,
+          "importing": true,
+          "persistent_agent": false,
+          "running_agent": true,
+          "spaces": []
+        }
+      },
+      "delete_results": {},
+      "deleting": [],
+      "hidden": [
+        "hidden-space"
+      ],
+      "intents": {},
+      "mappings": {
+        "local": "p"
+      },
+      "name": "blocker-combination-13",
+      "observations": [
+        {
+          "cleaned": [],
+          "delete_calls": [],
+          "finished": [],
+          "intents": {},
+          "present": [
+            "local"
+          ],
+          "profiles": {
+            "p": {
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": true,
+              "pending_tombstone": false,
+              "purged": null,
+              "server": false,
+              "version": 2
+            }
+          },
+          "unreadable": []
+        }
+      ],
+      "present": [
+        "local"
+      ],
+      "profiles": {
+        "p": {
+          "id": "server-p",
+          "pending_apply": true,
+          "pending_projection": true,
+          "server": true,
+          "version": 1
+        }
+      },
+      "spaces": {
+        "s": {
+          "pending_delete": true
+        }
+      },
+      "steps": [
+        {
+          "now": 100,
+          "tombstones": [
+            {
+              "id": "server-p",
+              "uuid": "p",
+              "version": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blockers": {
+        "local": {
+          "default": false,
+          "importing": true,
+          "persistent_agent": true,
+          "running_agent": true,
+          "spaces": []
+        }
+      },
+      "delete_results": {},
+      "deleting": [],
+      "hidden": [
+        "hidden-space"
+      ],
+      "intents": {},
+      "mappings": {
+        "local": "p"
+      },
+      "name": "blocker-combination-14",
+      "observations": [
+        {
+          "cleaned": [],
+          "delete_calls": [],
+          "finished": [],
+          "intents": {},
+          "present": [
+            "local"
+          ],
+          "profiles": {
+            "p": {
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": true,
+              "pending_tombstone": false,
+              "purged": null,
+              "server": false,
+              "version": 2
+            }
+          },
+          "unreadable": []
+        }
+      ],
+      "present": [
+        "local"
+      ],
+      "profiles": {
+        "p": {
+          "id": "server-p",
+          "pending_apply": true,
+          "pending_projection": true,
+          "server": true,
+          "version": 1
+        }
+      },
+      "spaces": {
+        "s": {
+          "pending_delete": true
+        }
+      },
+      "steps": [
+        {
+          "now": 100,
+          "tombstones": [
+            {
+              "id": "server-p",
+              "uuid": "p",
+              "version": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blockers": {
+        "local": {
+          "default": true,
+          "importing": true,
+          "persistent_agent": true,
+          "running_agent": true,
+          "spaces": []
+        }
+      },
+      "delete_results": {},
+      "deleting": [],
+      "hidden": [
+        "hidden-space"
+      ],
+      "intents": {},
+      "mappings": {
+        "local": "p"
+      },
+      "name": "blocker-combination-15",
+      "observations": [
+        {
+          "cleaned": [],
+          "delete_calls": [],
+          "finished": [],
+          "intents": {},
+          "present": [
+            "local"
+          ],
+          "profiles": {
+            "p": {
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": true,
+              "pending_tombstone": false,
+              "purged": null,
+              "server": false,
+              "version": 2
+            }
+          },
+          "unreadable": []
+        }
+      ],
+      "present": [
+        "local"
+      ],
+      "profiles": {
+        "p": {
+          "id": "server-p",
+          "pending_apply": true,
+          "pending_projection": true,
+          "server": true,
+          "version": 1
+        }
+      },
+      "spaces": {
+        "s": {
+          "pending_delete": true
+        }
+      },
+      "steps": [
+        {
+          "now": 100,
+          "tombstones": [
+            {
+              "id": "server-p",
+              "uuid": "p",
+              "version": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blockers": {
+        "local": {
+          "default": false,
+          "importing": false,
+          "persistent_agent": false,
+          "running_agent": false,
+          "spaces": [
+            "s"
+          ]
+        }
+      },
+      "delete_results": {},
+      "deleting": [],
+      "hidden": [
+        "hidden-space"
+      ],
+      "intents": {},
+      "mappings": {
+        "local": "p"
+      },
+      "name": "blocker-combination-16",
+      "observations": [
+        {
+          "cleaned": [],
+          "delete_calls": [],
+          "finished": [],
+          "intents": {},
+          "present": [
+            "local"
+          ],
+          "profiles": {
+            "p": {
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": 100,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": true,
+              "pending_tombstone": true,
+              "purged": null,
+              "server": true,
+              "version": 2
+            }
+          },
+          "unreadable": []
+        }
+      ],
+      "present": [
+        "local"
+      ],
+      "profiles": {
+        "p": {
+          "id": "server-p",
+          "pending_apply": true,
+          "pending_projection": true,
+          "server": true,
+          "version": 1
+        }
+      },
+      "spaces": {
+        "s": {
+          "pending_delete": true
+        }
+      },
+      "steps": [
+        {
+          "now": 100,
+          "tombstones": [
+            {
+              "id": "server-p",
+              "uuid": "p",
+              "version": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blockers": {
+        "local": {
+          "default": true,
+          "importing": false,
+          "persistent_agent": false,
+          "running_agent": false,
+          "spaces": [
+            "s"
+          ]
+        }
+      },
+      "delete_results": {},
+      "deleting": [],
+      "hidden": [
+        "hidden-space"
+      ],
+      "intents": {},
+      "mappings": {
+        "local": "p"
+      },
+      "name": "blocker-combination-17",
+      "observations": [
+        {
+          "cleaned": [],
+          "delete_calls": [],
+          "finished": [],
+          "intents": {},
+          "present": [
+            "local"
+          ],
+          "profiles": {
+            "p": {
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": true,
+              "pending_tombstone": false,
+              "purged": null,
+              "server": false,
+              "version": 2
+            }
+          },
+          "unreadable": []
+        }
+      ],
+      "present": [
+        "local"
+      ],
+      "profiles": {
+        "p": {
+          "id": "server-p",
+          "pending_apply": true,
+          "pending_projection": true,
+          "server": true,
+          "version": 1
+        }
+      },
+      "spaces": {
+        "s": {
+          "pending_delete": true
+        }
+      },
+      "steps": [
+        {
+          "now": 100,
+          "tombstones": [
+            {
+              "id": "server-p",
+              "uuid": "p",
+              "version": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blockers": {
+        "local": {
+          "default": false,
+          "importing": false,
+          "persistent_agent": true,
+          "running_agent": false,
+          "spaces": [
+            "s"
+          ]
+        }
+      },
+      "delete_results": {},
+      "deleting": [],
+      "hidden": [
+        "hidden-space"
+      ],
+      "intents": {},
+      "mappings": {
+        "local": "p"
+      },
+      "name": "blocker-combination-18",
+      "observations": [
+        {
+          "cleaned": [],
+          "delete_calls": [],
+          "finished": [],
+          "intents": {},
+          "present": [
+            "local"
+          ],
+          "profiles": {
+            "p": {
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": true,
+              "pending_tombstone": false,
+              "purged": null,
+              "server": false,
+              "version": 2
+            }
+          },
+          "unreadable": []
+        }
+      ],
+      "present": [
+        "local"
+      ],
+      "profiles": {
+        "p": {
+          "id": "server-p",
+          "pending_apply": true,
+          "pending_projection": true,
+          "server": true,
+          "version": 1
+        }
+      },
+      "spaces": {
+        "s": {
+          "pending_delete": true
+        }
+      },
+      "steps": [
+        {
+          "now": 100,
+          "tombstones": [
+            {
+              "id": "server-p",
+              "uuid": "p",
+              "version": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blockers": {
+        "local": {
+          "default": true,
+          "importing": false,
+          "persistent_agent": true,
+          "running_agent": false,
+          "spaces": [
+            "s"
+          ]
+        }
+      },
+      "delete_results": {},
+      "deleting": [],
+      "hidden": [
+        "hidden-space"
+      ],
+      "intents": {},
+      "mappings": {
+        "local": "p"
+      },
+      "name": "blocker-combination-19",
+      "observations": [
+        {
+          "cleaned": [],
+          "delete_calls": [],
+          "finished": [],
+          "intents": {},
+          "present": [
+            "local"
+          ],
+          "profiles": {
+            "p": {
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": true,
+              "pending_tombstone": false,
+              "purged": null,
+              "server": false,
+              "version": 2
+            }
+          },
+          "unreadable": []
+        }
+      ],
+      "present": [
+        "local"
+      ],
+      "profiles": {
+        "p": {
+          "id": "server-p",
+          "pending_apply": true,
+          "pending_projection": true,
+          "server": true,
+          "version": 1
+        }
+      },
+      "spaces": {
+        "s": {
+          "pending_delete": true
+        }
+      },
+      "steps": [
+        {
+          "now": 100,
+          "tombstones": [
+            {
+              "id": "server-p",
+              "uuid": "p",
+              "version": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blockers": {
+        "local": {
+          "default": false,
+          "importing": false,
+          "persistent_agent": false,
+          "running_agent": true,
+          "spaces": [
+            "s"
+          ]
+        }
+      },
+      "delete_results": {},
+      "deleting": [],
+      "hidden": [
+        "hidden-space"
+      ],
+      "intents": {},
+      "mappings": {
+        "local": "p"
+      },
+      "name": "blocker-combination-20",
+      "observations": [
+        {
+          "cleaned": [],
+          "delete_calls": [],
+          "finished": [],
+          "intents": {},
+          "present": [
+            "local"
+          ],
+          "profiles": {
+            "p": {
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": 100,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": true,
+              "pending_tombstone": true,
+              "purged": null,
+              "server": true,
+              "version": 2
+            }
+          },
+          "unreadable": []
+        }
+      ],
+      "present": [
+        "local"
+      ],
+      "profiles": {
+        "p": {
+          "id": "server-p",
+          "pending_apply": true,
+          "pending_projection": true,
+          "server": true,
+          "version": 1
+        }
+      },
+      "spaces": {
+        "s": {
+          "pending_delete": true
+        }
+      },
+      "steps": [
+        {
+          "now": 100,
+          "tombstones": [
+            {
+              "id": "server-p",
+              "uuid": "p",
+              "version": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blockers": {
+        "local": {
+          "default": true,
+          "importing": false,
+          "persistent_agent": false,
+          "running_agent": true,
+          "spaces": [
+            "s"
+          ]
+        }
+      },
+      "delete_results": {},
+      "deleting": [],
+      "hidden": [
+        "hidden-space"
+      ],
+      "intents": {},
+      "mappings": {
+        "local": "p"
+      },
+      "name": "blocker-combination-21",
+      "observations": [
+        {
+          "cleaned": [],
+          "delete_calls": [],
+          "finished": [],
+          "intents": {},
+          "present": [
+            "local"
+          ],
+          "profiles": {
+            "p": {
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": true,
+              "pending_tombstone": false,
+              "purged": null,
+              "server": false,
+              "version": 2
+            }
+          },
+          "unreadable": []
+        }
+      ],
+      "present": [
+        "local"
+      ],
+      "profiles": {
+        "p": {
+          "id": "server-p",
+          "pending_apply": true,
+          "pending_projection": true,
+          "server": true,
+          "version": 1
+        }
+      },
+      "spaces": {
+        "s": {
+          "pending_delete": true
+        }
+      },
+      "steps": [
+        {
+          "now": 100,
+          "tombstones": [
+            {
+              "id": "server-p",
+              "uuid": "p",
+              "version": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blockers": {
+        "local": {
+          "default": false,
+          "importing": false,
+          "persistent_agent": true,
+          "running_agent": true,
+          "spaces": [
+            "s"
+          ]
+        }
+      },
+      "delete_results": {},
+      "deleting": [],
+      "hidden": [
+        "hidden-space"
+      ],
+      "intents": {},
+      "mappings": {
+        "local": "p"
+      },
+      "name": "blocker-combination-22",
+      "observations": [
+        {
+          "cleaned": [],
+          "delete_calls": [],
+          "finished": [],
+          "intents": {},
+          "present": [
+            "local"
+          ],
+          "profiles": {
+            "p": {
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": true,
+              "pending_tombstone": false,
+              "purged": null,
+              "server": false,
+              "version": 2
+            }
+          },
+          "unreadable": []
+        }
+      ],
+      "present": [
+        "local"
+      ],
+      "profiles": {
+        "p": {
+          "id": "server-p",
+          "pending_apply": true,
+          "pending_projection": true,
+          "server": true,
+          "version": 1
+        }
+      },
+      "spaces": {
+        "s": {
+          "pending_delete": true
+        }
+      },
+      "steps": [
+        {
+          "now": 100,
+          "tombstones": [
+            {
+              "id": "server-p",
+              "uuid": "p",
+              "version": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blockers": {
+        "local": {
+          "default": true,
+          "importing": false,
+          "persistent_agent": true,
+          "running_agent": true,
+          "spaces": [
+            "s"
+          ]
+        }
+      },
+      "delete_results": {},
+      "deleting": [],
+      "hidden": [
+        "hidden-space"
+      ],
+      "intents": {},
+      "mappings": {
+        "local": "p"
+      },
+      "name": "blocker-combination-23",
+      "observations": [
+        {
+          "cleaned": [],
+          "delete_calls": [],
+          "finished": [],
+          "intents": {},
+          "present": [
+            "local"
+          ],
+          "profiles": {
+            "p": {
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": true,
+              "pending_tombstone": false,
+              "purged": null,
+              "server": false,
+              "version": 2
+            }
+          },
+          "unreadable": []
+        }
+      ],
+      "present": [
+        "local"
+      ],
+      "profiles": {
+        "p": {
+          "id": "server-p",
+          "pending_apply": true,
+          "pending_projection": true,
+          "server": true,
+          "version": 1
+        }
+      },
+      "spaces": {
+        "s": {
+          "pending_delete": true
+        }
+      },
+      "steps": [
+        {
+          "now": 100,
+          "tombstones": [
+            {
+              "id": "server-p",
+              "uuid": "p",
+              "version": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blockers": {
+        "local": {
+          "default": false,
+          "importing": true,
+          "persistent_agent": false,
+          "running_agent": false,
+          "spaces": [
+            "s"
+          ]
+        }
+      },
+      "delete_results": {},
+      "deleting": [],
+      "hidden": [
+        "hidden-space"
+      ],
+      "intents": {},
+      "mappings": {
+        "local": "p"
+      },
+      "name": "blocker-combination-24",
+      "observations": [
+        {
+          "cleaned": [],
+          "delete_calls": [],
+          "finished": [],
+          "intents": {},
+          "present": [
+            "local"
+          ],
+          "profiles": {
+            "p": {
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": 100,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": true,
+              "pending_tombstone": true,
+              "purged": null,
+              "server": true,
+              "version": 2
+            }
+          },
+          "unreadable": []
+        }
+      ],
+      "present": [
+        "local"
+      ],
+      "profiles": {
+        "p": {
+          "id": "server-p",
+          "pending_apply": true,
+          "pending_projection": true,
+          "server": true,
+          "version": 1
+        }
+      },
+      "spaces": {
+        "s": {
+          "pending_delete": true
+        }
+      },
+      "steps": [
+        {
+          "now": 100,
+          "tombstones": [
+            {
+              "id": "server-p",
+              "uuid": "p",
+              "version": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blockers": {
+        "local": {
+          "default": true,
+          "importing": true,
+          "persistent_agent": false,
+          "running_agent": false,
+          "spaces": [
+            "s"
+          ]
+        }
+      },
+      "delete_results": {},
+      "deleting": [],
+      "hidden": [
+        "hidden-space"
+      ],
+      "intents": {},
+      "mappings": {
+        "local": "p"
+      },
+      "name": "blocker-combination-25",
+      "observations": [
+        {
+          "cleaned": [],
+          "delete_calls": [],
+          "finished": [],
+          "intents": {},
+          "present": [
+            "local"
+          ],
+          "profiles": {
+            "p": {
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": true,
+              "pending_tombstone": false,
+              "purged": null,
+              "server": false,
+              "version": 2
+            }
+          },
+          "unreadable": []
+        }
+      ],
+      "present": [
+        "local"
+      ],
+      "profiles": {
+        "p": {
+          "id": "server-p",
+          "pending_apply": true,
+          "pending_projection": true,
+          "server": true,
+          "version": 1
+        }
+      },
+      "spaces": {
+        "s": {
+          "pending_delete": true
+        }
+      },
+      "steps": [
+        {
+          "now": 100,
+          "tombstones": [
+            {
+              "id": "server-p",
+              "uuid": "p",
+              "version": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blockers": {
+        "local": {
+          "default": false,
+          "importing": true,
+          "persistent_agent": true,
+          "running_agent": false,
+          "spaces": [
+            "s"
+          ]
+        }
+      },
+      "delete_results": {},
+      "deleting": [],
+      "hidden": [
+        "hidden-space"
+      ],
+      "intents": {},
+      "mappings": {
+        "local": "p"
+      },
+      "name": "blocker-combination-26",
+      "observations": [
+        {
+          "cleaned": [],
+          "delete_calls": [],
+          "finished": [],
+          "intents": {},
+          "present": [
+            "local"
+          ],
+          "profiles": {
+            "p": {
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": true,
+              "pending_tombstone": false,
+              "purged": null,
+              "server": false,
+              "version": 2
+            }
+          },
+          "unreadable": []
+        }
+      ],
+      "present": [
+        "local"
+      ],
+      "profiles": {
+        "p": {
+          "id": "server-p",
+          "pending_apply": true,
+          "pending_projection": true,
+          "server": true,
+          "version": 1
+        }
+      },
+      "spaces": {
+        "s": {
+          "pending_delete": true
+        }
+      },
+      "steps": [
+        {
+          "now": 100,
+          "tombstones": [
+            {
+              "id": "server-p",
+              "uuid": "p",
+              "version": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blockers": {
+        "local": {
+          "default": true,
+          "importing": true,
+          "persistent_agent": true,
+          "running_agent": false,
+          "spaces": [
+            "s"
+          ]
+        }
+      },
+      "delete_results": {},
+      "deleting": [],
+      "hidden": [
+        "hidden-space"
+      ],
+      "intents": {},
+      "mappings": {
+        "local": "p"
+      },
+      "name": "blocker-combination-27",
+      "observations": [
+        {
+          "cleaned": [],
+          "delete_calls": [],
+          "finished": [],
+          "intents": {},
+          "present": [
+            "local"
+          ],
+          "profiles": {
+            "p": {
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": true,
+              "pending_tombstone": false,
+              "purged": null,
+              "server": false,
+              "version": 2
+            }
+          },
+          "unreadable": []
+        }
+      ],
+      "present": [
+        "local"
+      ],
+      "profiles": {
+        "p": {
+          "id": "server-p",
+          "pending_apply": true,
+          "pending_projection": true,
+          "server": true,
+          "version": 1
+        }
+      },
+      "spaces": {
+        "s": {
+          "pending_delete": true
+        }
+      },
+      "steps": [
+        {
+          "now": 100,
+          "tombstones": [
+            {
+              "id": "server-p",
+              "uuid": "p",
+              "version": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blockers": {
+        "local": {
+          "default": false,
+          "importing": true,
+          "persistent_agent": false,
+          "running_agent": true,
+          "spaces": [
+            "s"
+          ]
+        }
+      },
+      "delete_results": {},
+      "deleting": [],
+      "hidden": [
+        "hidden-space"
+      ],
+      "intents": {},
+      "mappings": {
+        "local": "p"
+      },
+      "name": "blocker-combination-28",
+      "observations": [
+        {
+          "cleaned": [],
+          "delete_calls": [],
+          "finished": [],
+          "intents": {},
+          "present": [
+            "local"
+          ],
+          "profiles": {
+            "p": {
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": 100,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": true,
+              "pending_tombstone": true,
+              "purged": null,
+              "server": true,
+              "version": 2
+            }
+          },
+          "unreadable": []
+        }
+      ],
+      "present": [
+        "local"
+      ],
+      "profiles": {
+        "p": {
+          "id": "server-p",
+          "pending_apply": true,
+          "pending_projection": true,
+          "server": true,
+          "version": 1
+        }
+      },
+      "spaces": {
+        "s": {
+          "pending_delete": true
+        }
+      },
+      "steps": [
+        {
+          "now": 100,
+          "tombstones": [
+            {
+              "id": "server-p",
+              "uuid": "p",
+              "version": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blockers": {
+        "local": {
+          "default": true,
+          "importing": true,
+          "persistent_agent": false,
+          "running_agent": true,
+          "spaces": [
+            "s"
+          ]
+        }
+      },
+      "delete_results": {},
+      "deleting": [],
+      "hidden": [
+        "hidden-space"
+      ],
+      "intents": {},
+      "mappings": {
+        "local": "p"
+      },
+      "name": "blocker-combination-29",
+      "observations": [
+        {
+          "cleaned": [],
+          "delete_calls": [],
+          "finished": [],
+          "intents": {},
+          "present": [
+            "local"
+          ],
+          "profiles": {
+            "p": {
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": true,
+              "pending_tombstone": false,
+              "purged": null,
+              "server": false,
+              "version": 2
+            }
+          },
+          "unreadable": []
+        }
+      ],
+      "present": [
+        "local"
+      ],
+      "profiles": {
+        "p": {
+          "id": "server-p",
+          "pending_apply": true,
+          "pending_projection": true,
+          "server": true,
+          "version": 1
+        }
+      },
+      "spaces": {
+        "s": {
+          "pending_delete": true
+        }
+      },
+      "steps": [
+        {
+          "now": 100,
+          "tombstones": [
+            {
+              "id": "server-p",
+              "uuid": "p",
+              "version": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blockers": {
+        "local": {
+          "default": false,
+          "importing": true,
+          "persistent_agent": true,
+          "running_agent": true,
+          "spaces": [
+            "s"
+          ]
+        }
+      },
+      "delete_results": {},
+      "deleting": [],
+      "hidden": [
+        "hidden-space"
+      ],
+      "intents": {},
+      "mappings": {
+        "local": "p"
+      },
+      "name": "blocker-combination-30",
+      "observations": [
+        {
+          "cleaned": [],
+          "delete_calls": [],
+          "finished": [],
+          "intents": {},
+          "present": [
+            "local"
+          ],
+          "profiles": {
+            "p": {
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": true,
+              "pending_tombstone": false,
+              "purged": null,
+              "server": false,
+              "version": 2
+            }
+          },
+          "unreadable": []
+        }
+      ],
+      "present": [
+        "local"
+      ],
+      "profiles": {
+        "p": {
+          "id": "server-p",
+          "pending_apply": true,
+          "pending_projection": true,
+          "server": true,
+          "version": 1
+        }
+      },
+      "spaces": {
+        "s": {
+          "pending_delete": true
+        }
+      },
+      "steps": [
+        {
+          "now": 100,
+          "tombstones": [
+            {
+              "id": "server-p",
+              "uuid": "p",
+              "version": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blockers": {
+        "local": {
+          "default": true,
+          "importing": true,
+          "persistent_agent": true,
+          "running_agent": true,
+          "spaces": [
+            "s"
+          ]
+        }
+      },
+      "delete_results": {},
+      "deleting": [],
+      "hidden": [
+        "hidden-space"
+      ],
+      "intents": {},
+      "mappings": {
+        "local": "p"
+      },
+      "name": "blocker-combination-31",
+      "observations": [
+        {
+          "cleaned": [],
+          "delete_calls": [],
+          "finished": [],
+          "intents": {},
+          "present": [
+            "local"
+          ],
+          "profiles": {
+            "p": {
+              "defer_rounds": 0,
+              "delete_rejections": 0,
+              "deleted": null,
+              "deleted_before_publish": null,
+              "first_deferred": null,
+              "id": "server-p",
+              "pending_apply": false,
+              "pending_delete": false,
+              "pending_projection": true,
+              "pending_tombstone": false,
+              "purged": null,
+              "server": false,
+              "version": 2
+            }
+          },
+          "unreadable": []
+        }
+      ],
+      "present": [
+        "local"
+      ],
+      "profiles": {
+        "p": {
+          "id": "server-p",
+          "pending_apply": true,
+          "pending_projection": true,
+          "server": true,
+          "version": 1
+        }
+      },
+      "spaces": {
+        "s": {
+          "pending_delete": true
+        }
+      },
+      "steps": [
+        {
+          "now": 100,
+          "tombstones": [
+            {
+              "id": "server-p",
+              "uuid": "p",
+              "version": 2
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

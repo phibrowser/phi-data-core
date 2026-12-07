@@ -1,0 +1,407 @@
+{
+  "format": 1,
+  "source_revision": "686381487f281e9cd6278bd002666a5fef1f283b",
+  "source_hashes": {
+    "Sources/Sync/Keys/ProfileKeyManager.swift": "a9d388382617f1320c47ee907aa59eb4c6443b1dccfade3081b70dcb10e50175",
+    "Sources/Sync/Keys/PhiKeyCrypto.swift": "6a9a85d2afe78e1ec47bf1989bf2c83f053be0d1d1d58239bd611ef340bfc224"
+  },
+  "cases": [
+    {
+      "calls": [
+        "put:minted",
+        "map"
+      ],
+      "flag": false,
+      "kind": "register",
+      "length": 32,
+      "localDefault": false,
+      "locked": false,
+      "mapping": "minted",
+      "mode": "normal",
+      "prior": null,
+      "putOK": true,
+      "record": {
+        "default": false,
+        "keyLength": 32,
+        "name": "Local",
+        "uuid": "minted"
+      },
+      "writable": true
+    },
+    {
+      "calls": [
+        "get:prior",
+        "put:minted",
+        "map"
+      ],
+      "flag": false,
+      "kind": "register",
+      "length": 32,
+      "localDefault": false,
+      "locked": false,
+      "mapping": "minted",
+      "mode": "normal",
+      "prior": "prior",
+      "putOK": true,
+      "record": {
+        "default": false,
+        "keyLength": 32,
+        "name": "Local",
+        "uuid": "minted"
+      },
+      "writable": true
+    },
+    {
+      "calls": [
+        "get:prior"
+      ],
+      "error": "alreadyMapped",
+      "flag": false,
+      "kind": "register",
+      "length": 32,
+      "localDefault": false,
+      "locked": false,
+      "mapping": "prior",
+      "mode": "prior-live",
+      "prior": "prior",
+      "putOK": true,
+      "writable": true
+    },
+    {
+      "calls": [
+        "get:prior"
+      ],
+      "error": "badEnvelope",
+      "flag": false,
+      "kind": "register",
+      "length": 32,
+      "localDefault": false,
+      "locked": false,
+      "mapping": "prior",
+      "mode": "get-error",
+      "prior": "prior",
+      "putOK": true,
+      "writable": true
+    },
+    {
+      "calls": [
+        "get:prior"
+      ],
+      "error": "alreadyMapped",
+      "flag": false,
+      "kind": "register",
+      "length": 32,
+      "localDefault": false,
+      "locked": false,
+      "mapping": "changed",
+      "mode": "remap",
+      "prior": "prior",
+      "putOK": true,
+      "writable": true
+    },
+    {
+      "calls": [
+        "put:minted"
+      ],
+      "error": "badEnvelope",
+      "flag": false,
+      "kind": "register",
+      "length": 32,
+      "localDefault": false,
+      "locked": false,
+      "mapping": null,
+      "mode": "put-error",
+      "prior": null,
+      "putOK": true,
+      "writable": true
+    },
+    {
+      "calls": [
+        "put:minted",
+        "get:minted",
+        "map"
+      ],
+      "flag": false,
+      "kind": "register",
+      "length": 32,
+      "localDefault": false,
+      "locked": false,
+      "mapping": "minted",
+      "mode": "normal",
+      "prior": null,
+      "putOK": false,
+      "record": {
+        "default": false,
+        "keyLength": 32,
+        "name": "Account",
+        "uuid": "minted"
+      },
+      "writable": true
+    },
+    {
+      "calls": [
+        "put:minted",
+        "get:minted"
+      ],
+      "error": "badEnvelope",
+      "flag": false,
+      "kind": "register",
+      "length": 32,
+      "localDefault": false,
+      "locked": false,
+      "mapping": null,
+      "mode": "missing",
+      "prior": null,
+      "putOK": false,
+      "writable": true
+    },
+    {
+      "calls": [
+        "put:minted",
+        "get:minted",
+        "map"
+      ],
+      "flag": false,
+      "kind": "register",
+      "length": 1,
+      "localDefault": false,
+      "locked": false,
+      "mapping": "minted",
+      "mode": "normal",
+      "prior": null,
+      "putOK": false,
+      "record": {
+        "default": false,
+        "keyLength": 1,
+        "name": "Account",
+        "uuid": "minted"
+      },
+      "writable": true
+    },
+    {
+      "calls": [
+        "put:minted",
+        "get:minted"
+      ],
+      "error": "defaultMismatch",
+      "flag": false,
+      "kind": "register",
+      "length": 32,
+      "localDefault": true,
+      "locked": false,
+      "mapping": null,
+      "mode": "normal",
+      "prior": null,
+      "putOK": false,
+      "writable": true
+    },
+    {
+      "calls": [
+        "put:minted",
+        "map"
+      ],
+      "flag": false,
+      "kind": "register",
+      "length": 32,
+      "localDefault": false,
+      "locked": false,
+      "mapping": null,
+      "mode": "normal",
+      "prior": null,
+      "putOK": true,
+      "record": {
+        "default": false,
+        "keyLength": 32,
+        "name": "Local",
+        "uuid": "minted"
+      },
+      "writable": false
+    },
+    {
+      "calls": [],
+      "error": "notUnlocked",
+      "flag": false,
+      "kind": "register",
+      "length": 32,
+      "localDefault": false,
+      "locked": true,
+      "mapping": null,
+      "mode": "normal",
+      "prior": null,
+      "putOK": true,
+      "writable": true
+    },
+    {
+      "calls": [
+        "get:existing",
+        "map"
+      ],
+      "flag": false,
+      "kind": "adopt",
+      "length": 32,
+      "localDefault": false,
+      "locked": false,
+      "mapping": "existing",
+      "mode": "normal",
+      "prior": null,
+      "putOK": true,
+      "record": {
+        "default": false,
+        "keyLength": 32,
+        "name": "Account",
+        "uuid": "existing"
+      },
+      "writable": true
+    },
+    {
+      "calls": [
+        "get:existing"
+      ],
+      "error": "badEnvelope",
+      "flag": false,
+      "kind": "adopt",
+      "length": 32,
+      "localDefault": false,
+      "locked": false,
+      "mapping": null,
+      "mode": "missing",
+      "prior": null,
+      "putOK": true,
+      "writable": true
+    },
+    {
+      "calls": [
+        "get:existing"
+      ],
+      "error": "badEnvelope",
+      "flag": false,
+      "kind": "adopt",
+      "length": 32,
+      "localDefault": false,
+      "locked": false,
+      "mapping": null,
+      "mode": "get-error",
+      "prior": null,
+      "putOK": true,
+      "writable": true
+    },
+    {
+      "calls": [
+        "get:existing"
+      ],
+      "error": "defaultMismatch",
+      "flag": false,
+      "kind": "adopt",
+      "length": 32,
+      "localDefault": true,
+      "locked": false,
+      "mapping": null,
+      "mode": "normal",
+      "prior": null,
+      "putOK": true,
+      "writable": true
+    },
+    {
+      "calls": [
+        "get:existing",
+        "map"
+      ],
+      "flag": null,
+      "kind": "adopt",
+      "length": 32,
+      "localDefault": true,
+      "locked": false,
+      "mapping": "existing",
+      "mode": "normal",
+      "prior": null,
+      "putOK": true,
+      "record": {
+        "default": null,
+        "keyLength": 32,
+        "name": "Account",
+        "uuid": "existing"
+      },
+      "writable": true
+    },
+    {
+      "calls": [
+        "get:existing",
+        "map"
+      ],
+      "flag": true,
+      "kind": "adopt",
+      "length": 32,
+      "localDefault": true,
+      "locked": false,
+      "mapping": "existing",
+      "mode": "normal",
+      "prior": null,
+      "putOK": true,
+      "record": {
+        "default": true,
+        "keyLength": 32,
+        "name": "Account",
+        "uuid": "existing"
+      },
+      "writable": true
+    },
+    {
+      "calls": [
+        "get:existing",
+        "map"
+      ],
+      "flag": false,
+      "kind": "adopt",
+      "length": 1,
+      "localDefault": false,
+      "locked": false,
+      "mapping": "existing",
+      "mode": "normal",
+      "prior": null,
+      "putOK": true,
+      "record": {
+        "default": false,
+        "keyLength": 1,
+        "name": "Account",
+        "uuid": "existing"
+      },
+      "writable": true
+    },
+    {
+      "calls": [
+        "get:existing",
+        "map"
+      ],
+      "flag": false,
+      "kind": "adopt",
+      "length": 32,
+      "localDefault": false,
+      "locked": false,
+      "mapping": null,
+      "mode": "normal",
+      "prior": null,
+      "putOK": true,
+      "record": {
+        "default": false,
+        "keyLength": 32,
+        "name": "Account",
+        "uuid": "existing"
+      },
+      "writable": false
+    },
+    {
+      "calls": [],
+      "error": "notUnlocked",
+      "flag": false,
+      "kind": "adopt",
+      "length": 32,
+      "localDefault": false,
+      "locked": true,
+      "mapping": null,
+      "mode": "normal",
+      "prior": null,
+      "putOK": true,
+      "writable": true
+    }
+  ]
+}

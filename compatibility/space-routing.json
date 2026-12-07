@@ -1,0 +1,62 @@
+{
+  "format": 1,
+  "source_revision": "686381487f281e9cd6278bd002666a5fef1f283b",
+  "source_hashes": {
+    "Sources/Sync/Keys/SpaceSyncMappingManager.swift": "db1226a6d04e440fd0d13ee938526c16d6f02a70f50a7564e124c8d82aec0fea"
+  },
+  "cases": [
+    {
+      "local": "default-space",
+      "mappings": {},
+      "name": "reserved-without-rows-or-mappings",
+      "uuid": "default-space"
+    },
+    {
+      "local": "default-space",
+      "mappings": {
+        "other": "default-space"
+      },
+      "name": "reserved-ignores-aliases",
+      "uuid": "default-space"
+    },
+    {
+      "local": null,
+      "mappings": {},
+      "name": "ordinary-absent",
+      "uuid": "remote"
+    },
+    {
+      "local": "local",
+      "mappings": {
+        "local": "remote"
+      },
+      "name": "ordinary-present",
+      "uuid": "remote"
+    },
+    {
+      "local": "a",
+      "mappings": {
+        "a": "remote",
+        "z": "remote"
+      },
+      "name": "legacy-duplicate-chooses-first",
+      "uuid": "remote"
+    },
+    {
+      "local": null,
+      "mappings": {
+        "local": "remote"
+      },
+      "name": "case-sensitive",
+      "uuid": "Remote"
+    },
+    {
+      "local": "local\u0000tail",
+      "mappings": {
+        "local\u0000tail": "remote\u0000tail"
+      },
+      "name": "exact-opaque-string",
+      "uuid": "remote\u0000tail"
+    }
+  ]
+}

@@ -1,0 +1,4614 @@
+{
+  "cases": [
+    {
+      "input": "https://%20 x.test/",
+      "output": "https://https//%2520%20x.test/"
+    },
+    {
+      "input": "https://%20 x:x@A.test/",
+      "output": "https://%2520%20x:x@A.test/"
+    },
+    {
+      "input": "https://x:%20 x@A.test/",
+      "output": "https://x:%2520%20x@A.test/"
+    },
+    {
+      "input": "https://A.test/%20 x",
+      "output": "https://A.test/%2520%20x"
+    },
+    {
+      "input": "https://A.test/?%20 x",
+      "output": "https://A.test/?%2520%20x"
+    },
+    {
+      "input": "https://A.test/#%20 x",
+      "output": "https://A.test/#%2520%20x"
+    },
+    {
+      "input": "https://%GG%20.test/",
+      "output": "https://https//%25GG%2520.test/"
+    },
+    {
+      "input": "https://%GG%20:x@A.test/",
+      "output": "https://%25GG%2520:x@A.test/"
+    },
+    {
+      "input": "https://x:%GG%20@A.test/",
+      "output": "https://x:%25GG%2520@A.test/"
+    },
+    {
+      "input": "https://A.test/%GG%20",
+      "output": "https://A.test/%25GG%2520"
+    },
+    {
+      "input": "https://A.test/?%GG%20",
+      "output": "https://A.test/?%25GG%2520"
+    },
+    {
+      "input": "https://A.test/#%GG%20",
+      "output": "https://A.test/#%25GG%2520"
+    },
+    {
+      "input": "https://%abé.test/",
+      "output": "https://xn--%ab-dma.test/"
+    },
+    {
+      "input": "https://%abé:x@A.test/",
+      "output": "https://%25ab%C3%A9:x@A.test/"
+    },
+    {
+      "input": "https://x:%abé@A.test/",
+      "output": "https://x:%25ab%C3%A9@A.test/"
+    },
+    {
+      "input": "https://A.test/%abé",
+      "output": "https://A.test/%25ab%C3%A9"
+    },
+    {
+      "input": "https://A.test/?%abé",
+      "output": "https://A.test/?%25ab%C3%A9"
+    },
+    {
+      "input": "https://A.test/#%abé",
+      "output": "https://A.test/#%25ab%C3%A9"
+    },
+    {
+      "input": "https://%2f%.test/",
+      "output": "https://https//%252f%25.test/"
+    },
+    {
+      "input": "https://%2f%:x@A.test/",
+      "output": "https://%252f%25:x@A.test/"
+    },
+    {
+      "input": "https://x:%2f%@A.test/",
+      "output": "https://x:%252f%25@A.test/"
+    },
+    {
+      "input": "https://A.test/%2f%",
+      "output": "https://A.test/%252f%25"
+    },
+    {
+      "input": "https://A.test/?%2f%",
+      "output": "https://A.test/?%252f%25"
+    },
+    {
+      "input": "https://A.test/#%2f%",
+      "output": "https://A.test/#%252f%25"
+    },
+    {
+      "input": "https://%a%00.test/",
+      "output": "https://https//%25a%2500.test/"
+    },
+    {
+      "input": "https://%a%00:x@A.test/",
+      "output": "https://%25a%2500:x@A.test/"
+    },
+    {
+      "input": "https://x:%a%00@A.test/",
+      "output": "https://x:%25a%2500@A.test/"
+    },
+    {
+      "input": "https://A.test/%a%00",
+      "output": "https://A.test/%25a%2500"
+    },
+    {
+      "input": "https://A.test/?%a%00",
+      "output": "https://A.test/?%25a%2500"
+    },
+    {
+      "input": "https://A.test/#%a%00",
+      "output": "https://A.test/#%25a%2500"
+    },
+    {
+      "input": "https://a:b:c.test/",
+      "output": "https://https://a:b:c.test/"
+    },
+    {
+      "input": "https://a:b:c:x@A.test/",
+      "output": "https://a:b:c:x@A.test/"
+    },
+    {
+      "input": "https://x:a:b:c@A.test/",
+      "output": "https://x:a:b:c@A.test/"
+    },
+    {
+      "input": "https://A.test/a:b:c",
+      "output": "https://A.test/a:b:c"
+    },
+    {
+      "input": "https://A.test/?a:b:c",
+      "output": "https://A.test/?a:b:c"
+    },
+    {
+      "input": "https://A.test/#a:b:c",
+      "output": "https://A.test/#a:b:c"
+    },
+    {
+      "input": "https://a@b.test/",
+      "output": "https://a@b.test/"
+    },
+    {
+      "input": "https://a@b:x@A.test/",
+      "output": "https://a%40b:x@A.test/"
+    },
+    {
+      "input": "https://x:a@b@A.test/",
+      "output": "https://x:a%40b@A.test/"
+    },
+    {
+      "input": "https://A.test/a@b",
+      "output": "https://A.test/a@b"
+    },
+    {
+      "input": "https://A.test/?a@b",
+      "output": "https://A.test/?a@b"
+    },
+    {
+      "input": "https://A.test/#a@b",
+      "output": "https://A.test/#a@b"
+    },
+    {
+      "input": "https://é_A.test/",
+      "output": "https://xn--_a-9ia.test/"
+    },
+    {
+      "input": "https://é_A:x@A.test/",
+      "output": "https://%C3%A9_A:x@A.test/"
+    },
+    {
+      "input": "https://x:é_A@A.test/",
+      "output": "https://x:%C3%A9_A@A.test/"
+    },
+    {
+      "input": "https://A.test/é_A",
+      "output": "https://A.test/%C3%A9_A"
+    },
+    {
+      "input": "https://A.test/?é_A",
+      "output": "https://A.test/?%C3%A9_A"
+    },
+    {
+      "input": "https://A.test/#é_A",
+      "output": "https://A.test/#%C3%A9_A"
+    },
+    {
+      "input": "https://a‍b.test/",
+      "output": "https://https//a%E2%80%8Db.test/"
+    },
+    {
+      "input": "https://a‍b:x@A.test/",
+      "output": "https://a%E2%80%8Db:x@A.test/"
+    },
+    {
+      "input": "https://x:a‍b@A.test/",
+      "output": "https://x:a%E2%80%8Db@A.test/"
+    },
+    {
+      "input": "https://A.test/a‍b",
+      "output": "https://A.test/a%E2%80%8Db"
+    },
+    {
+      "input": "https://A.test/?a‍b",
+      "output": "https://A.test/?a%E2%80%8Db"
+    },
+    {
+      "input": "https://A.test/#a‍b",
+      "output": "https://A.test/#a%E2%80%8Db"
+    },
+    {
+      "input": "https://a‌b.test/",
+      "output": "https://https//a%E2%80%8Cb.test/"
+    },
+    {
+      "input": "https://a‌b:x@A.test/",
+      "output": "https://a%E2%80%8Cb:x@A.test/"
+    },
+    {
+      "input": "https://x:a‌b@A.test/",
+      "output": "https://x:a%E2%80%8Cb@A.test/"
+    },
+    {
+      "input": "https://A.test/a‌b",
+      "output": "https://A.test/a%E2%80%8Cb"
+    },
+    {
+      "input": "https://A.test/?a‌b",
+      "output": "https://A.test/?a%E2%80%8Cb"
+    },
+    {
+      "input": "https://A.test/#a‌b",
+      "output": "https://A.test/#a%E2%80%8Cb"
+    },
+    {
+      "input": "https://​.test/",
+      "output": "https://https//%E2%80%8B.test/"
+    },
+    {
+      "input": "https://​:x@A.test/",
+      "output": "https://%E2%80%8B:x@A.test/"
+    },
+    {
+      "input": "https://x:​@A.test/",
+      "output": "https://x:%E2%80%8B@A.test/"
+    },
+    {
+      "input": "https://A.test/​",
+      "output": "https://A.test/"
+    },
+    {
+      "input": "https://A.test/?​",
+      "output": "https://A.test/?"
+    },
+    {
+      "input": "https://A.test/#​",
+      "output": "https://A.test/#"
+    },
+    {
+      "input": "https://﻿.test/",
+      "output": "https://https//%EF%BB%BF.test/"
+    },
+    {
+      "input": "https://﻿:x@A.test/",
+      "output": "https://%EF%BB%BF:x@A.test/"
+    },
+    {
+      "input": "https://x:﻿@A.test/",
+      "output": "https://x:%EF%BB%BF@A.test/"
+    },
+    {
+      "input": "https://A.test/﻿",
+      "output": "https://A.test/%EF%BB%BF"
+    },
+    {
+      "input": "https://A.test/?﻿",
+      "output": "https://A.test/?%EF%BB%BF"
+    },
+    {
+      "input": "https://A.test/#﻿",
+      "output": "https://A.test/#%EF%BB%BF"
+    },
+    {
+      "input": "https://᠎.test/",
+      "output": "https://https//%E1%A0%8E.test/"
+    },
+    {
+      "input": "https://᠎:x@A.test/",
+      "output": "https://%E1%A0%8E:x@A.test/"
+    },
+    {
+      "input": "https://x:᠎@A.test/",
+      "output": "https://x:%E1%A0%8E@A.test/"
+    },
+    {
+      "input": "https://A.test/᠎",
+      "output": "https://A.test/%E1%A0%8E"
+    },
+    {
+      "input": "https://A.test/?᠎",
+      "output": "https://A.test/?%E1%A0%8E"
+    },
+    {
+      "input": "https://A.test/#᠎",
+      "output": "https://A.test/#%E1%A0%8E"
+    },
+    {
+      "input": "https://͏.test/",
+      "output": "https://https//%CD%8F.test/"
+    },
+    {
+      "input": "https://͏:x@A.test/",
+      "output": "https://%CD%8F:x@A.test/"
+    },
+    {
+      "input": "https://x:͏@A.test/",
+      "output": "https://x:%CD%8F@A.test/"
+    },
+    {
+      "input": "https://A.test/͏",
+      "output": "https://A.test/%CD%8F"
+    },
+    {
+      "input": "https://A.test/?͏",
+      "output": "https://A.test/?%CD%8F"
+    },
+    {
+      "input": "https://A.test/#͏",
+      "output": "https://A.test/#%CD%8F"
+    },
+    {
+      "input": "https://­.test/",
+      "output": "https://https//%C2%AD.test/"
+    },
+    {
+      "input": "https://­:x@A.test/",
+      "output": "https://%C2%AD:x@A.test/"
+    },
+    {
+      "input": "https://x:­@A.test/",
+      "output": "https://x:%C2%AD@A.test/"
+    },
+    {
+      "input": "https://A.test/­",
+      "output": "https://A.test/%C2%AD"
+    },
+    {
+      "input": "https://A.test/?­",
+      "output": "https://A.test/?%C2%AD"
+    },
+    {
+      "input": "https://A.test/#­",
+      "output": "https://A.test/#%C2%AD"
+    },
+    {
+      "input": "https:// .test/",
+      "output": "https://https//%E2%80%A8.test/"
+    },
+    {
+      "input": "https:// :x@A.test/",
+      "output": "https://%E2%80%A8:x@A.test/"
+    },
+    {
+      "input": "https://x: @A.test/",
+      "output": "https://x:%E2%80%A8@A.test/"
+    },
+    {
+      "input": "https://A.test/ ",
+      "output": "https://A.test/"
+    },
+    {
+      "input": "https://A.test/? ",
+      "output": "https://A.test/?"
+    },
+    {
+      "input": "https://A.test/# ",
+      "output": "https://A.test/#"
+    },
+    {
+      "input": "https://.test/",
+      "output": "https://https//%C2%85.test/"
+    },
+    {
+      "input": "https://:x@A.test/",
+      "output": "https://%C2%85:x@A.test/"
+    },
+    {
+      "input": "https://x:@A.test/",
+      "output": "https://x:%C2%85@A.test/"
+    },
+    {
+      "input": "https://A.test/",
+      "output": "https://A.test/"
+    },
+    {
+      "input": "https://A.test/?",
+      "output": "https://A.test/?"
+    },
+    {
+      "input": "https://A.test/#",
+      "output": "https://A.test/#"
+    },
+    {
+      "input": "https://\u0000.test/",
+      "output": "https://https//%00.test/"
+    },
+    {
+      "input": "https://\u0000:x@A.test/",
+      "output": "https://%00:x@A.test/"
+    },
+    {
+      "input": "https://x:\u0000@A.test/",
+      "output": "https://x:%00@A.test/"
+    },
+    {
+      "input": "https://A.test/\u0000",
+      "output": "https://A.test/%00"
+    },
+    {
+      "input": "https://A.test/?\u0000",
+      "output": "https://A.test/?%00"
+    },
+    {
+      "input": "https://A.test/#\u0000",
+      "output": "https://A.test/#%00"
+    },
+    {
+      "input": "https://xn--.test/",
+      "output": "https://xn--.test/"
+    },
+    {
+      "input": "https://xn--:x@A.test/",
+      "output": "https://xn--:x@A.test/"
+    },
+    {
+      "input": "https://x:xn--@A.test/",
+      "output": "https://x:xn--@A.test/"
+    },
+    {
+      "input": "https://A.test/xn--",
+      "output": "https://A.test/xn--"
+    },
+    {
+      "input": "https://A.test/?xn--",
+      "output": "https://A.test/?xn--"
+    },
+    {
+      "input": "https://A.test/#xn--",
+      "output": "https://A.test/#xn--"
+    },
+    {
+      "input": "https://xn--a.test/",
+      "output": "https://xn--a.test/"
+    },
+    {
+      "input": "https://xn--a:x@A.test/",
+      "output": "https://xn--a:x@A.test/"
+    },
+    {
+      "input": "https://x:xn--a@A.test/",
+      "output": "https://x:xn--a@A.test/"
+    },
+    {
+      "input": "https://A.test/xn--a",
+      "output": "https://A.test/xn--a"
+    },
+    {
+      "input": "https://A.test/?xn--a",
+      "output": "https://A.test/?xn--a"
+    },
+    {
+      "input": "https://A.test/#xn--a",
+      "output": "https://A.test/#xn--a"
+    },
+    {
+      "input": "https://xn--9ca.test/",
+      "output": "https://xn--9ca.test/"
+    },
+    {
+      "input": "https://xn--9ca:x@A.test/",
+      "output": "https://xn--9ca:x@A.test/"
+    },
+    {
+      "input": "https://x:xn--9ca@A.test/",
+      "output": "https://x:xn--9ca@A.test/"
+    },
+    {
+      "input": "https://A.test/xn--9ca",
+      "output": "https://A.test/xn--9ca"
+    },
+    {
+      "input": "https://A.test/?xn--9ca",
+      "output": "https://A.test/?xn--9ca"
+    },
+    {
+      "input": "https://A.test/#xn--9ca",
+      "output": "https://A.test/#xn--9ca"
+    },
+    {
+      "input": "https://a..b.test/",
+      "output": "https://a..b.test/"
+    },
+    {
+      "input": "https://a..b:x@A.test/",
+      "output": "https://a..b:x@A.test/"
+    },
+    {
+      "input": "https://x:a..b@A.test/",
+      "output": "https://x:a..b@A.test/"
+    },
+    {
+      "input": "https://A.test/a..b",
+      "output": "https://A.test/a..b"
+    },
+    {
+      "input": "https://A.test/?a..b",
+      "output": "https://A.test/?a..b"
+    },
+    {
+      "input": "https://A.test/#a..b",
+      "output": "https://A.test/#a..b"
+    },
+    {
+      "input": "https://..test/",
+      "output": "https://..test/"
+    },
+    {
+      "input": "https://.:x@A.test/",
+      "output": "https://.:x@A.test/"
+    },
+    {
+      "input": "https://x:.@A.test/",
+      "output": "https://x:.@A.test/"
+    },
+    {
+      "input": "https://A.test/.",
+      "output": "https://A.test/."
+    },
+    {
+      "input": "https://A.test/?.",
+      "output": "https://A.test/?."
+    },
+    {
+      "input": "https://A.test/#.",
+      "output": "https://A.test/#."
+    },
+    {
+      "input": "https://.test/",
+      "output": "https://.test/"
+    },
+    {
+      "input": "https://:x@A.test/",
+      "output": "https://:x@A.test/"
+    },
+    {
+      "input": "https://x:@A.test/",
+      "output": "https://x:@A.test/"
+    },
+    {
+      "input": "https://A.test/",
+      "output": "https://A.test/"
+    },
+    {
+      "input": "https://A.test/?",
+      "output": "https://A.test/?"
+    },
+    {
+      "input": "https://A.test/#",
+      "output": "https://A.test/#"
+    },
+    {
+      "input": "https://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.test/",
+      "output": "https://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.test/"
+    },
+    {
+      "input": "https://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa:x@A.test/",
+      "output": "https://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa:x@A.test/"
+    },
+    {
+      "input": "https://x:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@A.test/",
+      "output": "https://x:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@A.test/"
+    },
+    {
+      "input": "https://A.test/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "output": "https://A.test/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "input": "https://A.test/?aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "output": "https://A.test/?aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "input": "https://A.test/#aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "output": "https://A.test/#aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "input": "https://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.test/",
+      "output": "https://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.test/"
+    },
+    {
+      "input": "https://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa:x@A.test/",
+      "output": "https://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa:x@A.test/"
+    },
+    {
+      "input": "https://x:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@A.test/",
+      "output": "https://x:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@A.test/"
+    },
+    {
+      "input": "https://A.test/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "output": "https://A.test/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "input": "https://A.test/?aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "output": "https://A.test/?aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "input": "https://A.test/#aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "output": "https://A.test/#aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "input": "https://אa.test/",
+      "output": "https://https//%D7%90a.test/"
+    },
+    {
+      "input": "https://אa:x@A.test/",
+      "output": "https://%D7%90a:x@A.test/"
+    },
+    {
+      "input": "https://x:אa@A.test/",
+      "output": "https://x:%D7%90a@A.test/"
+    },
+    {
+      "input": "https://A.test/אa",
+      "output": "https://A.test/%D7%90a"
+    },
+    {
+      "input": "https://A.test/?אa",
+      "output": "https://A.test/?%D7%90a"
+    },
+    {
+      "input": "https://A.test/#אa",
+      "output": "https://A.test/#%D7%90a"
+    },
+    {
+      "input": "https://ا1٢.test/",
+      "output": "https://https//%D8%A71%D9%A2.test/"
+    },
+    {
+      "input": "https://ا1٢:x@A.test/",
+      "output": "https://%D8%A71%D9%A2:x@A.test/"
+    },
+    {
+      "input": "https://x:ا1٢@A.test/",
+      "output": "https://x:%D8%A71%D9%A2@A.test/"
+    },
+    {
+      "input": "https://A.test/ا1٢",
+      "output": "https://A.test/%D8%A71%D9%A2"
+    },
+    {
+      "input": "https://A.test/?ا1٢",
+      "output": "https://A.test/?%D8%A71%D9%A2"
+    },
+    {
+      "input": "https://A.test/#ا1٢",
+      "output": "https://A.test/#%D8%A71%D9%A2"
+    },
+    {
+      "input": "https://क्‍ष.test/",
+      "output": "https://xn--11b2ezcw70k.test/"
+    },
+    {
+      "input": "https://क्‍ष:x@A.test/",
+      "output": "https://%E0%A4%95%E0%A5%8D%E2%80%8D%E0%A4%B7:x@A.test/"
+    },
+    {
+      "input": "https://x:क्‍ष@A.test/",
+      "output": "https://x:%E0%A4%95%E0%A5%8D%E2%80%8D%E0%A4%B7@A.test/"
+    },
+    {
+      "input": "https://A.test/क्‍ष",
+      "output": "https://A.test/%E0%A4%95%E0%A5%8D%E2%80%8D%E0%A4%B7"
+    },
+    {
+      "input": "https://A.test/?क्‍ष",
+      "output": "https://A.test/?%E0%A4%95%E0%A5%8D%E2%80%8D%E0%A4%B7"
+    },
+    {
+      "input": "https://A.test/#क्‍ष",
+      "output": "https://A.test/#%E0%A4%95%E0%A5%8D%E2%80%8D%E0%A4%B7"
+    },
+    {
+      "input": "https://😀.test/",
+      "output": "https://xn--e28h.test/"
+    },
+    {
+      "input": "https://😀:x@A.test/",
+      "output": "https://%F0%9F%98%80:x@A.test/"
+    },
+    {
+      "input": "https://x:😀@A.test/",
+      "output": "https://x:%F0%9F%98%80@A.test/"
+    },
+    {
+      "input": "https://A.test/😀",
+      "output": "https://A.test/%F0%9F%98%80"
+    },
+    {
+      "input": "https://A.test/?😀",
+      "output": "https://A.test/?%F0%9F%98%80"
+    },
+    {
+      "input": "https://A.test/#😀",
+      "output": "https://A.test/#%F0%9F%98%80"
+    },
+    {
+      "input": "https://𐐀.test/",
+      "output": "https://xn--hj8c.test/"
+    },
+    {
+      "input": "https://𐐀:x@A.test/",
+      "output": "https://%F0%90%90%80:x@A.test/"
+    },
+    {
+      "input": "https://x:𐐀@A.test/",
+      "output": "https://x:%F0%90%90%80@A.test/"
+    },
+    {
+      "input": "https://A.test/𐐀",
+      "output": "https://A.test/%F0%90%90%80"
+    },
+    {
+      "input": "https://A.test/?𐐀",
+      "output": "https://A.test/?%F0%90%90%80"
+    },
+    {
+      "input": "https://A.test/#𐐀",
+      "output": "https://A.test/#%F0%90%90%80"
+    },
+    {
+      "input": "https://𜰀.test/",
+      "output": "https://xn--699g.test/"
+    },
+    {
+      "input": "https://𜰀:x@A.test/",
+      "output": "https://%F0%9C%B0%80:x@A.test/"
+    },
+    {
+      "input": "https://x:𜰀@A.test/",
+      "output": "https://x:%F0%9C%B0%80@A.test/"
+    },
+    {
+      "input": "https://A.test/𜰀",
+      "output": "https://A.test/%F0%9C%B0%80"
+    },
+    {
+      "input": "https://A.test/?𜰀",
+      "output": "https://A.test/?%F0%9C%B0%80"
+    },
+    {
+      "input": "https://A.test/#𜰀",
+      "output": "https://A.test/#%F0%9C%B0%80"
+    },
+    {
+      "input": "https://EXAMPLE.test/ok",
+      "output": "https://EXAMPLE.test/ok"
+    },
+    {
+      "input": "https://EXAMPLE.test/é",
+      "output": "https://EXAMPLE.test/%C3%A9"
+    },
+    {
+      "input": "https://EXAMPLE.test:/ok",
+      "output": "https://EXAMPLE.test:/ok"
+    },
+    {
+      "input": "https://EXAMPLE.test:/é",
+      "output": "https://EXAMPLE.test/%C3%A9"
+    },
+    {
+      "input": "https://EXAMPLE.test:00080/ok",
+      "output": "https://EXAMPLE.test:00080/ok"
+    },
+    {
+      "input": "https://EXAMPLE.test:00080/é",
+      "output": "https://EXAMPLE.test:80/%C3%A9"
+    },
+    {
+      "input": "https://EXAMPLE.test:9223372036854775808/ok",
+      "output": "https://EXAMPLE.test:9223372036854775808/ok"
+    },
+    {
+      "input": "https://EXAMPLE.test:9223372036854775808/é",
+      "output": "https://EXAMPLE.test/%C3%A9"
+    },
+    {
+      "input": "https://EXAMPLE.test:x/ok",
+      "output": "https://https://EXAMPLE.test:x/ok"
+    },
+    {
+      "input": "https://EXAMPLE.test:x/é",
+      "output": "https://https//EXAMPLE.test:x/%C3%A9"
+    },
+    {
+      "input": "https://é.test/ok",
+      "output": "https://xn--9ca.test/ok"
+    },
+    {
+      "input": "https://é.test/é",
+      "output": "https://xn--9ca.test/%C3%A9"
+    },
+    {
+      "input": "https://é.test:/ok",
+      "output": "https://xn--9ca.test/ok"
+    },
+    {
+      "input": "https://é.test:/é",
+      "output": "https://xn--9ca.test/%C3%A9"
+    },
+    {
+      "input": "https://é.test:00080/ok",
+      "output": "https://xn--9ca.test:80/ok"
+    },
+    {
+      "input": "https://é.test:00080/é",
+      "output": "https://xn--9ca.test:80/%C3%A9"
+    },
+    {
+      "input": "https://é.test:9223372036854775808/ok",
+      "output": "https://xn--9ca.test/ok"
+    },
+    {
+      "input": "https://é.test:9223372036854775808/é",
+      "output": "https://xn--9ca.test/%C3%A9"
+    },
+    {
+      "input": "https://é.test:x/ok",
+      "output": "https://https//%C3%A9.test:x/ok"
+    },
+    {
+      "input": "https://é.test:x/é",
+      "output": "https://https//%C3%A9.test:x/%C3%A9"
+    },
+    {
+      "input": "https://[bad]/ok",
+      "output": "https://[bad]/ok"
+    },
+    {
+      "input": "https://[bad]/é",
+      "output": "https://[bad]/%C3%A9"
+    },
+    {
+      "input": "https://[bad]:/ok",
+      "output": "https://[bad]:/ok"
+    },
+    {
+      "input": "https://[bad]:/é",
+      "output": "https://[bad]/%C3%A9"
+    },
+    {
+      "input": "https://[bad]:00080/ok",
+      "output": "https://[bad]:00080/ok"
+    },
+    {
+      "input": "https://[bad]:00080/é",
+      "output": "https://[bad]:80/%C3%A9"
+    },
+    {
+      "input": "https://[bad]:9223372036854775808/ok",
+      "output": "https://[bad]:9223372036854775808/ok"
+    },
+    {
+      "input": "https://[bad]:9223372036854775808/é",
+      "output": "https://[bad]/%C3%A9"
+    },
+    {
+      "input": "https://[bad]:x/ok",
+      "output": "https://https//%5Bbad%5D:x/ok"
+    },
+    {
+      "input": "https://[bad]:x/é",
+      "output": "https://https//%5Bbad%5D:x/%C3%A9"
+    },
+    {
+      "input": "https://[fe80::1%en0]/ok",
+      "output": "https://[fe80::1%25en0]/ok"
+    },
+    {
+      "input": "https://[fe80::1%en0]/é",
+      "output": "https://[fe80::1%25en0]/%C3%A9"
+    },
+    {
+      "input": "https://[fe80::1%en0]:/ok",
+      "output": "https://[fe80::1%25en0]/ok"
+    },
+    {
+      "input": "https://[fe80::1%en0]:/é",
+      "output": "https://[fe80::1%25en0]/%C3%A9"
+    },
+    {
+      "input": "https://[fe80::1%en0]:00080/ok",
+      "output": "https://[fe80::1%25en0]:80/ok"
+    },
+    {
+      "input": "https://[fe80::1%en0]:00080/é",
+      "output": "https://[fe80::1%25en0]:80/%C3%A9"
+    },
+    {
+      "input": "https://[fe80::1%en0]:9223372036854775808/ok",
+      "output": "https://[fe80::1%25en0]/ok"
+    },
+    {
+      "input": "https://[fe80::1%en0]:9223372036854775808/é",
+      "output": "https://[fe80::1%25en0]/%C3%A9"
+    },
+    {
+      "input": "https://[fe80::1%en0]:x/ok",
+      "output": "https://https//%5Bfe80::1%25en0%5D:x/ok"
+    },
+    {
+      "input": "https://[fe80::1%en0]:x/é",
+      "output": "https://https//%5Bfe80::1%25en0%5D:x/%C3%A9"
+    },
+    {
+      "input": "https://[fe80::1%25en 0]/ok",
+      "output": "https://[fe80::1%2525en%200]/ok"
+    },
+    {
+      "input": "https://[fe80::1%25en 0]/é",
+      "output": "https://[fe80::1%2525en%200]/%C3%A9"
+    },
+    {
+      "input": "https://[fe80::1%25en 0]:/ok",
+      "output": "https://[fe80::1%2525en%200]/ok"
+    },
+    {
+      "input": "https://[fe80::1%25en 0]:/é",
+      "output": "https://[fe80::1%2525en%200]/%C3%A9"
+    },
+    {
+      "input": "https://[fe80::1%25en 0]:00080/ok",
+      "output": "https://[fe80::1%2525en%200]:80/ok"
+    },
+    {
+      "input": "https://[fe80::1%25en 0]:00080/é",
+      "output": "https://[fe80::1%2525en%200]:80/%C3%A9"
+    },
+    {
+      "input": "https://[fe80::1%25en 0]:9223372036854775808/ok",
+      "output": "https://[fe80::1%2525en%200]/ok"
+    },
+    {
+      "input": "https://[fe80::1%25en 0]:9223372036854775808/é",
+      "output": "https://[fe80::1%2525en%200]/%C3%A9"
+    },
+    {
+      "input": "https://[fe80::1%25en 0]:x/ok",
+      "output": "https://https//%5Bfe80::1%2525en%200%5D:x/ok"
+    },
+    {
+      "input": "https://[fe80::1%25en 0]:x/é",
+      "output": "https://https//%5Bfe80::1%2525en%200%5D:x/%C3%A9"
+    },
+    {
+      "input": "https://[é]/ok",
+      "output": "https://https//%5B%C3%A9%5D/ok"
+    },
+    {
+      "input": "https://[é]/é",
+      "output": "https://https//%5B%C3%A9%5D/%C3%A9"
+    },
+    {
+      "input": "https://[é]:/ok",
+      "output": "https://https//%5B%C3%A9%5D:/ok"
+    },
+    {
+      "input": "https://[é]:/é",
+      "output": "https://https//%5B%C3%A9%5D:/%C3%A9"
+    },
+    {
+      "input": "https://[é]:00080/ok",
+      "output": "https://https//%5B%C3%A9%5D:00080/ok"
+    },
+    {
+      "input": "https://[é]:00080/é",
+      "output": "https://https//%5B%C3%A9%5D:00080/%C3%A9"
+    },
+    {
+      "input": "https://[é]:9223372036854775808/ok",
+      "output": "https://https//%5B%C3%A9%5D:9223372036854775808/ok"
+    },
+    {
+      "input": "https://[é]:9223372036854775808/é",
+      "output": "https://https//%5B%C3%A9%5D:9223372036854775808/%C3%A9"
+    },
+    {
+      "input": "https://[é]:x/ok",
+      "output": "https://https//%5B%C3%A9%5D:x/ok"
+    },
+    {
+      "input": "https://[é]:x/é",
+      "output": "https://https//%5B%C3%A9%5D:x/%C3%A9"
+    },
+    {
+      "input": "https://[]/ok",
+      "output": "https://[]/ok"
+    },
+    {
+      "input": "https://[]/é",
+      "output": "https://[]/%C3%A9"
+    },
+    {
+      "input": "https://[]:/ok",
+      "output": "https://[]:/ok"
+    },
+    {
+      "input": "https://[]:/é",
+      "output": "https://[]/%C3%A9"
+    },
+    {
+      "input": "https://[]:00080/ok",
+      "output": "https://[]:00080/ok"
+    },
+    {
+      "input": "https://[]:00080/é",
+      "output": "https://[]:80/%C3%A9"
+    },
+    {
+      "input": "https://[]:9223372036854775808/ok",
+      "output": "https://[]:9223372036854775808/ok"
+    },
+    {
+      "input": "https://[]:9223372036854775808/é",
+      "output": "https://[]/%C3%A9"
+    },
+    {
+      "input": "https://[]:x/ok",
+      "output": "https://https//%5B%5D:x/ok"
+    },
+    {
+      "input": "https://[]:x/é",
+      "output": "https://https//%5B%5D:x/%C3%A9"
+    },
+    {
+      "input": "https://[::1]x/ok",
+      "output": "https://https//%5B::1%5Dx/ok"
+    },
+    {
+      "input": "https://[::1]x/é",
+      "output": "https://https//%5B::1%5Dx/%C3%A9"
+    },
+    {
+      "input": "https://[::1]x:/ok",
+      "output": "https://https//%5B::1%5Dx:/ok"
+    },
+    {
+      "input": "https://[::1]x:/é",
+      "output": "https://https//%5B::1%5Dx:/%C3%A9"
+    },
+    {
+      "input": "https://[::1]x:00080/ok",
+      "output": "https://https//%5B::1%5Dx:00080/ok"
+    },
+    {
+      "input": "https://[::1]x:00080/é",
+      "output": "https://https//%5B::1%5Dx:00080/%C3%A9"
+    },
+    {
+      "input": "https://[::1]x:9223372036854775808/ok",
+      "output": "https://https//%5B::1%5Dx:9223372036854775808/ok"
+    },
+    {
+      "input": "https://[::1]x:9223372036854775808/é",
+      "output": "https://https//%5B::1%5Dx:9223372036854775808/%C3%A9"
+    },
+    {
+      "input": "https://[::1]x:x/ok",
+      "output": "https://https//%5B::1%5Dx:x/ok"
+    },
+    {
+      "input": "https://[::1]x:x/é",
+      "output": "https://https//%5B::1%5Dx:x/%C3%A9"
+    },
+    {
+      "input": "https://a\\b/ok",
+      "output": "https://https//a%5Cb/ok"
+    },
+    {
+      "input": "https://a\\b/é",
+      "output": "https://https//a%5Cb/%C3%A9"
+    },
+    {
+      "input": "https://a\\b:/ok",
+      "output": "https://https//a%5Cb:/ok"
+    },
+    {
+      "input": "https://a\\b:/é",
+      "output": "https://https//a%5Cb:/%C3%A9"
+    },
+    {
+      "input": "https://a\\b:00080/ok",
+      "output": "https://https//a%5Cb:00080/ok"
+    },
+    {
+      "input": "https://a\\b:00080/é",
+      "output": "https://https//a%5Cb:00080/%C3%A9"
+    },
+    {
+      "input": "https://a\\b:9223372036854775808/ok",
+      "output": "https://https//a%5Cb:9223372036854775808/ok"
+    },
+    {
+      "input": "https://a\\b:9223372036854775808/é",
+      "output": "https://https//a%5Cb:9223372036854775808/%C3%A9"
+    },
+    {
+      "input": "https://a\\b:x/ok",
+      "output": "https://https//a%5Cb:x/ok"
+    },
+    {
+      "input": "https://a\\b:x/é",
+      "output": "https://https//a%5Cb:x/%C3%A9"
+    },
+    {
+      "input": "https://a b/ok",
+      "output": "https://https//a%20b/ok"
+    },
+    {
+      "input": "https://a b/é",
+      "output": "https://https//a%20b/%C3%A9"
+    },
+    {
+      "input": "https://a b:/ok",
+      "output": "https://https//a%20b:/ok"
+    },
+    {
+      "input": "https://a b:/é",
+      "output": "https://https//a%20b:/%C3%A9"
+    },
+    {
+      "input": "https://a b:00080/ok",
+      "output": "https://https//a%20b:00080/ok"
+    },
+    {
+      "input": "https://a b:00080/é",
+      "output": "https://https//a%20b:00080/%C3%A9"
+    },
+    {
+      "input": "https://a b:9223372036854775808/ok",
+      "output": "https://https//a%20b:9223372036854775808/ok"
+    },
+    {
+      "input": "https://a b:9223372036854775808/é",
+      "output": "https://https//a%20b:9223372036854775808/%C3%A9"
+    },
+    {
+      "input": "https://a b:x/ok",
+      "output": "https://https//a%20b:x/ok"
+    },
+    {
+      "input": "https://a b:x/é",
+      "output": "https://https//a%20b:x/%C3%A9"
+    },
+    {
+      "input": "https://a%20b/ok",
+      "output": "https://a%20b/ok"
+    },
+    {
+      "input": "https://a%20b/é",
+      "output": "https://a%20b/%C3%A9"
+    },
+    {
+      "input": "https://a%20b:/ok",
+      "output": "https://a%20b:/ok"
+    },
+    {
+      "input": "https://a%20b:/é",
+      "output": "https://a%20b/%C3%A9"
+    },
+    {
+      "input": "https://a%20b:00080/ok",
+      "output": "https://a%20b:00080/ok"
+    },
+    {
+      "input": "https://a%20b:00080/é",
+      "output": "https://a%20b:80/%C3%A9"
+    },
+    {
+      "input": "https://a%20b:9223372036854775808/ok",
+      "output": "https://a%20b:9223372036854775808/ok"
+    },
+    {
+      "input": "https://a%20b:9223372036854775808/é",
+      "output": "https://a%20b/%C3%A9"
+    },
+    {
+      "input": "https://a%20b:x/ok",
+      "output": "https://https://a%20b:x/ok"
+    },
+    {
+      "input": "https://a%20b:x/é",
+      "output": "https://https//a%2520b:x/%C3%A9"
+    },
+    {
+      "input": "HTTP://EXAMPLE.test/ok",
+      "output": "HTTP://EXAMPLE.test/ok"
+    },
+    {
+      "input": "HTTP://EXAMPLE.test/é",
+      "output": "HTTP://EXAMPLE.test/%C3%A9"
+    },
+    {
+      "input": "HTTP://EXAMPLE.test:/ok",
+      "output": "HTTP://EXAMPLE.test:/ok"
+    },
+    {
+      "input": "HTTP://EXAMPLE.test:/é",
+      "output": "HTTP://EXAMPLE.test/%C3%A9"
+    },
+    {
+      "input": "HTTP://EXAMPLE.test:00080/ok",
+      "output": "HTTP://EXAMPLE.test:00080/ok"
+    },
+    {
+      "input": "HTTP://EXAMPLE.test:00080/é",
+      "output": "HTTP://EXAMPLE.test:80/%C3%A9"
+    },
+    {
+      "input": "HTTP://EXAMPLE.test:9223372036854775808/ok",
+      "output": "HTTP://EXAMPLE.test:9223372036854775808/ok"
+    },
+    {
+      "input": "HTTP://EXAMPLE.test:9223372036854775808/é",
+      "output": "HTTP://EXAMPLE.test/%C3%A9"
+    },
+    {
+      "input": "HTTP://EXAMPLE.test:x/ok",
+      "output": "https://HTTP://EXAMPLE.test:x/ok"
+    },
+    {
+      "input": "HTTP://EXAMPLE.test:x/é",
+      "output": "https://HTTP//EXAMPLE.test:x/%C3%A9"
+    },
+    {
+      "input": "HTTP://é.test/ok",
+      "output": "HTTP://xn--9ca.test/ok"
+    },
+    {
+      "input": "HTTP://é.test/é",
+      "output": "HTTP://xn--9ca.test/%C3%A9"
+    },
+    {
+      "input": "HTTP://é.test:/ok",
+      "output": "HTTP://xn--9ca.test/ok"
+    },
+    {
+      "input": "HTTP://é.test:/é",
+      "output": "HTTP://xn--9ca.test/%C3%A9"
+    },
+    {
+      "input": "HTTP://é.test:00080/ok",
+      "output": "HTTP://xn--9ca.test:80/ok"
+    },
+    {
+      "input": "HTTP://é.test:00080/é",
+      "output": "HTTP://xn--9ca.test:80/%C3%A9"
+    },
+    {
+      "input": "HTTP://é.test:9223372036854775808/ok",
+      "output": "HTTP://xn--9ca.test/ok"
+    },
+    {
+      "input": "HTTP://é.test:9223372036854775808/é",
+      "output": "HTTP://xn--9ca.test/%C3%A9"
+    },
+    {
+      "input": "HTTP://é.test:x/ok",
+      "output": "https://HTTP//%C3%A9.test:x/ok"
+    },
+    {
+      "input": "HTTP://é.test:x/é",
+      "output": "https://HTTP//%C3%A9.test:x/%C3%A9"
+    },
+    {
+      "input": "HTTP://[bad]/ok",
+      "output": "HTTP://[bad]/ok"
+    },
+    {
+      "input": "HTTP://[bad]/é",
+      "output": "HTTP://[bad]/%C3%A9"
+    },
+    {
+      "input": "HTTP://[bad]:/ok",
+      "output": "HTTP://[bad]:/ok"
+    },
+    {
+      "input": "HTTP://[bad]:/é",
+      "output": "HTTP://[bad]/%C3%A9"
+    },
+    {
+      "input": "HTTP://[bad]:00080/ok",
+      "output": "HTTP://[bad]:00080/ok"
+    },
+    {
+      "input": "HTTP://[bad]:00080/é",
+      "output": "HTTP://[bad]:80/%C3%A9"
+    },
+    {
+      "input": "HTTP://[bad]:9223372036854775808/ok",
+      "output": "HTTP://[bad]:9223372036854775808/ok"
+    },
+    {
+      "input": "HTTP://[bad]:9223372036854775808/é",
+      "output": "HTTP://[bad]/%C3%A9"
+    },
+    {
+      "input": "HTTP://[bad]:x/ok",
+      "output": "https://HTTP//%5Bbad%5D:x/ok"
+    },
+    {
+      "input": "HTTP://[bad]:x/é",
+      "output": "https://HTTP//%5Bbad%5D:x/%C3%A9"
+    },
+    {
+      "input": "HTTP://[fe80::1%en0]/ok",
+      "output": "HTTP://[fe80::1%25en0]/ok"
+    },
+    {
+      "input": "HTTP://[fe80::1%en0]/é",
+      "output": "HTTP://[fe80::1%25en0]/%C3%A9"
+    },
+    {
+      "input": "HTTP://[fe80::1%en0]:/ok",
+      "output": "HTTP://[fe80::1%25en0]/ok"
+    },
+    {
+      "input": "HTTP://[fe80::1%en0]:/é",
+      "output": "HTTP://[fe80::1%25en0]/%C3%A9"
+    },
+    {
+      "input": "HTTP://[fe80::1%en0]:00080/ok",
+      "output": "HTTP://[fe80::1%25en0]:80/ok"
+    },
+    {
+      "input": "HTTP://[fe80::1%en0]:00080/é",
+      "output": "HTTP://[fe80::1%25en0]:80/%C3%A9"
+    },
+    {
+      "input": "HTTP://[fe80::1%en0]:9223372036854775808/ok",
+      "output": "HTTP://[fe80::1%25en0]/ok"
+    },
+    {
+      "input": "HTTP://[fe80::1%en0]:9223372036854775808/é",
+      "output": "HTTP://[fe80::1%25en0]/%C3%A9"
+    },
+    {
+      "input": "HTTP://[fe80::1%en0]:x/ok",
+      "output": "https://HTTP//%5Bfe80::1%25en0%5D:x/ok"
+    },
+    {
+      "input": "HTTP://[fe80::1%en0]:x/é",
+      "output": "https://HTTP//%5Bfe80::1%25en0%5D:x/%C3%A9"
+    },
+    {
+      "input": "HTTP://[fe80::1%25en 0]/ok",
+      "output": "HTTP://[fe80::1%2525en%200]/ok"
+    },
+    {
+      "input": "HTTP://[fe80::1%25en 0]/é",
+      "output": "HTTP://[fe80::1%2525en%200]/%C3%A9"
+    },
+    {
+      "input": "HTTP://[fe80::1%25en 0]:/ok",
+      "output": "HTTP://[fe80::1%2525en%200]/ok"
+    },
+    {
+      "input": "HTTP://[fe80::1%25en 0]:/é",
+      "output": "HTTP://[fe80::1%2525en%200]/%C3%A9"
+    },
+    {
+      "input": "HTTP://[fe80::1%25en 0]:00080/ok",
+      "output": "HTTP://[fe80::1%2525en%200]:80/ok"
+    },
+    {
+      "input": "HTTP://[fe80::1%25en 0]:00080/é",
+      "output": "HTTP://[fe80::1%2525en%200]:80/%C3%A9"
+    },
+    {
+      "input": "HTTP://[fe80::1%25en 0]:9223372036854775808/ok",
+      "output": "HTTP://[fe80::1%2525en%200]/ok"
+    },
+    {
+      "input": "HTTP://[fe80::1%25en 0]:9223372036854775808/é",
+      "output": "HTTP://[fe80::1%2525en%200]/%C3%A9"
+    },
+    {
+      "input": "HTTP://[fe80::1%25en 0]:x/ok",
+      "output": "https://HTTP//%5Bfe80::1%2525en%200%5D:x/ok"
+    },
+    {
+      "input": "HTTP://[fe80::1%25en 0]:x/é",
+      "output": "https://HTTP//%5Bfe80::1%2525en%200%5D:x/%C3%A9"
+    },
+    {
+      "input": "HTTP://[é]/ok",
+      "output": "https://HTTP//%5B%C3%A9%5D/ok"
+    },
+    {
+      "input": "HTTP://[é]/é",
+      "output": "https://HTTP//%5B%C3%A9%5D/%C3%A9"
+    },
+    {
+      "input": "HTTP://[é]:/ok",
+      "output": "https://HTTP//%5B%C3%A9%5D:/ok"
+    },
+    {
+      "input": "HTTP://[é]:/é",
+      "output": "https://HTTP//%5B%C3%A9%5D:/%C3%A9"
+    },
+    {
+      "input": "HTTP://[é]:00080/ok",
+      "output": "https://HTTP//%5B%C3%A9%5D:00080/ok"
+    },
+    {
+      "input": "HTTP://[é]:00080/é",
+      "output": "https://HTTP//%5B%C3%A9%5D:00080/%C3%A9"
+    },
+    {
+      "input": "HTTP://[é]:9223372036854775808/ok",
+      "output": "https://HTTP//%5B%C3%A9%5D:9223372036854775808/ok"
+    },
+    {
+      "input": "HTTP://[é]:9223372036854775808/é",
+      "output": "https://HTTP//%5B%C3%A9%5D:9223372036854775808/%C3%A9"
+    },
+    {
+      "input": "HTTP://[é]:x/ok",
+      "output": "https://HTTP//%5B%C3%A9%5D:x/ok"
+    },
+    {
+      "input": "HTTP://[é]:x/é",
+      "output": "https://HTTP//%5B%C3%A9%5D:x/%C3%A9"
+    },
+    {
+      "input": "HTTP://[]/ok",
+      "output": "HTTP://[]/ok"
+    },
+    {
+      "input": "HTTP://[]/é",
+      "output": "HTTP://[]/%C3%A9"
+    },
+    {
+      "input": "HTTP://[]:/ok",
+      "output": "HTTP://[]:/ok"
+    },
+    {
+      "input": "HTTP://[]:/é",
+      "output": "HTTP://[]/%C3%A9"
+    },
+    {
+      "input": "HTTP://[]:00080/ok",
+      "output": "HTTP://[]:00080/ok"
+    },
+    {
+      "input": "HTTP://[]:00080/é",
+      "output": "HTTP://[]:80/%C3%A9"
+    },
+    {
+      "input": "HTTP://[]:9223372036854775808/ok",
+      "output": "HTTP://[]:9223372036854775808/ok"
+    },
+    {
+      "input": "HTTP://[]:9223372036854775808/é",
+      "output": "HTTP://[]/%C3%A9"
+    },
+    {
+      "input": "HTTP://[]:x/ok",
+      "output": "https://HTTP//%5B%5D:x/ok"
+    },
+    {
+      "input": "HTTP://[]:x/é",
+      "output": "https://HTTP//%5B%5D:x/%C3%A9"
+    },
+    {
+      "input": "HTTP://[::1]x/ok",
+      "output": "https://HTTP//%5B::1%5Dx/ok"
+    },
+    {
+      "input": "HTTP://[::1]x/é",
+      "output": "https://HTTP//%5B::1%5Dx/%C3%A9"
+    },
+    {
+      "input": "HTTP://[::1]x:/ok",
+      "output": "https://HTTP//%5B::1%5Dx:/ok"
+    },
+    {
+      "input": "HTTP://[::1]x:/é",
+      "output": "https://HTTP//%5B::1%5Dx:/%C3%A9"
+    },
+    {
+      "input": "HTTP://[::1]x:00080/ok",
+      "output": "https://HTTP//%5B::1%5Dx:00080/ok"
+    },
+    {
+      "input": "HTTP://[::1]x:00080/é",
+      "output": "https://HTTP//%5B::1%5Dx:00080/%C3%A9"
+    },
+    {
+      "input": "HTTP://[::1]x:9223372036854775808/ok",
+      "output": "https://HTTP//%5B::1%5Dx:9223372036854775808/ok"
+    },
+    {
+      "input": "HTTP://[::1]x:9223372036854775808/é",
+      "output": "https://HTTP//%5B::1%5Dx:9223372036854775808/%C3%A9"
+    },
+    {
+      "input": "HTTP://[::1]x:x/ok",
+      "output": "https://HTTP//%5B::1%5Dx:x/ok"
+    },
+    {
+      "input": "HTTP://[::1]x:x/é",
+      "output": "https://HTTP//%5B::1%5Dx:x/%C3%A9"
+    },
+    {
+      "input": "HTTP://a\\b/ok",
+      "output": "https://HTTP//a%5Cb/ok"
+    },
+    {
+      "input": "HTTP://a\\b/é",
+      "output": "https://HTTP//a%5Cb/%C3%A9"
+    },
+    {
+      "input": "HTTP://a\\b:/ok",
+      "output": "https://HTTP//a%5Cb:/ok"
+    },
+    {
+      "input": "HTTP://a\\b:/é",
+      "output": "https://HTTP//a%5Cb:/%C3%A9"
+    },
+    {
+      "input": "HTTP://a\\b:00080/ok",
+      "output": "https://HTTP//a%5Cb:00080/ok"
+    },
+    {
+      "input": "HTTP://a\\b:00080/é",
+      "output": "https://HTTP//a%5Cb:00080/%C3%A9"
+    },
+    {
+      "input": "HTTP://a\\b:9223372036854775808/ok",
+      "output": "https://HTTP//a%5Cb:9223372036854775808/ok"
+    },
+    {
+      "input": "HTTP://a\\b:9223372036854775808/é",
+      "output": "https://HTTP//a%5Cb:9223372036854775808/%C3%A9"
+    },
+    {
+      "input": "HTTP://a\\b:x/ok",
+      "output": "https://HTTP//a%5Cb:x/ok"
+    },
+    {
+      "input": "HTTP://a\\b:x/é",
+      "output": "https://HTTP//a%5Cb:x/%C3%A9"
+    },
+    {
+      "input": "HTTP://a b/ok",
+      "output": "https://HTTP//a%20b/ok"
+    },
+    {
+      "input": "HTTP://a b/é",
+      "output": "https://HTTP//a%20b/%C3%A9"
+    },
+    {
+      "input": "HTTP://a b:/ok",
+      "output": "https://HTTP//a%20b:/ok"
+    },
+    {
+      "input": "HTTP://a b:/é",
+      "output": "https://HTTP//a%20b:/%C3%A9"
+    },
+    {
+      "input": "HTTP://a b:00080/ok",
+      "output": "https://HTTP//a%20b:00080/ok"
+    },
+    {
+      "input": "HTTP://a b:00080/é",
+      "output": "https://HTTP//a%20b:00080/%C3%A9"
+    },
+    {
+      "input": "HTTP://a b:9223372036854775808/ok",
+      "output": "https://HTTP//a%20b:9223372036854775808/ok"
+    },
+    {
+      "input": "HTTP://a b:9223372036854775808/é",
+      "output": "https://HTTP//a%20b:9223372036854775808/%C3%A9"
+    },
+    {
+      "input": "HTTP://a b:x/ok",
+      "output": "https://HTTP//a%20b:x/ok"
+    },
+    {
+      "input": "HTTP://a b:x/é",
+      "output": "https://HTTP//a%20b:x/%C3%A9"
+    },
+    {
+      "input": "HTTP://a%20b/ok",
+      "output": "HTTP://a%20b/ok"
+    },
+    {
+      "input": "HTTP://a%20b/é",
+      "output": "HTTP://a%20b/%C3%A9"
+    },
+    {
+      "input": "HTTP://a%20b:/ok",
+      "output": "HTTP://a%20b:/ok"
+    },
+    {
+      "input": "HTTP://a%20b:/é",
+      "output": "HTTP://a%20b/%C3%A9"
+    },
+    {
+      "input": "HTTP://a%20b:00080/ok",
+      "output": "HTTP://a%20b:00080/ok"
+    },
+    {
+      "input": "HTTP://a%20b:00080/é",
+      "output": "HTTP://a%20b:80/%C3%A9"
+    },
+    {
+      "input": "HTTP://a%20b:9223372036854775808/ok",
+      "output": "HTTP://a%20b:9223372036854775808/ok"
+    },
+    {
+      "input": "HTTP://a%20b:9223372036854775808/é",
+      "output": "HTTP://a%20b/%C3%A9"
+    },
+    {
+      "input": "HTTP://a%20b:x/ok",
+      "output": "https://HTTP://a%20b:x/ok"
+    },
+    {
+      "input": "HTTP://a%20b:x/é",
+      "output": "https://HTTP//a%2520b:x/%C3%A9"
+    },
+    {
+      "input": "addressbook://EXAMPLE.test/ok",
+      "output": "addressbook://EXAMPLE.test/ok"
+    },
+    {
+      "input": "addressbook://EXAMPLE.test/é",
+      "output": "addressbook://EXAMPLE.test/%C3%A9"
+    },
+    {
+      "input": "addressbook://EXAMPLE.test:/ok",
+      "output": "addressbook://EXAMPLE.test:/ok"
+    },
+    {
+      "input": "addressbook://EXAMPLE.test:/é",
+      "output": "addressbook://EXAMPLE.test/%C3%A9"
+    },
+    {
+      "input": "addressbook://EXAMPLE.test:00080/ok",
+      "output": "addressbook://EXAMPLE.test:00080/ok"
+    },
+    {
+      "input": "addressbook://EXAMPLE.test:00080/é",
+      "output": "addressbook://EXAMPLE.test:80/%C3%A9"
+    },
+    {
+      "input": "addressbook://EXAMPLE.test:9223372036854775808/ok",
+      "output": "addressbook://EXAMPLE.test:9223372036854775808/ok"
+    },
+    {
+      "input": "addressbook://EXAMPLE.test:9223372036854775808/é",
+      "output": "addressbook://EXAMPLE.test/%C3%A9"
+    },
+    {
+      "input": "addressbook://EXAMPLE.test:x/ok",
+      "output": "addressbook://EXAMPLE.test:x/ok"
+    },
+    {
+      "input": "addressbook://EXAMPLE.test:x/é",
+      "output": "addressbook://EXAMPLE.test/%C3%A9"
+    },
+    {
+      "input": "addressbook://é.test/ok",
+      "output": "addressbook://%C3%A9.test/ok"
+    },
+    {
+      "input": "addressbook://é.test/é",
+      "output": "addressbook://%C3%A9.test/%C3%A9"
+    },
+    {
+      "input": "addressbook://é.test:/ok",
+      "output": "addressbook://%C3%A9.test/ok"
+    },
+    {
+      "input": "addressbook://é.test:/é",
+      "output": "addressbook://%C3%A9.test/%C3%A9"
+    },
+    {
+      "input": "addressbook://é.test:00080/ok",
+      "output": "addressbook://%C3%A9.test:80/ok"
+    },
+    {
+      "input": "addressbook://é.test:00080/é",
+      "output": "addressbook://%C3%A9.test:80/%C3%A9"
+    },
+    {
+      "input": "addressbook://é.test:9223372036854775808/ok",
+      "output": "addressbook://%C3%A9.test/ok"
+    },
+    {
+      "input": "addressbook://é.test:9223372036854775808/é",
+      "output": "addressbook://%C3%A9.test/%C3%A9"
+    },
+    {
+      "input": "addressbook://é.test:x/ok",
+      "output": "addressbook://%C3%A9.test/ok"
+    },
+    {
+      "input": "addressbook://é.test:x/é",
+      "output": "addressbook://%C3%A9.test/%C3%A9"
+    },
+    {
+      "input": "addressbook://[bad]/ok",
+      "output": "addressbook://[bad]/ok"
+    },
+    {
+      "input": "addressbook://[bad]/é",
+      "output": "addressbook://[bad]/%C3%A9"
+    },
+    {
+      "input": "addressbook://[bad]:/ok",
+      "output": "addressbook://[bad]:/ok"
+    },
+    {
+      "input": "addressbook://[bad]:/é",
+      "output": "addressbook://[bad]/%C3%A9"
+    },
+    {
+      "input": "addressbook://[bad]:00080/ok",
+      "output": "addressbook://[bad]:00080/ok"
+    },
+    {
+      "input": "addressbook://[bad]:00080/é",
+      "output": "addressbook://[bad]:80/%C3%A9"
+    },
+    {
+      "input": "addressbook://[bad]:9223372036854775808/ok",
+      "output": "addressbook://[bad]:9223372036854775808/ok"
+    },
+    {
+      "input": "addressbook://[bad]:9223372036854775808/é",
+      "output": "addressbook://[bad]/%C3%A9"
+    },
+    {
+      "input": "addressbook://[bad]:x/ok",
+      "output": "addressbook://[bad]:x/ok"
+    },
+    {
+      "input": "addressbook://[bad]:x/é",
+      "output": "addressbook://[bad]/%C3%A9"
+    },
+    {
+      "input": "addressbook://[fe80::1%en0]/ok",
+      "output": "addressbook://[fe80::1%25en0]/ok"
+    },
+    {
+      "input": "addressbook://[fe80::1%en0]/é",
+      "output": "addressbook://[fe80::1%25en0]/%C3%A9"
+    },
+    {
+      "input": "addressbook://[fe80::1%en0]:/ok",
+      "output": "addressbook://[fe80::1%25en0]/ok"
+    },
+    {
+      "input": "addressbook://[fe80::1%en0]:/é",
+      "output": "addressbook://[fe80::1%25en0]/%C3%A9"
+    },
+    {
+      "input": "addressbook://[fe80::1%en0]:00080/ok",
+      "output": "addressbook://[fe80::1%25en0]:80/ok"
+    },
+    {
+      "input": "addressbook://[fe80::1%en0]:00080/é",
+      "output": "addressbook://[fe80::1%25en0]:80/%C3%A9"
+    },
+    {
+      "input": "addressbook://[fe80::1%en0]:9223372036854775808/ok",
+      "output": "addressbook://[fe80::1%25en0]/ok"
+    },
+    {
+      "input": "addressbook://[fe80::1%en0]:9223372036854775808/é",
+      "output": "addressbook://[fe80::1%25en0]/%C3%A9"
+    },
+    {
+      "input": "addressbook://[fe80::1%en0]:x/ok",
+      "output": "addressbook://[fe80::1%25en0]/ok"
+    },
+    {
+      "input": "addressbook://[fe80::1%en0]:x/é",
+      "output": "addressbook://[fe80::1%25en0]/%C3%A9"
+    },
+    {
+      "input": "addressbook://[fe80::1%25en 0]/ok",
+      "output": "addressbook://[fe80::1%2525en%200]/ok"
+    },
+    {
+      "input": "addressbook://[fe80::1%25en 0]/é",
+      "output": "addressbook://[fe80::1%2525en%200]/%C3%A9"
+    },
+    {
+      "input": "addressbook://[fe80::1%25en 0]:/ok",
+      "output": "addressbook://[fe80::1%2525en%200]/ok"
+    },
+    {
+      "input": "addressbook://[fe80::1%25en 0]:/é",
+      "output": "addressbook://[fe80::1%2525en%200]/%C3%A9"
+    },
+    {
+      "input": "addressbook://[fe80::1%25en 0]:00080/ok",
+      "output": "addressbook://[fe80::1%2525en%200]:80/ok"
+    },
+    {
+      "input": "addressbook://[fe80::1%25en 0]:00080/é",
+      "output": "addressbook://[fe80::1%2525en%200]:80/%C3%A9"
+    },
+    {
+      "input": "addressbook://[fe80::1%25en 0]:9223372036854775808/ok",
+      "output": "addressbook://[fe80::1%2525en%200]/ok"
+    },
+    {
+      "input": "addressbook://[fe80::1%25en 0]:9223372036854775808/é",
+      "output": "addressbook://[fe80::1%2525en%200]/%C3%A9"
+    },
+    {
+      "input": "addressbook://[fe80::1%25en 0]:x/ok",
+      "output": "addressbook://[fe80::1%2525en%200]/ok"
+    },
+    {
+      "input": "addressbook://[fe80::1%25en 0]:x/é",
+      "output": "addressbook://[fe80::1%2525en%200]/%C3%A9"
+    },
+    {
+      "input": "addressbook://[é]/ok",
+      "output": "https://addressbook//%5B%C3%A9%5D/ok"
+    },
+    {
+      "input": "addressbook://[é]/é",
+      "output": "https://addressbook//%5B%C3%A9%5D/%C3%A9"
+    },
+    {
+      "input": "addressbook://[é]:/ok",
+      "output": "https://addressbook//%5B%C3%A9%5D:/ok"
+    },
+    {
+      "input": "addressbook://[é]:/é",
+      "output": "https://addressbook//%5B%C3%A9%5D:/%C3%A9"
+    },
+    {
+      "input": "addressbook://[é]:00080/ok",
+      "output": "https://addressbook//%5B%C3%A9%5D:00080/ok"
+    },
+    {
+      "input": "addressbook://[é]:00080/é",
+      "output": "https://addressbook//%5B%C3%A9%5D:00080/%C3%A9"
+    },
+    {
+      "input": "addressbook://[é]:9223372036854775808/ok",
+      "output": "https://addressbook//%5B%C3%A9%5D:9223372036854775808/ok"
+    },
+    {
+      "input": "addressbook://[é]:9223372036854775808/é",
+      "output": "https://addressbook//%5B%C3%A9%5D:9223372036854775808/%C3%A9"
+    },
+    {
+      "input": "addressbook://[é]:x/ok",
+      "output": "https://addressbook//%5B%C3%A9%5D:x/ok"
+    },
+    {
+      "input": "addressbook://[é]:x/é",
+      "output": "https://addressbook//%5B%C3%A9%5D:x/%C3%A9"
+    },
+    {
+      "input": "addressbook://[]/ok",
+      "output": "addressbook://[]/ok"
+    },
+    {
+      "input": "addressbook://[]/é",
+      "output": "addressbook://[]/%C3%A9"
+    },
+    {
+      "input": "addressbook://[]:/ok",
+      "output": "addressbook://[]:/ok"
+    },
+    {
+      "input": "addressbook://[]:/é",
+      "output": "addressbook://[]/%C3%A9"
+    },
+    {
+      "input": "addressbook://[]:00080/ok",
+      "output": "addressbook://[]:00080/ok"
+    },
+    {
+      "input": "addressbook://[]:00080/é",
+      "output": "addressbook://[]:80/%C3%A9"
+    },
+    {
+      "input": "addressbook://[]:9223372036854775808/ok",
+      "output": "addressbook://[]:9223372036854775808/ok"
+    },
+    {
+      "input": "addressbook://[]:9223372036854775808/é",
+      "output": "addressbook://[]/%C3%A9"
+    },
+    {
+      "input": "addressbook://[]:x/ok",
+      "output": "addressbook://[]:x/ok"
+    },
+    {
+      "input": "addressbook://[]:x/é",
+      "output": "addressbook://[]/%C3%A9"
+    },
+    {
+      "input": "addressbook://[::1]x/ok",
+      "output": "https://addressbook//%5B::1%5Dx/ok"
+    },
+    {
+      "input": "addressbook://[::1]x/é",
+      "output": "https://addressbook//%5B::1%5Dx/%C3%A9"
+    },
+    {
+      "input": "addressbook://[::1]x:/ok",
+      "output": "https://addressbook//%5B::1%5Dx:/ok"
+    },
+    {
+      "input": "addressbook://[::1]x:/é",
+      "output": "https://addressbook//%5B::1%5Dx:/%C3%A9"
+    },
+    {
+      "input": "addressbook://[::1]x:00080/ok",
+      "output": "https://addressbook//%5B::1%5Dx:00080/ok"
+    },
+    {
+      "input": "addressbook://[::1]x:00080/é",
+      "output": "https://addressbook//%5B::1%5Dx:00080/%C3%A9"
+    },
+    {
+      "input": "addressbook://[::1]x:9223372036854775808/ok",
+      "output": "https://addressbook//%5B::1%5Dx:9223372036854775808/ok"
+    },
+    {
+      "input": "addressbook://[::1]x:9223372036854775808/é",
+      "output": "https://addressbook//%5B::1%5Dx:9223372036854775808/%C3%A9"
+    },
+    {
+      "input": "addressbook://[::1]x:x/ok",
+      "output": "https://addressbook//%5B::1%5Dx:x/ok"
+    },
+    {
+      "input": "addressbook://[::1]x:x/é",
+      "output": "https://addressbook//%5B::1%5Dx:x/%C3%A9"
+    },
+    {
+      "input": "addressbook://a\\b/ok",
+      "output": "addressbook://a%5Cb/ok"
+    },
+    {
+      "input": "addressbook://a\\b/é",
+      "output": "addressbook://a%5Cb/%C3%A9"
+    },
+    {
+      "input": "addressbook://a\\b:/ok",
+      "output": "addressbook://a%5Cb/ok"
+    },
+    {
+      "input": "addressbook://a\\b:/é",
+      "output": "addressbook://a%5Cb/%C3%A9"
+    },
+    {
+      "input": "addressbook://a\\b:00080/ok",
+      "output": "addressbook://a%5Cb:80/ok"
+    },
+    {
+      "input": "addressbook://a\\b:00080/é",
+      "output": "addressbook://a%5Cb:80/%C3%A9"
+    },
+    {
+      "input": "addressbook://a\\b:9223372036854775808/ok",
+      "output": "addressbook://a%5Cb/ok"
+    },
+    {
+      "input": "addressbook://a\\b:9223372036854775808/é",
+      "output": "addressbook://a%5Cb/%C3%A9"
+    },
+    {
+      "input": "addressbook://a\\b:x/ok",
+      "output": "addressbook://a%5Cb/ok"
+    },
+    {
+      "input": "addressbook://a\\b:x/é",
+      "output": "addressbook://a%5Cb/%C3%A9"
+    },
+    {
+      "input": "addressbook://a b/ok",
+      "output": "addressbook://a%20b/ok"
+    },
+    {
+      "input": "addressbook://a b/é",
+      "output": "addressbook://a%20b/%C3%A9"
+    },
+    {
+      "input": "addressbook://a b:/ok",
+      "output": "addressbook://a%20b/ok"
+    },
+    {
+      "input": "addressbook://a b:/é",
+      "output": "addressbook://a%20b/%C3%A9"
+    },
+    {
+      "input": "addressbook://a b:00080/ok",
+      "output": "addressbook://a%20b:80/ok"
+    },
+    {
+      "input": "addressbook://a b:00080/é",
+      "output": "addressbook://a%20b:80/%C3%A9"
+    },
+    {
+      "input": "addressbook://a b:9223372036854775808/ok",
+      "output": "addressbook://a%20b/ok"
+    },
+    {
+      "input": "addressbook://a b:9223372036854775808/é",
+      "output": "addressbook://a%20b/%C3%A9"
+    },
+    {
+      "input": "addressbook://a b:x/ok",
+      "output": "addressbook://a%20b/ok"
+    },
+    {
+      "input": "addressbook://a b:x/é",
+      "output": "addressbook://a%20b/%C3%A9"
+    },
+    {
+      "input": "addressbook://a%20b/ok",
+      "output": "addressbook://a%20b/ok"
+    },
+    {
+      "input": "addressbook://a%20b/é",
+      "output": "addressbook://a%20b/%C3%A9"
+    },
+    {
+      "input": "addressbook://a%20b:/ok",
+      "output": "addressbook://a%20b:/ok"
+    },
+    {
+      "input": "addressbook://a%20b:/é",
+      "output": "addressbook://a%20b/%C3%A9"
+    },
+    {
+      "input": "addressbook://a%20b:00080/ok",
+      "output": "addressbook://a%20b:00080/ok"
+    },
+    {
+      "input": "addressbook://a%20b:00080/é",
+      "output": "addressbook://a%20b:80/%C3%A9"
+    },
+    {
+      "input": "addressbook://a%20b:9223372036854775808/ok",
+      "output": "addressbook://a%20b:9223372036854775808/ok"
+    },
+    {
+      "input": "addressbook://a%20b:9223372036854775808/é",
+      "output": "addressbook://a%20b/%C3%A9"
+    },
+    {
+      "input": "addressbook://a%20b:x/ok",
+      "output": "addressbook://a%20b:x/ok"
+    },
+    {
+      "input": "addressbook://a%20b:x/é",
+      "output": "addressbook://a%20b/%C3%A9"
+    },
+    {
+      "input": "ADDRESSBOOK://EXAMPLE.test/ok",
+      "output": "ADDRESSBOOK://EXAMPLE.test/ok"
+    },
+    {
+      "input": "ADDRESSBOOK://EXAMPLE.test/é",
+      "output": "ADDRESSBOOK://EXAMPLE.test/%C3%A9"
+    },
+    {
+      "input": "ADDRESSBOOK://EXAMPLE.test:/ok",
+      "output": "ADDRESSBOOK://EXAMPLE.test:/ok"
+    },
+    {
+      "input": "ADDRESSBOOK://EXAMPLE.test:/é",
+      "output": "ADDRESSBOOK://EXAMPLE.test/%C3%A9"
+    },
+    {
+      "input": "ADDRESSBOOK://EXAMPLE.test:00080/ok",
+      "output": "ADDRESSBOOK://EXAMPLE.test:00080/ok"
+    },
+    {
+      "input": "ADDRESSBOOK://EXAMPLE.test:00080/é",
+      "output": "ADDRESSBOOK://EXAMPLE.test:80/%C3%A9"
+    },
+    {
+      "input": "ADDRESSBOOK://EXAMPLE.test:9223372036854775808/ok",
+      "output": "ADDRESSBOOK://EXAMPLE.test:9223372036854775808/ok"
+    },
+    {
+      "input": "ADDRESSBOOK://EXAMPLE.test:9223372036854775808/é",
+      "output": "ADDRESSBOOK://EXAMPLE.test/%C3%A9"
+    },
+    {
+      "input": "ADDRESSBOOK://EXAMPLE.test:x/ok",
+      "output": "ADDRESSBOOK://EXAMPLE.test:x/ok"
+    },
+    {
+      "input": "ADDRESSBOOK://EXAMPLE.test:x/é",
+      "output": "ADDRESSBOOK://EXAMPLE.test/%C3%A9"
+    },
+    {
+      "input": "ADDRESSBOOK://é.test/ok",
+      "output": "ADDRESSBOOK://%C3%A9.test/ok"
+    },
+    {
+      "input": "ADDRESSBOOK://é.test/é",
+      "output": "ADDRESSBOOK://%C3%A9.test/%C3%A9"
+    },
+    {
+      "input": "ADDRESSBOOK://é.test:/ok",
+      "output": "ADDRESSBOOK://%C3%A9.test/ok"
+    },
+    {
+      "input": "ADDRESSBOOK://é.test:/é",
+      "output": "ADDRESSBOOK://%C3%A9.test/%C3%A9"
+    },
+    {
+      "input": "ADDRESSBOOK://é.test:00080/ok",
+      "output": "ADDRESSBOOK://%C3%A9.test:80/ok"
+    },
+    {
+      "input": "ADDRESSBOOK://é.test:00080/é",
+      "output": "ADDRESSBOOK://%C3%A9.test:80/%C3%A9"
+    },
+    {
+      "input": "ADDRESSBOOK://é.test:9223372036854775808/ok",
+      "output": "ADDRESSBOOK://%C3%A9.test/ok"
+    },
+    {
+      "input": "ADDRESSBOOK://é.test:9223372036854775808/é",
+      "output": "ADDRESSBOOK://%C3%A9.test/%C3%A9"
+    },
+    {
+      "input": "ADDRESSBOOK://é.test:x/ok",
+      "output": "ADDRESSBOOK://%C3%A9.test/ok"
+    },
+    {
+      "input": "ADDRESSBOOK://é.test:x/é",
+      "output": "ADDRESSBOOK://%C3%A9.test/%C3%A9"
+    },
+    {
+      "input": "ADDRESSBOOK://[bad]/ok",
+      "output": "ADDRESSBOOK://[bad]/ok"
+    },
+    {
+      "input": "ADDRESSBOOK://[bad]/é",
+      "output": "ADDRESSBOOK://[bad]/%C3%A9"
+    },
+    {
+      "input": "ADDRESSBOOK://[bad]:/ok",
+      "output": "ADDRESSBOOK://[bad]:/ok"
+    },
+    {
+      "input": "ADDRESSBOOK://[bad]:/é",
+      "output": "ADDRESSBOOK://[bad]/%C3%A9"
+    },
+    {
+      "input": "ADDRESSBOOK://[bad]:00080/ok",
+      "output": "ADDRESSBOOK://[bad]:00080/ok"
+    },
+    {
+      "input": "ADDRESSBOOK://[bad]:00080/é",
+      "output": "ADDRESSBOOK://[bad]:80/%C3%A9"
+    },
+    {
+      "input": "ADDRESSBOOK://[bad]:9223372036854775808/ok",
+      "output": "ADDRESSBOOK://[bad]:9223372036854775808/ok"
+    },
+    {
+      "input": "ADDRESSBOOK://[bad]:9223372036854775808/é",
+      "output": "ADDRESSBOOK://[bad]/%C3%A9"
+    },
+    {
+      "input": "ADDRESSBOOK://[bad]:x/ok",
+      "output": "ADDRESSBOOK://[bad]:x/ok"
+    },
+    {
+      "input": "ADDRESSBOOK://[bad]:x/é",
+      "output": "ADDRESSBOOK://[bad]/%C3%A9"
+    },
+    {
+      "input": "ADDRESSBOOK://[fe80::1%en0]/ok",
+      "output": "ADDRESSBOOK://[fe80::1%25en0]/ok"
+    },
+    {
+      "input": "ADDRESSBOOK://[fe80::1%en0]/é",
+      "output": "ADDRESSBOOK://[fe80::1%25en0]/%C3%A9"
+    },
+    {
+      "input": "ADDRESSBOOK://[fe80::1%en0]:/ok",
+      "output": "ADDRESSBOOK://[fe80::1%25en0]/ok"
+    },
+    {
+      "input": "ADDRESSBOOK://[fe80::1%en0]:/é",
+      "output": "ADDRESSBOOK://[fe80::1%25en0]/%C3%A9"
+    },
+    {
+      "input": "ADDRESSBOOK://[fe80::1%en0]:00080/ok",
+      "output": "ADDRESSBOOK://[fe80::1%25en0]:80/ok"
+    },
+    {
+      "input": "ADDRESSBOOK://[fe80::1%en0]:00080/é",
+      "output": "ADDRESSBOOK://[fe80::1%25en0]:80/%C3%A9"
+    },
+    {
+      "input": "ADDRESSBOOK://[fe80::1%en0]:9223372036854775808/ok",
+      "output": "ADDRESSBOOK://[fe80::1%25en0]/ok"
+    },
+    {
+      "input": "ADDRESSBOOK://[fe80::1%en0]:9223372036854775808/é",
+      "output": "ADDRESSBOOK://[fe80::1%25en0]/%C3%A9"
+    },
+    {
+      "input": "ADDRESSBOOK://[fe80::1%en0]:x/ok",
+      "output": "ADDRESSBOOK://[fe80::1%25en0]/ok"
+    },
+    {
+      "input": "ADDRESSBOOK://[fe80::1%en0]:x/é",
+      "output": "ADDRESSBOOK://[fe80::1%25en0]/%C3%A9"
+    },
+    {
+      "input": "ADDRESSBOOK://[fe80::1%25en 0]/ok",
+      "output": "ADDRESSBOOK://[fe80::1%2525en%200]/ok"
+    },
+    {
+      "input": "ADDRESSBOOK://[fe80::1%25en 0]/é",
+      "output": "ADDRESSBOOK://[fe80::1%2525en%200]/%C3%A9"
+    },
+    {
+      "input": "ADDRESSBOOK://[fe80::1%25en 0]:/ok",
+      "output": "ADDRESSBOOK://[fe80::1%2525en%200]/ok"
+    },
+    {
+      "input": "ADDRESSBOOK://[fe80::1%25en 0]:/é",
+      "output": "ADDRESSBOOK://[fe80::1%2525en%200]/%C3%A9"
+    },
+    {
+      "input": "ADDRESSBOOK://[fe80::1%25en 0]:00080/ok",
+      "output": "ADDRESSBOOK://[fe80::1%2525en%200]:80/ok"
+    },
+    {
+      "input": "ADDRESSBOOK://[fe80::1%25en 0]:00080/é",
+      "output": "ADDRESSBOOK://[fe80::1%2525en%200]:80/%C3%A9"
+    },
+    {
+      "input": "ADDRESSBOOK://[fe80::1%25en 0]:9223372036854775808/ok",
+      "output": "ADDRESSBOOK://[fe80::1%2525en%200]/ok"
+    },
+    {
+      "input": "ADDRESSBOOK://[fe80::1%25en 0]:9223372036854775808/é",
+      "output": "ADDRESSBOOK://[fe80::1%2525en%200]/%C3%A9"
+    },
+    {
+      "input": "ADDRESSBOOK://[fe80::1%25en 0]:x/ok",
+      "output": "ADDRESSBOOK://[fe80::1%2525en%200]/ok"
+    },
+    {
+      "input": "ADDRESSBOOK://[fe80::1%25en 0]:x/é",
+      "output": "ADDRESSBOOK://[fe80::1%2525en%200]/%C3%A9"
+    },
+    {
+      "input": "ADDRESSBOOK://[é]/ok",
+      "output": "https://ADDRESSBOOK//%5B%C3%A9%5D/ok"
+    },
+    {
+      "input": "ADDRESSBOOK://[é]/é",
+      "output": "https://ADDRESSBOOK//%5B%C3%A9%5D/%C3%A9"
+    },
+    {
+      "input": "ADDRESSBOOK://[é]:/ok",
+      "output": "https://ADDRESSBOOK//%5B%C3%A9%5D:/ok"
+    },
+    {
+      "input": "ADDRESSBOOK://[é]:/é",
+      "output": "https://ADDRESSBOOK//%5B%C3%A9%5D:/%C3%A9"
+    },
+    {
+      "input": "ADDRESSBOOK://[é]:00080/ok",
+      "output": "https://ADDRESSBOOK//%5B%C3%A9%5D:00080/ok"
+    },
+    {
+      "input": "ADDRESSBOOK://[é]:00080/é",
+      "output": "https://ADDRESSBOOK//%5B%C3%A9%5D:00080/%C3%A9"
+    },
+    {
+      "input": "ADDRESSBOOK://[é]:9223372036854775808/ok",
+      "output": "https://ADDRESSBOOK//%5B%C3%A9%5D:9223372036854775808/ok"
+    },
+    {
+      "input": "ADDRESSBOOK://[é]:9223372036854775808/é",
+      "output": "https://ADDRESSBOOK//%5B%C3%A9%5D:9223372036854775808/%C3%A9"
+    },
+    {
+      "input": "ADDRESSBOOK://[é]:x/ok",
+      "output": "https://ADDRESSBOOK//%5B%C3%A9%5D:x/ok"
+    },
+    {
+      "input": "ADDRESSBOOK://[é]:x/é",
+      "output": "https://ADDRESSBOOK//%5B%C3%A9%5D:x/%C3%A9"
+    },
+    {
+      "input": "ADDRESSBOOK://[]/ok",
+      "output": "ADDRESSBOOK://[]/ok"
+    },
+    {
+      "input": "ADDRESSBOOK://[]/é",
+      "output": "ADDRESSBOOK://[]/%C3%A9"
+    },
+    {
+      "input": "ADDRESSBOOK://[]:/ok",
+      "output": "ADDRESSBOOK://[]:/ok"
+    },
+    {
+      "input": "ADDRESSBOOK://[]:/é",
+      "output": "ADDRESSBOOK://[]/%C3%A9"
+    },
+    {
+      "input": "ADDRESSBOOK://[]:00080/ok",
+      "output": "ADDRESSBOOK://[]:00080/ok"
+    },
+    {
+      "input": "ADDRESSBOOK://[]:00080/é",
+      "output": "ADDRESSBOOK://[]:80/%C3%A9"
+    },
+    {
+      "input": "ADDRESSBOOK://[]:9223372036854775808/ok",
+      "output": "ADDRESSBOOK://[]:9223372036854775808/ok"
+    },
+    {
+      "input": "ADDRESSBOOK://[]:9223372036854775808/é",
+      "output": "ADDRESSBOOK://[]/%C3%A9"
+    },
+    {
+      "input": "ADDRESSBOOK://[]:x/ok",
+      "output": "ADDRESSBOOK://[]:x/ok"
+    },
+    {
+      "input": "ADDRESSBOOK://[]:x/é",
+      "output": "ADDRESSBOOK://[]/%C3%A9"
+    },
+    {
+      "input": "ADDRESSBOOK://[::1]x/ok",
+      "output": "https://ADDRESSBOOK//%5B::1%5Dx/ok"
+    },
+    {
+      "input": "ADDRESSBOOK://[::1]x/é",
+      "output": "https://ADDRESSBOOK//%5B::1%5Dx/%C3%A9"
+    },
+    {
+      "input": "ADDRESSBOOK://[::1]x:/ok",
+      "output": "https://ADDRESSBOOK//%5B::1%5Dx:/ok"
+    },
+    {
+      "input": "ADDRESSBOOK://[::1]x:/é",
+      "output": "https://ADDRESSBOOK//%5B::1%5Dx:/%C3%A9"
+    },
+    {
+      "input": "ADDRESSBOOK://[::1]x:00080/ok",
+      "output": "https://ADDRESSBOOK//%5B::1%5Dx:00080/ok"
+    },
+    {
+      "input": "ADDRESSBOOK://[::1]x:00080/é",
+      "output": "https://ADDRESSBOOK//%5B::1%5Dx:00080/%C3%A9"
+    },
+    {
+      "input": "ADDRESSBOOK://[::1]x:9223372036854775808/ok",
+      "output": "https://ADDRESSBOOK//%5B::1%5Dx:9223372036854775808/ok"
+    },
+    {
+      "input": "ADDRESSBOOK://[::1]x:9223372036854775808/é",
+      "output": "https://ADDRESSBOOK//%5B::1%5Dx:9223372036854775808/%C3%A9"
+    },
+    {
+      "input": "ADDRESSBOOK://[::1]x:x/ok",
+      "output": "https://ADDRESSBOOK//%5B::1%5Dx:x/ok"
+    },
+    {
+      "input": "ADDRESSBOOK://[::1]x:x/é",
+      "output": "https://ADDRESSBOOK//%5B::1%5Dx:x/%C3%A9"
+    },
+    {
+      "input": "ADDRESSBOOK://a\\b/ok",
+      "output": "ADDRESSBOOK://a%5Cb/ok"
+    },
+    {
+      "input": "ADDRESSBOOK://a\\b/é",
+      "output": "ADDRESSBOOK://a%5Cb/%C3%A9"
+    },
+    {
+      "input": "ADDRESSBOOK://a\\b:/ok",
+      "output": "ADDRESSBOOK://a%5Cb/ok"
+    },
+    {
+      "input": "ADDRESSBOOK://a\\b:/é",
+      "output": "ADDRESSBOOK://a%5Cb/%C3%A9"
+    },
+    {
+      "input": "ADDRESSBOOK://a\\b:00080/ok",
+      "output": "ADDRESSBOOK://a%5Cb:80/ok"
+    },
+    {
+      "input": "ADDRESSBOOK://a\\b:00080/é",
+      "output": "ADDRESSBOOK://a%5Cb:80/%C3%A9"
+    },
+    {
+      "input": "ADDRESSBOOK://a\\b:9223372036854775808/ok",
+      "output": "ADDRESSBOOK://a%5Cb/ok"
+    },
+    {
+      "input": "ADDRESSBOOK://a\\b:9223372036854775808/é",
+      "output": "ADDRESSBOOK://a%5Cb/%C3%A9"
+    },
+    {
+      "input": "ADDRESSBOOK://a\\b:x/ok",
+      "output": "ADDRESSBOOK://a%5Cb/ok"
+    },
+    {
+      "input": "ADDRESSBOOK://a\\b:x/é",
+      "output": "ADDRESSBOOK://a%5Cb/%C3%A9"
+    },
+    {
+      "input": "ADDRESSBOOK://a b/ok",
+      "output": "ADDRESSBOOK://a%20b/ok"
+    },
+    {
+      "input": "ADDRESSBOOK://a b/é",
+      "output": "ADDRESSBOOK://a%20b/%C3%A9"
+    },
+    {
+      "input": "ADDRESSBOOK://a b:/ok",
+      "output": "ADDRESSBOOK://a%20b/ok"
+    },
+    {
+      "input": "ADDRESSBOOK://a b:/é",
+      "output": "ADDRESSBOOK://a%20b/%C3%A9"
+    },
+    {
+      "input": "ADDRESSBOOK://a b:00080/ok",
+      "output": "ADDRESSBOOK://a%20b:80/ok"
+    },
+    {
+      "input": "ADDRESSBOOK://a b:00080/é",
+      "output": "ADDRESSBOOK://a%20b:80/%C3%A9"
+    },
+    {
+      "input": "ADDRESSBOOK://a b:9223372036854775808/ok",
+      "output": "ADDRESSBOOK://a%20b/ok"
+    },
+    {
+      "input": "ADDRESSBOOK://a b:9223372036854775808/é",
+      "output": "ADDRESSBOOK://a%20b/%C3%A9"
+    },
+    {
+      "input": "ADDRESSBOOK://a b:x/ok",
+      "output": "ADDRESSBOOK://a%20b/ok"
+    },
+    {
+      "input": "ADDRESSBOOK://a b:x/é",
+      "output": "ADDRESSBOOK://a%20b/%C3%A9"
+    },
+    {
+      "input": "ADDRESSBOOK://a%20b/ok",
+      "output": "ADDRESSBOOK://a%20b/ok"
+    },
+    {
+      "input": "ADDRESSBOOK://a%20b/é",
+      "output": "ADDRESSBOOK://a%20b/%C3%A9"
+    },
+    {
+      "input": "ADDRESSBOOK://a%20b:/ok",
+      "output": "ADDRESSBOOK://a%20b:/ok"
+    },
+    {
+      "input": "ADDRESSBOOK://a%20b:/é",
+      "output": "ADDRESSBOOK://a%20b/%C3%A9"
+    },
+    {
+      "input": "ADDRESSBOOK://a%20b:00080/ok",
+      "output": "ADDRESSBOOK://a%20b:00080/ok"
+    },
+    {
+      "input": "ADDRESSBOOK://a%20b:00080/é",
+      "output": "ADDRESSBOOK://a%20b:80/%C3%A9"
+    },
+    {
+      "input": "ADDRESSBOOK://a%20b:9223372036854775808/ok",
+      "output": "ADDRESSBOOK://a%20b:9223372036854775808/ok"
+    },
+    {
+      "input": "ADDRESSBOOK://a%20b:9223372036854775808/é",
+      "output": "ADDRESSBOOK://a%20b/%C3%A9"
+    },
+    {
+      "input": "ADDRESSBOOK://a%20b:x/ok",
+      "output": "ADDRESSBOOK://a%20b:x/ok"
+    },
+    {
+      "input": "ADDRESSBOOK://a%20b:x/é",
+      "output": "ADDRESSBOOK://a%20b/%C3%A9"
+    },
+    {
+      "input": "tel://EXAMPLE.test/ok",
+      "output": "tel://EXAMPLE.test/ok"
+    },
+    {
+      "input": "tel://EXAMPLE.test/é",
+      "output": "tel://EXAMPLE.test/%C3%A9"
+    },
+    {
+      "input": "tel://EXAMPLE.test:/ok",
+      "output": "tel://EXAMPLE.test:/ok"
+    },
+    {
+      "input": "tel://EXAMPLE.test:/é",
+      "output": "tel://EXAMPLE.test/%C3%A9"
+    },
+    {
+      "input": "tel://EXAMPLE.test:00080/ok",
+      "output": "tel://EXAMPLE.test:00080/ok"
+    },
+    {
+      "input": "tel://EXAMPLE.test:00080/é",
+      "output": "tel://EXAMPLE.test:80/%C3%A9"
+    },
+    {
+      "input": "tel://EXAMPLE.test:9223372036854775808/ok",
+      "output": "tel://EXAMPLE.test:9223372036854775808/ok"
+    },
+    {
+      "input": "tel://EXAMPLE.test:9223372036854775808/é",
+      "output": "tel://EXAMPLE.test/%C3%A9"
+    },
+    {
+      "input": "tel://EXAMPLE.test:x/ok",
+      "output": "https://tel://EXAMPLE.test:x/ok"
+    },
+    {
+      "input": "tel://EXAMPLE.test:x/é",
+      "output": "https://tel//EXAMPLE.test:x/%C3%A9"
+    },
+    {
+      "input": "tel://é.test/ok",
+      "output": "tel://%C3%A9.test/ok"
+    },
+    {
+      "input": "tel://é.test/é",
+      "output": "tel://%C3%A9.test/%C3%A9"
+    },
+    {
+      "input": "tel://é.test:/ok",
+      "output": "tel://%C3%A9.test/ok"
+    },
+    {
+      "input": "tel://é.test:/é",
+      "output": "tel://%C3%A9.test/%C3%A9"
+    },
+    {
+      "input": "tel://é.test:00080/ok",
+      "output": "tel://%C3%A9.test:80/ok"
+    },
+    {
+      "input": "tel://é.test:00080/é",
+      "output": "tel://%C3%A9.test:80/%C3%A9"
+    },
+    {
+      "input": "tel://é.test:9223372036854775808/ok",
+      "output": "tel://%C3%A9.test/ok"
+    },
+    {
+      "input": "tel://é.test:9223372036854775808/é",
+      "output": "tel://%C3%A9.test/%C3%A9"
+    },
+    {
+      "input": "tel://é.test:x/ok",
+      "output": "https://tel//%C3%A9.test:x/ok"
+    },
+    {
+      "input": "tel://é.test:x/é",
+      "output": "https://tel//%C3%A9.test:x/%C3%A9"
+    },
+    {
+      "input": "tel://[bad]/ok",
+      "output": "tel://[bad]/ok"
+    },
+    {
+      "input": "tel://[bad]/é",
+      "output": "tel://[bad]/%C3%A9"
+    },
+    {
+      "input": "tel://[bad]:/ok",
+      "output": "tel://[bad]:/ok"
+    },
+    {
+      "input": "tel://[bad]:/é",
+      "output": "tel://[bad]/%C3%A9"
+    },
+    {
+      "input": "tel://[bad]:00080/ok",
+      "output": "tel://[bad]:00080/ok"
+    },
+    {
+      "input": "tel://[bad]:00080/é",
+      "output": "tel://[bad]:80/%C3%A9"
+    },
+    {
+      "input": "tel://[bad]:9223372036854775808/ok",
+      "output": "tel://[bad]:9223372036854775808/ok"
+    },
+    {
+      "input": "tel://[bad]:9223372036854775808/é",
+      "output": "tel://[bad]/%C3%A9"
+    },
+    {
+      "input": "tel://[bad]:x/ok",
+      "output": "https://tel//%5Bbad%5D:x/ok"
+    },
+    {
+      "input": "tel://[bad]:x/é",
+      "output": "https://tel//%5Bbad%5D:x/%C3%A9"
+    },
+    {
+      "input": "tel://[fe80::1%en0]/ok",
+      "output": "tel://[fe80::1%25en0]/ok"
+    },
+    {
+      "input": "tel://[fe80::1%en0]/é",
+      "output": "tel://[fe80::1%25en0]/%C3%A9"
+    },
+    {
+      "input": "tel://[fe80::1%en0]:/ok",
+      "output": "tel://[fe80::1%25en0]/ok"
+    },
+    {
+      "input": "tel://[fe80::1%en0]:/é",
+      "output": "tel://[fe80::1%25en0]/%C3%A9"
+    },
+    {
+      "input": "tel://[fe80::1%en0]:00080/ok",
+      "output": "tel://[fe80::1%25en0]:80/ok"
+    },
+    {
+      "input": "tel://[fe80::1%en0]:00080/é",
+      "output": "tel://[fe80::1%25en0]:80/%C3%A9"
+    },
+    {
+      "input": "tel://[fe80::1%en0]:9223372036854775808/ok",
+      "output": "tel://[fe80::1%25en0]/ok"
+    },
+    {
+      "input": "tel://[fe80::1%en0]:9223372036854775808/é",
+      "output": "tel://[fe80::1%25en0]/%C3%A9"
+    },
+    {
+      "input": "tel://[fe80::1%en0]:x/ok",
+      "output": "https://tel//%5Bfe80::1%25en0%5D:x/ok"
+    },
+    {
+      "input": "tel://[fe80::1%en0]:x/é",
+      "output": "https://tel//%5Bfe80::1%25en0%5D:x/%C3%A9"
+    },
+    {
+      "input": "tel://[fe80::1%25en 0]/ok",
+      "output": "tel://[fe80::1%2525en%200]/ok"
+    },
+    {
+      "input": "tel://[fe80::1%25en 0]/é",
+      "output": "tel://[fe80::1%2525en%200]/%C3%A9"
+    },
+    {
+      "input": "tel://[fe80::1%25en 0]:/ok",
+      "output": "tel://[fe80::1%2525en%200]/ok"
+    },
+    {
+      "input": "tel://[fe80::1%25en 0]:/é",
+      "output": "tel://[fe80::1%2525en%200]/%C3%A9"
+    },
+    {
+      "input": "tel://[fe80::1%25en 0]:00080/ok",
+      "output": "tel://[fe80::1%2525en%200]:80/ok"
+    },
+    {
+      "input": "tel://[fe80::1%25en 0]:00080/é",
+      "output": "tel://[fe80::1%2525en%200]:80/%C3%A9"
+    },
+    {
+      "input": "tel://[fe80::1%25en 0]:9223372036854775808/ok",
+      "output": "tel://[fe80::1%2525en%200]/ok"
+    },
+    {
+      "input": "tel://[fe80::1%25en 0]:9223372036854775808/é",
+      "output": "tel://[fe80::1%2525en%200]/%C3%A9"
+    },
+    {
+      "input": "tel://[fe80::1%25en 0]:x/ok",
+      "output": "https://tel//%5Bfe80::1%2525en%200%5D:x/ok"
+    },
+    {
+      "input": "tel://[fe80::1%25en 0]:x/é",
+      "output": "https://tel//%5Bfe80::1%2525en%200%5D:x/%C3%A9"
+    },
+    {
+      "input": "tel://[é]/ok",
+      "output": "https://tel//%5B%C3%A9%5D/ok"
+    },
+    {
+      "input": "tel://[é]/é",
+      "output": "https://tel//%5B%C3%A9%5D/%C3%A9"
+    },
+    {
+      "input": "tel://[é]:/ok",
+      "output": "https://tel//%5B%C3%A9%5D:/ok"
+    },
+    {
+      "input": "tel://[é]:/é",
+      "output": "https://tel//%5B%C3%A9%5D:/%C3%A9"
+    },
+    {
+      "input": "tel://[é]:00080/ok",
+      "output": "https://tel//%5B%C3%A9%5D:00080/ok"
+    },
+    {
+      "input": "tel://[é]:00080/é",
+      "output": "https://tel//%5B%C3%A9%5D:00080/%C3%A9"
+    },
+    {
+      "input": "tel://[é]:9223372036854775808/ok",
+      "output": "https://tel//%5B%C3%A9%5D:9223372036854775808/ok"
+    },
+    {
+      "input": "tel://[é]:9223372036854775808/é",
+      "output": "https://tel//%5B%C3%A9%5D:9223372036854775808/%C3%A9"
+    },
+    {
+      "input": "tel://[é]:x/ok",
+      "output": "https://tel//%5B%C3%A9%5D:x/ok"
+    },
+    {
+      "input": "tel://[é]:x/é",
+      "output": "https://tel//%5B%C3%A9%5D:x/%C3%A9"
+    },
+    {
+      "input": "tel://[]/ok",
+      "output": "tel://[]/ok"
+    },
+    {
+      "input": "tel://[]/é",
+      "output": "tel://[]/%C3%A9"
+    },
+    {
+      "input": "tel://[]:/ok",
+      "output": "tel://[]:/ok"
+    },
+    {
+      "input": "tel://[]:/é",
+      "output": "tel://[]/%C3%A9"
+    },
+    {
+      "input": "tel://[]:00080/ok",
+      "output": "tel://[]:00080/ok"
+    },
+    {
+      "input": "tel://[]:00080/é",
+      "output": "tel://[]:80/%C3%A9"
+    },
+    {
+      "input": "tel://[]:9223372036854775808/ok",
+      "output": "tel://[]:9223372036854775808/ok"
+    },
+    {
+      "input": "tel://[]:9223372036854775808/é",
+      "output": "tel://[]/%C3%A9"
+    },
+    {
+      "input": "tel://[]:x/ok",
+      "output": "https://tel//%5B%5D:x/ok"
+    },
+    {
+      "input": "tel://[]:x/é",
+      "output": "https://tel//%5B%5D:x/%C3%A9"
+    },
+    {
+      "input": "tel://[::1]x/ok",
+      "output": "https://tel//%5B::1%5Dx/ok"
+    },
+    {
+      "input": "tel://[::1]x/é",
+      "output": "https://tel//%5B::1%5Dx/%C3%A9"
+    },
+    {
+      "input": "tel://[::1]x:/ok",
+      "output": "https://tel//%5B::1%5Dx:/ok"
+    },
+    {
+      "input": "tel://[::1]x:/é",
+      "output": "https://tel//%5B::1%5Dx:/%C3%A9"
+    },
+    {
+      "input": "tel://[::1]x:00080/ok",
+      "output": "https://tel//%5B::1%5Dx:00080/ok"
+    },
+    {
+      "input": "tel://[::1]x:00080/é",
+      "output": "https://tel//%5B::1%5Dx:00080/%C3%A9"
+    },
+    {
+      "input": "tel://[::1]x:9223372036854775808/ok",
+      "output": "https://tel//%5B::1%5Dx:9223372036854775808/ok"
+    },
+    {
+      "input": "tel://[::1]x:9223372036854775808/é",
+      "output": "https://tel//%5B::1%5Dx:9223372036854775808/%C3%A9"
+    },
+    {
+      "input": "tel://[::1]x:x/ok",
+      "output": "https://tel//%5B::1%5Dx:x/ok"
+    },
+    {
+      "input": "tel://[::1]x:x/é",
+      "output": "https://tel//%5B::1%5Dx:x/%C3%A9"
+    },
+    {
+      "input": "tel://a\\b/ok",
+      "output": "tel://a%5Cb/ok"
+    },
+    {
+      "input": "tel://a\\b/é",
+      "output": "tel://a%5Cb/%C3%A9"
+    },
+    {
+      "input": "tel://a\\b:/ok",
+      "output": "tel://a%5Cb/ok"
+    },
+    {
+      "input": "tel://a\\b:/é",
+      "output": "tel://a%5Cb/%C3%A9"
+    },
+    {
+      "input": "tel://a\\b:00080/ok",
+      "output": "tel://a%5Cb:80/ok"
+    },
+    {
+      "input": "tel://a\\b:00080/é",
+      "output": "tel://a%5Cb:80/%C3%A9"
+    },
+    {
+      "input": "tel://a\\b:9223372036854775808/ok",
+      "output": "tel://a%5Cb/ok"
+    },
+    {
+      "input": "tel://a\\b:9223372036854775808/é",
+      "output": "tel://a%5Cb/%C3%A9"
+    },
+    {
+      "input": "tel://a\\b:x/ok",
+      "output": "https://tel//a%5Cb:x/ok"
+    },
+    {
+      "input": "tel://a\\b:x/é",
+      "output": "https://tel//a%5Cb:x/%C3%A9"
+    },
+    {
+      "input": "tel://a b/ok",
+      "output": "tel://a%20b/ok"
+    },
+    {
+      "input": "tel://a b/é",
+      "output": "tel://a%20b/%C3%A9"
+    },
+    {
+      "input": "tel://a b:/ok",
+      "output": "tel://a%20b/ok"
+    },
+    {
+      "input": "tel://a b:/é",
+      "output": "tel://a%20b/%C3%A9"
+    },
+    {
+      "input": "tel://a b:00080/ok",
+      "output": "tel://a%20b:80/ok"
+    },
+    {
+      "input": "tel://a b:00080/é",
+      "output": "tel://a%20b:80/%C3%A9"
+    },
+    {
+      "input": "tel://a b:9223372036854775808/ok",
+      "output": "tel://a%20b/ok"
+    },
+    {
+      "input": "tel://a b:9223372036854775808/é",
+      "output": "tel://a%20b/%C3%A9"
+    },
+    {
+      "input": "tel://a b:x/ok",
+      "output": "https://tel//a%20b:x/ok"
+    },
+    {
+      "input": "tel://a b:x/é",
+      "output": "https://tel//a%20b:x/%C3%A9"
+    },
+    {
+      "input": "tel://a%20b/ok",
+      "output": "tel://a%20b/ok"
+    },
+    {
+      "input": "tel://a%20b/é",
+      "output": "tel://a%20b/%C3%A9"
+    },
+    {
+      "input": "tel://a%20b:/ok",
+      "output": "tel://a%20b:/ok"
+    },
+    {
+      "input": "tel://a%20b:/é",
+      "output": "tel://a%20b/%C3%A9"
+    },
+    {
+      "input": "tel://a%20b:00080/ok",
+      "output": "tel://a%20b:00080/ok"
+    },
+    {
+      "input": "tel://a%20b:00080/é",
+      "output": "tel://a%20b:80/%C3%A9"
+    },
+    {
+      "input": "tel://a%20b:9223372036854775808/ok",
+      "output": "tel://a%20b:9223372036854775808/ok"
+    },
+    {
+      "input": "tel://a%20b:9223372036854775808/é",
+      "output": "tel://a%20b/%C3%A9"
+    },
+    {
+      "input": "tel://a%20b:x/ok",
+      "output": "https://tel://a%20b:x/ok"
+    },
+    {
+      "input": "tel://a%20b:x/é",
+      "output": "https://tel//a%2520b:x/%C3%A9"
+    },
+    {
+      "input": "http+unix://EXAMPLE.test/ok",
+      "output": "http+unix://EXAMPLE.test/ok"
+    },
+    {
+      "input": "http+unix://EXAMPLE.test/é",
+      "output": "http+unix://EXAMPLE.test/%C3%A9"
+    },
+    {
+      "input": "http+unix://EXAMPLE.test:/ok",
+      "output": "http+unix://EXAMPLE.test:/ok"
+    },
+    {
+      "input": "http+unix://EXAMPLE.test:/é",
+      "output": "http+unix://EXAMPLE.test/%C3%A9"
+    },
+    {
+      "input": "http+unix://EXAMPLE.test:00080/ok",
+      "output": "http+unix://EXAMPLE.test:00080/ok"
+    },
+    {
+      "input": "http+unix://EXAMPLE.test:00080/é",
+      "output": "http+unix://EXAMPLE.test:80/%C3%A9"
+    },
+    {
+      "input": "http+unix://EXAMPLE.test:9223372036854775808/ok",
+      "output": "http+unix://EXAMPLE.test:9223372036854775808/ok"
+    },
+    {
+      "input": "http+unix://EXAMPLE.test:9223372036854775808/é",
+      "output": "http+unix://EXAMPLE.test/%C3%A9"
+    },
+    {
+      "input": "http+unix://EXAMPLE.test:x/ok",
+      "output": "https://http+unix://EXAMPLE.test:x/ok"
+    },
+    {
+      "input": "http+unix://EXAMPLE.test:x/é",
+      "output": "https://http+unix//EXAMPLE.test:x/%C3%A9"
+    },
+    {
+      "input": "http+unix://é.test/ok",
+      "output": "http+unix://%C3%A9.test/ok"
+    },
+    {
+      "input": "http+unix://é.test/é",
+      "output": "http+unix://%C3%A9.test/%C3%A9"
+    },
+    {
+      "input": "http+unix://é.test:/ok",
+      "output": "http+unix://%C3%A9.test/ok"
+    },
+    {
+      "input": "http+unix://é.test:/é",
+      "output": "http+unix://%C3%A9.test/%C3%A9"
+    },
+    {
+      "input": "http+unix://é.test:00080/ok",
+      "output": "http+unix://%C3%A9.test:80/ok"
+    },
+    {
+      "input": "http+unix://é.test:00080/é",
+      "output": "http+unix://%C3%A9.test:80/%C3%A9"
+    },
+    {
+      "input": "http+unix://é.test:9223372036854775808/ok",
+      "output": "http+unix://%C3%A9.test/ok"
+    },
+    {
+      "input": "http+unix://é.test:9223372036854775808/é",
+      "output": "http+unix://%C3%A9.test/%C3%A9"
+    },
+    {
+      "input": "http+unix://é.test:x/ok",
+      "output": "https://http+unix//%C3%A9.test:x/ok"
+    },
+    {
+      "input": "http+unix://é.test:x/é",
+      "output": "https://http+unix//%C3%A9.test:x/%C3%A9"
+    },
+    {
+      "input": "http+unix://[bad]/ok",
+      "output": "http+unix://[bad]/ok"
+    },
+    {
+      "input": "http+unix://[bad]/é",
+      "output": "http+unix://[bad]/%C3%A9"
+    },
+    {
+      "input": "http+unix://[bad]:/ok",
+      "output": "http+unix://[bad]:/ok"
+    },
+    {
+      "input": "http+unix://[bad]:/é",
+      "output": "http+unix://[bad]/%C3%A9"
+    },
+    {
+      "input": "http+unix://[bad]:00080/ok",
+      "output": "http+unix://[bad]:00080/ok"
+    },
+    {
+      "input": "http+unix://[bad]:00080/é",
+      "output": "http+unix://[bad]:80/%C3%A9"
+    },
+    {
+      "input": "http+unix://[bad]:9223372036854775808/ok",
+      "output": "http+unix://[bad]:9223372036854775808/ok"
+    },
+    {
+      "input": "http+unix://[bad]:9223372036854775808/é",
+      "output": "http+unix://[bad]/%C3%A9"
+    },
+    {
+      "input": "http+unix://[bad]:x/ok",
+      "output": "https://http+unix//%5Bbad%5D:x/ok"
+    },
+    {
+      "input": "http+unix://[bad]:x/é",
+      "output": "https://http+unix//%5Bbad%5D:x/%C3%A9"
+    },
+    {
+      "input": "http+unix://[fe80::1%en0]/ok",
+      "output": "http+unix://[fe80::1%25en0]/ok"
+    },
+    {
+      "input": "http+unix://[fe80::1%en0]/é",
+      "output": "http+unix://[fe80::1%25en0]/%C3%A9"
+    },
+    {
+      "input": "http+unix://[fe80::1%en0]:/ok",
+      "output": "http+unix://[fe80::1%25en0]/ok"
+    },
+    {
+      "input": "http+unix://[fe80::1%en0]:/é",
+      "output": "http+unix://[fe80::1%25en0]/%C3%A9"
+    },
+    {
+      "input": "http+unix://[fe80::1%en0]:00080/ok",
+      "output": "http+unix://[fe80::1%25en0]:80/ok"
+    },
+    {
+      "input": "http+unix://[fe80::1%en0]:00080/é",
+      "output": "http+unix://[fe80::1%25en0]:80/%C3%A9"
+    },
+    {
+      "input": "http+unix://[fe80::1%en0]:9223372036854775808/ok",
+      "output": "http+unix://[fe80::1%25en0]/ok"
+    },
+    {
+      "input": "http+unix://[fe80::1%en0]:9223372036854775808/é",
+      "output": "http+unix://[fe80::1%25en0]/%C3%A9"
+    },
+    {
+      "input": "http+unix://[fe80::1%en0]:x/ok",
+      "output": "https://http+unix//%5Bfe80::1%25en0%5D:x/ok"
+    },
+    {
+      "input": "http+unix://[fe80::1%en0]:x/é",
+      "output": "https://http+unix//%5Bfe80::1%25en0%5D:x/%C3%A9"
+    },
+    {
+      "input": "http+unix://[fe80::1%25en 0]/ok",
+      "output": "http+unix://[fe80::1%2525en%200]/ok"
+    },
+    {
+      "input": "http+unix://[fe80::1%25en 0]/é",
+      "output": "http+unix://[fe80::1%2525en%200]/%C3%A9"
+    },
+    {
+      "input": "http+unix://[fe80::1%25en 0]:/ok",
+      "output": "http+unix://[fe80::1%2525en%200]/ok"
+    },
+    {
+      "input": "http+unix://[fe80::1%25en 0]:/é",
+      "output": "http+unix://[fe80::1%2525en%200]/%C3%A9"
+    },
+    {
+      "input": "http+unix://[fe80::1%25en 0]:00080/ok",
+      "output": "http+unix://[fe80::1%2525en%200]:80/ok"
+    },
+    {
+      "input": "http+unix://[fe80::1%25en 0]:00080/é",
+      "output": "http+unix://[fe80::1%2525en%200]:80/%C3%A9"
+    },
+    {
+      "input": "http+unix://[fe80::1%25en 0]:9223372036854775808/ok",
+      "output": "http+unix://[fe80::1%2525en%200]/ok"
+    },
+    {
+      "input": "http+unix://[fe80::1%25en 0]:9223372036854775808/é",
+      "output": "http+unix://[fe80::1%2525en%200]/%C3%A9"
+    },
+    {
+      "input": "http+unix://[fe80::1%25en 0]:x/ok",
+      "output": "https://http+unix//%5Bfe80::1%2525en%200%5D:x/ok"
+    },
+    {
+      "input": "http+unix://[fe80::1%25en 0]:x/é",
+      "output": "https://http+unix//%5Bfe80::1%2525en%200%5D:x/%C3%A9"
+    },
+    {
+      "input": "http+unix://[é]/ok",
+      "output": "https://http+unix//%5B%C3%A9%5D/ok"
+    },
+    {
+      "input": "http+unix://[é]/é",
+      "output": "https://http+unix//%5B%C3%A9%5D/%C3%A9"
+    },
+    {
+      "input": "http+unix://[é]:/ok",
+      "output": "https://http+unix//%5B%C3%A9%5D:/ok"
+    },
+    {
+      "input": "http+unix://[é]:/é",
+      "output": "https://http+unix//%5B%C3%A9%5D:/%C3%A9"
+    },
+    {
+      "input": "http+unix://[é]:00080/ok",
+      "output": "https://http+unix//%5B%C3%A9%5D:00080/ok"
+    },
+    {
+      "input": "http+unix://[é]:00080/é",
+      "output": "https://http+unix//%5B%C3%A9%5D:00080/%C3%A9"
+    },
+    {
+      "input": "http+unix://[é]:9223372036854775808/ok",
+      "output": "https://http+unix//%5B%C3%A9%5D:9223372036854775808/ok"
+    },
+    {
+      "input": "http+unix://[é]:9223372036854775808/é",
+      "output": "https://http+unix//%5B%C3%A9%5D:9223372036854775808/%C3%A9"
+    },
+    {
+      "input": "http+unix://[é]:x/ok",
+      "output": "https://http+unix//%5B%C3%A9%5D:x/ok"
+    },
+    {
+      "input": "http+unix://[é]:x/é",
+      "output": "https://http+unix//%5B%C3%A9%5D:x/%C3%A9"
+    },
+    {
+      "input": "http+unix://[]/ok",
+      "output": "http+unix://[]/ok"
+    },
+    {
+      "input": "http+unix://[]/é",
+      "output": "http+unix://[]/%C3%A9"
+    },
+    {
+      "input": "http+unix://[]:/ok",
+      "output": "http+unix://[]:/ok"
+    },
+    {
+      "input": "http+unix://[]:/é",
+      "output": "http+unix://[]/%C3%A9"
+    },
+    {
+      "input": "http+unix://[]:00080/ok",
+      "output": "http+unix://[]:00080/ok"
+    },
+    {
+      "input": "http+unix://[]:00080/é",
+      "output": "http+unix://[]:80/%C3%A9"
+    },
+    {
+      "input": "http+unix://[]:9223372036854775808/ok",
+      "output": "http+unix://[]:9223372036854775808/ok"
+    },
+    {
+      "input": "http+unix://[]:9223372036854775808/é",
+      "output": "http+unix://[]/%C3%A9"
+    },
+    {
+      "input": "http+unix://[]:x/ok",
+      "output": "https://http+unix//%5B%5D:x/ok"
+    },
+    {
+      "input": "http+unix://[]:x/é",
+      "output": "https://http+unix//%5B%5D:x/%C3%A9"
+    },
+    {
+      "input": "http+unix://[::1]x/ok",
+      "output": "https://http+unix//%5B::1%5Dx/ok"
+    },
+    {
+      "input": "http+unix://[::1]x/é",
+      "output": "https://http+unix//%5B::1%5Dx/%C3%A9"
+    },
+    {
+      "input": "http+unix://[::1]x:/ok",
+      "output": "https://http+unix//%5B::1%5Dx:/ok"
+    },
+    {
+      "input": "http+unix://[::1]x:/é",
+      "output": "https://http+unix//%5B::1%5Dx:/%C3%A9"
+    },
+    {
+      "input": "http+unix://[::1]x:00080/ok",
+      "output": "https://http+unix//%5B::1%5Dx:00080/ok"
+    },
+    {
+      "input": "http+unix://[::1]x:00080/é",
+      "output": "https://http+unix//%5B::1%5Dx:00080/%C3%A9"
+    },
+    {
+      "input": "http+unix://[::1]x:9223372036854775808/ok",
+      "output": "https://http+unix//%5B::1%5Dx:9223372036854775808/ok"
+    },
+    {
+      "input": "http+unix://[::1]x:9223372036854775808/é",
+      "output": "https://http+unix//%5B::1%5Dx:9223372036854775808/%C3%A9"
+    },
+    {
+      "input": "http+unix://[::1]x:x/ok",
+      "output": "https://http+unix//%5B::1%5Dx:x/ok"
+    },
+    {
+      "input": "http+unix://[::1]x:x/é",
+      "output": "https://http+unix//%5B::1%5Dx:x/%C3%A9"
+    },
+    {
+      "input": "http+unix://a\\b/ok",
+      "output": "http+unix://a%5Cb/ok"
+    },
+    {
+      "input": "http+unix://a\\b/é",
+      "output": "http+unix://a%5Cb/%C3%A9"
+    },
+    {
+      "input": "http+unix://a\\b:/ok",
+      "output": "http+unix://a%5Cb/ok"
+    },
+    {
+      "input": "http+unix://a\\b:/é",
+      "output": "http+unix://a%5Cb/%C3%A9"
+    },
+    {
+      "input": "http+unix://a\\b:00080/ok",
+      "output": "http+unix://a%5Cb:80/ok"
+    },
+    {
+      "input": "http+unix://a\\b:00080/é",
+      "output": "http+unix://a%5Cb:80/%C3%A9"
+    },
+    {
+      "input": "http+unix://a\\b:9223372036854775808/ok",
+      "output": "http+unix://a%5Cb/ok"
+    },
+    {
+      "input": "http+unix://a\\b:9223372036854775808/é",
+      "output": "http+unix://a%5Cb/%C3%A9"
+    },
+    {
+      "input": "http+unix://a\\b:x/ok",
+      "output": "https://http+unix//a%5Cb:x/ok"
+    },
+    {
+      "input": "http+unix://a\\b:x/é",
+      "output": "https://http+unix//a%5Cb:x/%C3%A9"
+    },
+    {
+      "input": "http+unix://a b/ok",
+      "output": "http+unix://a%20b/ok"
+    },
+    {
+      "input": "http+unix://a b/é",
+      "output": "http+unix://a%20b/%C3%A9"
+    },
+    {
+      "input": "http+unix://a b:/ok",
+      "output": "http+unix://a%20b/ok"
+    },
+    {
+      "input": "http+unix://a b:/é",
+      "output": "http+unix://a%20b/%C3%A9"
+    },
+    {
+      "input": "http+unix://a b:00080/ok",
+      "output": "http+unix://a%20b:80/ok"
+    },
+    {
+      "input": "http+unix://a b:00080/é",
+      "output": "http+unix://a%20b:80/%C3%A9"
+    },
+    {
+      "input": "http+unix://a b:9223372036854775808/ok",
+      "output": "http+unix://a%20b/ok"
+    },
+    {
+      "input": "http+unix://a b:9223372036854775808/é",
+      "output": "http+unix://a%20b/%C3%A9"
+    },
+    {
+      "input": "http+unix://a b:x/ok",
+      "output": "https://http+unix//a%20b:x/ok"
+    },
+    {
+      "input": "http+unix://a b:x/é",
+      "output": "https://http+unix//a%20b:x/%C3%A9"
+    },
+    {
+      "input": "http+unix://a%20b/ok",
+      "output": "http+unix://a%20b/ok"
+    },
+    {
+      "input": "http+unix://a%20b/é",
+      "output": "http+unix://a%20b/%C3%A9"
+    },
+    {
+      "input": "http+unix://a%20b:/ok",
+      "output": "http+unix://a%20b:/ok"
+    },
+    {
+      "input": "http+unix://a%20b:/é",
+      "output": "http+unix://a%20b/%C3%A9"
+    },
+    {
+      "input": "http+unix://a%20b:00080/ok",
+      "output": "http+unix://a%20b:00080/ok"
+    },
+    {
+      "input": "http+unix://a%20b:00080/é",
+      "output": "http+unix://a%20b:80/%C3%A9"
+    },
+    {
+      "input": "http+unix://a%20b:9223372036854775808/ok",
+      "output": "http+unix://a%20b:9223372036854775808/ok"
+    },
+    {
+      "input": "http+unix://a%20b:9223372036854775808/é",
+      "output": "http+unix://a%20b/%C3%A9"
+    },
+    {
+      "input": "http+unix://a%20b:x/ok",
+      "output": "https://http+unix://a%20b:x/ok"
+    },
+    {
+      "input": "http+unix://a%20b:x/é",
+      "output": "https://http+unix//a%2520b:x/%C3%A9"
+    },
+    {
+      "input": "custom://EXAMPLE.test/ok",
+      "output": "custom://EXAMPLE.test/ok"
+    },
+    {
+      "input": "custom://EXAMPLE.test/é",
+      "output": "custom://EXAMPLE.test/%C3%A9"
+    },
+    {
+      "input": "custom://EXAMPLE.test:/ok",
+      "output": "custom://EXAMPLE.test:/ok"
+    },
+    {
+      "input": "custom://EXAMPLE.test:/é",
+      "output": "custom://EXAMPLE.test/%C3%A9"
+    },
+    {
+      "input": "custom://EXAMPLE.test:00080/ok",
+      "output": "custom://EXAMPLE.test:00080/ok"
+    },
+    {
+      "input": "custom://EXAMPLE.test:00080/é",
+      "output": "custom://EXAMPLE.test:80/%C3%A9"
+    },
+    {
+      "input": "custom://EXAMPLE.test:9223372036854775808/ok",
+      "output": "custom://EXAMPLE.test:9223372036854775808/ok"
+    },
+    {
+      "input": "custom://EXAMPLE.test:9223372036854775808/é",
+      "output": "custom://EXAMPLE.test/%C3%A9"
+    },
+    {
+      "input": "custom://EXAMPLE.test:x/ok",
+      "output": "https://custom://EXAMPLE.test:x/ok"
+    },
+    {
+      "input": "custom://EXAMPLE.test:x/é",
+      "output": "https://custom//EXAMPLE.test:x/%C3%A9"
+    },
+    {
+      "input": "custom://é.test/ok",
+      "output": "custom://xn--9ca.test/ok"
+    },
+    {
+      "input": "custom://é.test/é",
+      "output": "custom://xn--9ca.test/%C3%A9"
+    },
+    {
+      "input": "custom://é.test:/ok",
+      "output": "custom://xn--9ca.test/ok"
+    },
+    {
+      "input": "custom://é.test:/é",
+      "output": "custom://xn--9ca.test/%C3%A9"
+    },
+    {
+      "input": "custom://é.test:00080/ok",
+      "output": "custom://xn--9ca.test:80/ok"
+    },
+    {
+      "input": "custom://é.test:00080/é",
+      "output": "custom://xn--9ca.test:80/%C3%A9"
+    },
+    {
+      "input": "custom://é.test:9223372036854775808/ok",
+      "output": "custom://xn--9ca.test/ok"
+    },
+    {
+      "input": "custom://é.test:9223372036854775808/é",
+      "output": "custom://xn--9ca.test/%C3%A9"
+    },
+    {
+      "input": "custom://é.test:x/ok",
+      "output": "https://custom//%C3%A9.test:x/ok"
+    },
+    {
+      "input": "custom://é.test:x/é",
+      "output": "https://custom//%C3%A9.test:x/%C3%A9"
+    },
+    {
+      "input": "custom://[bad]/ok",
+      "output": "custom://[bad]/ok"
+    },
+    {
+      "input": "custom://[bad]/é",
+      "output": "custom://[bad]/%C3%A9"
+    },
+    {
+      "input": "custom://[bad]:/ok",
+      "output": "custom://[bad]:/ok"
+    },
+    {
+      "input": "custom://[bad]:/é",
+      "output": "custom://[bad]/%C3%A9"
+    },
+    {
+      "input": "custom://[bad]:00080/ok",
+      "output": "custom://[bad]:00080/ok"
+    },
+    {
+      "input": "custom://[bad]:00080/é",
+      "output": "custom://[bad]:80/%C3%A9"
+    },
+    {
+      "input": "custom://[bad]:9223372036854775808/ok",
+      "output": "custom://[bad]:9223372036854775808/ok"
+    },
+    {
+      "input": "custom://[bad]:9223372036854775808/é",
+      "output": "custom://[bad]/%C3%A9"
+    },
+    {
+      "input": "custom://[bad]:x/ok",
+      "output": "https://custom//%5Bbad%5D:x/ok"
+    },
+    {
+      "input": "custom://[bad]:x/é",
+      "output": "https://custom//%5Bbad%5D:x/%C3%A9"
+    },
+    {
+      "input": "custom://[fe80::1%en0]/ok",
+      "output": "custom://[fe80::1%25en0]/ok"
+    },
+    {
+      "input": "custom://[fe80::1%en0]/é",
+      "output": "custom://[fe80::1%25en0]/%C3%A9"
+    },
+    {
+      "input": "custom://[fe80::1%en0]:/ok",
+      "output": "custom://[fe80::1%25en0]/ok"
+    },
+    {
+      "input": "custom://[fe80::1%en0]:/é",
+      "output": "custom://[fe80::1%25en0]/%C3%A9"
+    },
+    {
+      "input": "custom://[fe80::1%en0]:00080/ok",
+      "output": "custom://[fe80::1%25en0]:80/ok"
+    },
+    {
+      "input": "custom://[fe80::1%en0]:00080/é",
+      "output": "custom://[fe80::1%25en0]:80/%C3%A9"
+    },
+    {
+      "input": "custom://[fe80::1%en0]:9223372036854775808/ok",
+      "output": "custom://[fe80::1%25en0]/ok"
+    },
+    {
+      "input": "custom://[fe80::1%en0]:9223372036854775808/é",
+      "output": "custom://[fe80::1%25en0]/%C3%A9"
+    },
+    {
+      "input": "custom://[fe80::1%en0]:x/ok",
+      "output": "https://custom//%5Bfe80::1%25en0%5D:x/ok"
+    },
+    {
+      "input": "custom://[fe80::1%en0]:x/é",
+      "output": "https://custom//%5Bfe80::1%25en0%5D:x/%C3%A9"
+    },
+    {
+      "input": "custom://[fe80::1%25en 0]/ok",
+      "output": "custom://[fe80::1%2525en%200]/ok"
+    },
+    {
+      "input": "custom://[fe80::1%25en 0]/é",
+      "output": "custom://[fe80::1%2525en%200]/%C3%A9"
+    },
+    {
+      "input": "custom://[fe80::1%25en 0]:/ok",
+      "output": "custom://[fe80::1%2525en%200]/ok"
+    },
+    {
+      "input": "custom://[fe80::1%25en 0]:/é",
+      "output": "custom://[fe80::1%2525en%200]/%C3%A9"
+    },
+    {
+      "input": "custom://[fe80::1%25en 0]:00080/ok",
+      "output": "custom://[fe80::1%2525en%200]:80/ok"
+    },
+    {
+      "input": "custom://[fe80::1%25en 0]:00080/é",
+      "output": "custom://[fe80::1%2525en%200]:80/%C3%A9"
+    },
+    {
+      "input": "custom://[fe80::1%25en 0]:9223372036854775808/ok",
+      "output": "custom://[fe80::1%2525en%200]/ok"
+    },
+    {
+      "input": "custom://[fe80::1%25en 0]:9223372036854775808/é",
+      "output": "custom://[fe80::1%2525en%200]/%C3%A9"
+    },
+    {
+      "input": "custom://[fe80::1%25en 0]:x/ok",
+      "output": "https://custom//%5Bfe80::1%2525en%200%5D:x/ok"
+    },
+    {
+      "input": "custom://[fe80::1%25en 0]:x/é",
+      "output": "https://custom//%5Bfe80::1%2525en%200%5D:x/%C3%A9"
+    },
+    {
+      "input": "custom://[é]/ok",
+      "output": "https://custom//%5B%C3%A9%5D/ok"
+    },
+    {
+      "input": "custom://[é]/é",
+      "output": "https://custom//%5B%C3%A9%5D/%C3%A9"
+    },
+    {
+      "input": "custom://[é]:/ok",
+      "output": "https://custom//%5B%C3%A9%5D:/ok"
+    },
+    {
+      "input": "custom://[é]:/é",
+      "output": "https://custom//%5B%C3%A9%5D:/%C3%A9"
+    },
+    {
+      "input": "custom://[é]:00080/ok",
+      "output": "https://custom//%5B%C3%A9%5D:00080/ok"
+    },
+    {
+      "input": "custom://[é]:00080/é",
+      "output": "https://custom//%5B%C3%A9%5D:00080/%C3%A9"
+    },
+    {
+      "input": "custom://[é]:9223372036854775808/ok",
+      "output": "https://custom//%5B%C3%A9%5D:9223372036854775808/ok"
+    },
+    {
+      "input": "custom://[é]:9223372036854775808/é",
+      "output": "https://custom//%5B%C3%A9%5D:9223372036854775808/%C3%A9"
+    },
+    {
+      "input": "custom://[é]:x/ok",
+      "output": "https://custom//%5B%C3%A9%5D:x/ok"
+    },
+    {
+      "input": "custom://[é]:x/é",
+      "output": "https://custom//%5B%C3%A9%5D:x/%C3%A9"
+    },
+    {
+      "input": "custom://[]/ok",
+      "output": "custom://[]/ok"
+    },
+    {
+      "input": "custom://[]/é",
+      "output": "custom://[]/%C3%A9"
+    },
+    {
+      "input": "custom://[]:/ok",
+      "output": "custom://[]:/ok"
+    },
+    {
+      "input": "custom://[]:/é",
+      "output": "custom://[]/%C3%A9"
+    },
+    {
+      "input": "custom://[]:00080/ok",
+      "output": "custom://[]:00080/ok"
+    },
+    {
+      "input": "custom://[]:00080/é",
+      "output": "custom://[]:80/%C3%A9"
+    },
+    {
+      "input": "custom://[]:9223372036854775808/ok",
+      "output": "custom://[]:9223372036854775808/ok"
+    },
+    {
+      "input": "custom://[]:9223372036854775808/é",
+      "output": "custom://[]/%C3%A9"
+    },
+    {
+      "input": "custom://[]:x/ok",
+      "output": "https://custom//%5B%5D:x/ok"
+    },
+    {
+      "input": "custom://[]:x/é",
+      "output": "https://custom//%5B%5D:x/%C3%A9"
+    },
+    {
+      "input": "custom://[::1]x/ok",
+      "output": "https://custom//%5B::1%5Dx/ok"
+    },
+    {
+      "input": "custom://[::1]x/é",
+      "output": "https://custom//%5B::1%5Dx/%C3%A9"
+    },
+    {
+      "input": "custom://[::1]x:/ok",
+      "output": "https://custom//%5B::1%5Dx:/ok"
+    },
+    {
+      "input": "custom://[::1]x:/é",
+      "output": "https://custom//%5B::1%5Dx:/%C3%A9"
+    },
+    {
+      "input": "custom://[::1]x:00080/ok",
+      "output": "https://custom//%5B::1%5Dx:00080/ok"
+    },
+    {
+      "input": "custom://[::1]x:00080/é",
+      "output": "https://custom//%5B::1%5Dx:00080/%C3%A9"
+    },
+    {
+      "input": "custom://[::1]x:9223372036854775808/ok",
+      "output": "https://custom//%5B::1%5Dx:9223372036854775808/ok"
+    },
+    {
+      "input": "custom://[::1]x:9223372036854775808/é",
+      "output": "https://custom//%5B::1%5Dx:9223372036854775808/%C3%A9"
+    },
+    {
+      "input": "custom://[::1]x:x/ok",
+      "output": "https://custom//%5B::1%5Dx:x/ok"
+    },
+    {
+      "input": "custom://[::1]x:x/é",
+      "output": "https://custom//%5B::1%5Dx:x/%C3%A9"
+    },
+    {
+      "input": "custom://a\\b/ok",
+      "output": "https://custom//a%5Cb/ok"
+    },
+    {
+      "input": "custom://a\\b/é",
+      "output": "https://custom//a%5Cb/%C3%A9"
+    },
+    {
+      "input": "custom://a\\b:/ok",
+      "output": "https://custom//a%5Cb:/ok"
+    },
+    {
+      "input": "custom://a\\b:/é",
+      "output": "https://custom//a%5Cb:/%C3%A9"
+    },
+    {
+      "input": "custom://a\\b:00080/ok",
+      "output": "https://custom//a%5Cb:00080/ok"
+    },
+    {
+      "input": "custom://a\\b:00080/é",
+      "output": "https://custom//a%5Cb:00080/%C3%A9"
+    },
+    {
+      "input": "custom://a\\b:9223372036854775808/ok",
+      "output": "https://custom//a%5Cb:9223372036854775808/ok"
+    },
+    {
+      "input": "custom://a\\b:9223372036854775808/é",
+      "output": "https://custom//a%5Cb:9223372036854775808/%C3%A9"
+    },
+    {
+      "input": "custom://a\\b:x/ok",
+      "output": "https://custom//a%5Cb:x/ok"
+    },
+    {
+      "input": "custom://a\\b:x/é",
+      "output": "https://custom//a%5Cb:x/%C3%A9"
+    },
+    {
+      "input": "custom://a b/ok",
+      "output": "https://custom//a%20b/ok"
+    },
+    {
+      "input": "custom://a b/é",
+      "output": "https://custom//a%20b/%C3%A9"
+    },
+    {
+      "input": "custom://a b:/ok",
+      "output": "https://custom//a%20b:/ok"
+    },
+    {
+      "input": "custom://a b:/é",
+      "output": "https://custom//a%20b:/%C3%A9"
+    },
+    {
+      "input": "custom://a b:00080/ok",
+      "output": "https://custom//a%20b:00080/ok"
+    },
+    {
+      "input": "custom://a b:00080/é",
+      "output": "https://custom//a%20b:00080/%C3%A9"
+    },
+    {
+      "input": "custom://a b:9223372036854775808/ok",
+      "output": "https://custom//a%20b:9223372036854775808/ok"
+    },
+    {
+      "input": "custom://a b:9223372036854775808/é",
+      "output": "https://custom//a%20b:9223372036854775808/%C3%A9"
+    },
+    {
+      "input": "custom://a b:x/ok",
+      "output": "https://custom//a%20b:x/ok"
+    },
+    {
+      "input": "custom://a b:x/é",
+      "output": "https://custom//a%20b:x/%C3%A9"
+    },
+    {
+      "input": "custom://a%20b/ok",
+      "output": "custom://a%20b/ok"
+    },
+    {
+      "input": "custom://a%20b/é",
+      "output": "custom://a%20b/%C3%A9"
+    },
+    {
+      "input": "custom://a%20b:/ok",
+      "output": "custom://a%20b:/ok"
+    },
+    {
+      "input": "custom://a%20b:/é",
+      "output": "custom://a%20b/%C3%A9"
+    },
+    {
+      "input": "custom://a%20b:00080/ok",
+      "output": "custom://a%20b:00080/ok"
+    },
+    {
+      "input": "custom://a%20b:00080/é",
+      "output": "custom://a%20b:80/%C3%A9"
+    },
+    {
+      "input": "custom://a%20b:9223372036854775808/ok",
+      "output": "custom://a%20b:9223372036854775808/ok"
+    },
+    {
+      "input": "custom://a%20b:9223372036854775808/é",
+      "output": "custom://a%20b/%C3%A9"
+    },
+    {
+      "input": "custom://a%20b:x/ok",
+      "output": "https://custom://a%20b:x/ok"
+    },
+    {
+      "input": "custom://a%20b:x/é",
+      "output": "https://custom//a%2520b:x/%C3%A9"
+    },
+    {
+      "input": "\thttps://a.test/\t",
+      "output": "https://a.test/"
+    },
+    {
+      "input": "\nhttps://a.test/\n",
+      "output": "https://a.test/"
+    },
+    {
+      "input": "\u000bhttps://a.test/\u000b",
+      "output": "https://a.test/"
+    },
+    {
+      "input": "\fhttps://a.test/\f",
+      "output": "https://a.test/"
+    },
+    {
+      "input": "\rhttps://a.test/\r",
+      "output": "https://a.test/"
+    },
+    {
+      "input": "\u001chttps://a.test/\u001c",
+      "output": null
+    },
+    {
+      "input": " https://a.test/ ",
+      "output": "https://a.test/"
+    },
+    {
+      "input": "https://a.test/",
+      "output": "https://a.test/"
+    },
+    {
+      "input": " https://a.test/ ",
+      "output": "https://a.test/"
+    },
+    {
+      "input": " https://a.test/ ",
+      "output": "https://a.test/"
+    },
+    {
+      "input": "᠎https://a.test/᠎",
+      "output": "https://https//a.test/%E1%A0%8E"
+    },
+    {
+      "input": " https://a.test/ ",
+      "output": "https://a.test/"
+    },
+    {
+      "input": "​https://a.test/​",
+      "output": "https://a.test/"
+    },
+    {
+      "input": " https://a.test/ ",
+      "output": "https://a.test/"
+    },
+    {
+      "input": " https://a.test/ ",
+      "output": "https://a.test/"
+    },
+    {
+      "input": " https://a.test/ ",
+      "output": "https://a.test/"
+    },
+    {
+      "input": " https://a.test/ ",
+      "output": "https://a.test/"
+    },
+    {
+      "input": "　https://a.test/　",
+      "output": "https://a.test/"
+    },
+    {
+      "input": "﻿https://a.test/﻿",
+      "output": "https://https//a.test/%EF%BB%BF"
+    },
+    {
+      "input": "\texample.test\t",
+      "output": "https://example.test"
+    },
+    {
+      "input": "\nexample.test\n",
+      "output": "https://example.test"
+    },
+    {
+      "input": "\u000bexample.test\u000b",
+      "output": "https://example.test"
+    },
+    {
+      "input": "\fexample.test\f",
+      "output": "https://example.test"
+    },
+    {
+      "input": "\rexample.test\r",
+      "output": "https://example.test"
+    },
+    {
+      "input": "\u001cexample.test\u001c",
+      "output": null
+    },
+    {
+      "input": " example.test ",
+      "output": "https://example.test"
+    },
+    {
+      "input": "example.test",
+      "output": "https://example.test"
+    },
+    {
+      "input": " example.test ",
+      "output": "https://example.test"
+    },
+    {
+      "input": " example.test ",
+      "output": "https://example.test"
+    },
+    {
+      "input": "᠎example.test᠎",
+      "output": "https://example.test"
+    },
+    {
+      "input": " example.test ",
+      "output": "https://example.test"
+    },
+    {
+      "input": "​example.test​",
+      "output": "https://example.test"
+    },
+    {
+      "input": " example.test ",
+      "output": "https://example.test"
+    },
+    {
+      "input": " example.test ",
+      "output": "https://example.test"
+    },
+    {
+      "input": " example.test ",
+      "output": "https://example.test"
+    },
+    {
+      "input": " example.test ",
+      "output": "https://example.test"
+    },
+    {
+      "input": "　example.test　",
+      "output": "https://example.test"
+    },
+    {
+      "input": "﻿example.test﻿",
+      "output": "https://example.test"
+    },
+    {
+      "input": "\ta:b\t",
+      "output": "a:b"
+    },
+    {
+      "input": "\na:b\n",
+      "output": "a:b"
+    },
+    {
+      "input": "\u000ba:b\u000b",
+      "output": "a:b"
+    },
+    {
+      "input": "\fa:b\f",
+      "output": "a:b"
+    },
+    {
+      "input": "\ra:b\r",
+      "output": "a:b"
+    },
+    {
+      "input": "\u001ca:b\u001c",
+      "output": null
+    },
+    {
+      "input": " a:b ",
+      "output": "a:b"
+    },
+    {
+      "input": "a:b",
+      "output": "a:b"
+    },
+    {
+      "input": " a:b ",
+      "output": "a:b"
+    },
+    {
+      "input": " a:b ",
+      "output": "a:b"
+    },
+    {
+      "input": "᠎a:b᠎",
+      "output": null
+    },
+    {
+      "input": " a:b ",
+      "output": "a:b"
+    },
+    {
+      "input": "​a:b​",
+      "output": "a:b"
+    },
+    {
+      "input": " a:b ",
+      "output": "a:b"
+    },
+    {
+      "input": " a:b ",
+      "output": "a:b"
+    },
+    {
+      "input": " a:b ",
+      "output": "a:b"
+    },
+    {
+      "input": " a:b ",
+      "output": "a:b"
+    },
+    {
+      "input": "　a:b　",
+      "output": "a:b"
+    },
+    {
+      "input": "﻿a:b﻿",
+      "output": null
+    },
+    {
+      "input": "\t:a\t",
+      "output": ":a"
+    },
+    {
+      "input": "\n:a\n",
+      "output": ":a"
+    },
+    {
+      "input": "\u000b:a\u000b",
+      "output": ":a"
+    },
+    {
+      "input": "\f:a\f",
+      "output": ":a"
+    },
+    {
+      "input": "\r:a\r",
+      "output": ":a"
+    },
+    {
+      "input": "\u001c:a\u001c",
+      "output": null
+    },
+    {
+      "input": " :a ",
+      "output": ":a"
+    },
+    {
+      "input": ":a",
+      "output": ":a"
+    },
+    {
+      "input": " :a ",
+      "output": ":a"
+    },
+    {
+      "input": " :a ",
+      "output": ":a"
+    },
+    {
+      "input": "᠎:a᠎",
+      "output": null
+    },
+    {
+      "input": " :a ",
+      "output": ":a"
+    },
+    {
+      "input": "​:a​",
+      "output": ":a"
+    },
+    {
+      "input": " :a ",
+      "output": ":a"
+    },
+    {
+      "input": " :a ",
+      "output": ":a"
+    },
+    {
+      "input": " :a ",
+      "output": ":a"
+    },
+    {
+      "input": " :a ",
+      "output": ":a"
+    },
+    {
+      "input": "　:a　",
+      "output": ":a"
+    },
+    {
+      "input": "﻿:a﻿",
+      "output": null
+    },
+    {
+      "input": "\t:\t",
+      "output": ":"
+    },
+    {
+      "input": "\n:\n",
+      "output": ":"
+    },
+    {
+      "input": "\u000b:\u000b",
+      "output": ":"
+    },
+    {
+      "input": "\f:\f",
+      "output": ":"
+    },
+    {
+      "input": "\r:\r",
+      "output": ":"
+    },
+    {
+      "input": "\u001c:\u001c",
+      "output": null
+    },
+    {
+      "input": " : ",
+      "output": ":"
+    },
+    {
+      "input": ":",
+      "output": ":"
+    },
+    {
+      "input": " : ",
+      "output": ":"
+    },
+    {
+      "input": " : ",
+      "output": ":"
+    },
+    {
+      "input": "᠎:᠎",
+      "output": null
+    },
+    {
+      "input": " : ",
+      "output": ":"
+    },
+    {
+      "input": "​:​",
+      "output": ":"
+    },
+    {
+      "input": " : ",
+      "output": ":"
+    },
+    {
+      "input": " : ",
+      "output": ":"
+    },
+    {
+      "input": " : ",
+      "output": ":"
+    },
+    {
+      "input": " : ",
+      "output": ":"
+    },
+    {
+      "input": "　:　",
+      "output": ":"
+    },
+    {
+      "input": "﻿:﻿",
+      "output": null
+    },
+    {
+      "input": "\t[::1]:80\t",
+      "output": "https://[::1]:80"
+    },
+    {
+      "input": "\n[::1]:80\n",
+      "output": "https://[::1]:80"
+    },
+    {
+      "input": "\u000b[::1]:80\u000b",
+      "output": "https://[::1]:80"
+    },
+    {
+      "input": "\f[::1]:80\f",
+      "output": "https://[::1]:80"
+    },
+    {
+      "input": "\r[::1]:80\r",
+      "output": "https://[::1]:80"
+    },
+    {
+      "input": "\u001c[::1]:80\u001c",
+      "output": null
+    },
+    {
+      "input": " [::1]:80 ",
+      "output": "https://[::1]:80"
+    },
+    {
+      "input": "[::1]:80",
+      "output": "https://[::1]:80"
+    },
+    {
+      "input": " [::1]:80 ",
+      "output": "https://[::1]:80"
+    },
+    {
+      "input": " [::1]:80 ",
+      "output": "https://[::1]:80"
+    },
+    {
+      "input": "᠎[::1]:80᠎",
+      "output": null
+    },
+    {
+      "input": " [::1]:80 ",
+      "output": "https://[::1]:80"
+    },
+    {
+      "input": "​[::1]:80​",
+      "output": "https://[::1]:80"
+    },
+    {
+      "input": " [::1]:80 ",
+      "output": "https://[::1]:80"
+    },
+    {
+      "input": " [::1]:80 ",
+      "output": "https://[::1]:80"
+    },
+    {
+      "input": " [::1]:80 ",
+      "output": "https://[::1]:80"
+    },
+    {
+      "input": " [::1]:80 ",
+      "output": "https://[::1]:80"
+    },
+    {
+      "input": "　[::1]:80　",
+      "output": "https://[::1]:80"
+    },
+    {
+      "input": "﻿[::1]:80﻿",
+      "output": null
+    },
+    {
+      "input": "\tuser@host:80\t",
+      "output": "https://user@host:80"
+    },
+    {
+      "input": "\nuser@host:80\n",
+      "output": "https://user@host:80"
+    },
+    {
+      "input": "\u000buser@host:80\u000b",
+      "output": "https://user@host:80"
+    },
+    {
+      "input": "\fuser@host:80\f",
+      "output": "https://user@host:80"
+    },
+    {
+      "input": "\ruser@host:80\r",
+      "output": "https://user@host:80"
+    },
+    {
+      "input": "\u001cuser@host:80\u001c",
+      "output": null
+    },
+    {
+      "input": " user@host:80 ",
+      "output": "https://user@host:80"
+    },
+    {
+      "input": "user@host:80",
+      "output": "https://user@host:80"
+    },
+    {
+      "input": " user@host:80 ",
+      "output": "https://user@host:80"
+    },
+    {
+      "input": " user@host:80 ",
+      "output": "https://user@host:80"
+    },
+    {
+      "input": "᠎user@host:80᠎",
+      "output": null
+    },
+    {
+      "input": " user@host:80 ",
+      "output": "https://user@host:80"
+    },
+    {
+      "input": "​user@host:80​",
+      "output": "https://user@host:80"
+    },
+    {
+      "input": " user@host:80 ",
+      "output": "https://user@host:80"
+    },
+    {
+      "input": " user@host:80 ",
+      "output": "https://user@host:80"
+    },
+    {
+      "input": " user@host:80 ",
+      "output": "https://user@host:80"
+    },
+    {
+      "input": " user@host:80 ",
+      "output": "https://user@host:80"
+    },
+    {
+      "input": "　user@host:80　",
+      "output": "https://user@host:80"
+    },
+    {
+      "input": "﻿user@host:80﻿",
+      "output": null
+    },
+    {
+      "input": "\ta:b c:d\t",
+      "output": "a:b%20c%3Ad"
+    },
+    {
+      "input": "\na:b c:d\n",
+      "output": "a:b%20c%3Ad"
+    },
+    {
+      "input": "\u000ba:b c:d\u000b",
+      "output": "a:b%20c%3Ad"
+    },
+    {
+      "input": "\fa:b c:d\f",
+      "output": "a:b%20c%3Ad"
+    },
+    {
+      "input": "\ra:b c:d\r",
+      "output": "a:b%20c%3Ad"
+    },
+    {
+      "input": "\u001ca:b c:d\u001c",
+      "output": null
+    },
+    {
+      "input": " a:b c:d ",
+      "output": "a:b%20c%3Ad"
+    },
+    {
+      "input": "a:b c:d",
+      "output": "a:b%20c%3Ad"
+    },
+    {
+      "input": " a:b c:d ",
+      "output": "a:b%20c%3Ad"
+    },
+    {
+      "input": " a:b c:d ",
+      "output": "a:b%20c%3Ad"
+    },
+    {
+      "input": "᠎a:b c:d᠎",
+      "output": null
+    },
+    {
+      "input": " a:b c:d ",
+      "output": "a:b%20c%3Ad"
+    },
+    {
+      "input": "​a:b c:d​",
+      "output": "a:b%20c%3Ad"
+    },
+    {
+      "input": " a:b c:d ",
+      "output": "a:b%20c%3Ad"
+    },
+    {
+      "input": " a:b c:d ",
+      "output": "a:b%20c%3Ad"
+    },
+    {
+      "input": " a:b c:d ",
+      "output": "a:b%20c%3Ad"
+    },
+    {
+      "input": " a:b c:d ",
+      "output": "a:b%20c%3Ad"
+    },
+    {
+      "input": "　a:b c:d　",
+      "output": "a:b%20c%3Ad"
+    },
+    {
+      "input": "﻿a:b c:d﻿",
+      "output": null
+    },
+    {
+      "input": "\ta:b%20 c:d\t",
+      "output": "a:b%2520%20c%3Ad"
+    },
+    {
+      "input": "\na:b%20 c:d\n",
+      "output": "a:b%2520%20c%3Ad"
+    },
+    {
+      "input": "\u000ba:b%20 c:d\u000b",
+      "output": "a:b%2520%20c%3Ad"
+    },
+    {
+      "input": "\fa:b%20 c:d\f",
+      "output": "a:b%2520%20c%3Ad"
+    },
+    {
+      "input": "\ra:b%20 c:d\r",
+      "output": "a:b%2520%20c%3Ad"
+    },
+    {
+      "input": "\u001ca:b%20 c:d\u001c",
+      "output": null
+    },
+    {
+      "input": " a:b%20 c:d ",
+      "output": "a:b%2520%20c%3Ad"
+    },
+    {
+      "input": "a:b%20 c:d",
+      "output": "a:b%2520%20c%3Ad"
+    },
+    {
+      "input": " a:b%20 c:d ",
+      "output": "a:b%2520%20c%3Ad"
+    },
+    {
+      "input": " a:b%20 c:d ",
+      "output": "a:b%2520%20c%3Ad"
+    },
+    {
+      "input": "᠎a:b%20 c:d᠎",
+      "output": null
+    },
+    {
+      "input": " a:b%20 c:d ",
+      "output": "a:b%2520%20c%3Ad"
+    },
+    {
+      "input": "​a:b%20 c:d​",
+      "output": "a:b%2520%20c%3Ad"
+    },
+    {
+      "input": " a:b%20 c:d ",
+      "output": "a:b%2520%20c%3Ad"
+    },
+    {
+      "input": " a:b%20 c:d ",
+      "output": "a:b%2520%20c%3Ad"
+    },
+    {
+      "input": " a:b%20 c:d ",
+      "output": "a:b%2520%20c%3Ad"
+    },
+    {
+      "input": " a:b%20 c:d ",
+      "output": "a:b%2520%20c%3Ad"
+    },
+    {
+      "input": "　a:b%20 c:d　",
+      "output": "a:b%2520%20c%3Ad"
+    },
+    {
+      "input": "﻿a:b%20 c:d﻿",
+      "output": null
+    },
+    {
+      "input": "\ta:b/c d:e\t",
+      "output": "a:b/c%20d:e"
+    },
+    {
+      "input": "\na:b/c d:e\n",
+      "output": "a:b/c%20d:e"
+    },
+    {
+      "input": "\u000ba:b/c d:e\u000b",
+      "output": "a:b/c%20d:e"
+    },
+    {
+      "input": "\fa:b/c d:e\f",
+      "output": "a:b/c%20d:e"
+    },
+    {
+      "input": "\ra:b/c d:e\r",
+      "output": "a:b/c%20d:e"
+    },
+    {
+      "input": "\u001ca:b/c d:e\u001c",
+      "output": null
+    },
+    {
+      "input": " a:b/c d:e ",
+      "output": "a:b/c%20d:e"
+    },
+    {
+      "input": "a:b/c d:e",
+      "output": "a:b/c%20d:e"
+    },
+    {
+      "input": " a:b/c d:e ",
+      "output": "a:b/c%20d:e"
+    },
+    {
+      "input": " a:b/c d:e ",
+      "output": "a:b/c%20d:e"
+    },
+    {
+      "input": "᠎a:b/c d:e᠎",
+      "output": null
+    },
+    {
+      "input": " a:b/c d:e ",
+      "output": "a:b/c%20d:e"
+    },
+    {
+      "input": "​a:b/c d:e​",
+      "output": "a:b/c%20d:e"
+    },
+    {
+      "input": " a:b/c d:e ",
+      "output": "a:b/c%20d:e"
+    },
+    {
+      "input": " a:b/c d:e ",
+      "output": "a:b/c%20d:e"
+    },
+    {
+      "input": " a:b/c d:e ",
+      "output": "a:b/c%20d:e"
+    },
+    {
+      "input": " a:b/c d:e ",
+      "output": "a:b/c%20d:e"
+    },
+    {
+      "input": "　a:b/c d:e　",
+      "output": "a:b/c%20d:e"
+    },
+    {
+      "input": "﻿a:b/c d:e﻿",
+      "output": null
+    }
+  ],
+  "source_revision": "686381487f281e9cd6278bd002666a5fef1f283b",
+  "source_sha256": "35458a1c9404ab030ece07b18ce7b0eb1502e04097d294105a815373a9e9a609"
+}

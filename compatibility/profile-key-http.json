@@ -1,0 +1,1184 @@
+{
+ "cases": [
+  {
+   "arguments": {
+    "profile": "0f8fad5b-d9cb-469f-a165-70867728950e"
+   },
+   "body": "{\"profile_uuid\":\"0f8fad5b-d9cb-469f-a165-70867728950e\",\"profile_key_envelope\":\"AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P\",\"created_at\":\"2026-01-02T03:04:05Z\"}",
+   "call": "getProfileKey",
+   "name": "profile_key_found",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/profiles/0f8fad5b-d9cb-469f-a165-70867728950e",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "kind": "value",
+    "value": {
+     "envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+     "profile": "0f8fad5b-d9cb-469f-a165-70867728950e"
+    }
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {
+    "profile": "0f8fad5b-d9cb-469f-a165-70867728950e"
+   },
+   "body": "{\"profile_uuid\":\"0f8fad5b-d9cb-469f-a165-70867728950e\",\"profile_key_envelope\":\"AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P\",\"created_at\":\"2026-01-02T03:04:05Z\",\"future\":1}",
+   "call": "getProfileKey",
+   "name": "profile_key_extra_member",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/profiles/0f8fad5b-d9cb-469f-a165-70867728950e",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "kind": "value",
+    "value": {
+     "envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+     "profile": "0f8fad5b-d9cb-469f-a165-70867728950e"
+    }
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {
+    "profile": "0f8fad5b-d9cb-469f-a165-70867728950e"
+   },
+   "body": "{\"profile_uuid\":\"7c9e6679-7425-40de-944b-e07fc1f90ae7\",\"profile_key_envelope\":\"AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P\",\"created_at\":\"2026-01-02T03:04:05Z\"}",
+   "call": "getProfileKey",
+   "name": "profile_key_other_profile",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/profiles/0f8fad5b-d9cb-469f-a165-70867728950e",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "kind": "value",
+    "value": {
+     "envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+     "profile": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    }
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {
+    "profile": "0f8fad5b-d9cb-469f-a165-70867728950e"
+   },
+   "body": "{\"profile_key_envelope\":\"AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P\",\"created_at\":\"2026-01-02T03:04:05Z\"}",
+   "call": "getProfileKey",
+   "name": "profile_key_without_profile",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/profiles/0f8fad5b-d9cb-469f-a165-70867728950e",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "kind": "decode"
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {
+    "profile": "0f8fad5b-d9cb-469f-a165-70867728950e"
+   },
+   "body": "{\"profile_uuid\":\"0f8fad5b-d9cb-469f-a165-70867728950e\",\"profile_key_envelope\":\"AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P\"}",
+   "call": "getProfileKey",
+   "name": "profile_key_without_date",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/profiles/0f8fad5b-d9cb-469f-a165-70867728950e",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "kind": "decode"
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {
+    "profile": "0f8fad5b-d9cb-469f-a165-70867728950e"
+   },
+   "body": "{\"profile_uuid\":\"0f8fad5b-d9cb-469f-a165-70867728950e\",\"profile_key_envelope\":\"AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P\",\"created_at\":\"yesterday\"}",
+   "call": "getProfileKey",
+   "name": "profile_key_bad_date",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/profiles/0f8fad5b-d9cb-469f-a165-70867728950e",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "kind": "decode"
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {
+    "profile": "0f8fad5b-d9cb-469f-a165-70867728950e"
+   },
+   "body": "{\"profile_uuid\":\"0f8fad5b-d9cb-469f-a165-70867728950e\",\"profile_key_envelope\":\"AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P\",\"created_at\":\"2026-01-02T03:04:05.123456789Z\"}",
+   "call": "getProfileKey",
+   "name": "profile_key_fraction_date",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/profiles/0f8fad5b-d9cb-469f-a165-70867728950e",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "kind": "value",
+    "value": {
+     "envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+     "profile": "0f8fad5b-d9cb-469f-a165-70867728950e"
+    }
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {
+    "profile": "0f8fad5b-d9cb-469f-a165-70867728950e"
+   },
+   "body": "{\"profile_uuid\":\"0f8fad5b-d9cb-469f-a165-70867728950e\",\"profile_key_envelope\":\"\",\"created_at\":\"2026-01-02T03:04:05Z\"}",
+   "call": "getProfileKey",
+   "name": "profile_key_empty",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/profiles/0f8fad5b-d9cb-469f-a165-70867728950e",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "kind": "value",
+    "value": {
+     "envelope": "",
+     "profile": "0f8fad5b-d9cb-469f-a165-70867728950e"
+    }
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {
+    "profile": "0f8fad5b-d9cb-469f-a165-70867728950e"
+   },
+   "body": "{\"profile_uuid\":\"0f8fad5b-d9cb-469f-a165-70867728950e\",\"profile_key_envelope\":\"***\",\"created_at\":\"2026-01-02T03:04:05Z\"}",
+   "call": "getProfileKey",
+   "name": "profile_key_not_base64",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/profiles/0f8fad5b-d9cb-469f-a165-70867728950e",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "kind": "decode"
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {
+    "profile": "0f8fad5b-d9cb-469f-a165-70867728950e"
+   },
+   "body": "{\"profile_uuid\":\"0f8fad5b-d9cb-469f-a165-70867728950e\",\"profile_key_envelope\":\"AQI=\",\"created_at\":\"2026-01-02T03:04:05Z\"}",
+   "call": "getProfileKey",
+   "name": "profile_key_short",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/profiles/0f8fad5b-d9cb-469f-a165-70867728950e",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "kind": "value",
+    "value": {
+     "envelope": "AQI=",
+     "profile": "0f8fad5b-d9cb-469f-a165-70867728950e"
+    }
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {
+    "profile": "0f8fad5b-d9cb-469f-a165-70867728950e"
+   },
+   "body": "{\"profile_uuid\":\"0f8fad5b-d9cb-469f-a165-70867728950e\",\"profile_key_envelope\":\"AQI\",\"created_at\":\"2026-01-02T03:04:05Z\"}",
+   "call": "getProfileKey",
+   "name": "profile_key_unpadded",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/profiles/0f8fad5b-d9cb-469f-a165-70867728950e",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "kind": "decode"
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {
+    "profile": "0f8fad5b-d9cb-469f-a165-70867728950e"
+   },
+   "body": "{\"profile_uuid\":\"0f8fad5b-d9cb-469f-a165-70867728950e\",\"profile_key_envelope\":\"-_-_\",\"created_at\":\"2026-01-02T03:04:05Z\"}",
+   "call": "getProfileKey",
+   "name": "profile_key_url_alphabet",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/profiles/0f8fad5b-d9cb-469f-a165-70867728950e",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "kind": "decode"
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {
+    "profile": "0f8fad5b-d9cb-469f-a165-70867728950e"
+   },
+   "body": "{\"profile_uuid\":\"0f8fad5b-d9cb-469f-a165-70867728950e\",\"profile_key_envelope\":null,\"created_at\":\"2026-01-02T03:04:05Z\"}",
+   "call": "getProfileKey",
+   "name": "profile_key_null",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/profiles/0f8fad5b-d9cb-469f-a165-70867728950e",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "kind": "decode"
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {
+    "profile": "0f8fad5b-d9cb-469f-a165-70867728950e"
+   },
+   "body": "{\"profile_uuid\":\"0f8fad5b-d9cb-469f-a165-70867728950e\",\"profile_key_envelope\":7,\"created_at\":\"2026-01-02T03:04:05Z\"}",
+   "call": "getProfileKey",
+   "name": "profile_key_number",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/profiles/0f8fad5b-d9cb-469f-a165-70867728950e",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "kind": "decode"
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {
+    "profile": "0f8fad5b-d9cb-469f-a165-70867728950e"
+   },
+   "body": "{\"profile_uuid\":\"0f8fad5b-d9cb-469f-a165-70867728950e\",\"created_at\":\"2026-01-02T03:04:05Z\"}",
+   "call": "getProfileKey",
+   "name": "profile_key_without_envelope",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/profiles/0f8fad5b-d9cb-469f-a165-70867728950e",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "kind": "decode"
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {
+    "profile": "0f8fad5b-d9cb-469f-a165-70867728950e"
+   },
+   "body": "[{\"profile_uuid\":\"0f8fad5b-d9cb-469f-a165-70867728950e\",\"profile_key_envelope\":\"AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P\",\"created_at\":\"2026-01-02T03:04:05Z\"}]",
+   "call": "getProfileKey",
+   "name": "profile_key_array",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/profiles/0f8fad5b-d9cb-469f-a165-70867728950e",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "kind": "decode"
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {
+    "profile": "0f8fad5b-d9cb-469f-a165-70867728950e"
+   },
+   "body": "<html>",
+   "call": "getProfileKey",
+   "name": "profile_key_not_json",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/profiles/0f8fad5b-d9cb-469f-a165-70867728950e",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "kind": "decode"
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {
+    "profile": "0f8fad5b-d9cb-469f-a165-70867728950e"
+   },
+   "body": "",
+   "call": "getProfileKey",
+   "name": "profile_key_empty_body",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/profiles/0f8fad5b-d9cb-469f-a165-70867728950e",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "kind": "decode"
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {
+    "profile": "0f8fad5b-d9cb-469f-a165-70867728950e"
+   },
+   "body": "{\"code\":\"unauthorized\",\"message\":\"no\"}",
+   "call": "getProfileKey",
+   "name": "profile_key_204",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/profiles/0f8fad5b-d9cb-469f-a165-70867728950e",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "body": "{\"code\":\"unauthorized\",\"message\":\"no\"}",
+    "kind": "http",
+    "status": 204
+   },
+   "status": 204,
+   "token": true
+  },
+  {
+   "arguments": {
+    "profile": "0f8fad5b-d9cb-469f-a165-70867728950e"
+   },
+   "body": "{\"code\":\"unauthorized\",\"message\":\"no\"}",
+   "call": "getProfileKey",
+   "name": "profile_key_400",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/profiles/0f8fad5b-d9cb-469f-a165-70867728950e",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "body": "{\"code\":\"unauthorized\",\"message\":\"no\"}",
+    "kind": "http",
+    "status": 400
+   },
+   "status": 400,
+   "token": true
+  },
+  {
+   "arguments": {
+    "profile": "0f8fad5b-d9cb-469f-a165-70867728950e"
+   },
+   "body": "{\"code\":\"unauthorized\",\"message\":\"no\"}",
+   "call": "getProfileKey",
+   "name": "profile_key_401",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/profiles/0f8fad5b-d9cb-469f-a165-70867728950e",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "body": "{\"code\":\"unauthorized\",\"message\":\"no\"}",
+    "kind": "http",
+    "status": 401
+   },
+   "status": 401,
+   "token": true
+  },
+  {
+   "arguments": {
+    "profile": "0f8fad5b-d9cb-469f-a165-70867728950e"
+   },
+   "body": "{\"code\":\"unauthorized\",\"message\":\"no\"}",
+   "call": "getProfileKey",
+   "name": "profile_key_403",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/profiles/0f8fad5b-d9cb-469f-a165-70867728950e",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "body": "{\"code\":\"unauthorized\",\"message\":\"no\"}",
+    "kind": "http",
+    "status": 403
+   },
+   "status": 403,
+   "token": true
+  },
+  {
+   "arguments": {
+    "profile": "0f8fad5b-d9cb-469f-a165-70867728950e"
+   },
+   "body": "{\"code\":\"unauthorized\",\"message\":\"no\"}",
+   "call": "getProfileKey",
+   "name": "profile_key_404",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/profiles/0f8fad5b-d9cb-469f-a165-70867728950e",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "kind": "value",
+    "value": null
+   },
+   "status": 404,
+   "token": true
+  },
+  {
+   "arguments": {
+    "profile": "0f8fad5b-d9cb-469f-a165-70867728950e"
+   },
+   "body": "{\"code\":\"unauthorized\",\"message\":\"no\"}",
+   "call": "getProfileKey",
+   "name": "profile_key_409",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/profiles/0f8fad5b-d9cb-469f-a165-70867728950e",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "body": "{\"code\":\"unauthorized\",\"message\":\"no\"}",
+    "kind": "http",
+    "status": 409
+   },
+   "status": 409,
+   "token": true
+  },
+  {
+   "arguments": {
+    "profile": "0f8fad5b-d9cb-469f-a165-70867728950e"
+   },
+   "body": "{\"code\":\"unauthorized\",\"message\":\"no\"}",
+   "call": "getProfileKey",
+   "name": "profile_key_429",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/profiles/0f8fad5b-d9cb-469f-a165-70867728950e",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "body": "{\"code\":\"unauthorized\",\"message\":\"no\"}",
+    "kind": "http",
+    "status": 429
+   },
+   "status": 429,
+   "token": true
+  },
+  {
+   "arguments": {
+    "profile": "0f8fad5b-d9cb-469f-a165-70867728950e"
+   },
+   "body": "{\"code\":\"unauthorized\",\"message\":\"no\"}",
+   "call": "getProfileKey",
+   "name": "profile_key_500",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/profiles/0f8fad5b-d9cb-469f-a165-70867728950e",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "body": "{\"code\":\"unauthorized\",\"message\":\"no\"}",
+    "kind": "http",
+    "status": 500
+   },
+   "status": 500,
+   "token": true
+  },
+  {
+   "arguments": {
+    "profile": "0f8fad5b-d9cb-469f-a165-70867728950e"
+   },
+   "body": "{\"code\":\"unauthorized\",\"message\":\"no\"}",
+   "call": "getProfileKey",
+   "name": "profile_key_503",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/profiles/0f8fad5b-d9cb-469f-a165-70867728950e",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "body": "{\"code\":\"unauthorized\",\"message\":\"no\"}",
+    "kind": "http",
+    "status": 503
+   },
+   "status": 503,
+   "token": true
+  },
+  {
+   "arguments": {
+    "profile": "0f8fad5b-d9cb-469f-a165-70867728950e"
+   },
+   "body": "",
+   "call": "getProfileKey",
+   "name": "profile_key_no_answer",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/profiles/0f8fad5b-d9cb-469f-a165-70867728950e",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "code": -1009,
+    "kind": "transport"
+   },
+   "status": null,
+   "token": true
+  },
+  {
+   "arguments": {
+    "profile": "0f8fad5b-d9cb-469f-a165-70867728950e"
+   },
+   "body": "{\"profile_uuid\":\"0f8fad5b-d9cb-469f-a165-70867728950e\",\"profile_key_envelope\":\"AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P\",\"created_at\":\"2026-01-02T03:04:05Z\"}",
+   "call": "getProfileKey",
+   "name": "profile_key_no_token",
+   "request": null,
+   "result": {
+    "code": -1013,
+    "kind": "transport"
+   },
+   "status": 200,
+   "token": false
+  },
+  {
+   "arguments": {
+    "envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+    "profile": "0f8fad5b-d9cb-469f-a165-70867728950e"
+   },
+   "body": "",
+   "call": "putProfileKey",
+   "name": "put_profile_key_200",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": {
+     "profile_key_envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P"
+    },
+    "cache_control": null,
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "PUT",
+    "path": "/keys/v1/profiles/0f8fad5b-d9cb-469f-a165-70867728950e",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "kind": "value",
+    "value": true
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {
+    "envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+    "profile": "0f8fad5b-d9cb-469f-a165-70867728950e"
+   },
+   "body": "",
+   "call": "putProfileKey",
+   "name": "put_profile_key_201",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": {
+     "profile_key_envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P"
+    },
+    "cache_control": null,
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "PUT",
+    "path": "/keys/v1/profiles/0f8fad5b-d9cb-469f-a165-70867728950e",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "body": "",
+    "kind": "http",
+    "status": 201
+   },
+   "status": 201,
+   "token": true
+  },
+  {
+   "arguments": {
+    "envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+    "profile": "0f8fad5b-d9cb-469f-a165-70867728950e"
+   },
+   "body": "{\"code\":\"unauthorized\",\"message\":\"no\"}",
+   "call": "putProfileKey",
+   "name": "put_profile_key_202",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": {
+     "profile_key_envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P"
+    },
+    "cache_control": null,
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "PUT",
+    "path": "/keys/v1/profiles/0f8fad5b-d9cb-469f-a165-70867728950e",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "body": "{\"code\":\"unauthorized\",\"message\":\"no\"}",
+    "kind": "http",
+    "status": 202
+   },
+   "status": 202,
+   "token": true
+  },
+  {
+   "arguments": {
+    "envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+    "profile": "0f8fad5b-d9cb-469f-a165-70867728950e"
+   },
+   "body": "",
+   "call": "putProfileKey",
+   "name": "put_profile_key_204",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": {
+     "profile_key_envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P"
+    },
+    "cache_control": null,
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "PUT",
+    "path": "/keys/v1/profiles/0f8fad5b-d9cb-469f-a165-70867728950e",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "kind": "value",
+    "value": true
+   },
+   "status": 204,
+   "token": true
+  },
+  {
+   "arguments": {
+    "envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+    "profile": "0f8fad5b-d9cb-469f-a165-70867728950e"
+   },
+   "body": "{\"code\":\"unauthorized\",\"message\":\"no\"}",
+   "call": "putProfileKey",
+   "name": "put_profile_key_400",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": {
+     "profile_key_envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P"
+    },
+    "cache_control": null,
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "PUT",
+    "path": "/keys/v1/profiles/0f8fad5b-d9cb-469f-a165-70867728950e",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "body": "{\"code\":\"unauthorized\",\"message\":\"no\"}",
+    "kind": "http",
+    "status": 400
+   },
+   "status": 400,
+   "token": true
+  },
+  {
+   "arguments": {
+    "envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+    "profile": "0f8fad5b-d9cb-469f-a165-70867728950e"
+   },
+   "body": "{\"code\":\"unauthorized\",\"message\":\"no\"}",
+   "call": "putProfileKey",
+   "name": "put_profile_key_401",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": {
+     "profile_key_envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P"
+    },
+    "cache_control": null,
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "PUT",
+    "path": "/keys/v1/profiles/0f8fad5b-d9cb-469f-a165-70867728950e",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "body": "{\"code\":\"unauthorized\",\"message\":\"no\"}",
+    "kind": "http",
+    "status": 401
+   },
+   "status": 401,
+   "token": true
+  },
+  {
+   "arguments": {
+    "envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+    "profile": "0f8fad5b-d9cb-469f-a165-70867728950e"
+   },
+   "body": "{\"code\":\"unauthorized\",\"message\":\"no\"}",
+   "call": "putProfileKey",
+   "name": "put_profile_key_403",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": {
+     "profile_key_envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P"
+    },
+    "cache_control": null,
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "PUT",
+    "path": "/keys/v1/profiles/0f8fad5b-d9cb-469f-a165-70867728950e",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "body": "{\"code\":\"unauthorized\",\"message\":\"no\"}",
+    "kind": "http",
+    "status": 403
+   },
+   "status": 403,
+   "token": true
+  },
+  {
+   "arguments": {
+    "envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+    "profile": "0f8fad5b-d9cb-469f-a165-70867728950e"
+   },
+   "body": "{\"code\":\"unauthorized\",\"message\":\"no\"}",
+   "call": "putProfileKey",
+   "name": "put_profile_key_404",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": {
+     "profile_key_envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P"
+    },
+    "cache_control": null,
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "PUT",
+    "path": "/keys/v1/profiles/0f8fad5b-d9cb-469f-a165-70867728950e",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "body": "{\"code\":\"unauthorized\",\"message\":\"no\"}",
+    "kind": "http",
+    "status": 404
+   },
+   "status": 404,
+   "token": true
+  },
+  {
+   "arguments": {
+    "envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+    "profile": "0f8fad5b-d9cb-469f-a165-70867728950e"
+   },
+   "body": "{\"code\":\"unauthorized\",\"message\":\"no\"}",
+   "call": "putProfileKey",
+   "name": "put_profile_key_409",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": {
+     "profile_key_envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P"
+    },
+    "cache_control": null,
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "PUT",
+    "path": "/keys/v1/profiles/0f8fad5b-d9cb-469f-a165-70867728950e",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "kind": "value",
+    "value": false
+   },
+   "status": 409,
+   "token": true
+  },
+  {
+   "arguments": {
+    "envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+    "profile": "0f8fad5b-d9cb-469f-a165-70867728950e"
+   },
+   "body": "{\"code\":\"unauthorized\",\"message\":\"no\"}",
+   "call": "putProfileKey",
+   "name": "put_profile_key_412",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": {
+     "profile_key_envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P"
+    },
+    "cache_control": null,
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "PUT",
+    "path": "/keys/v1/profiles/0f8fad5b-d9cb-469f-a165-70867728950e",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "body": "{\"code\":\"unauthorized\",\"message\":\"no\"}",
+    "kind": "http",
+    "status": 412
+   },
+   "status": 412,
+   "token": true
+  },
+  {
+   "arguments": {
+    "envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+    "profile": "0f8fad5b-d9cb-469f-a165-70867728950e"
+   },
+   "body": "{\"code\":\"unauthorized\",\"message\":\"no\"}",
+   "call": "putProfileKey",
+   "name": "put_profile_key_429",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": {
+     "profile_key_envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P"
+    },
+    "cache_control": null,
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "PUT",
+    "path": "/keys/v1/profiles/0f8fad5b-d9cb-469f-a165-70867728950e",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "body": "{\"code\":\"unauthorized\",\"message\":\"no\"}",
+    "kind": "http",
+    "status": 429
+   },
+   "status": 429,
+   "token": true
+  },
+  {
+   "arguments": {
+    "envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+    "profile": "0f8fad5b-d9cb-469f-a165-70867728950e"
+   },
+   "body": "{\"code\":\"unauthorized\",\"message\":\"no\"}",
+   "call": "putProfileKey",
+   "name": "put_profile_key_500",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": {
+     "profile_key_envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P"
+    },
+    "cache_control": null,
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "PUT",
+    "path": "/keys/v1/profiles/0f8fad5b-d9cb-469f-a165-70867728950e",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "body": "{\"code\":\"unauthorized\",\"message\":\"no\"}",
+    "kind": "http",
+    "status": 500
+   },
+   "status": 500,
+   "token": true
+  },
+  {
+   "arguments": {
+    "envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+    "profile": "0f8fad5b-d9cb-469f-a165-70867728950e"
+   },
+   "body": "{\"code\":\"unauthorized\",\"message\":\"no\"}",
+   "call": "putProfileKey",
+   "name": "put_profile_key_503",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": {
+     "profile_key_envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P"
+    },
+    "cache_control": null,
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "PUT",
+    "path": "/keys/v1/profiles/0f8fad5b-d9cb-469f-a165-70867728950e",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "body": "{\"code\":\"unauthorized\",\"message\":\"no\"}",
+    "kind": "http",
+    "status": 503
+   },
+   "status": 503,
+   "token": true
+  },
+  {
+   "arguments": {
+    "envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+    "profile": "0f8fad5b-d9cb-469f-a165-70867728950e"
+   },
+   "body": "{\"profile_uuid\":\"0f8fad5b-d9cb-469f-a165-70867728950e\",\"profile_key_envelope\":\"AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P\",\"created_at\":\"2026-01-02T03:04:05Z\"}",
+   "call": "putProfileKey",
+   "name": "put_profile_key_200_with_body",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": {
+     "profile_key_envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P"
+    },
+    "cache_control": null,
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "PUT",
+    "path": "/keys/v1/profiles/0f8fad5b-d9cb-469f-a165-70867728950e",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "kind": "value",
+    "value": true
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {
+    "envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+    "profile": "0f8fad5b-d9cb-469f-a165-70867728950e"
+   },
+   "body": "",
+   "call": "putProfileKey",
+   "name": "put_profile_key_no_answer",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": {
+     "profile_key_envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P"
+    },
+    "cache_control": null,
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "PUT",
+    "path": "/keys/v1/profiles/0f8fad5b-d9cb-469f-a165-70867728950e",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "code": -1009,
+    "kind": "transport"
+   },
+   "status": null,
+   "token": true
+  },
+  {
+   "arguments": {
+    "envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+    "profile": "0f8fad5b-d9cb-469f-a165-70867728950e"
+   },
+   "body": "",
+   "call": "putProfileKey",
+   "name": "put_profile_key_no_token",
+   "request": null,
+   "result": {
+    "code": -1013,
+    "kind": "transport"
+   },
+   "status": 204,
+   "token": false
+  }
+ ],
+ "format": 1,
+ "source_hashes": {
+  "Sources/Sync/Keys/KeyEnvelopeAPIClient.swift": "c7845393886f554e4cc5c9e9af8d9a14f2adffa456e3bd365449729fade4cab7"
+ },
+ "source_revision": "461fd42daf4496597c0fad5d9dc03ecda4678685"
+}

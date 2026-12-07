@@ -1,0 +1,389 @@
+{
+  "cases": {
+    "agent-only": {
+      "account": {
+        "PhiDefaultSpaceUuid": "wire-a"
+      },
+      "active": [],
+      "before": [
+        "retreat:a"
+      ],
+      "events": [
+        "retreat:a",
+        "discard:a",
+        "ghosts:0",
+        "agent-hook:a",
+        "begin:a",
+        "cascade:a",
+        "clear-theme:a",
+        "rows-published",
+        "rules-reloaded"
+      ],
+      "local": "a",
+      "pending": [],
+      "reserved": [
+        "a"
+      ],
+      "shown": [],
+      "stored": []
+    },
+    "cascade-failure": {
+      "account": {
+        "PhiDefaultSpaceUuid": "wire-b"
+      },
+      "active": [],
+      "before": [
+        "retreat:a"
+      ],
+      "events": [
+        "retreat:a",
+        "discard:a",
+        "ghosts:0",
+        "agent-hook:a",
+        "theme:b",
+        "begin:a",
+        "cascade:a",
+        "end:wire-a"
+      ],
+      "local": "b",
+      "pending": [],
+      "reserved": [
+        "a"
+      ],
+      "shown": [
+        "a",
+        "b"
+      ],
+      "stored": [
+        "a",
+        "b"
+      ]
+    },
+    "changed-after-retreat": {
+      "account": {
+        "PhiDefaultSpaceUuid": "wire-b"
+      },
+      "active": [],
+      "before": [
+        "retreat:a"
+      ],
+      "events": [
+        "retreat:a",
+        "discard:a",
+        "ghosts:0",
+        "agent-hook:a",
+        "theme:b",
+        "begin:a",
+        "cascade:a",
+        "end:wire-a"
+      ],
+      "local": "b",
+      "pending": [
+        "a"
+      ],
+      "reserved": [
+        "a"
+      ],
+      "shown": [
+        "a",
+        "b"
+      ],
+      "stored": [
+        "b"
+      ]
+    },
+    "changed-before-retreat": {
+      "account": {
+        "PhiDefaultSpaceUuid": "wire-a"
+      },
+      "active": [],
+      "before": [
+        "retreat:a"
+      ],
+      "events": [
+        "retreat:a"
+      ],
+      "local": "a",
+      "pending": [
+        "a"
+      ],
+      "reserved": [
+        "a"
+      ],
+      "shown": [
+        "a",
+        "b"
+      ],
+      "stored": [
+        "a",
+        "b"
+      ]
+    },
+    "duplicate": {
+      "account": {
+        "PhiDefaultSpaceUuid": "wire-b"
+      },
+      "active": [],
+      "before": [
+        "retreat:a"
+      ],
+      "events": [
+        "retreat:a",
+        "discard:a",
+        "ghosts:0",
+        "agent-hook:a",
+        "theme:b",
+        "begin:a",
+        "cascade:a",
+        "record:wire-a",
+        "clear-theme:a",
+        "rows-published",
+        "rules-reloaded"
+      ],
+      "local": "b",
+      "pending": [],
+      "reserved": [
+        "a"
+      ],
+      "shown": [
+        "b"
+      ],
+      "stored": [
+        "b"
+      ]
+    },
+    "handoff-mapped": {
+      "account": {
+        "PhiDefaultSpaceUuid": "wire-b"
+      },
+      "active": [],
+      "before": [
+        "retreat:a"
+      ],
+      "events": [
+        "retreat:a",
+        "discard:a",
+        "ghosts:0",
+        "agent-hook:a",
+        "theme:b",
+        "begin:a",
+        "cascade:a",
+        "record:wire-a",
+        "clear-theme:a",
+        "rows-published",
+        "rules-reloaded"
+      ],
+      "local": "b",
+      "pending": [],
+      "reserved": [
+        "a"
+      ],
+      "shown": [
+        "b"
+      ],
+      "stored": [
+        "b"
+      ]
+    },
+    "handoff-unmapped": {
+      "account": {
+        "PhiDefaultSpaceUuid": "wire-a"
+      },
+      "active": [],
+      "before": [
+        "retreat:a"
+      ],
+      "events": [
+        "retreat:a",
+        "discard:a",
+        "ghosts:0",
+        "agent-hook:a",
+        "theme:b",
+        "begin:a",
+        "cascade:a",
+        "record:wire-a",
+        "clear-theme:a",
+        "rows-published",
+        "rules-reloaded"
+      ],
+      "local": "b",
+      "pending": [],
+      "reserved": [
+        "a"
+      ],
+      "shown": [
+        "b"
+      ],
+      "stored": [
+        "b"
+      ]
+    },
+    "import": {
+      "account": {
+        "PhiDefaultSpaceUuid": "wire-a"
+      },
+      "active": [],
+      "before": [
+        "import-alert"
+      ],
+      "events": [
+        "import-alert"
+      ],
+      "local": "a",
+      "pending": [],
+      "reserved": [],
+      "shown": [
+        "a",
+        "b"
+      ],
+      "stored": [
+        "a",
+        "b"
+      ]
+    },
+    "incognito": {
+      "account": {
+        "PhiDefaultSpaceUuid": "wire-a"
+      },
+      "active": [],
+      "before": [
+        "close-private:space.incognito.1"
+      ],
+      "events": [
+        "close-private:space.incognito.1"
+      ],
+      "local": "a",
+      "pending": [],
+      "reserved": [],
+      "shown": [
+        "a",
+        "b"
+      ],
+      "stored": [
+        "a",
+        "b"
+      ]
+    },
+    "last-user": {
+      "account": {
+        "PhiDefaultSpaceUuid": "wire-a"
+      },
+      "active": [],
+      "before": [],
+      "events": [],
+      "local": "a",
+      "pending": [],
+      "reserved": [],
+      "shown": [
+        "a"
+      ],
+      "stored": [
+        "a"
+      ]
+    },
+    "ordinary": {
+      "account": {
+        "PhiDefaultSpaceUuid": "wire-a"
+      },
+      "active": [],
+      "before": [
+        "retreat:a"
+      ],
+      "events": [
+        "retreat:a",
+        "discard:a",
+        "ghosts:0",
+        "agent-hook:a",
+        "begin:a",
+        "cascade:a",
+        "record:wire-a",
+        "clear-theme:a",
+        "rows-published",
+        "rules-reloaded"
+      ],
+      "local": "b",
+      "pending": [],
+      "reserved": [
+        "a"
+      ],
+      "shown": [
+        "b"
+      ],
+      "stored": [
+        "b"
+      ]
+    },
+    "other-pending": {
+      "account": {
+        "PhiDefaultSpaceUuid": "wire-a"
+      },
+      "active": [],
+      "before": [],
+      "events": [],
+      "local": "a",
+      "pending": [
+        "b"
+      ],
+      "reserved": [
+        "b"
+      ],
+      "shown": [
+        "a",
+        "b"
+      ],
+      "stored": [
+        "a",
+        "b"
+      ]
+    },
+    "retreat-failure": {
+      "account": {
+        "PhiDefaultSpaceUuid": "wire-a"
+      },
+      "active": [],
+      "before": [
+        "retreat:a"
+      ],
+      "events": [
+        "retreat:a"
+      ],
+      "local": "a",
+      "pending": [],
+      "reserved": [
+        "a"
+      ],
+      "shown": [
+        "a",
+        "b"
+      ],
+      "stored": [
+        "a",
+        "b"
+      ]
+    },
+    "stale-before": {
+      "account": {
+        "PhiDefaultSpaceUuid": "wire-a"
+      },
+      "active": [],
+      "before": [],
+      "events": [],
+      "local": "a",
+      "pending": [],
+      "reserved": [],
+      "shown": [
+        "a",
+        "b"
+      ],
+      "stored": [
+        "a",
+        "b"
+      ]
+    }
+  },
+  "format": 1,
+  "source_hashes": {
+    "Sources/States/Space/SpaceManager.swift": "9d08c8a9f77ea7042911ab66a3b1a93aebc2a07d2e1eb5ae9f594e69292ee928"
+  },
+  "source_revision": "686381487f281e9cd6278bd002666a5fef1f283b"
+}

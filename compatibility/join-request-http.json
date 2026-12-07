@@ -1,0 +1,2781 @@
+{
+ "cases": [
+  {
+   "arguments": {
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Mac",
+    "platform": "macos"
+   },
+   "body": "{\"request_id\":\"5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23\"}",
+   "call": "postJoinRequest",
+   "name": "post_join_200",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": {
+     "name": "Mac",
+     "platform": "macos",
+     "requesting_public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    },
+    "cache_control": null,
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/join-requests",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "kind": "value",
+    "value": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23"
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Mac",
+    "platform": "macos"
+   },
+   "body": "",
+   "call": "postJoinRequest",
+   "name": "post_join_204",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": {
+     "name": "Mac",
+     "platform": "macos",
+     "requesting_public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    },
+    "cache_control": null,
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/join-requests",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "kind": "decode"
+   },
+   "status": 204,
+   "token": true
+  },
+  {
+   "arguments": {
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Mac",
+    "platform": "macos"
+   },
+   "body": "{\"request_id\":\"5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23\",\"future\":1}",
+   "call": "postJoinRequest",
+   "name": "post_join_extra_member",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": {
+     "name": "Mac",
+     "platform": "macos",
+     "requesting_public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    },
+    "cache_control": null,
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/join-requests",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "kind": "decode"
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Mac",
+    "platform": "macos"
+   },
+   "body": "{\"request_id\":7}",
+   "call": "postJoinRequest",
+   "name": "post_join_id_number",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": {
+     "name": "Mac",
+     "platform": "macos",
+     "requesting_public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    },
+    "cache_control": null,
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/join-requests",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "kind": "decode"
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Mac",
+    "platform": "macos"
+   },
+   "body": "{}",
+   "call": "postJoinRequest",
+   "name": "post_join_without_id",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": {
+     "name": "Mac",
+     "platform": "macos",
+     "requesting_public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    },
+    "cache_control": null,
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/join-requests",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "kind": "decode"
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Mac",
+    "platform": "macos"
+   },
+   "body": "<html>",
+   "call": "postJoinRequest",
+   "name": "post_join_not_json",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": {
+     "name": "Mac",
+     "platform": "macos",
+     "requesting_public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    },
+    "cache_control": null,
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/join-requests",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "kind": "decode"
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Mac",
+    "platform": "macos"
+   },
+   "body": "{\"code\":\"too_many_pending\",\"message\":\"no\"}",
+   "call": "postJoinRequest",
+   "name": "post_join_400",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": {
+     "name": "Mac",
+     "platform": "macos",
+     "requesting_public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    },
+    "cache_control": null,
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/join-requests",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "error": "invalidRequest",
+    "kind": "join"
+   },
+   "status": 400,
+   "token": true
+  },
+  {
+   "arguments": {
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Mac",
+    "platform": "macos"
+   },
+   "body": "{\"code\":\"too_many_pending\",\"message\":\"no\"}",
+   "call": "postJoinRequest",
+   "name": "post_join_401",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": {
+     "name": "Mac",
+     "platform": "macos",
+     "requesting_public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    },
+    "cache_control": null,
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/join-requests",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "body": "{\"code\":\"too_many_pending\",\"message\":\"no\"}",
+    "kind": "http",
+    "status": 401
+   },
+   "status": 401,
+   "token": true
+  },
+  {
+   "arguments": {
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Mac",
+    "platform": "macos"
+   },
+   "body": "{\"code\":\"too_many_pending\",\"message\":\"no\"}",
+   "call": "postJoinRequest",
+   "name": "post_join_403",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": {
+     "name": "Mac",
+     "platform": "macos",
+     "requesting_public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    },
+    "cache_control": null,
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/join-requests",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "body": "{\"code\":\"too_many_pending\",\"message\":\"no\"}",
+    "kind": "http",
+    "status": 403
+   },
+   "status": 403,
+   "token": true
+  },
+  {
+   "arguments": {
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Mac",
+    "platform": "macos"
+   },
+   "body": "{\"code\":\"too_many_pending\",\"message\":\"no\"}",
+   "call": "postJoinRequest",
+   "name": "post_join_404",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": {
+     "name": "Mac",
+     "platform": "macos",
+     "requesting_public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    },
+    "cache_control": null,
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/join-requests",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "error": "notFound",
+    "kind": "join"
+   },
+   "status": 404,
+   "token": true
+  },
+  {
+   "arguments": {
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Mac",
+    "platform": "macos"
+   },
+   "body": "{\"code\":\"too_many_pending\",\"message\":\"no\"}",
+   "call": "postJoinRequest",
+   "name": "post_join_409",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": {
+     "name": "Mac",
+     "platform": "macos",
+     "requesting_public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    },
+    "cache_control": null,
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/join-requests",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "error": "notPending",
+    "kind": "join"
+   },
+   "status": 409,
+   "token": true
+  },
+  {
+   "arguments": {
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Mac",
+    "platform": "macos"
+   },
+   "body": "{\"code\":\"too_many_pending\",\"message\":\"no\"}",
+   "call": "postJoinRequest",
+   "name": "post_join_429",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": {
+     "name": "Mac",
+     "platform": "macos",
+     "requesting_public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    },
+    "cache_control": null,
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/join-requests",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "error": "tooManyPending",
+    "kind": "join"
+   },
+   "status": 429,
+   "token": true
+  },
+  {
+   "arguments": {
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Mac",
+    "platform": "macos"
+   },
+   "body": "{\"code\":\"too_many_pending\",\"message\":\"no\"}",
+   "call": "postJoinRequest",
+   "name": "post_join_500",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": {
+     "name": "Mac",
+     "platform": "macos",
+     "requesting_public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    },
+    "cache_control": null,
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/join-requests",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "body": "{\"code\":\"too_many_pending\",\"message\":\"no\"}",
+    "kind": "http",
+    "status": 500
+   },
+   "status": 500,
+   "token": true
+  },
+  {
+   "arguments": {
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Mac",
+    "platform": "macos"
+   },
+   "body": "{\"code\":\"too_many_pending\",\"message\":\"no\"}",
+   "call": "postJoinRequest",
+   "name": "post_join_503",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": {
+     "name": "Mac",
+     "platform": "macos",
+     "requesting_public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    },
+    "cache_control": null,
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/join-requests",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "body": "{\"code\":\"too_many_pending\",\"message\":\"no\"}",
+    "kind": "http",
+    "status": 503
+   },
+   "status": 503,
+   "token": true
+  },
+  {
+   "arguments": {
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Mac",
+    "platform": "macos"
+   },
+   "body": "",
+   "call": "postJoinRequest",
+   "name": "post_join_no_answer",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": {
+     "name": "Mac",
+     "platform": "macos",
+     "requesting_public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    },
+    "cache_control": null,
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/join-requests",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "code": -1009,
+    "kind": "transport"
+   },
+   "status": null,
+   "token": true
+  },
+  {
+   "arguments": {
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Mac",
+    "platform": "macos"
+   },
+   "body": "{\"request_id\":\"5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23\"}",
+   "call": "postJoinRequest",
+   "name": "post_join_no_token",
+   "request": null,
+   "result": {
+    "code": -1013,
+    "kind": "transport"
+   },
+   "status": 200,
+   "token": false
+  },
+  {
+   "arguments": {
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Büro \"Mac\" \\ 工作",
+    "platform": ""
+   },
+   "body": "{\"request_id\":\"5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23\"}",
+   "call": "postJoinRequest",
+   "name": "post_join_names",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": {
+     "name": "Büro \"Mac\" \\ 工作",
+     "platform": "",
+     "requesting_public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    },
+    "cache_control": null,
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/join-requests",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "kind": "value",
+    "value": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23"
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {},
+   "body": "[]",
+   "call": "listPendingJoinRequests",
+   "name": "list_empty",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/join-requests",
+    "query": "status=pending",
+    "timeout": 45
+   },
+   "result": {
+    "kind": "value",
+    "value": []
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {},
+   "body": "[{\"request_id\":\"5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23\",\"requesting_public_key\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=\",\"name\":\"Mac\",\"platform\":\"macos\",\"status\":\"pending\",\"created_at\":\"2026-12-04T10:11:12.345678Z\"}]",
+   "call": "listPendingJoinRequests",
+   "name": "list_one",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/join-requests",
+    "query": "status=pending",
+    "timeout": 45
+   },
+   "result": {
+    "kind": "value",
+    "value": [
+     {
+      "created_ms": 1796379072345,
+      "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+      "name": "Mac",
+      "platform": "macos",
+      "request_id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23",
+      "status": "pending"
+     }
+    ]
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {},
+   "body": "[{\"request_id\":\"5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23\",\"requesting_public_key\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=\",\"name\":\"Mac\",\"platform\":\"macos\",\"status\":\"pending\",\"created_at\":\"2026-12-04T10:11:12.345678Z\"},{\"request_id\":\"second\",\"requesting_public_key\":\"ZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXp7fH1+f4CBgoM=\",\"name\":\"Windows PC\",\"platform\":\"windows\",\"status\":\"pending\",\"created_at\":\"2026-12-04T10:00:00Z\"}]",
+   "call": "listPendingJoinRequests",
+   "name": "list_two",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/join-requests",
+    "query": "status=pending",
+    "timeout": 45
+   },
+   "result": {
+    "kind": "value",
+    "value": [
+     {
+      "created_ms": 1796379072345,
+      "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+      "name": "Mac",
+      "platform": "macos",
+      "request_id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23",
+      "status": "pending"
+     },
+     {
+      "created_ms": 1796378400000,
+      "key": "ZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXp7fH1+f4CBgoM=",
+      "name": "Windows PC",
+      "platform": "windows",
+      "request_id": "second",
+      "status": "pending"
+     }
+    ]
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {},
+   "body": "[{\"request_id\":\"5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23\",\"requesting_public_key\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=\",\"name\":\"Mac\",\"platform\":\"macos\",\"status\":\"pending\",\"created_at\":\"2026-12-04T10:11:12.345678Z\",\"expires_at\":\"2026-12-06T10:11:12Z\",\"operation_cancelled\":false,\"future\":{\"a\":1}}]",
+   "call": "listPendingJoinRequests",
+   "name": "list_extra_members",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/join-requests",
+    "query": "status=pending",
+    "timeout": 45
+   },
+   "result": {
+    "kind": "value",
+    "value": [
+     {
+      "created_ms": 1796379072345,
+      "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+      "name": "Mac",
+      "platform": "macos",
+      "request_id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23",
+      "status": "pending"
+     }
+    ]
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {},
+   "body": "[{\"request_id\":\"5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23\",\"requesting_public_key\":\"AQI=\",\"name\":\"Mac\",\"platform\":\"macos\",\"status\":\"pending\",\"created_at\":\"2026-12-04T10:11:12.345678Z\"}]",
+   "call": "listPendingJoinRequests",
+   "name": "list_short_key",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/join-requests",
+    "query": "status=pending",
+    "timeout": 45
+   },
+   "result": {
+    "kind": "value",
+    "value": [
+     {
+      "created_ms": 1796379072345,
+      "key": "AQI=",
+      "name": "Mac",
+      "platform": "macos",
+      "request_id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23",
+      "status": "pending"
+     }
+    ]
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {},
+   "body": "[{\"request_id\":\"5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23\",\"requesting_public_key\":\"***\",\"name\":\"Mac\",\"platform\":\"macos\",\"status\":\"pending\",\"created_at\":\"2026-12-04T10:11:12.345678Z\"}]",
+   "call": "listPendingJoinRequests",
+   "name": "list_key_not_base64",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/join-requests",
+    "query": "status=pending",
+    "timeout": 45
+   },
+   "result": {
+    "kind": "decode"
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {},
+   "body": "[{\"request_id\":\"5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23\",\"requesting_public_key\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=\",\"platform\":\"macos\",\"status\":\"pending\",\"created_at\":\"2026-12-04T10:11:12.345678Z\"}]",
+   "call": "listPendingJoinRequests",
+   "name": "list_without_name",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/join-requests",
+    "query": "status=pending",
+    "timeout": 45
+   },
+   "result": {
+    "kind": "decode"
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {},
+   "body": "[{\"request_id\":\"5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23\",\"requesting_public_key\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=\",\"name\":\"Mac\",\"status\":\"pending\",\"created_at\":\"2026-12-04T10:11:12.345678Z\"}]",
+   "call": "listPendingJoinRequests",
+   "name": "list_without_platform",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/join-requests",
+    "query": "status=pending",
+    "timeout": 45
+   },
+   "result": {
+    "kind": "decode"
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {},
+   "body": "[{\"request_id\":\"5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23\",\"requesting_public_key\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=\",\"name\":\"Mac\",\"platform\":\"macos\",\"created_at\":\"2026-12-04T10:11:12.345678Z\"}]",
+   "call": "listPendingJoinRequests",
+   "name": "list_without_status",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/join-requests",
+    "query": "status=pending",
+    "timeout": 45
+   },
+   "result": {
+    "kind": "decode"
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {},
+   "body": "[{\"request_id\":\"5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23\",\"requesting_public_key\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=\",\"name\":\"Mac\",\"platform\":\"macos\",\"status\":\"approved\",\"created_at\":\"2026-12-04T10:11:12.345678Z\"}]",
+   "call": "listPendingJoinRequests",
+   "name": "list_other_status",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/join-requests",
+    "query": "status=pending",
+    "timeout": 45
+   },
+   "result": {
+    "kind": "value",
+    "value": [
+     {
+      "created_ms": 1796379072345,
+      "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+      "name": "Mac",
+      "platform": "macos",
+      "request_id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23",
+      "status": "approved"
+     }
+    ]
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {},
+   "body": "[{\"request_id\":\"5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23\",\"requesting_public_key\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=\",\"name\":\"Mac\",\"platform\":\"macos\",\"status\":\"pending\"}]",
+   "call": "listPendingJoinRequests",
+   "name": "list_without_created",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/join-requests",
+    "query": "status=pending",
+    "timeout": 45
+   },
+   "result": {
+    "kind": "decode"
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {},
+   "body": "[{\"request_id\":\"5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23\",\"requesting_public_key\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=\",\"name\":\"Mac\",\"platform\":\"macos\",\"status\":\"pending\",\"created_at\":\"2026-12-04T10:11:12Z\"}]",
+   "call": "listPendingJoinRequests",
+   "name": "list_created_seconds",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/join-requests",
+    "query": "status=pending",
+    "timeout": 45
+   },
+   "result": {
+    "kind": "value",
+    "value": [
+     {
+      "created_ms": 1796379072000,
+      "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+      "name": "Mac",
+      "platform": "macos",
+      "request_id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23",
+      "status": "pending"
+     }
+    ]
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {},
+   "body": "[{\"request_id\":\"5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23\",\"requesting_public_key\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=\",\"name\":\"Mac\",\"platform\":\"macos\",\"status\":\"pending\",\"created_at\":\"2026-12-04T18:11:12.5+08:00\"}]",
+   "call": "listPendingJoinRequests",
+   "name": "list_created_offset",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/join-requests",
+    "query": "status=pending",
+    "timeout": 45
+   },
+   "result": {
+    "kind": "value",
+    "value": [
+     {
+      "created_ms": 1796379072500,
+      "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+      "name": "Mac",
+      "platform": "macos",
+      "request_id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23",
+      "status": "pending"
+     }
+    ]
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {},
+   "body": "[{\"request_id\":\"5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23\",\"requesting_public_key\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=\",\"name\":\"Mac\",\"platform\":\"macos\",\"status\":\"pending\",\"created_at\":\"2026-12-04T10:11:12.123456789Z\"}]",
+   "call": "listPendingJoinRequests",
+   "name": "list_created_nanos",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/join-requests",
+    "query": "status=pending",
+    "timeout": 45
+   },
+   "result": {
+    "kind": "value",
+    "value": [
+     {
+      "created_ms": 1796379072123,
+      "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+      "name": "Mac",
+      "platform": "macos",
+      "request_id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23",
+      "status": "pending"
+     }
+    ]
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {},
+   "body": "[{\"request_id\":\"5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23\",\"requesting_public_key\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=\",\"name\":\"Mac\",\"platform\":\"macos\",\"status\":\"pending\",\"created_at\":\"yesterday\"}]",
+   "call": "listPendingJoinRequests",
+   "name": "list_created_bad",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/join-requests",
+    "query": "status=pending",
+    "timeout": 45
+   },
+   "result": {
+    "kind": "decode"
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {},
+   "body": "[{\"request_id\":3,\"requesting_public_key\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=\",\"name\":\"Mac\",\"platform\":\"macos\",\"status\":\"pending\",\"created_at\":\"2026-12-04T10:11:12.345678Z\"}]",
+   "call": "listPendingJoinRequests",
+   "name": "list_id_number",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/join-requests",
+    "query": "status=pending",
+    "timeout": 45
+   },
+   "result": {
+    "kind": "decode"
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {},
+   "body": "{\"request_id\":\"5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23\",\"requesting_public_key\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=\",\"name\":\"Mac\",\"platform\":\"macos\",\"status\":\"pending\",\"created_at\":\"2026-12-04T10:11:12.345678Z\"}",
+   "call": "listPendingJoinRequests",
+   "name": "list_not_array",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/join-requests",
+    "query": "status=pending",
+    "timeout": 45
+   },
+   "result": {
+    "kind": "decode"
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {},
+   "body": "<html>",
+   "call": "listPendingJoinRequests",
+   "name": "list_not_json",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/join-requests",
+    "query": "status=pending",
+    "timeout": 45
+   },
+   "result": {
+    "kind": "decode"
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {},
+   "body": "{\"code\":\"invalid_request\",\"message\":\"no\"}",
+   "call": "listPendingJoinRequests",
+   "name": "list_204",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/join-requests",
+    "query": "status=pending",
+    "timeout": 45
+   },
+   "result": {
+    "body": "{\"code\":\"invalid_request\",\"message\":\"no\"}",
+    "kind": "http",
+    "status": 204
+   },
+   "status": 204,
+   "token": true
+  },
+  {
+   "arguments": {},
+   "body": "{\"code\":\"invalid_request\",\"message\":\"no\"}",
+   "call": "listPendingJoinRequests",
+   "name": "list_400",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/join-requests",
+    "query": "status=pending",
+    "timeout": 45
+   },
+   "result": {
+    "error": "invalidRequest",
+    "kind": "join"
+   },
+   "status": 400,
+   "token": true
+  },
+  {
+   "arguments": {},
+   "body": "{\"code\":\"invalid_request\",\"message\":\"no\"}",
+   "call": "listPendingJoinRequests",
+   "name": "list_401",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/join-requests",
+    "query": "status=pending",
+    "timeout": 45
+   },
+   "result": {
+    "body": "{\"code\":\"invalid_request\",\"message\":\"no\"}",
+    "kind": "http",
+    "status": 401
+   },
+   "status": 401,
+   "token": true
+  },
+  {
+   "arguments": {},
+   "body": "{\"code\":\"invalid_request\",\"message\":\"no\"}",
+   "call": "listPendingJoinRequests",
+   "name": "list_403",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/join-requests",
+    "query": "status=pending",
+    "timeout": 45
+   },
+   "result": {
+    "body": "{\"code\":\"invalid_request\",\"message\":\"no\"}",
+    "kind": "http",
+    "status": 403
+   },
+   "status": 403,
+   "token": true
+  },
+  {
+   "arguments": {},
+   "body": "{\"code\":\"invalid_request\",\"message\":\"no\"}",
+   "call": "listPendingJoinRequests",
+   "name": "list_404",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/join-requests",
+    "query": "status=pending",
+    "timeout": 45
+   },
+   "result": {
+    "error": "notFound",
+    "kind": "join"
+   },
+   "status": 404,
+   "token": true
+  },
+  {
+   "arguments": {},
+   "body": "{\"code\":\"invalid_request\",\"message\":\"no\"}",
+   "call": "listPendingJoinRequests",
+   "name": "list_409",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/join-requests",
+    "query": "status=pending",
+    "timeout": 45
+   },
+   "result": {
+    "error": "notPending",
+    "kind": "join"
+   },
+   "status": 409,
+   "token": true
+  },
+  {
+   "arguments": {},
+   "body": "{\"code\":\"invalid_request\",\"message\":\"no\"}",
+   "call": "listPendingJoinRequests",
+   "name": "list_429",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/join-requests",
+    "query": "status=pending",
+    "timeout": 45
+   },
+   "result": {
+    "error": "tooManyPending",
+    "kind": "join"
+   },
+   "status": 429,
+   "token": true
+  },
+  {
+   "arguments": {},
+   "body": "{\"code\":\"invalid_request\",\"message\":\"no\"}",
+   "call": "listPendingJoinRequests",
+   "name": "list_500",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/join-requests",
+    "query": "status=pending",
+    "timeout": 45
+   },
+   "result": {
+    "body": "{\"code\":\"invalid_request\",\"message\":\"no\"}",
+    "kind": "http",
+    "status": 500
+   },
+   "status": 500,
+   "token": true
+  },
+  {
+   "arguments": {},
+   "body": "{\"code\":\"invalid_request\",\"message\":\"no\"}",
+   "call": "listPendingJoinRequests",
+   "name": "list_503",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/join-requests",
+    "query": "status=pending",
+    "timeout": 45
+   },
+   "result": {
+    "body": "{\"code\":\"invalid_request\",\"message\":\"no\"}",
+    "kind": "http",
+    "status": 503
+   },
+   "status": 503,
+   "token": true
+  },
+  {
+   "arguments": {},
+   "body": "",
+   "call": "listPendingJoinRequests",
+   "name": "list_no_answer",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/join-requests",
+    "query": "status=pending",
+    "timeout": 45
+   },
+   "result": {
+    "code": -1009,
+    "kind": "transport"
+   },
+   "status": null,
+   "token": true
+  },
+  {
+   "arguments": {},
+   "body": "[]",
+   "call": "listPendingJoinRequests",
+   "name": "list_no_token",
+   "request": null,
+   "result": {
+    "code": -1013,
+    "kind": "transport"
+   },
+   "status": 200,
+   "token": false
+  },
+  {
+   "arguments": {
+    "id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23"
+   },
+   "body": "{\"request_id\":\"5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23\",\"requesting_public_key\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=\",\"name\":\"Mac\",\"platform\":\"macos\",\"status\":\"pending\",\"created_at\":\"2026-12-04T10:11:12.345678Z\",\"granted_ark_envelope\":\"\",\"operation_cancelled\":false}",
+   "call": "getJoinRequest",
+   "name": "get_pending",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/join-requests/5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "kind": "value",
+    "value": {
+     "created_ms": 1796379072345,
+     "envelope": "",
+     "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+     "name": "Mac",
+     "platform": "macos",
+     "request_id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23",
+     "resolved_by": null,
+     "status": "pending"
+    }
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {
+    "id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23"
+   },
+   "body": "{\"request_id\":\"5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23\",\"requesting_public_key\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=\",\"name\":\"Mac\",\"platform\":\"macos\",\"status\":\"approved\",\"created_at\":\"2026-12-04T10:11:12.345678Z\",\"granted_ark_envelope\":\"AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P\",\"operation_cancelled\":false,\"resolved_at\":\"2026-12-04T10:12:00Z\",\"resolved_by_device_key_id\":\"dGVzdC1kZXZpY2UtaWQx\"}",
+   "call": "getJoinRequest",
+   "name": "get_approved",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/join-requests/5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "kind": "value",
+    "value": {
+     "created_ms": 1796379072345,
+     "envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+     "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+     "name": "Mac",
+     "platform": "macos",
+     "request_id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23",
+     "resolved_by": "dGVzdC1kZXZpY2UtaWQx",
+     "status": "approved"
+    }
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {
+    "id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23"
+   },
+   "body": "{\"request_id\":\"5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23\",\"requesting_public_key\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=\",\"name\":\"Mac\",\"platform\":\"macos\",\"status\":\"denied\",\"created_at\":\"2026-12-04T10:11:12.345678Z\",\"granted_ark_envelope\":\"\",\"operation_cancelled\":false,\"resolved_at\":\"2026-12-04T10:12:00Z\"}",
+   "call": "getJoinRequest",
+   "name": "get_denied",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/join-requests/5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "kind": "value",
+    "value": {
+     "created_ms": 1796379072345,
+     "envelope": "",
+     "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+     "name": "Mac",
+     "platform": "macos",
+     "request_id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23",
+     "resolved_by": null,
+     "status": "denied"
+    }
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {
+    "id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23"
+   },
+   "body": "{\"request_id\":\"5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23\",\"requesting_public_key\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=\",\"name\":\"Mac\",\"platform\":\"macos\",\"status\":\"expired\",\"created_at\":\"2026-12-04T10:11:12.345678Z\",\"granted_ark_envelope\":\"\",\"operation_cancelled\":false}",
+   "call": "getJoinRequest",
+   "name": "get_expired",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/join-requests/5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "kind": "value",
+    "value": {
+     "created_ms": 1796379072345,
+     "envelope": "",
+     "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+     "name": "Mac",
+     "platform": "macos",
+     "request_id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23",
+     "resolved_by": null,
+     "status": "expired"
+    }
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {
+    "id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23"
+   },
+   "body": "{\"request_id\":\"5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23\",\"requesting_public_key\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=\",\"name\":\"Mac\",\"platform\":\"macos\",\"status\":\"denied\",\"created_at\":\"2026-12-04T10:11:12.345678Z\",\"granted_ark_envelope\":\"\",\"operation_cancelled\":true}",
+   "call": "getJoinRequest",
+   "name": "get_cancelled_operation",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/join-requests/5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "kind": "value",
+    "value": {
+     "created_ms": 1796379072345,
+     "envelope": "",
+     "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+     "name": "Mac",
+     "platform": "macos",
+     "request_id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23",
+     "resolved_by": null,
+     "status": "denied"
+    }
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {
+    "id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23"
+   },
+   "body": "{\"request_id\":\"5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23\",\"requesting_public_key\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=\",\"name\":\"Mac\",\"platform\":\"macos\",\"status\":\"pending\",\"created_at\":\"2026-12-04T10:11:12.345678Z\",\"operation_cancelled\":false}",
+   "call": "getJoinRequest",
+   "name": "get_without_envelope",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/join-requests/5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "kind": "value",
+    "value": {
+     "created_ms": 1796379072345,
+     "envelope": "",
+     "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+     "name": "Mac",
+     "platform": "macos",
+     "request_id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23",
+     "resolved_by": null,
+     "status": "pending"
+    }
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {
+    "id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23"
+   },
+   "body": "{\"request_id\":\"5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23\",\"requesting_public_key\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=\",\"name\":\"Mac\",\"platform\":\"macos\",\"status\":\"pending\",\"created_at\":\"2026-12-04T10:11:12.345678Z\",\"granted_ark_envelope\":null,\"operation_cancelled\":false}",
+   "call": "getJoinRequest",
+   "name": "get_envelope_null",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/join-requests/5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "kind": "value",
+    "value": {
+     "created_ms": 1796379072345,
+     "envelope": "",
+     "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+     "name": "Mac",
+     "platform": "macos",
+     "request_id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23",
+     "resolved_by": null,
+     "status": "pending"
+    }
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {
+    "id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23"
+   },
+   "body": "{\"request_id\":\"5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23\",\"requesting_public_key\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=\",\"name\":\"Mac\",\"platform\":\"macos\",\"status\":\"pending\",\"created_at\":\"2026-12-04T10:11:12.345678Z\",\"granted_ark_envelope\":\"***\",\"operation_cancelled\":false}",
+   "call": "getJoinRequest",
+   "name": "get_envelope_not_base64",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/join-requests/5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "kind": "decode"
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {
+    "id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23"
+   },
+   "body": "{\"request_id\":\"5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23\",\"requesting_public_key\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=\",\"name\":\"Mac\",\"platform\":\"macos\",\"status\":\"pending\",\"created_at\":\"2026-12-04T10:11:12.345678Z\",\"granted_ark_envelope\":\"\"}",
+   "call": "getJoinRequest",
+   "name": "get_without_cancel_member",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/join-requests/5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "kind": "value",
+    "value": {
+     "created_ms": 1796379072345,
+     "envelope": "",
+     "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+     "name": "Mac",
+     "platform": "macos",
+     "request_id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23",
+     "resolved_by": null,
+     "status": "pending"
+    }
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {
+    "id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23"
+   },
+   "body": "{\"request_id\":\"5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23\",\"requesting_public_key\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=\",\"name\":\"Mac\",\"platform\":\"macos\",\"status\":\"pending\",\"created_at\":\"2026-12-04T10:11:12.345678Z\",\"granted_ark_envelope\":\"\",\"operation_cancelled\":false,\"resolved_by_device_key_id\":null}",
+   "call": "getJoinRequest",
+   "name": "get_resolver_null",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/join-requests/5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "kind": "value",
+    "value": {
+     "created_ms": 1796379072345,
+     "envelope": "",
+     "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+     "name": "Mac",
+     "platform": "macos",
+     "request_id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23",
+     "resolved_by": null,
+     "status": "pending"
+    }
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {
+    "id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23"
+   },
+   "body": "{\"request_id\":\"5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23\",\"requesting_public_key\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=\",\"name\":\"Mac\",\"platform\":\"macos\",\"status\":\"pending\",\"created_at\":\"2026-12-04T10:11:12.345678Z\",\"granted_ark_envelope\":\"\",\"operation_cancelled\":false,\"resolved_by_device_key_id\":4}",
+   "call": "getJoinRequest",
+   "name": "get_resolver_number",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/join-requests/5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "kind": "decode"
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {
+    "id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23"
+   },
+   "body": "{\"request_id\":\"5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23\",\"requesting_public_key\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=\",\"name\":\"Mac\",\"platform\":\"macos\",\"status\":\"pending\",\"created_at\":\"2026-12-04T10:11:12.345678Z\",\"granted_ark_envelope\":\"\",\"operation_cancelled\":false,\"expires_at\":\"2026-12-04T10:26:12Z\",\"granted_key_state_id\":\"\",\"future\":[1]}",
+   "call": "getJoinRequest",
+   "name": "get_extra_members",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/join-requests/5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "kind": "value",
+    "value": {
+     "created_ms": 1796379072345,
+     "envelope": "",
+     "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+     "name": "Mac",
+     "platform": "macos",
+     "request_id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23",
+     "resolved_by": null,
+     "status": "pending"
+    }
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {
+    "id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23"
+   },
+   "body": "{\"request_id\":\"5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23\",\"requesting_public_key\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=\",\"name\":\"Mac\",\"platform\":\"macos\",\"status\":\"pending\",\"created_at\":\"2026-13-01T00:00:00Z\",\"granted_ark_envelope\":\"\",\"operation_cancelled\":false}",
+   "call": "getJoinRequest",
+   "name": "get_created_bad",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/join-requests/5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "kind": "decode"
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {
+    "id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23"
+   },
+   "body": "{\"request_id\":\"5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23\",\"name\":\"Mac\",\"platform\":\"macos\",\"status\":\"pending\",\"created_at\":\"2026-12-04T10:11:12.345678Z\",\"granted_ark_envelope\":\"\",\"operation_cancelled\":false}",
+   "call": "getJoinRequest",
+   "name": "get_without_key",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/join-requests/5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "kind": "decode"
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {
+    "id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23"
+   },
+   "body": "<html>",
+   "call": "getJoinRequest",
+   "name": "get_not_json",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/join-requests/5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "kind": "decode"
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {
+    "id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23"
+   },
+   "body": "{\"code\":\"join_not_found\",\"message\":\"no\"}",
+   "call": "getJoinRequest",
+   "name": "get_204",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/join-requests/5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "body": "{\"code\":\"join_not_found\",\"message\":\"no\"}",
+    "kind": "http",
+    "status": 204
+   },
+   "status": 204,
+   "token": true
+  },
+  {
+   "arguments": {
+    "id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23"
+   },
+   "body": "{\"code\":\"join_not_found\",\"message\":\"no\"}",
+   "call": "getJoinRequest",
+   "name": "get_400",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/join-requests/5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "error": "invalidRequest",
+    "kind": "join"
+   },
+   "status": 400,
+   "token": true
+  },
+  {
+   "arguments": {
+    "id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23"
+   },
+   "body": "{\"code\":\"join_not_found\",\"message\":\"no\"}",
+   "call": "getJoinRequest",
+   "name": "get_401",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/join-requests/5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "body": "{\"code\":\"join_not_found\",\"message\":\"no\"}",
+    "kind": "http",
+    "status": 401
+   },
+   "status": 401,
+   "token": true
+  },
+  {
+   "arguments": {
+    "id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23"
+   },
+   "body": "{\"code\":\"join_not_found\",\"message\":\"no\"}",
+   "call": "getJoinRequest",
+   "name": "get_403",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/join-requests/5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "body": "{\"code\":\"join_not_found\",\"message\":\"no\"}",
+    "kind": "http",
+    "status": 403
+   },
+   "status": 403,
+   "token": true
+  },
+  {
+   "arguments": {
+    "id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23"
+   },
+   "body": "{\"code\":\"join_not_found\",\"message\":\"no\"}",
+   "call": "getJoinRequest",
+   "name": "get_404",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/join-requests/5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "error": "notFound",
+    "kind": "join"
+   },
+   "status": 404,
+   "token": true
+  },
+  {
+   "arguments": {
+    "id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23"
+   },
+   "body": "{\"code\":\"join_not_found\",\"message\":\"no\"}",
+   "call": "getJoinRequest",
+   "name": "get_409",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/join-requests/5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "error": "notPending",
+    "kind": "join"
+   },
+   "status": 409,
+   "token": true
+  },
+  {
+   "arguments": {
+    "id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23"
+   },
+   "body": "{\"code\":\"join_not_found\",\"message\":\"no\"}",
+   "call": "getJoinRequest",
+   "name": "get_429",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/join-requests/5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "error": "tooManyPending",
+    "kind": "join"
+   },
+   "status": 429,
+   "token": true
+  },
+  {
+   "arguments": {
+    "id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23"
+   },
+   "body": "{\"code\":\"join_not_found\",\"message\":\"no\"}",
+   "call": "getJoinRequest",
+   "name": "get_500",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/join-requests/5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "body": "{\"code\":\"join_not_found\",\"message\":\"no\"}",
+    "kind": "http",
+    "status": 500
+   },
+   "status": 500,
+   "token": true
+  },
+  {
+   "arguments": {
+    "id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23"
+   },
+   "body": "{\"code\":\"join_not_found\",\"message\":\"no\"}",
+   "call": "getJoinRequest",
+   "name": "get_503",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/join-requests/5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "body": "{\"code\":\"join_not_found\",\"message\":\"no\"}",
+    "kind": "http",
+    "status": 503
+   },
+   "status": 503,
+   "token": true
+  },
+  {
+   "arguments": {
+    "id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23"
+   },
+   "body": "",
+   "call": "getJoinRequest",
+   "name": "get_no_answer",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/join-requests/5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "code": -1009,
+    "kind": "transport"
+   },
+   "status": null,
+   "token": true
+  },
+  {
+   "arguments": {
+    "id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23"
+   },
+   "body": "{\"request_id\":\"5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23\",\"requesting_public_key\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=\",\"name\":\"Mac\",\"platform\":\"macos\",\"status\":\"pending\",\"created_at\":\"2026-12-04T10:11:12.345678Z\",\"granted_ark_envelope\":\"\",\"operation_cancelled\":false}",
+   "call": "getJoinRequest",
+   "name": "get_no_token",
+   "request": null,
+   "result": {
+    "code": -1013,
+    "kind": "transport"
+   },
+   "status": 200,
+   "token": false
+  },
+  {
+   "arguments": {
+    "id": "a/b"
+   },
+   "body": "{\"request_id\":\"5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23\",\"requesting_public_key\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=\",\"name\":\"Mac\",\"platform\":\"macos\",\"status\":\"pending\",\"created_at\":\"2026-12-04T10:11:12.345678Z\",\"granted_ark_envelope\":\"\",\"operation_cancelled\":false}",
+   "call": "getJoinRequest",
+   "name": "get_id_with_slash",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": "no-cache",
+    "content_type": null,
+    "ignores_cache": true,
+    "method": "GET",
+    "path": "/keys/v1/join-requests/a/b",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "kind": "value",
+    "value": {
+     "created_ms": 1796379072345,
+     "envelope": "",
+     "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+     "name": "Mac",
+     "platform": "macos",
+     "request_id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23",
+     "resolved_by": null,
+     "status": "pending"
+    }
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+    "id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23"
+   },
+   "body": "",
+   "call": "approveJoinRequest",
+   "name": "approve_204",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": {
+     "granted_ark_envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+     "resolved_by_device_key_id": "dGVzdC1kZXZpY2UtaWQx"
+    },
+    "cache_control": null,
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/join-requests/5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23/approve",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "kind": "value",
+    "value": true
+   },
+   "status": 204,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+    "id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23"
+   },
+   "body": "",
+   "call": "approveJoinRequest",
+   "name": "approve_200",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": {
+     "granted_ark_envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+     "resolved_by_device_key_id": "dGVzdC1kZXZpY2UtaWQx"
+    },
+    "cache_control": null,
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/join-requests/5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23/approve",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "kind": "value",
+    "value": true
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+    "id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23"
+   },
+   "body": "{\"status\":\"approved\"}",
+   "call": "approveJoinRequest",
+   "name": "approve_200_with_body",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": {
+     "granted_ark_envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+     "resolved_by_device_key_id": "dGVzdC1kZXZpY2UtaWQx"
+    },
+    "cache_control": null,
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/join-requests/5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23/approve",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "kind": "value",
+    "value": true
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+    "id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23"
+   },
+   "body": "{\"code\":\"join_not_pending\",\"message\":\"no\"}",
+   "call": "approveJoinRequest",
+   "name": "approve_201",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": {
+     "granted_ark_envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+     "resolved_by_device_key_id": "dGVzdC1kZXZpY2UtaWQx"
+    },
+    "cache_control": null,
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/join-requests/5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23/approve",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "body": "{\"code\":\"join_not_pending\",\"message\":\"no\"}",
+    "kind": "http",
+    "status": 201
+   },
+   "status": 201,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+    "id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23"
+   },
+   "body": "{\"code\":\"join_not_pending\",\"message\":\"no\"}",
+   "call": "approveJoinRequest",
+   "name": "approve_400",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": {
+     "granted_ark_envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+     "resolved_by_device_key_id": "dGVzdC1kZXZpY2UtaWQx"
+    },
+    "cache_control": null,
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/join-requests/5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23/approve",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "error": "invalidRequest",
+    "kind": "join"
+   },
+   "status": 400,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+    "id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23"
+   },
+   "body": "{\"code\":\"join_not_pending\",\"message\":\"no\"}",
+   "call": "approveJoinRequest",
+   "name": "approve_401",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": {
+     "granted_ark_envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+     "resolved_by_device_key_id": "dGVzdC1kZXZpY2UtaWQx"
+    },
+    "cache_control": null,
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/join-requests/5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23/approve",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "body": "{\"code\":\"join_not_pending\",\"message\":\"no\"}",
+    "kind": "http",
+    "status": 401
+   },
+   "status": 401,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+    "id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23"
+   },
+   "body": "{\"code\":\"join_not_pending\",\"message\":\"no\"}",
+   "call": "approveJoinRequest",
+   "name": "approve_403",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": {
+     "granted_ark_envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+     "resolved_by_device_key_id": "dGVzdC1kZXZpY2UtaWQx"
+    },
+    "cache_control": null,
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/join-requests/5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23/approve",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "body": "{\"code\":\"join_not_pending\",\"message\":\"no\"}",
+    "kind": "http",
+    "status": 403
+   },
+   "status": 403,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+    "id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23"
+   },
+   "body": "{\"code\":\"join_not_pending\",\"message\":\"no\"}",
+   "call": "approveJoinRequest",
+   "name": "approve_404",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": {
+     "granted_ark_envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+     "resolved_by_device_key_id": "dGVzdC1kZXZpY2UtaWQx"
+    },
+    "cache_control": null,
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/join-requests/5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23/approve",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "error": "notFound",
+    "kind": "join"
+   },
+   "status": 404,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+    "id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23"
+   },
+   "body": "{\"code\":\"join_not_pending\",\"message\":\"no\"}",
+   "call": "approveJoinRequest",
+   "name": "approve_409",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": {
+     "granted_ark_envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+     "resolved_by_device_key_id": "dGVzdC1kZXZpY2UtaWQx"
+    },
+    "cache_control": null,
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/join-requests/5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23/approve",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "error": "notPending",
+    "kind": "join"
+   },
+   "status": 409,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+    "id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23"
+   },
+   "body": "{\"code\":\"join_not_pending\",\"message\":\"no\"}",
+   "call": "approveJoinRequest",
+   "name": "approve_429",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": {
+     "granted_ark_envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+     "resolved_by_device_key_id": "dGVzdC1kZXZpY2UtaWQx"
+    },
+    "cache_control": null,
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/join-requests/5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23/approve",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "error": "tooManyPending",
+    "kind": "join"
+   },
+   "status": 429,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+    "id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23"
+   },
+   "body": "{\"code\":\"join_not_pending\",\"message\":\"no\"}",
+   "call": "approveJoinRequest",
+   "name": "approve_500",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": {
+     "granted_ark_envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+     "resolved_by_device_key_id": "dGVzdC1kZXZpY2UtaWQx"
+    },
+    "cache_control": null,
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/join-requests/5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23/approve",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "body": "{\"code\":\"join_not_pending\",\"message\":\"no\"}",
+    "kind": "http",
+    "status": 500
+   },
+   "status": 500,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+    "id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23"
+   },
+   "body": "{\"code\":\"join_not_pending\",\"message\":\"no\"}",
+   "call": "approveJoinRequest",
+   "name": "approve_503",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": {
+     "granted_ark_envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+     "resolved_by_device_key_id": "dGVzdC1kZXZpY2UtaWQx"
+    },
+    "cache_control": null,
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/join-requests/5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23/approve",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "body": "{\"code\":\"join_not_pending\",\"message\":\"no\"}",
+    "kind": "http",
+    "status": 503
+   },
+   "status": 503,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+    "id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23"
+   },
+   "body": "{\"code\":\"not_enrolled\",\"message\":\"no\"}",
+   "call": "approveJoinRequest",
+   "name": "approve_not_enrolled",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": {
+     "granted_ark_envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+     "resolved_by_device_key_id": "dGVzdC1kZXZpY2UtaWQx"
+    },
+    "cache_control": null,
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/join-requests/5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23/approve",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "body": "{\"code\":\"not_enrolled\",\"message\":\"no\"}",
+    "kind": "http",
+    "status": 403
+   },
+   "status": 403,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+    "id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23"
+   },
+   "body": "",
+   "call": "approveJoinRequest",
+   "name": "approve_no_answer",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": {
+     "granted_ark_envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+     "resolved_by_device_key_id": "dGVzdC1kZXZpY2UtaWQx"
+    },
+    "cache_control": null,
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/join-requests/5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23/approve",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "code": -1009,
+    "kind": "transport"
+   },
+   "status": null,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+    "id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23"
+   },
+   "body": "",
+   "call": "approveJoinRequest",
+   "name": "approve_no_token",
+   "request": null,
+   "result": {
+    "code": -1013,
+    "kind": "transport"
+   },
+   "status": 204,
+   "token": false
+  },
+  {
+   "arguments": {
+    "id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23"
+   },
+   "body": "",
+   "call": "denyJoinRequest",
+   "name": "deny_204",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": null,
+    "content_type": null,
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/join-requests/5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23/deny",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "kind": "value",
+    "value": true
+   },
+   "status": 204,
+   "token": true
+  },
+  {
+   "arguments": {
+    "id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23"
+   },
+   "body": "",
+   "call": "denyJoinRequest",
+   "name": "deny_200",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": null,
+    "content_type": null,
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/join-requests/5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23/deny",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "kind": "value",
+    "value": true
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {
+    "id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23"
+   },
+   "body": "{\"code\":\"join_not_pending\",\"message\":\"no\"}",
+   "call": "denyJoinRequest",
+   "name": "deny_201",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": null,
+    "content_type": null,
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/join-requests/5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23/deny",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "body": "{\"code\":\"join_not_pending\",\"message\":\"no\"}",
+    "kind": "http",
+    "status": 201
+   },
+   "status": 201,
+   "token": true
+  },
+  {
+   "arguments": {
+    "id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23"
+   },
+   "body": "{\"code\":\"join_not_pending\",\"message\":\"no\"}",
+   "call": "denyJoinRequest",
+   "name": "deny_400",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": null,
+    "content_type": null,
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/join-requests/5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23/deny",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "error": "invalidRequest",
+    "kind": "join"
+   },
+   "status": 400,
+   "token": true
+  },
+  {
+   "arguments": {
+    "id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23"
+   },
+   "body": "{\"code\":\"join_not_pending\",\"message\":\"no\"}",
+   "call": "denyJoinRequest",
+   "name": "deny_401",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": null,
+    "content_type": null,
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/join-requests/5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23/deny",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "body": "{\"code\":\"join_not_pending\",\"message\":\"no\"}",
+    "kind": "http",
+    "status": 401
+   },
+   "status": 401,
+   "token": true
+  },
+  {
+   "arguments": {
+    "id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23"
+   },
+   "body": "{\"code\":\"join_not_pending\",\"message\":\"no\"}",
+   "call": "denyJoinRequest",
+   "name": "deny_403",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": null,
+    "content_type": null,
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/join-requests/5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23/deny",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "body": "{\"code\":\"join_not_pending\",\"message\":\"no\"}",
+    "kind": "http",
+    "status": 403
+   },
+   "status": 403,
+   "token": true
+  },
+  {
+   "arguments": {
+    "id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23"
+   },
+   "body": "{\"code\":\"join_not_pending\",\"message\":\"no\"}",
+   "call": "denyJoinRequest",
+   "name": "deny_404",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": null,
+    "content_type": null,
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/join-requests/5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23/deny",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "error": "notFound",
+    "kind": "join"
+   },
+   "status": 404,
+   "token": true
+  },
+  {
+   "arguments": {
+    "id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23"
+   },
+   "body": "{\"code\":\"join_not_pending\",\"message\":\"no\"}",
+   "call": "denyJoinRequest",
+   "name": "deny_409",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": null,
+    "content_type": null,
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/join-requests/5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23/deny",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "error": "notPending",
+    "kind": "join"
+   },
+   "status": 409,
+   "token": true
+  },
+  {
+   "arguments": {
+    "id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23"
+   },
+   "body": "{\"code\":\"join_not_pending\",\"message\":\"no\"}",
+   "call": "denyJoinRequest",
+   "name": "deny_429",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": null,
+    "content_type": null,
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/join-requests/5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23/deny",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "error": "tooManyPending",
+    "kind": "join"
+   },
+   "status": 429,
+   "token": true
+  },
+  {
+   "arguments": {
+    "id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23"
+   },
+   "body": "{\"code\":\"join_not_pending\",\"message\":\"no\"}",
+   "call": "denyJoinRequest",
+   "name": "deny_500",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": null,
+    "content_type": null,
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/join-requests/5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23/deny",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "body": "{\"code\":\"join_not_pending\",\"message\":\"no\"}",
+    "kind": "http",
+    "status": 500
+   },
+   "status": 500,
+   "token": true
+  },
+  {
+   "arguments": {
+    "id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23"
+   },
+   "body": "{\"code\":\"join_not_pending\",\"message\":\"no\"}",
+   "call": "denyJoinRequest",
+   "name": "deny_503",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": null,
+    "content_type": null,
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/join-requests/5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23/deny",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "body": "{\"code\":\"join_not_pending\",\"message\":\"no\"}",
+    "kind": "http",
+    "status": 503
+   },
+   "status": 503,
+   "token": true
+  },
+  {
+   "arguments": {
+    "id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23"
+   },
+   "body": "",
+   "call": "denyJoinRequest",
+   "name": "deny_no_answer",
+   "request": {
+    "authorization": "Bearer synthetic-token",
+    "body": null,
+    "cache_control": null,
+    "content_type": null,
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/join-requests/5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23/deny",
+    "query": null,
+    "timeout": 45
+   },
+   "result": {
+    "code": -1009,
+    "kind": "transport"
+   },
+   "status": null,
+   "token": true
+  },
+  {
+   "arguments": {
+    "id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23"
+   },
+   "body": "",
+   "call": "denyJoinRequest",
+   "name": "deny_no_token",
+   "request": null,
+   "result": {
+    "code": -1013,
+    "kind": "transport"
+   },
+   "status": 204,
+   "token": false
+  }
+ ],
+ "format": 1,
+ "source_hashes": {
+  "Sources/Sync/Keys/KeyEnvelopeAPIClient.swift": "c7845393886f554e4cc5c9e9af8d9a14f2adffa456e3bd365449729fade4cab7"
+ },
+ "source_revision": "461fd42daf4496597c0fad5d9dc03ecda4678685"
+}

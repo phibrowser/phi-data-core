@@ -1,0 +1,824 @@
+{
+  "format": 1,
+  "scenarios": [
+    {
+      "existing": false,
+      "label": "space",
+      "planned": [
+        {
+          "guid": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-0-0-0",
+          "layout": null,
+          "lineage": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-lineage-0-0",
+          "second": null,
+          "space": "s1",
+          "title": "A",
+          "url": "https://a.test/"
+        },
+        {
+          "guid": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-0-0-1",
+          "layout": null,
+          "lineage": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-lineage-0-0",
+          "second": null,
+          "space": "s2",
+          "title": "A",
+          "url": "https://a.test/"
+        },
+        {
+          "guid": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-0-1-0",
+          "layout": "vertical",
+          "lineage": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-lineage-0-1",
+          "second": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-secondary-0-1-0",
+          "space": "s1",
+          "title": "B",
+          "url": "https://b.test/"
+        },
+        {
+          "guid": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-secondary-0-1-0",
+          "layout": null,
+          "lineage": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-secondary-lineage-0-1",
+          "second": null,
+          "space": "s1",
+          "title": "B second",
+          "url": "https://b-two.test/"
+        },
+        {
+          "guid": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-0-1-1",
+          "layout": "vertical",
+          "lineage": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-lineage-0-1",
+          "second": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-secondary-0-1-1",
+          "space": "s2",
+          "title": "B",
+          "url": "https://b.test/"
+        },
+        {
+          "guid": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-secondary-0-1-1",
+          "layout": null,
+          "lineage": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-secondary-lineage-0-1",
+          "second": null,
+          "space": "s2",
+          "title": "B second",
+          "url": "https://b-two.test/"
+        },
+        {
+          "guid": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-0-2-0",
+          "layout": null,
+          "lineage": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-lineage-0-2",
+          "second": null,
+          "space": "s1",
+          "title": "Bad",
+          "url": ""
+        },
+        {
+          "guid": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-0-2-1",
+          "layout": null,
+          "lineage": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-lineage-0-2",
+          "second": null,
+          "space": "s2",
+          "title": "Bad",
+          "url": ""
+        }
+      ],
+      "refused": [
+        "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-0-2-0",
+        "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-0-2-1"
+      ],
+      "rows": [
+        {
+          "dormant": false,
+          "favicon": null,
+          "guid": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-0-0-0",
+          "index": 0,
+          "layout": null,
+          "lineage": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-lineage-0-0",
+          "partner": null,
+          "profileId": "Default",
+          "source": 0,
+          "spaceId": "s1",
+          "title": "A",
+          "url": "https://a.test/"
+        },
+        {
+          "dormant": false,
+          "favicon": null,
+          "guid": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-0-1-0",
+          "index": 1,
+          "layout": "vertical",
+          "lineage": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-lineage-0-1",
+          "partner": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-secondary-0-1-0",
+          "profileId": "Default",
+          "source": 0,
+          "spaceId": "s1",
+          "title": "B",
+          "url": "https://b.test/"
+        },
+        {
+          "dormant": false,
+          "favicon": null,
+          "guid": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-secondary-0-1-0",
+          "index": 2,
+          "layout": "vertical",
+          "lineage": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-secondary-lineage-0-1",
+          "partner": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-0-1-0",
+          "profileId": "Default",
+          "source": 0,
+          "spaceId": "s1",
+          "title": "B second",
+          "url": "https://b-two.test/"
+        },
+        {
+          "dormant": false,
+          "favicon": null,
+          "guid": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-0-0-1",
+          "index": 0,
+          "layout": null,
+          "lineage": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-lineage-0-0",
+          "partner": null,
+          "profileId": "Default",
+          "source": 0,
+          "spaceId": "s2",
+          "title": "A",
+          "url": "https://a.test/"
+        },
+        {
+          "dormant": false,
+          "favicon": null,
+          "guid": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-0-1-1",
+          "index": 1,
+          "layout": "vertical",
+          "lineage": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-lineage-0-1",
+          "partner": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-secondary-0-1-1",
+          "profileId": "Default",
+          "source": 0,
+          "spaceId": "s2",
+          "title": "B",
+          "url": "https://b.test/"
+        },
+        {
+          "dormant": false,
+          "favicon": null,
+          "guid": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-secondary-0-1-1",
+          "index": 2,
+          "layout": "vertical",
+          "lineage": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-secondary-lineage-0-1",
+          "partner": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-0-1-1",
+          "profileId": "Default",
+          "source": 0,
+          "spaceId": "s2",
+          "title": "B second",
+          "url": "https://b-two.test/"
+        }
+      ],
+      "scope": "space",
+      "widened": [
+        {
+          "dormant": false,
+          "favicon": null,
+          "guid": "new-Default-0",
+          "index": 0,
+          "layout": null,
+          "lineage": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-lineage-0-0",
+          "partner": null,
+          "profileId": "Default",
+          "source": 0,
+          "spaceId": null,
+          "title": "A",
+          "url": "https://a.test/"
+        },
+        {
+          "dormant": false,
+          "favicon": null,
+          "guid": "new-Default-1",
+          "index": 1,
+          "layout": "vertical",
+          "lineage": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-lineage-0-1",
+          "partner": "new-Default-2",
+          "profileId": "Default",
+          "source": 0,
+          "spaceId": null,
+          "title": "B",
+          "url": "https://b.test/"
+        },
+        {
+          "dormant": false,
+          "favicon": null,
+          "guid": "new-Default-2",
+          "index": 2,
+          "layout": "vertical",
+          "lineage": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-secondary-lineage-0-1",
+          "partner": "new-Default-1",
+          "profileId": "Default",
+          "source": 0,
+          "spaceId": null,
+          "title": "B second",
+          "url": "https://b-two.test/"
+        },
+        {
+          "dormant": false,
+          "favicon": null,
+          "guid": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-0-0-0",
+          "index": 0,
+          "layout": null,
+          "lineage": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-lineage-0-0",
+          "partner": null,
+          "profileId": "Default",
+          "source": 0,
+          "spaceId": "s1",
+          "title": "A",
+          "url": "https://a.test/"
+        },
+        {
+          "dormant": false,
+          "favicon": null,
+          "guid": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-0-1-0",
+          "index": 1,
+          "layout": "vertical",
+          "lineage": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-lineage-0-1",
+          "partner": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-secondary-0-1-0",
+          "profileId": "Default",
+          "source": 0,
+          "spaceId": "s1",
+          "title": "B",
+          "url": "https://b.test/"
+        },
+        {
+          "dormant": false,
+          "favicon": null,
+          "guid": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-secondary-0-1-0",
+          "index": 2,
+          "layout": "vertical",
+          "lineage": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-secondary-lineage-0-1",
+          "partner": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-0-1-0",
+          "profileId": "Default",
+          "source": 0,
+          "spaceId": "s1",
+          "title": "B second",
+          "url": "https://b-two.test/"
+        },
+        {
+          "dormant": false,
+          "favicon": null,
+          "guid": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-0-0-1",
+          "index": 0,
+          "layout": null,
+          "lineage": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-lineage-0-0",
+          "partner": null,
+          "profileId": "Default",
+          "source": 0,
+          "spaceId": "s2",
+          "title": "A",
+          "url": "https://a.test/"
+        },
+        {
+          "dormant": false,
+          "favicon": null,
+          "guid": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-0-1-1",
+          "index": 1,
+          "layout": "vertical",
+          "lineage": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-lineage-0-1",
+          "partner": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-secondary-0-1-1",
+          "profileId": "Default",
+          "source": 0,
+          "spaceId": "s2",
+          "title": "B",
+          "url": "https://b.test/"
+        },
+        {
+          "dormant": false,
+          "favicon": null,
+          "guid": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-secondary-0-1-1",
+          "index": 2,
+          "layout": "vertical",
+          "lineage": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-secondary-lineage-0-1",
+          "partner": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-0-1-1",
+          "profileId": "Default",
+          "source": 0,
+          "spaceId": "s2",
+          "title": "B second",
+          "url": "https://b-two.test/"
+        }
+      ]
+    },
+    {
+      "existing": true,
+      "label": "space-existing-pin",
+      "planned": [
+        {
+          "guid": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-0-0-0",
+          "layout": null,
+          "lineage": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-lineage-0-0",
+          "second": null,
+          "space": "s1",
+          "title": "A",
+          "url": "https://a.test/"
+        },
+        {
+          "guid": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-0-0-1",
+          "layout": null,
+          "lineage": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-lineage-0-0",
+          "second": null,
+          "space": "s2",
+          "title": "A",
+          "url": "https://a.test/"
+        },
+        {
+          "guid": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-0-1-0",
+          "layout": "vertical",
+          "lineage": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-lineage-0-1",
+          "second": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-secondary-0-1-0",
+          "space": "s1",
+          "title": "B",
+          "url": "https://b.test/"
+        },
+        {
+          "guid": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-secondary-0-1-0",
+          "layout": null,
+          "lineage": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-secondary-lineage-0-1",
+          "second": null,
+          "space": "s1",
+          "title": "B second",
+          "url": "https://b-two.test/"
+        },
+        {
+          "guid": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-0-1-1",
+          "layout": "vertical",
+          "lineage": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-lineage-0-1",
+          "second": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-secondary-0-1-1",
+          "space": "s2",
+          "title": "B",
+          "url": "https://b.test/"
+        },
+        {
+          "guid": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-secondary-0-1-1",
+          "layout": null,
+          "lineage": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-secondary-lineage-0-1",
+          "second": null,
+          "space": "s2",
+          "title": "B second",
+          "url": "https://b-two.test/"
+        },
+        {
+          "guid": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-0-2-0",
+          "layout": null,
+          "lineage": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-lineage-0-2",
+          "second": null,
+          "space": "s1",
+          "title": "Bad",
+          "url": ""
+        },
+        {
+          "guid": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-0-2-1",
+          "layout": null,
+          "lineage": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-lineage-0-2",
+          "second": null,
+          "space": "s2",
+          "title": "Bad",
+          "url": ""
+        }
+      ],
+      "refused": [
+        "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-0-2-0",
+        "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-0-2-1"
+      ],
+      "rows": [
+        {
+          "dormant": false,
+          "favicon": null,
+          "guid": "x",
+          "index": 0,
+          "layout": null,
+          "lineage": "x-lineage",
+          "partner": null,
+          "profileId": "Default",
+          "source": 0,
+          "spaceId": "s1",
+          "title": "X",
+          "url": "https://x.test/"
+        },
+        {
+          "dormant": false,
+          "favicon": null,
+          "guid": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-0-0-0",
+          "index": 1,
+          "layout": null,
+          "lineage": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-lineage-0-0",
+          "partner": null,
+          "profileId": "Default",
+          "source": 0,
+          "spaceId": "s1",
+          "title": "A",
+          "url": "https://a.test/"
+        },
+        {
+          "dormant": false,
+          "favicon": null,
+          "guid": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-0-1-0",
+          "index": 2,
+          "layout": "vertical",
+          "lineage": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-lineage-0-1",
+          "partner": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-secondary-0-1-0",
+          "profileId": "Default",
+          "source": 0,
+          "spaceId": "s1",
+          "title": "B",
+          "url": "https://b.test/"
+        },
+        {
+          "dormant": false,
+          "favicon": null,
+          "guid": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-secondary-0-1-0",
+          "index": 3,
+          "layout": "vertical",
+          "lineage": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-secondary-lineage-0-1",
+          "partner": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-0-1-0",
+          "profileId": "Default",
+          "source": 0,
+          "spaceId": "s1",
+          "title": "B second",
+          "url": "https://b-two.test/"
+        },
+        {
+          "dormant": false,
+          "favicon": null,
+          "guid": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-0-0-1",
+          "index": 0,
+          "layout": null,
+          "lineage": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-lineage-0-0",
+          "partner": null,
+          "profileId": "Default",
+          "source": 0,
+          "spaceId": "s2",
+          "title": "A",
+          "url": "https://a.test/"
+        },
+        {
+          "dormant": false,
+          "favicon": null,
+          "guid": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-0-1-1",
+          "index": 1,
+          "layout": "vertical",
+          "lineage": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-lineage-0-1",
+          "partner": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-secondary-0-1-1",
+          "profileId": "Default",
+          "source": 0,
+          "spaceId": "s2",
+          "title": "B",
+          "url": "https://b.test/"
+        },
+        {
+          "dormant": false,
+          "favicon": null,
+          "guid": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-secondary-0-1-1",
+          "index": 2,
+          "layout": "vertical",
+          "lineage": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-secondary-lineage-0-1",
+          "partner": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-0-1-1",
+          "profileId": "Default",
+          "source": 0,
+          "spaceId": "s2",
+          "title": "B second",
+          "url": "https://b-two.test/"
+        }
+      ],
+      "scope": "space",
+      "widened": [
+        {
+          "dormant": false,
+          "favicon": null,
+          "guid": "new-Default-0",
+          "index": 0,
+          "layout": null,
+          "lineage": "x-lineage",
+          "partner": null,
+          "profileId": "Default",
+          "source": 0,
+          "spaceId": null,
+          "title": "X",
+          "url": "https://x.test/"
+        },
+        {
+          "dormant": false,
+          "favicon": null,
+          "guid": "new-Default-1",
+          "index": 1,
+          "layout": null,
+          "lineage": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-lineage-0-0",
+          "partner": null,
+          "profileId": "Default",
+          "source": 0,
+          "spaceId": null,
+          "title": "A",
+          "url": "https://a.test/"
+        },
+        {
+          "dormant": false,
+          "favicon": null,
+          "guid": "new-Default-2",
+          "index": 2,
+          "layout": "vertical",
+          "lineage": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-lineage-0-1",
+          "partner": "new-Default-3",
+          "profileId": "Default",
+          "source": 0,
+          "spaceId": null,
+          "title": "B",
+          "url": "https://b.test/"
+        },
+        {
+          "dormant": false,
+          "favicon": null,
+          "guid": "new-Default-3",
+          "index": 3,
+          "layout": "vertical",
+          "lineage": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-secondary-lineage-0-1",
+          "partner": "new-Default-2",
+          "profileId": "Default",
+          "source": 0,
+          "spaceId": null,
+          "title": "B second",
+          "url": "https://b-two.test/"
+        },
+        {
+          "dormant": false,
+          "favicon": null,
+          "guid": "x",
+          "index": 0,
+          "layout": null,
+          "lineage": "x-lineage",
+          "partner": null,
+          "profileId": "Default",
+          "source": 0,
+          "spaceId": "s1",
+          "title": "X",
+          "url": "https://x.test/"
+        },
+        {
+          "dormant": false,
+          "favicon": null,
+          "guid": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-0-0-0",
+          "index": 1,
+          "layout": null,
+          "lineage": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-lineage-0-0",
+          "partner": null,
+          "profileId": "Default",
+          "source": 0,
+          "spaceId": "s1",
+          "title": "A",
+          "url": "https://a.test/"
+        },
+        {
+          "dormant": false,
+          "favicon": null,
+          "guid": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-0-1-0",
+          "index": 2,
+          "layout": "vertical",
+          "lineage": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-lineage-0-1",
+          "partner": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-secondary-0-1-0",
+          "profileId": "Default",
+          "source": 0,
+          "spaceId": "s1",
+          "title": "B",
+          "url": "https://b.test/"
+        },
+        {
+          "dormant": false,
+          "favicon": null,
+          "guid": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-secondary-0-1-0",
+          "index": 3,
+          "layout": "vertical",
+          "lineage": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-secondary-lineage-0-1",
+          "partner": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-0-1-0",
+          "profileId": "Default",
+          "source": 0,
+          "spaceId": "s1",
+          "title": "B second",
+          "url": "https://b-two.test/"
+        },
+        {
+          "dormant": false,
+          "favicon": null,
+          "guid": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-0-0-1",
+          "index": 0,
+          "layout": null,
+          "lineage": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-lineage-0-0",
+          "partner": null,
+          "profileId": "Default",
+          "source": 0,
+          "spaceId": "s2",
+          "title": "A",
+          "url": "https://a.test/"
+        },
+        {
+          "dormant": false,
+          "favicon": null,
+          "guid": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-0-1-1",
+          "index": 1,
+          "layout": "vertical",
+          "lineage": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-lineage-0-1",
+          "partner": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-secondary-0-1-1",
+          "profileId": "Default",
+          "source": 0,
+          "spaceId": "s2",
+          "title": "B",
+          "url": "https://b.test/"
+        },
+        {
+          "dormant": false,
+          "favicon": null,
+          "guid": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-secondary-0-1-1",
+          "index": 2,
+          "layout": "vertical",
+          "lineage": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-secondary-lineage-0-1",
+          "partner": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-0-1-1",
+          "profileId": "Default",
+          "source": 0,
+          "spaceId": "s2",
+          "title": "B second",
+          "url": "https://b-two.test/"
+        }
+      ]
+    },
+    {
+      "existing": false,
+      "label": "profile",
+      "planned": [
+        {
+          "guid": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-0-0-0",
+          "layout": null,
+          "lineage": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-lineage-0-0",
+          "second": null,
+          "space": "s1",
+          "title": "A",
+          "url": "https://a.test/"
+        },
+        {
+          "guid": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-0-1-0",
+          "layout": "vertical",
+          "lineage": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-lineage-0-1",
+          "second": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-secondary-0-1-0",
+          "space": "s1",
+          "title": "B",
+          "url": "https://b.test/"
+        },
+        {
+          "guid": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-secondary-0-1-0",
+          "layout": null,
+          "lineage": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-secondary-lineage-0-1",
+          "second": null,
+          "space": "s1",
+          "title": "B second",
+          "url": "https://b-two.test/"
+        },
+        {
+          "guid": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-0-2-0",
+          "layout": null,
+          "lineage": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-lineage-0-2",
+          "second": null,
+          "space": "s1",
+          "title": "Bad",
+          "url": ""
+        }
+      ],
+      "refused": [
+        "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-0-2-0"
+      ],
+      "rows": [
+        {
+          "dormant": false,
+          "favicon": null,
+          "guid": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-0-0-0",
+          "index": 0,
+          "layout": null,
+          "lineage": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-lineage-0-0",
+          "partner": null,
+          "profileId": "Default",
+          "source": 0,
+          "spaceId": null,
+          "title": "A",
+          "url": "https://a.test/"
+        },
+        {
+          "dormant": false,
+          "favicon": null,
+          "guid": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-0-1-0",
+          "index": 1,
+          "layout": "vertical",
+          "lineage": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-lineage-0-1",
+          "partner": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-secondary-0-1-0",
+          "profileId": "Default",
+          "source": 0,
+          "spaceId": null,
+          "title": "B",
+          "url": "https://b.test/"
+        },
+        {
+          "dormant": false,
+          "favicon": null,
+          "guid": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-secondary-0-1-0",
+          "index": 2,
+          "layout": "vertical",
+          "lineage": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-secondary-lineage-0-1",
+          "partner": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-0-1-0",
+          "profileId": "Default",
+          "source": 0,
+          "spaceId": null,
+          "title": "B second",
+          "url": "https://b-two.test/"
+        }
+      ],
+      "scope": "profile",
+      "widened": null
+    },
+    {
+      "existing": false,
+      "label": "app",
+      "planned": [
+        {
+          "guid": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-0-0-0",
+          "layout": null,
+          "lineage": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-lineage-0-0",
+          "second": null,
+          "space": "s1",
+          "title": "A",
+          "url": "https://a.test/"
+        },
+        {
+          "guid": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-0-1-0",
+          "layout": "vertical",
+          "lineage": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-lineage-0-1",
+          "second": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-secondary-0-1-0",
+          "space": "s1",
+          "title": "B",
+          "url": "https://b.test/"
+        },
+        {
+          "guid": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-secondary-0-1-0",
+          "layout": null,
+          "lineage": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-secondary-lineage-0-1",
+          "second": null,
+          "space": "s1",
+          "title": "B second",
+          "url": "https://b-two.test/"
+        },
+        {
+          "guid": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-0-2-0",
+          "layout": null,
+          "lineage": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-lineage-0-2",
+          "second": null,
+          "space": "s1",
+          "title": "Bad",
+          "url": ""
+        }
+      ],
+      "refused": [
+        "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-0-2-0"
+      ],
+      "rows": [
+        {
+          "dormant": false,
+          "favicon": null,
+          "guid": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-0-0-0",
+          "index": 0,
+          "layout": null,
+          "lineage": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-lineage-0-0",
+          "partner": null,
+          "profileId": null,
+          "source": 0,
+          "spaceId": null,
+          "title": "A",
+          "url": "https://a.test/"
+        },
+        {
+          "dormant": false,
+          "favicon": null,
+          "guid": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-0-1-0",
+          "index": 1,
+          "layout": "vertical",
+          "lineage": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-lineage-0-1",
+          "partner": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-secondary-0-1-0",
+          "profileId": null,
+          "source": 0,
+          "spaceId": null,
+          "title": "B",
+          "url": "https://b.test/"
+        },
+        {
+          "dormant": false,
+          "favicon": null,
+          "guid": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-secondary-0-1-0",
+          "index": 2,
+          "layout": "vertical",
+          "lineage": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-secondary-lineage-0-1",
+          "partner": "browser-migration-00000000-0000-0000-0000-0000000000ab-pin-0-1-0",
+          "profileId": null,
+          "source": 0,
+          "spaceId": null,
+          "title": "B second",
+          "url": "https://b-two.test/"
+        }
+      ],
+      "scope": "app",
+      "widened": null
+    }
+  ],
+  "source_revision": "461fd42daf4496597c0fad5d9dc03ecda4678685"
+}

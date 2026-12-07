@@ -1,0 +1,453 @@
+{
+  "format": 1,
+  "source_revision": "686381487f281e9cd6278bd002666a5fef1f283b",
+  "source_sha256": "3c51ab90dc38886116d02e5b7cf9273bd0f51150c52c484251f348be03cd300f",
+  "confirmation": [
+    {
+      "eligible": false,
+      "failed_clear": false,
+      "requires_confirmation": false,
+      "restart_requires_confirmation": false
+    },
+    {
+      "eligible": false,
+      "failed_clear": true,
+      "requires_confirmation": true,
+      "restart_requires_confirmation": true
+    }
+  ],
+  "records": [
+    {
+      "device": "",
+      "eligible": false,
+      "paired": false,
+      "pending": null,
+      "requires_confirmation": false,
+      "version": 0
+    },
+    {
+      "device": "",
+      "eligible": false,
+      "paired": false,
+      "pending": false,
+      "requires_confirmation": false,
+      "version": 0
+    },
+    {
+      "device": "",
+      "eligible": false,
+      "paired": false,
+      "pending": true,
+      "requires_confirmation": false,
+      "version": 0
+    },
+    {
+      "device": "",
+      "eligible": false,
+      "paired": true,
+      "pending": null,
+      "requires_confirmation": false,
+      "version": 0
+    },
+    {
+      "device": "",
+      "eligible": false,
+      "paired": true,
+      "pending": false,
+      "requires_confirmation": false,
+      "version": 0
+    },
+    {
+      "device": "",
+      "eligible": false,
+      "paired": true,
+      "pending": true,
+      "requires_confirmation": false,
+      "version": 0
+    },
+    {
+      "device": "device-a",
+      "eligible": false,
+      "paired": false,
+      "pending": null,
+      "requires_confirmation": false,
+      "version": 0
+    },
+    {
+      "device": "device-a",
+      "eligible": false,
+      "paired": false,
+      "pending": false,
+      "requires_confirmation": false,
+      "version": 0
+    },
+    {
+      "device": "device-a",
+      "eligible": false,
+      "paired": false,
+      "pending": true,
+      "requires_confirmation": false,
+      "version": 0
+    },
+    {
+      "device": "device-a",
+      "eligible": false,
+      "paired": true,
+      "pending": null,
+      "requires_confirmation": false,
+      "version": 0
+    },
+    {
+      "device": "device-a",
+      "eligible": false,
+      "paired": true,
+      "pending": false,
+      "requires_confirmation": false,
+      "version": 0
+    },
+    {
+      "device": "device-a",
+      "eligible": false,
+      "paired": true,
+      "pending": true,
+      "requires_confirmation": false,
+      "version": 0
+    },
+    {
+      "device": "device-b",
+      "eligible": false,
+      "paired": false,
+      "pending": null,
+      "requires_confirmation": false,
+      "version": 0
+    },
+    {
+      "device": "device-b",
+      "eligible": false,
+      "paired": false,
+      "pending": false,
+      "requires_confirmation": false,
+      "version": 0
+    },
+    {
+      "device": "device-b",
+      "eligible": false,
+      "paired": false,
+      "pending": true,
+      "requires_confirmation": false,
+      "version": 0
+    },
+    {
+      "device": "device-b",
+      "eligible": false,
+      "paired": true,
+      "pending": null,
+      "requires_confirmation": false,
+      "version": 0
+    },
+    {
+      "device": "device-b",
+      "eligible": false,
+      "paired": true,
+      "pending": false,
+      "requires_confirmation": false,
+      "version": 0
+    },
+    {
+      "device": "device-b",
+      "eligible": false,
+      "paired": true,
+      "pending": true,
+      "requires_confirmation": false,
+      "version": 0
+    },
+    {
+      "device": "",
+      "eligible": false,
+      "paired": false,
+      "pending": null,
+      "requires_confirmation": false,
+      "version": 1
+    },
+    {
+      "device": "",
+      "eligible": false,
+      "paired": false,
+      "pending": false,
+      "requires_confirmation": false,
+      "version": 1
+    },
+    {
+      "device": "",
+      "eligible": false,
+      "paired": false,
+      "pending": true,
+      "requires_confirmation": false,
+      "version": 1
+    },
+    {
+      "device": "",
+      "eligible": false,
+      "paired": true,
+      "pending": null,
+      "requires_confirmation": false,
+      "version": 1
+    },
+    {
+      "device": "",
+      "eligible": false,
+      "paired": true,
+      "pending": false,
+      "requires_confirmation": false,
+      "version": 1
+    },
+    {
+      "device": "",
+      "eligible": false,
+      "paired": true,
+      "pending": true,
+      "requires_confirmation": false,
+      "version": 1
+    },
+    {
+      "device": "device-a",
+      "eligible": false,
+      "paired": false,
+      "pending": null,
+      "requires_confirmation": false,
+      "version": 1
+    },
+    {
+      "device": "device-a",
+      "eligible": false,
+      "paired": false,
+      "pending": false,
+      "requires_confirmation": false,
+      "version": 1
+    },
+    {
+      "device": "device-a",
+      "eligible": false,
+      "paired": false,
+      "pending": true,
+      "requires_confirmation": true,
+      "version": 1
+    },
+    {
+      "device": "device-a",
+      "eligible": true,
+      "paired": true,
+      "pending": null,
+      "requires_confirmation": false,
+      "version": 1
+    },
+    {
+      "device": "device-a",
+      "eligible": true,
+      "paired": true,
+      "pending": false,
+      "requires_confirmation": false,
+      "version": 1
+    },
+    {
+      "device": "device-a",
+      "eligible": false,
+      "paired": true,
+      "pending": true,
+      "requires_confirmation": true,
+      "version": 1
+    },
+    {
+      "device": "device-b",
+      "eligible": false,
+      "paired": false,
+      "pending": null,
+      "requires_confirmation": false,
+      "version": 1
+    },
+    {
+      "device": "device-b",
+      "eligible": false,
+      "paired": false,
+      "pending": false,
+      "requires_confirmation": false,
+      "version": 1
+    },
+    {
+      "device": "device-b",
+      "eligible": false,
+      "paired": false,
+      "pending": true,
+      "requires_confirmation": false,
+      "version": 1
+    },
+    {
+      "device": "device-b",
+      "eligible": false,
+      "paired": true,
+      "pending": null,
+      "requires_confirmation": false,
+      "version": 1
+    },
+    {
+      "device": "device-b",
+      "eligible": false,
+      "paired": true,
+      "pending": false,
+      "requires_confirmation": false,
+      "version": 1
+    },
+    {
+      "device": "device-b",
+      "eligible": false,
+      "paired": true,
+      "pending": true,
+      "requires_confirmation": false,
+      "version": 1
+    },
+    {
+      "device": "",
+      "eligible": false,
+      "paired": false,
+      "pending": null,
+      "requires_confirmation": false,
+      "version": 2
+    },
+    {
+      "device": "",
+      "eligible": false,
+      "paired": false,
+      "pending": false,
+      "requires_confirmation": false,
+      "version": 2
+    },
+    {
+      "device": "",
+      "eligible": false,
+      "paired": false,
+      "pending": true,
+      "requires_confirmation": false,
+      "version": 2
+    },
+    {
+      "device": "",
+      "eligible": false,
+      "paired": true,
+      "pending": null,
+      "requires_confirmation": false,
+      "version": 2
+    },
+    {
+      "device": "",
+      "eligible": false,
+      "paired": true,
+      "pending": false,
+      "requires_confirmation": false,
+      "version": 2
+    },
+    {
+      "device": "",
+      "eligible": false,
+      "paired": true,
+      "pending": true,
+      "requires_confirmation": false,
+      "version": 2
+    },
+    {
+      "device": "device-a",
+      "eligible": false,
+      "paired": false,
+      "pending": null,
+      "requires_confirmation": false,
+      "version": 2
+    },
+    {
+      "device": "device-a",
+      "eligible": false,
+      "paired": false,
+      "pending": false,
+      "requires_confirmation": false,
+      "version": 2
+    },
+    {
+      "device": "device-a",
+      "eligible": false,
+      "paired": false,
+      "pending": true,
+      "requires_confirmation": false,
+      "version": 2
+    },
+    {
+      "device": "device-a",
+      "eligible": false,
+      "paired": true,
+      "pending": null,
+      "requires_confirmation": false,
+      "version": 2
+    },
+    {
+      "device": "device-a",
+      "eligible": false,
+      "paired": true,
+      "pending": false,
+      "requires_confirmation": false,
+      "version": 2
+    },
+    {
+      "device": "device-a",
+      "eligible": false,
+      "paired": true,
+      "pending": true,
+      "requires_confirmation": false,
+      "version": 2
+    },
+    {
+      "device": "device-b",
+      "eligible": false,
+      "paired": false,
+      "pending": null,
+      "requires_confirmation": false,
+      "version": 2
+    },
+    {
+      "device": "device-b",
+      "eligible": false,
+      "paired": false,
+      "pending": false,
+      "requires_confirmation": false,
+      "version": 2
+    },
+    {
+      "device": "device-b",
+      "eligible": false,
+      "paired": false,
+      "pending": true,
+      "requires_confirmation": false,
+      "version": 2
+    },
+    {
+      "device": "device-b",
+      "eligible": false,
+      "paired": true,
+      "pending": null,
+      "requires_confirmation": false,
+      "version": 2
+    },
+    {
+      "device": "device-b",
+      "eligible": false,
+      "paired": true,
+      "pending": false,
+      "requires_confirmation": false,
+      "version": 2
+    },
+    {
+      "device": "device-b",
+      "eligible": false,
+      "paired": true,
+      "pending": true,
+      "requires_confirmation": false,
+      "version": 2
+    }
+  ]
+}

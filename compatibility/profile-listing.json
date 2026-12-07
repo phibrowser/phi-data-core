@@ -1,0 +1,610 @@
+{
+  "format": 1,
+  "source_revision": "686381487f281e9cd6278bd002666a5fef1f283b",
+  "source_hashes": {
+    "Sources/Sync/Keys/ProfileKeyManager.swift": "a9d388382617f1320c47ee907aa59eb4c6443b1dccfade3081b70dcb10e50175",
+    "Sources/Sync/Keys/UI/PairingWizardViewModel.swift": "c298152329ab4caf3410ce5fa85045b5381348e67a935588d44346e287064764",
+    "Sources/Sync/Keys/PhiKeyCrypto.swift": "6a9a85d2afe78e1ec47bf1989bf2c83f053be0d1d1d58239bd611ef340bfc224",
+    "Sources/Sync/Phi/PhiSyncProtocolClient.swift": "b0561bb0fe6fe8d0791b6bba75a8d1ade72c657d018ac5e998402f2331278cd0"
+  },
+  "cases": [
+    {
+      "case": "empty",
+      "envelopes": {},
+      "ids": [],
+      "payloads": [],
+      "result": {
+        "all": [],
+        "visible": []
+      }
+    },
+    {
+      "case": "order",
+      "envelopes": {
+        "a": "AXWzkAa5tvmJD/sGAtSYkjeTl2r7XEyZCJL08hnU9fc3emmXqbiY55nDo/SKX8nSGrx8SJjEfgByKOJXej/uzqulRUafelDJJ4CBZw2VPteMEqLvTRlke5PTR3Ermia/G1/r6AoJX/EFwLyVlk/3Fdse+O8ewC0=",
+        "b": "AfC4FN5AdOaCb9W9jSBjX06X7uxtM0lnERIpCCskgJ/bvrZEpf/reUYNpE0d7ApJUfplcX/G9sD+9E890cQUGWoqhiF1ZsRcWfwfMaxO1AhjgKgrbSHqIziCkDRWDTvW2ZaVX2UN+Sj58olDDX+pCYJQdthFmPQ="
+      },
+      "ids": [
+        "b",
+        "a"
+      ],
+      "payloads": [
+        {
+          "default": true,
+          "id": "a",
+          "name": "Alpha"
+        },
+        {
+          "default": false,
+          "id": "b",
+          "name": "Beta"
+        }
+      ],
+      "result": {
+        "all": [
+          {
+            "default": false,
+            "id": "b",
+            "name": "Beta"
+          },
+          {
+            "default": true,
+            "id": "a",
+            "name": "Alpha"
+          }
+        ],
+        "visible": [
+          {
+            "default": false,
+            "id": "b",
+            "name": "Beta"
+          },
+          {
+            "default": true,
+            "id": "a",
+            "name": "Alpha"
+          }
+        ]
+      }
+    },
+    {
+      "case": "missing",
+      "envelopes": {
+        "a": "AfNVLFoI5LMOJi630zH0AOjlqt7UwovWP0eXdZMM3cxIP93uk7QMPpdXtRpc7YSKeKYk27qFwPrd1Prq0/kosZbAfmHz4DPjNASNGw4suke8GiXEZ4RZKyqfdkcBXQ/GhZDYTEkHUByLgfPaJYdjZqft5HbOQFc="
+      },
+      "ids": [
+        "a",
+        "b"
+      ],
+      "payloads": [
+        {
+          "default": true,
+          "id": "a",
+          "name": "Alpha"
+        },
+        {
+          "default": false,
+          "id": "b",
+          "missing": true,
+          "name": "Beta"
+        }
+      ],
+      "result": {
+        "all": [
+          {
+            "default": true,
+            "id": "a",
+            "name": "Alpha"
+          },
+          {
+            "default": null,
+            "id": "b",
+            "name": null
+          }
+        ],
+        "visible": [
+          {
+            "default": true,
+            "id": "a",
+            "name": "Alpha"
+          },
+          {
+            "default": null,
+            "id": "b",
+            "name": null
+          }
+        ]
+      }
+    },
+    {
+      "case": "bad",
+      "envelopes": {
+        "a": "ASm9QSiGaYZzQ3xBqubz1FtMZmfHk0ICnMFzHNmx/E8MC1fbdXWl5O2fz9a95zCeWPrk5wp0E05WGOFVO/whF6FnU5wZbgZXsN8abjh3lw/eibsRGjKEBHysNZ6VYrcMLfistzmz+rxd9Fq4D8qPSo88fAJJ8ng=",
+        "b": "AQI="
+      },
+      "ids": [
+        "a",
+        "b"
+      ],
+      "payloads": [
+        {
+          "default": true,
+          "id": "a",
+          "name": "Alpha"
+        },
+        {
+          "bad": true,
+          "default": false,
+          "id": "b",
+          "name": "Beta"
+        }
+      ],
+      "result": {
+        "all": [
+          {
+            "default": true,
+            "id": "a",
+            "name": "Alpha"
+          },
+          {
+            "default": null,
+            "id": "b",
+            "name": null
+          }
+        ],
+        "visible": [
+          {
+            "default": true,
+            "id": "a",
+            "name": "Alpha"
+          },
+          {
+            "default": null,
+            "id": "b",
+            "name": null
+          }
+        ]
+      }
+    },
+    {
+      "case": "wrong-ark",
+      "envelopes": {
+        "a": "AR2U16cZdeBZ53zUNMrfCLz4gr83fvrVE4H2xczZN4udGQODvkb5hAnH9fO5La/TyUmSFQCEr2Hfsvb6pFsXDxmzNaSA2ycdTW0WFQSdSPQuFQ30c/Bf/Nr8yKwa5aHbYZF8GfButlRpe41RycnQAKfqFFloYW8=",
+        "b": "AU0UVkw1zrwOX24wzx/TIMc2QA0cNz/+X5z/pqIPRhXkqnpebpymEKfW445UMdESds4dlIgHgRIpgjMV2zpc7mP8rORfbKyBkRQlr/Cw3zbw2bjOkWMwGR9OdJAUi9IMw8DgTlrOQGHarIwMhOqyLxBkduMlnew="
+      },
+      "ids": [
+        "a",
+        "b"
+      ],
+      "payloads": [
+        {
+          "default": true,
+          "id": "a",
+          "name": "Alpha"
+        },
+        {
+          "default": false,
+          "id": "b",
+          "name": "Beta",
+          "wrong_ark": true
+        }
+      ],
+      "result": {
+        "all": [
+          {
+            "default": true,
+            "id": "a",
+            "name": "Alpha"
+          },
+          {
+            "default": null,
+            "id": "b",
+            "name": null
+          }
+        ],
+        "visible": [
+          {
+            "default": true,
+            "id": "a",
+            "name": "Alpha"
+          },
+          {
+            "default": null,
+            "id": "b",
+            "name": null
+          }
+        ]
+      }
+    },
+    {
+      "case": "short",
+      "envelopes": {
+        "a": "Acud90K0a7791vzLqx0eFhV1zxhFJg8i2hWvBUWPWzNnu21UDawbZkEorUkuArblnKfqNwHHFMueexEluM+5QLHX6IaTrhWNBUzBzjm3rQ=="
+      },
+      "ids": [
+        "a"
+      ],
+      "payloads": [
+        {
+          "default": true,
+          "id": "a",
+          "length": 1,
+          "name": "Alpha"
+        }
+      ],
+      "result": {
+        "all": [
+          {
+            "default": true,
+            "id": "a",
+            "name": "Alpha"
+          }
+        ],
+        "visible": [
+          {
+            "default": true,
+            "id": "a",
+            "name": "Alpha"
+          }
+        ]
+      }
+    },
+    {
+      "case": "legacy",
+      "envelopes": {
+        "a": "AVolng3acC2LfkRCt9JpK5q+W0hNm2Nh8bRMVSmzornYOzIb28NnZuxpP0qejxhZ1QKps4nhjRFKHp5TFcRSODndkmYCczql/QC4m1AqwvqypHXIdjAe2QRN1G0/2NCl1KFi"
+      },
+      "ids": [
+        "a"
+      ],
+      "payloads": [
+        {
+          "id": "a",
+          "name": ""
+        }
+      ],
+      "result": {
+        "all": [
+          {
+            "default": null,
+            "id": "a",
+            "name": ""
+          }
+        ],
+        "visible": [
+          {
+            "default": null,
+            "id": "a",
+            "name": ""
+          }
+        ]
+      }
+    },
+    {
+      "case": "rename",
+      "envelopes": {
+        "a": "AYn+7Ihs3OG2denrDeNWu+zs3rLCw3kRMhypB8oI4+Pz4GInnDbVmU4knFkdzl5lWTNs4qr/gfakqxoG4uji0HpS6NpEhA2Or+COCDSByF3QJgm5EFmDj8bvmru08g1457gg1LVXaGhk8NPOV5+77xnJtPks7uQ=",
+        "b": "AVWGTHeD6dE881GBSqnB/JjngiVaG2z6f7fs4LMxcwovHgBZXYXm8SIJ4hFtSC5UfP1i+3l9q7pWG5f1GFvztytViE7f2WPIvXKkGf/+zdSI85Je1Yzm2d8d2UUdBpTvtxNjx/QxZZfZWg9EreVUrknP/pj8qmk="
+      },
+      "ids": [
+        "a",
+        "b"
+      ],
+      "names": {
+        "a": "New alpha",
+        "b": "New beta"
+      },
+      "payloads": [
+        {
+          "default": true,
+          "id": "a",
+          "name": "Alpha"
+        },
+        {
+          "default": false,
+          "id": "b",
+          "name": "Beta"
+        }
+      ],
+      "result": {
+        "all": [
+          {
+            "default": true,
+            "id": "a",
+            "name": "Alpha"
+          },
+          {
+            "default": false,
+            "id": "b",
+            "name": "Beta"
+          }
+        ],
+        "visible": [
+          {
+            "default": true,
+            "id": "a",
+            "name": "New alpha"
+          },
+          {
+            "default": false,
+            "id": "b",
+            "name": "New beta"
+          }
+        ]
+      }
+    },
+    {
+      "case": "unreadable-rename",
+      "envelopes": {
+        "a": "AQI="
+      },
+      "ids": [
+        "a"
+      ],
+      "names": {
+        "a": "Readable entity"
+      },
+      "payloads": [
+        {
+          "bad": true,
+          "default": true,
+          "id": "a",
+          "name": "Alpha"
+        }
+      ],
+      "result": {
+        "all": [
+          {
+            "default": null,
+            "id": "a",
+            "name": null
+          }
+        ],
+        "visible": [
+          {
+            "default": null,
+            "id": "a",
+            "name": "Readable entity"
+          }
+        ]
+      }
+    },
+    {
+      "case": "deleted",
+      "deleted": [
+        "a"
+      ],
+      "envelopes": {
+        "a": "AZKFK70zf0T0gD/sY+HJE/g4PZePKV5Fmjx5PTNhiDPOn2VJ7sTI96paBKwrXQAyFxtc8sWfpcAFdvmxIXLNTx+7XAkXIAXegkqDZFRTk3y0ych+R2NID6+Fv4M/DMNqYbKlof7aruzMbuJYsvrmy+eDzD2bcsE=",
+        "b": "AT8fiBuDvmDjyHK/yLHV64Oj4inswm/oz/l1J02x6K2xn6Au7NhL0u700yPw2yDMjgCUDTh6HC1inJVC7m7ZMxNgVRtd64+3KfPAcFYIRu5nQCwMguUaD2la5XqqDSrXfmA176hzvBzlvjMhiYNMWfoOV+MLSYU="
+      },
+      "ids": [
+        "a",
+        "b"
+      ],
+      "names": {
+        "a": "Deleted name"
+      },
+      "payloads": [
+        {
+          "default": true,
+          "id": "a",
+          "name": "Alpha"
+        },
+        {
+          "default": false,
+          "id": "b",
+          "name": "Beta"
+        }
+      ],
+      "result": {
+        "all": [
+          {
+            "default": true,
+            "id": "a",
+            "name": "Alpha"
+          },
+          {
+            "default": false,
+            "id": "b",
+            "name": "Beta"
+          }
+        ],
+        "visible": [
+          {
+            "default": false,
+            "id": "b",
+            "name": "Beta"
+          }
+        ]
+      }
+    },
+    {
+      "case": "duplicate",
+      "envelopes": {
+        "a": "ASbtbDIjgMvqUUD/KlsQZahPKsBF4IfOLZrNgy7ew6agAt0batE33GHpKolD+9JdrzYXzfxYfndD09kViJNCdfQiHIF2KEPctpOjGPRBbsltfBFyp4qRrm7DfxHuV7Sxm/NsnR696pvl/GMw9gjw4tbX8GfOpKw="
+      },
+      "ids": [
+        "a",
+        "a"
+      ],
+      "payloads": [
+        {
+          "default": true,
+          "id": "a",
+          "name": "Alpha"
+        }
+      ],
+      "result": {
+        "all": [
+          {
+            "default": true,
+            "id": "a",
+            "name": "Alpha"
+          },
+          {
+            "default": true,
+            "id": "a",
+            "name": "Alpha"
+          }
+        ],
+        "visible": [
+          {
+            "default": true,
+            "id": "a",
+            "name": "Alpha"
+          },
+          {
+            "default": true,
+            "id": "a",
+            "name": "Alpha"
+          }
+        ]
+      }
+    },
+    {
+      "case": "canonical-alias",
+      "envelopes": {
+        "é": "AeESvvfPvO0epYE9Bt1s+v3wbm+PSkxrB/uYN5y+nPNgUlOsgD4ZLlMOwUFfISIm6s0l9lGHa++0L2MythOy3oSO2z9ieEwgEYUx8QPi1a+yEcZHII4gsDR5L9Qepft0HdspE3Bm"
+      },
+      "ids": [
+        "é",
+        "é"
+      ],
+      "payloads": [
+        {
+          "id": "é"
+        },
+        {
+          "id": "é"
+        }
+      ],
+      "result": {
+        "all": [
+          {
+            "default": null,
+            "id": "é",
+            "name": "é"
+          },
+          {
+            "default": null,
+            "id": "é",
+            "name": "é"
+          }
+        ],
+        "visible": [
+          {
+            "default": null,
+            "id": "é",
+            "name": "é"
+          },
+          {
+            "default": null,
+            "id": "é",
+            "name": "é"
+          }
+        ]
+      }
+    },
+    {
+      "case": "wrong-id",
+      "envelopes": {
+        "a": "AX+9loW3yh23lt/fGGu54pAlCYR76TSgcJ02YuwGi9Z51gQwsgtsk6VbbYdEB+nRyr7RZH+lda9+nKjQfr4YACCpf2p1f1IBR7PqyzS8fP+3BFDaACLOdy88vHOGz6XPpskZO+ZKB8yxfm9uvnhE8yikRx5bxro="
+      },
+      "ids": [
+        "a"
+      ],
+      "payloads": [
+        {
+          "default": true,
+          "id": "a",
+          "name": "Alpha"
+        }
+      ],
+      "result": {
+        "all": [
+          {
+            "default": true,
+            "id": "a",
+            "name": "Alpha"
+          }
+        ],
+        "visible": [
+          {
+            "default": true,
+            "id": "a",
+            "name": "Alpha"
+          }
+        ]
+      },
+      "wrong_id": true
+    },
+    {
+      "case": "transport",
+      "envelopes": {
+        "a": "AXqiG6AB/n3JgJQnLidZ+Ha1rwh9GXXCWF0U1NpY+lsKOOmjHst1XjjK9zhCto9ZAiJF7nTIfVyp+CPZAPydPjQfv5gqhBAMVm4caPuZhTgZHslmOIgTf+8UuC6WVt5FPE5DUdT7b9FXL1i+8+FcBA57v56mlkE=",
+        "b": "AX7EE4b8CjALKvY0pPRKO4s3FbsI19ghzCL5meJDwjJVKSR2UTIJfF8Qst9Dpx7E+3Z1y80P4UvqQjVRmjGNrBRnou3Uz/H7XMvpkz9Xbo2S0phGzjcQNhoL4wY5E9mAUxIA6+P/fo9ELimYheI4ZZrxPZkipHA="
+      },
+      "fail": true,
+      "ids": [
+        "a",
+        "b"
+      ],
+      "payloads": [
+        {
+          "default": true,
+          "id": "a",
+          "name": "Alpha"
+        },
+        {
+          "default": false,
+          "id": "b",
+          "name": "Beta"
+        }
+      ],
+      "result": {
+        "error": "badEnvelope"
+      }
+    },
+    {
+      "case": "list-error",
+      "envelopes": {
+        "a": "AQ8yk/5Hs2FpHyMN8N01ALD1nN3rFUKCyIBr/VFL4vtRRVMd0+5hp4EgywXrSr/CW0zGKnPN+5DyMFGIiZ5UHAFbvsYK2rJjTcysJHLWeJxVuypilla+Kh/haQrjDelLBgPlosf8zBotIb9FvLa2acsOJ/KoqQw="
+      },
+      "ids": [
+        "a"
+      ],
+      "list_fail": true,
+      "payloads": [
+        {
+          "default": true,
+          "id": "a",
+          "name": "Alpha"
+        }
+      ],
+      "result": {
+        "error": "badEnvelope"
+      }
+    },
+    {
+      "case": "locked",
+      "envelopes": {
+        "a": "AZkAGCWULxv3Hw59jKNZViXT2wW0lv/ipUyxuAJ15eAOldrbun1XyCNqVgK/ikRY5L3AiMUIv2cydEHjJI8efZ5Iw9O1CWa5T0Vq5DqlwyH9GOJLcOMSO7OH1dtxWzScgqzWgEQM3Oo8BWiGod4HxIXi4xBD/dc="
+      },
+      "ids": [
+        "a"
+      ],
+      "locked": true,
+      "payloads": [
+        {
+          "default": true,
+          "id": "a",
+          "name": "Alpha"
+        }
+      ],
+      "result": {
+        "error": "notUnlocked"
+      }
+    }
+  ]
+}

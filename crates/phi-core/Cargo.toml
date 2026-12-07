@@ -1,0 +1,32 @@
+[package]
+name = "phi-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+aes-gcm.workspace = true
+base64.workspace = true
+chacha20.workspace = true
+getrandom.workspace = true
+hkdf.workspace = true
+# Enable wiping of HKDF/HPKE's transitive HMAC state.
+hmac.workspace = true
+httpdate.workspace = true
+hpke.workspace = true
+idna.workspace = true
+rand_core.workspace = true
+serde = { workspace = true, features = ["derive"] }
+serde_json.workspace = true
+sha1.workspace = true
+sha2.workspace = true
+sha2-crypto.workspace = true
+subtle.workspace = true
+unicode-segmentation.workspace = true
+unicode-normalization.workspace = true
+zeroize.workspace = true
+
+[lints]
+workspace = true

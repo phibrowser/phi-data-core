@@ -1,0 +1,752 @@
+{
+  "format": 1,
+  "source_revision": "686381487f281e9cd6278bd002666a5fef1f283b",
+  "source_hashes": {
+    "Sources/Sync/Phi/PhiSyncProtocolClient.swift": "b0561bb0fe6fe8d0791b6bba75a8d1ade72c657d018ac5e998402f2331278cd0",
+    "Sources/Sync/Phi/Proto/Generated/data_type_progress_marker.pb.swift": "223229a3474119281c9e2039e1467a0aa6761953c43c584427588248069492f6",
+    "Sources/Sync/Phi/Proto/Generated/encryption.pb.swift": "4f15a1431f2dd5f83e38bf8a3e6b8ad42739acfd8cadaf4a5e3839c4bcf0da9f",
+    "Sources/Sync/Phi/Proto/Generated/entity_specifics.pb.swift": "00cdaf2260263e19a3305fa055aa9efc0846f25814930288d413a5dd4783ddb7",
+    "Sources/Sync/Phi/Proto/Generated/get_updates_caller_info.pb.swift": "7e471431147141c3b022885acb10e551387596218958862c42c1df14b8cb3f3d",
+    "Sources/Sync/Phi/Proto/Generated/phi_entity.pb.swift": "48a00a460d075e7151c52d4b88637ce05e258881a46d35b1d51f12f5e90efc94",
+    "Sources/Sync/Phi/Proto/Generated/phi_specifics.pb.swift": "26dec675208b4d7848bf7c6e096b5e6fb24d1163e73c1c73f74875d2c3d76290",
+    "Sources/Sync/Phi/Proto/Generated/sync.pb.swift": "f42eb2f06b0e3c45161970a022393fc0ad6dc17f6390ba26a744ca030d277980",
+    "Sources/Sync/Phi/Proto/Generated/sync_entity.pb.swift": "537cbbb6bbf086e989b52d3ed47c0cceede12cdb84a90d43757a176b32962b49",
+    "Sources/Sync/Phi/Proto/Generated/sync_enums.pb.swift": "42335474fcd13d9f7c4032878b137fa4c707e305ae1602aeea52f57c6c08425f"
+  },
+  "cases": [
+    {
+      "case": "phi-settings-create",
+      "entries": [
+        {
+          "ciphertext": "00112280ff",
+          "deleted": false,
+          "name": "phi-settings",
+          "tag": "tag-phi-settings",
+          "version": 0
+        }
+      ],
+      "request": "0a001063180122420a3020003a0c7068692d73657474696e6773aa010a827d070a0500112280ffba01107461672d7068692d73657474696e6773120e666978747572652d6465766963653a10666978747572652d6269727468646179",
+      "response": "0a120b10011a0a61737369676e65642d3030010c20003210666978747572652d6269727468646179",
+      "results": [
+        {
+          "birthday": "fixture-birthday",
+          "code": 1,
+          "id": "assigned-0",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "case": "phi-settings-update",
+      "entries": [
+        {
+          "ciphertext": "00112280ff",
+          "deleted": false,
+          "id": "server-phi-settings",
+          "name": "phi-settings",
+          "tag": "tag-phi-settings",
+          "version": 7
+        }
+      ],
+      "request": "0a001063180122570a450a137365727665722d7068692d73657474696e677320073a0c7068692d73657474696e6773aa010a827d070a0500112280ffba01107461672d7068692d73657474696e6773120e666978747572652d6465766963653a10666978747572652d6269727468646179",
+      "response": "0a1b0b10011a137365727665722d7068692d73657474696e677330080c20003210666978747572652d6269727468646179",
+      "results": [
+        {
+          "birthday": "fixture-birthday",
+          "code": 1,
+          "id": "server-phi-settings",
+          "version": 8
+        }
+      ]
+    },
+    {
+      "case": "phi-settings-delete",
+      "entries": [
+        {
+          "deleted": true,
+          "id": "server-phi-settings",
+          "name": "phi-settings",
+          "tag": "tag-phi-settings",
+          "version": 7
+        }
+      ],
+      "request": "0a0010631801224d0a3b0a137365727665722d7068692d73657474696e677320073a0c7068692d73657474696e6773900101ba01107461672d7068692d73657474696e6773120e666978747572652d6465766963653a10666978747572652d6269727468646179",
+      "response": "0a1b0b10011a137365727665722d7068692d73657474696e677330080c20003210666978747572652d6269727468646179",
+      "results": [
+        {
+          "birthday": "fixture-birthday",
+          "code": 1,
+          "id": "server-phi-settings",
+          "version": 8
+        }
+      ]
+    },
+    {
+      "case": "phi-space-create",
+      "entries": [
+        {
+          "ciphertext": "00112280ff",
+          "deleted": false,
+          "name": "phi-space",
+          "tag": "tag-phi-space",
+          "version": 0
+        }
+      ],
+      "request": "0a0010631801223c0a2a20003a097068692d7370616365aa010a827d070a0500112280ffba010d7461672d7068692d7370616365120e666978747572652d6465766963653a10666978747572652d6269727468646179",
+      "response": "0a120b10011a0a61737369676e65642d3030010c20003210666978747572652d6269727468646179",
+      "results": [
+        {
+          "birthday": "fixture-birthday",
+          "code": 1,
+          "id": "assigned-0",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "case": "phi-space-update",
+      "entries": [
+        {
+          "ciphertext": "00112280ff",
+          "deleted": false,
+          "id": "server-phi-space",
+          "name": "phi-space",
+          "tag": "tag-phi-space",
+          "version": 7
+        }
+      ],
+      "request": "0a0010631801224e0a3c0a107365727665722d7068692d737061636520073a097068692d7370616365aa010a827d070a0500112280ffba010d7461672d7068692d7370616365120e666978747572652d6465766963653a10666978747572652d6269727468646179",
+      "response": "0a180b10011a107365727665722d7068692d737061636530080c20003210666978747572652d6269727468646179",
+      "results": [
+        {
+          "birthday": "fixture-birthday",
+          "code": 1,
+          "id": "server-phi-space",
+          "version": 8
+        }
+      ]
+    },
+    {
+      "case": "phi-space-delete",
+      "entries": [
+        {
+          "deleted": true,
+          "id": "server-phi-space",
+          "name": "phi-space",
+          "tag": "tag-phi-space",
+          "version": 7
+        }
+      ],
+      "request": "0a001063180122440a320a107365727665722d7068692d737061636520073a097068692d7370616365900101ba010d7461672d7068692d7370616365120e666978747572652d6465766963653a10666978747572652d6269727468646179",
+      "response": "0a180b10011a107365727665722d7068692d737061636530080c20003210666978747572652d6269727468646179",
+      "results": [
+        {
+          "birthday": "fixture-birthday",
+          "code": 1,
+          "id": "server-phi-space",
+          "version": 8
+        }
+      ]
+    },
+    {
+      "case": "phi-bookmark-create",
+      "entries": [
+        {
+          "ciphertext": "00112280ff",
+          "deleted": false,
+          "name": "phi-bookmark",
+          "tag": "tag-phi-bookmark",
+          "version": 0
+        }
+      ],
+      "request": "0a001063180122420a3020003a0c7068692d626f6f6b6d61726baa010a827d070a0500112280ffba01107461672d7068692d626f6f6b6d61726b120e666978747572652d6465766963653a10666978747572652d6269727468646179",
+      "response": "0a120b10011a0a61737369676e65642d3030010c20003210666978747572652d6269727468646179",
+      "results": [
+        {
+          "birthday": "fixture-birthday",
+          "code": 1,
+          "id": "assigned-0",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "case": "phi-bookmark-update",
+      "entries": [
+        {
+          "ciphertext": "00112280ff",
+          "deleted": false,
+          "id": "server-phi-bookmark",
+          "name": "phi-bookmark",
+          "tag": "tag-phi-bookmark",
+          "version": 7
+        }
+      ],
+      "request": "0a001063180122570a450a137365727665722d7068692d626f6f6b6d61726b20073a0c7068692d626f6f6b6d61726baa010a827d070a0500112280ffba01107461672d7068692d626f6f6b6d61726b120e666978747572652d6465766963653a10666978747572652d6269727468646179",
+      "response": "0a1b0b10011a137365727665722d7068692d626f6f6b6d61726b30080c20003210666978747572652d6269727468646179",
+      "results": [
+        {
+          "birthday": "fixture-birthday",
+          "code": 1,
+          "id": "server-phi-bookmark",
+          "version": 8
+        }
+      ]
+    },
+    {
+      "case": "phi-bookmark-delete",
+      "entries": [
+        {
+          "deleted": true,
+          "id": "server-phi-bookmark",
+          "name": "phi-bookmark",
+          "tag": "tag-phi-bookmark",
+          "version": 7
+        }
+      ],
+      "request": "0a0010631801224d0a3b0a137365727665722d7068692d626f6f6b6d61726b20073a0c7068692d626f6f6b6d61726b900101ba01107461672d7068692d626f6f6b6d61726b120e666978747572652d6465766963653a10666978747572652d6269727468646179",
+      "response": "0a1b0b10011a137365727665722d7068692d626f6f6b6d61726b30080c20003210666978747572652d6269727468646179",
+      "results": [
+        {
+          "birthday": "fixture-birthday",
+          "code": 1,
+          "id": "server-phi-bookmark",
+          "version": 8
+        }
+      ]
+    },
+    {
+      "case": "phi-pin-create",
+      "entries": [
+        {
+          "ciphertext": "00112280ff",
+          "deleted": false,
+          "name": "phi-pin",
+          "tag": "tag-phi-pin",
+          "version": 0
+        }
+      ],
+      "request": "0a001063180122380a2620003a077068692d70696eaa010a827d070a0500112280ffba010b7461672d7068692d70696e120e666978747572652d6465766963653a10666978747572652d6269727468646179",
+      "response": "0a120b10011a0a61737369676e65642d3030010c20003210666978747572652d6269727468646179",
+      "results": [
+        {
+          "birthday": "fixture-birthday",
+          "code": 1,
+          "id": "assigned-0",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "case": "phi-pin-update",
+      "entries": [
+        {
+          "ciphertext": "00112280ff",
+          "deleted": false,
+          "id": "server-phi-pin",
+          "name": "phi-pin",
+          "tag": "tag-phi-pin",
+          "version": 7
+        }
+      ],
+      "request": "0a001063180122480a360a0e7365727665722d7068692d70696e20073a077068692d70696eaa010a827d070a0500112280ffba010b7461672d7068692d70696e120e666978747572652d6465766963653a10666978747572652d6269727468646179",
+      "response": "0a160b10011a0e7365727665722d7068692d70696e30080c20003210666978747572652d6269727468646179",
+      "results": [
+        {
+          "birthday": "fixture-birthday",
+          "code": 1,
+          "id": "server-phi-pin",
+          "version": 8
+        }
+      ]
+    },
+    {
+      "case": "phi-pin-delete",
+      "entries": [
+        {
+          "deleted": true,
+          "id": "server-phi-pin",
+          "name": "phi-pin",
+          "tag": "tag-phi-pin",
+          "version": 7
+        }
+      ],
+      "request": "0a0010631801223e0a2c0a0e7365727665722d7068692d70696e20073a077068692d70696e900101ba010b7461672d7068692d70696e120e666978747572652d6465766963653a10666978747572652d6269727468646179",
+      "response": "0a160b10011a0e7365727665722d7068692d70696e30080c20003210666978747572652d6269727468646179",
+      "results": [
+        {
+          "birthday": "fixture-birthday",
+          "code": 1,
+          "id": "server-phi-pin",
+          "version": 8
+        }
+      ]
+    },
+    {
+      "case": "phi-urlrule-create",
+      "entries": [
+        {
+          "ciphertext": "00112280ff",
+          "deleted": false,
+          "name": "phi-urlrule",
+          "tag": "tag-phi-urlrule",
+          "version": 0
+        }
+      ],
+      "request": "0a001063180122400a2e20003a0b7068692d75726c72756c65aa010a827d070a0500112280ffba010f7461672d7068692d75726c72756c65120e666978747572652d6465766963653a10666978747572652d6269727468646179",
+      "response": "0a120b10011a0a61737369676e65642d3030010c20003210666978747572652d6269727468646179",
+      "results": [
+        {
+          "birthday": "fixture-birthday",
+          "code": 1,
+          "id": "assigned-0",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "case": "phi-urlrule-update",
+      "entries": [
+        {
+          "ciphertext": "00112280ff",
+          "deleted": false,
+          "id": "server-phi-urlrule",
+          "name": "phi-urlrule",
+          "tag": "tag-phi-urlrule",
+          "version": 7
+        }
+      ],
+      "request": "0a001063180122540a420a127365727665722d7068692d75726c72756c6520073a0b7068692d75726c72756c65aa010a827d070a0500112280ffba010f7461672d7068692d75726c72756c65120e666978747572652d6465766963653a10666978747572652d6269727468646179",
+      "response": "0a1a0b10011a127365727665722d7068692d75726c72756c6530080c20003210666978747572652d6269727468646179",
+      "results": [
+        {
+          "birthday": "fixture-birthday",
+          "code": 1,
+          "id": "server-phi-urlrule",
+          "version": 8
+        }
+      ]
+    },
+    {
+      "case": "phi-urlrule-delete",
+      "entries": [
+        {
+          "deleted": true,
+          "id": "server-phi-urlrule",
+          "name": "phi-urlrule",
+          "tag": "tag-phi-urlrule",
+          "version": 7
+        }
+      ],
+      "request": "0a0010631801224a0a380a127365727665722d7068692d75726c72756c6520073a0b7068692d75726c72756c65900101ba010f7461672d7068692d75726c72756c65120e666978747572652d6465766963653a10666978747572652d6269727468646179",
+      "response": "0a1a0b10011a127365727665722d7068692d75726c72756c6530080c20003210666978747572652d6269727468646179",
+      "results": [
+        {
+          "birthday": "fixture-birthday",
+          "code": 1,
+          "id": "server-phi-urlrule",
+          "version": 8
+        }
+      ]
+    },
+    {
+      "case": "phi-profile-create",
+      "entries": [
+        {
+          "ciphertext": "00112280ff",
+          "deleted": false,
+          "name": "phi-profile",
+          "tag": "tag-phi-profile",
+          "version": 0
+        }
+      ],
+      "request": "0a001063180122400a2e20003a0b7068692d70726f66696c65aa010a827d070a0500112280ffba010f7461672d7068692d70726f66696c65120e666978747572652d6465766963653a10666978747572652d6269727468646179",
+      "response": "0a120b10011a0a61737369676e65642d3030010c20003210666978747572652d6269727468646179",
+      "results": [
+        {
+          "birthday": "fixture-birthday",
+          "code": 1,
+          "id": "assigned-0",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "case": "phi-profile-update",
+      "entries": [
+        {
+          "ciphertext": "00112280ff",
+          "deleted": false,
+          "id": "server-phi-profile",
+          "name": "phi-profile",
+          "tag": "tag-phi-profile",
+          "version": 7
+        }
+      ],
+      "request": "0a001063180122540a420a127365727665722d7068692d70726f66696c6520073a0b7068692d70726f66696c65aa010a827d070a0500112280ffba010f7461672d7068692d70726f66696c65120e666978747572652d6465766963653a10666978747572652d6269727468646179",
+      "response": "0a1a0b10011a127365727665722d7068692d70726f66696c6530080c20003210666978747572652d6269727468646179",
+      "results": [
+        {
+          "birthday": "fixture-birthday",
+          "code": 1,
+          "id": "server-phi-profile",
+          "version": 8
+        }
+      ]
+    },
+    {
+      "case": "phi-profile-delete",
+      "entries": [
+        {
+          "deleted": true,
+          "id": "server-phi-profile",
+          "name": "phi-profile",
+          "tag": "tag-phi-profile",
+          "version": 7
+        }
+      ],
+      "request": "0a0010631801224a0a380a127365727665722d7068692d70726f66696c6520073a0b7068692d70726f66696c65900101ba010f7461672d7068692d70726f66696c65120e666978747572652d6465766963653a10666978747572652d6269727468646179",
+      "response": "0a1a0b10011a127365727665722d7068692d70726f66696c6530080c20003210666978747572652d6269727468646179",
+      "results": [
+        {
+          "birthday": "fixture-birthday",
+          "code": 1,
+          "id": "server-phi-profile",
+          "version": 8
+        }
+      ]
+    },
+    {
+      "case": "batch-25-mixed-results",
+      "entries": [
+        {
+          "ciphertext": "0080ff",
+          "deleted": false,
+          "id": "server-0",
+          "name": "phi-settings",
+          "outcome": 1,
+          "tag": "tag-0",
+          "version": 1
+        },
+        {
+          "ciphertext": "0080ff",
+          "deleted": false,
+          "id": "server-1",
+          "name": "phi-space",
+          "outcome": 2,
+          "tag": "tag-1",
+          "version": 2
+        },
+        {
+          "ciphertext": "0080ff",
+          "deleted": false,
+          "id": "server-2",
+          "name": "phi-bookmark",
+          "outcome": 3,
+          "tag": "tag-2",
+          "version": 3
+        },
+        {
+          "ciphertext": "0080ff",
+          "deleted": false,
+          "id": "server-3",
+          "name": "phi-pin",
+          "outcome": 4,
+          "tag": "tag-3",
+          "version": 4
+        },
+        {
+          "ciphertext": "0080ff",
+          "deleted": false,
+          "id": "server-4",
+          "name": "phi-urlrule",
+          "outcome": 5,
+          "tag": "tag-4",
+          "version": 5
+        },
+        {
+          "ciphertext": "0080ff",
+          "deleted": false,
+          "id": "server-5",
+          "name": "phi-profile",
+          "outcome": 6,
+          "tag": "tag-5",
+          "version": 6
+        },
+        {
+          "ciphertext": "0080ff",
+          "deleted": false,
+          "id": "server-6",
+          "name": "phi-settings",
+          "outcome": 1,
+          "tag": "tag-6",
+          "version": 7
+        },
+        {
+          "ciphertext": "0080ff",
+          "deleted": false,
+          "id": "server-7",
+          "name": "phi-space",
+          "outcome": 2,
+          "tag": "tag-7",
+          "version": 8
+        },
+        {
+          "ciphertext": "0080ff",
+          "deleted": false,
+          "id": "server-8",
+          "name": "phi-bookmark",
+          "outcome": 3,
+          "tag": "tag-8",
+          "version": 9
+        },
+        {
+          "ciphertext": "0080ff",
+          "deleted": false,
+          "id": "server-9",
+          "name": "phi-pin",
+          "outcome": 4,
+          "tag": "tag-9",
+          "version": 10
+        },
+        {
+          "ciphertext": "0080ff",
+          "deleted": false,
+          "id": "server-10",
+          "name": "phi-urlrule",
+          "outcome": 5,
+          "tag": "tag-10",
+          "version": 11
+        },
+        {
+          "ciphertext": "0080ff",
+          "deleted": false,
+          "id": "server-11",
+          "name": "phi-profile",
+          "outcome": 6,
+          "tag": "tag-11",
+          "version": 12
+        },
+        {
+          "ciphertext": "0080ff",
+          "deleted": false,
+          "id": "server-12",
+          "name": "phi-settings",
+          "outcome": 1,
+          "tag": "tag-12",
+          "version": 13
+        },
+        {
+          "ciphertext": "0080ff",
+          "deleted": false,
+          "id": "server-13",
+          "name": "phi-space",
+          "outcome": 2,
+          "tag": "tag-13",
+          "version": 14
+        },
+        {
+          "ciphertext": "0080ff",
+          "deleted": false,
+          "id": "server-14",
+          "name": "phi-bookmark",
+          "outcome": 3,
+          "tag": "tag-14",
+          "version": 15
+        },
+        {
+          "ciphertext": "0080ff",
+          "deleted": false,
+          "id": "server-15",
+          "name": "phi-pin",
+          "outcome": 4,
+          "tag": "tag-15",
+          "version": 16
+        },
+        {
+          "ciphertext": "0080ff",
+          "deleted": false,
+          "id": "server-16",
+          "name": "phi-urlrule",
+          "outcome": 5,
+          "tag": "tag-16",
+          "version": 17
+        },
+        {
+          "ciphertext": "0080ff",
+          "deleted": false,
+          "id": "server-17",
+          "name": "phi-profile",
+          "outcome": 6,
+          "tag": "tag-17",
+          "version": 18
+        },
+        {
+          "ciphertext": "0080ff",
+          "deleted": false,
+          "id": "server-18",
+          "name": "phi-settings",
+          "outcome": 1,
+          "tag": "tag-18",
+          "version": 19
+        },
+        {
+          "ciphertext": "0080ff",
+          "deleted": false,
+          "id": "server-19",
+          "name": "phi-space",
+          "outcome": 2,
+          "tag": "tag-19",
+          "version": 20
+        },
+        {
+          "ciphertext": "0080ff",
+          "deleted": false,
+          "id": "server-20",
+          "name": "phi-bookmark",
+          "outcome": 3,
+          "tag": "tag-20",
+          "version": 21
+        },
+        {
+          "ciphertext": "0080ff",
+          "deleted": false,
+          "id": "server-21",
+          "name": "phi-pin",
+          "outcome": 4,
+          "tag": "tag-21",
+          "version": 22
+        },
+        {
+          "ciphertext": "0080ff",
+          "deleted": false,
+          "id": "server-22",
+          "name": "phi-urlrule",
+          "outcome": 5,
+          "tag": "tag-22",
+          "version": 23
+        },
+        {
+          "ciphertext": "0080ff",
+          "deleted": false,
+          "id": "server-23",
+          "name": "phi-profile",
+          "outcome": 6,
+          "tag": "tag-23",
+          "version": 24
+        },
+        {
+          "ciphertext": "0080ff",
+          "deleted": false,
+          "id": "server-24",
+          "name": "phi-settings",
+          "outcome": 1,
+          "tag": "tag-24",
+          "version": 25
+        }
+      ],
+      "request": "0a0010631801229d090a2d0a087365727665722d3020013a0c7068692d73657474696e6773aa0108827d050a030080ffba01057461672d300a2a0a087365727665722d3120023a097068692d7370616365aa0108827d050a030080ffba01057461672d310a2d0a087365727665722d3220033a0c7068692d626f6f6b6d61726baa0108827d050a030080ffba01057461672d320a280a087365727665722d3320043a077068692d70696eaa0108827d050a030080ffba01057461672d330a2c0a087365727665722d3420053a0b7068692d75726c72756c65aa0108827d050a030080ffba01057461672d340a2c0a087365727665722d3520063a0b7068692d70726f66696c65aa0108827d050a030080ffba01057461672d350a2d0a087365727665722d3620073a0c7068692d73657474696e6773aa0108827d050a030080ffba01057461672d360a2a0a087365727665722d3720083a097068692d7370616365aa0108827d050a030080ffba01057461672d370a2d0a087365727665722d3820093a0c7068692d626f6f6b6d61726baa0108827d050a030080ffba01057461672d380a280a087365727665722d39200a3a077068692d70696eaa0108827d050a030080ffba01057461672d390a2e0a097365727665722d3130200b3a0b7068692d75726c72756c65aa0108827d050a030080ffba01067461672d31300a2e0a097365727665722d3131200c3a0b7068692d70726f66696c65aa0108827d050a030080ffba01067461672d31310a2f0a097365727665722d3132200d3a0c7068692d73657474696e6773aa0108827d050a030080ffba01067461672d31320a2c0a097365727665722d3133200e3a097068692d7370616365aa0108827d050a030080ffba01067461672d31330a2f0a097365727665722d3134200f3a0c7068692d626f6f6b6d61726baa0108827d050a030080ffba01067461672d31340a2a0a097365727665722d313520103a077068692d70696eaa0108827d050a030080ffba01067461672d31350a2e0a097365727665722d313620113a0b7068692d75726c72756c65aa0108827d050a030080ffba01067461672d31360a2e0a097365727665722d313720123a0b7068692d70726f66696c65aa0108827d050a030080ffba01067461672d31370a2f0a097365727665722d313820133a0c7068692d73657474696e6773aa0108827d050a030080ffba01067461672d31380a2c0a097365727665722d313920143a097068692d7370616365aa0108827d050a030080ffba01067461672d31390a2f0a097365727665722d323020153a0c7068692d626f6f6b6d61726baa0108827d050a030080ffba01067461672d32300a2a0a097365727665722d323120163a077068692d70696eaa0108827d050a030080ffba01067461672d32310a2e0a097365727665722d323220173a0b7068692d75726c72756c65aa0108827d050a030080ffba01067461672d32320a2e0a097365727665722d323320183a0b7068692d70726f66696c65aa0108827d050a030080ffba01067461672d32330a2f0a097365727665722d323420193a0c7068692d73657474696e6773aa0108827d050a030080ffba01067461672d3234120e666978747572652d6465766963653a10666978747572652d6269727468646179",
+      "response": "0ad5010b10011a087365727665722d3030020c0b10021a087365727665722d3130030c0b10030c0b10040c0b10050c0b10060c0b10011a087365727665722d3630080c0b10021a087365727665722d3730090c0b10030c0b10040c0b10050c0b10060c0b10011a097365727665722d3132300e0c0b10021a097365727665722d3133300f0c0b10030c0b10040c0b10050c0b10060c0b10011a097365727665722d313830140c0b10021a097365727665722d313930150c0b10030c0b10040c0b10050c0b10060c0b10011a097365727665722d3234301a0c20003210666978747572652d6269727468646179",
+      "results": [
+        {
+          "birthday": "fixture-birthday",
+          "code": 1,
+          "id": "server-0",
+          "version": 2
+        },
+        {
+          "code": 2,
+          "id": "server-1",
+          "version": 3
+        },
+        {
+          "code": 3
+        },
+        {
+          "code": 4
+        },
+        {
+          "code": 5
+        },
+        {
+          "code": 6
+        },
+        {
+          "birthday": "fixture-birthday",
+          "code": 1,
+          "id": "server-6",
+          "version": 8
+        },
+        {
+          "code": 2,
+          "id": "server-7",
+          "version": 9
+        },
+        {
+          "code": 3
+        },
+        {
+          "code": 4
+        },
+        {
+          "code": 5
+        },
+        {
+          "code": 6
+        },
+        {
+          "birthday": "fixture-birthday",
+          "code": 1,
+          "id": "server-12",
+          "version": 14
+        },
+        {
+          "code": 2,
+          "id": "server-13",
+          "version": 15
+        },
+        {
+          "code": 3
+        },
+        {
+          "code": 4
+        },
+        {
+          "code": 5
+        },
+        {
+          "code": 6
+        },
+        {
+          "birthday": "fixture-birthday",
+          "code": 1,
+          "id": "server-18",
+          "version": 20
+        },
+        {
+          "code": 2,
+          "id": "server-19",
+          "version": 21
+        },
+        {
+          "code": 3
+        },
+        {
+          "code": 4
+        },
+        {
+          "code": 5
+        },
+        {
+          "code": 6
+        },
+        {
+          "birthday": "fixture-birthday",
+          "code": 1,
+          "id": "server-24",
+          "version": 26
+        }
+      ]
+    }
+  ]
+}

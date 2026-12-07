@@ -1,0 +1,68 @@
+{
+  "after": [
+    {
+      "dormant": false,
+      "favicon": "AP8F",
+      "id": "local-5",
+      "lineage": null,
+      "parent": null,
+      "type": 0
+    }
+  ],
+  "before": [
+    {
+      "dormant": true,
+      "favicon": "AP8A",
+      "id": "local-0",
+      "lineage": "retained-lineage-0",
+      "parent": "local-1",
+      "type": 0
+    },
+    {
+      "dormant": true,
+      "favicon": "AP8B",
+      "id": "local-1",
+      "lineage": "retained-lineage-1",
+      "parent": null,
+      "type": -7
+    },
+    {
+      "dormant": true,
+      "favicon": "AP8C",
+      "id": "local-2",
+      "lineage": "retained-lineage-2",
+      "parent": "local-1",
+      "type": 99
+    },
+    {
+      "dormant": true,
+      "favicon": "AP8D",
+      "id": "local-3",
+      "lineage": "retained-lineage-3",
+      "parent": null,
+      "type": -9223372036854775808
+    },
+    {
+      "dormant": true,
+      "favicon": "AP8E",
+      "id": "local-4",
+      "lineage": "retained-lineage-4",
+      "parent": null,
+      "type": 9223372036854775807
+    },
+    {
+      "dormant": false,
+      "favicon": "AP8F",
+      "id": "local-5",
+      "lineage": null,
+      "parent": null,
+      "type": 0
+    }
+  ],
+  "format": 1,
+  "source_hashes": {
+    "Sources/LocalStorage/LocalStore+Space.swift": "76ed67a6696650e07580530834ea9d029406333deb038497c44630a952dd1b6f",
+    "Sources/LocalStorage/TabDataModel/TabDataModelSchemaV13.swift": "1b212342533c9cf3e2847a81553c20f4546a3362662615df274aa4a716e75cf8"
+  },
+  "source_revision": "686381487f281e9cd6278bd002666a5fef1f283b"
+}

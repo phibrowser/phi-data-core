@@ -1,0 +1,1543 @@
+{
+  "cases": [
+    {
+      "reference_bits": "0000000000000000",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "0000000000000001",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "0010000000000000",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "010e0d43f4e56386",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "01ace8e9bfe5a99a",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "01c928961323d895",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "026e5937ea46c6ab",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "027804d32aa0e4e4",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "0312674de2c55f92",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "0363eb1dd265cf0e",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "06cee09f0c77c683",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "07d0b1301a3c25a6",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "0bfbaf1ecb34d4b6",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "0c24a853a89170e2",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "0d005b9bbb252f4d",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "0d965cc7e4b60e4e",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "0dcd7050022f6356",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "0e996bf63f5b7c00",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "0ead2dc7a7ee425e",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "0f5f6870b7d93510",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "0fe6135be00f6fdb",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "11fbc5690bd528ee",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "15858690b9b8490d",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "1649afd53511a16d",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "1669b900be69559f",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "16a2372320b03289",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "172e5d83e8d9ae39",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "192485770fb23c0c",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "1ce7166ac57d108e",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "1e3e56280b2a81a5",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "1e408d0750fc4dba",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "1ec80efeb88dcdca",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "1f38812780d4dd0b",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "2044fe1c010b30d7",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "208460e237cbbda2",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "21b4fb5eb8a3df48",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "21b6f66f931ad287",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "22471ef5ada4a2e7",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "24753cf6503061bf",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "24f0847c99db0034",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "265facd1a194b92f",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "284f6a0c8c9d4a44",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "2961d160e7520e3b",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "2ad117a4223a46ae",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "2c73231ba510c5f2",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "2e4135d50756a2fc",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "2e6c264099c2258f",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "2eb01a089ea5aba9",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "2f5f603411eb5ac6",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "2fadb5fc3759c5b0",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "308643c2be37716f",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "30c3a2610177e5ac",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "314c0e655869342d",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "31a836702ff0d963",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "31aa74b0e9292b9b",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "33d1d1354fc9782a",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "351db70debe4c5e0",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "3598f9729b41d97f",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "375deb57901b728a",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "37e61637cbaf32a7",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "38cef4a9dcecc969",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "38d43f83215783d0",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "3906a4c0b9f23dcf",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "39cccb45e05fc7d3",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "3b663f5a5a3f88ff",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "3ba7b3f67ffde3d1",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "3c7c39c24cc47c52",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "3ca680e245b3c525",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "3eecffcacdc178b7",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "3f40624dd2f1a9fb",
+      "rounded_ms": "978307200001",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "3f40624dd2f1a9fc",
+      "rounded_ms": "978307200001",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "3f40624dd2f1a9fd",
+      "rounded_ms": "978307200001",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "3f74db6f73e5b057",
+      "rounded_ms": "978307200005",
+      "truncated_ms": "978307200005"
+    },
+    {
+      "reference_bits": "40538c1038d4b608",
+      "rounded_ms": "978307278188",
+      "truncated_ms": "978307278188"
+    },
+    {
+      "reference_bits": "40abddc2d0ca6ded",
+      "rounded_ms": "978310766880",
+      "truncated_ms": "978310766880"
+    },
+    {
+      "reference_bits": "41c4dc93800fcd6d",
+      "rounded_ms": "1678307200123",
+      "truncated_ms": "1678307200123"
+    },
+    {
+      "reference_bits": "41c4dc93800fcd6e",
+      "rounded_ms": "1678307200123",
+      "truncated_ms": "1678307200123"
+    },
+    {
+      "reference_bits": "41c4dc93800fcd6f",
+      "rounded_ms": "1678307200123",
+      "truncated_ms": "1678307200123"
+    },
+    {
+      "reference_bits": "41c4dc9380e1f9ad",
+      "rounded_ms": "1678307201765",
+      "truncated_ms": "1678307201765"
+    },
+    {
+      "reference_bits": "41c4dc9380e1f9ae",
+      "rounded_ms": "1678307201765",
+      "truncated_ms": "1678307201765"
+    },
+    {
+      "reference_bits": "41c4dc9380e1f9af",
+      "rounded_ms": "1678307201765",
+      "truncated_ms": "1678307201765"
+    },
+    {
+      "reference_bits": "41c5821440001061",
+      "rounded_ms": "1700000000000",
+      "truncated_ms": "1700000000000"
+    },
+    {
+      "reference_bits": "41c5821440001062",
+      "rounded_ms": "1700000000001",
+      "truncated_ms": "1700000000000"
+    },
+    {
+      "reference_bits": "41c5821440001063",
+      "rounded_ms": "1700000000001",
+      "truncated_ms": "1700000000000"
+    },
+    {
+      "reference_bits": "41e2a6110ce278f7",
+      "rounded_ms": "3481293031077",
+      "truncated_ms": "3481293031077"
+    },
+    {
+      "reference_bits": "4340624db5c9c5bb",
+      "rounded_ms": "9223372036854773760",
+      "truncated_ms": "9223372036854773760"
+    },
+    {
+      "reference_bits": "4340624db5c9c5bc",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "4340624db5c9c5bd",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "43c0f84d699acb98",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "43f37445a9004d4f",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "4496c90f9af12074",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "44e868af1d937049",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "44f81ff3936cb50f",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "46d50ca6ffd9802c",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "46e756ee872256f0",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "473bf4987d472b41",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "479760982569a0de",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "49b8074d202ad8c5",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "4a6c7af6f5762b5a",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "4ac14c96aa3b0db8",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "4ac568f4393b5c02",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "4b44f625b010c621",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "4bd1b0486aebdf03",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "4c2de1f5b38c8347",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "4d6776b28b0ef916",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "4e5f74549c45797d",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "4e75273cc61e265d",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "4efa82dc184c066a",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "5095bb451357a2cd",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "526d5b5b3529bc81",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "53adda7d2112cfce",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "56bad9e0108bb761",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "5743e87a7187348b",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "579703db47cb399c",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "57a32abb0e0040ef",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "593e0a2e515cccc8",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "5d3af59fc9f41722",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "5d5de0cbd5c44b93",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "5de8608b851779dd",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "5fddd37739cae612",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "60a41bc458e076b1",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "6133243fde2e4e66",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "62f695f1ad95dd40",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "64d6111acff05ac0",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "6547e638631258fa",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "658cc08636ba5790",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "665d7abdf4bcc01a",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "67f80ce2a882036b",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "6823d199b67cbbf9",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "691d4fcd37ebcdd5",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "695761d023fd0b35",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "6c3b28d0fc200360",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "6dad33467d0cb01d",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "6db4870bad9df6c1",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "6dd97b352e97d1a1",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "71f9efd877bc7cf5",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "726d486a9f650c72",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "7293c7043386144c",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "75498d4d648eaf2b",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "756a7cff14933a33",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "77740dbaf67a4d23",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "7809fb03f7e6b705",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "78aae3d4b3cf827a",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "78aea17054c00267",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "78f4df4f5b675ad9",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "79ba8f0485928cfd",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "7a5154df408a6d76",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "7ab8f153160522c7",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "7af4031922cf5117",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "7b82d1b97831ed5f",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "7c1c49ccc3eaa03c",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "7fefffffffffffff",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "8000000000000000",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "8000000000000001",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "8010000000000000",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "80a440e0728bdc9d",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "81f6f16f6e7666f8",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "82114843a8d24511",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "82551060762d8053",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "82c94aac01aa2830",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "833ab7e7843fdc45",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "83ddc6f6deb6b877",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "8496c10220794b43",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "84aab1d0b54c94da",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "86541465dfc9dd7c",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "873134e68cf5b726",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "882a5d72c2a55ef6",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "898f2cbfafdd62a8",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "8a4775fc3adcd6dc",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "8baffa9d8c5f1991",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "8c3b03ccb7b1cc71",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "8e235bf770dc2729",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "8edc8dd0affc3fe5",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "8f371bcf200c8504",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "8fffb6fb60269206",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "9196aa4e753a2650",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "9240f4129859b937",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "9297147d95107470",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "95575243d1edfd94",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "992c102408602d19",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "99ee736dd73b301e",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "9d58f20f7afcea55",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "9e4d0b6e1493f4a3",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "9ee519d535d0a76e",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "9f3722bb8bce7fa4",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "a1e52c3fa45f3ce6",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "a36befb967df7e80",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "a3b034813c108f51",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "a7439a19e7cde33d",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "a757873d3eb36231",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "a82babc037b33a85",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "a8568a55f3248220",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "aa3ab8dc33b13f59",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "ab67d2930d0ab85b",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "abb42201caaa3c15",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "acdb3a937b17e7ad",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "b08bccdb657d5097",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "b15f32d4186d8413",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "b1f02d367446cde9",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "b3293f51b462574a",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "b366704c509534c9",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "b5639db1171b114b",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "b65dbf6436445673",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "b7b8e052ad574a62",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "b8625989ad2b12ec",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "b93b186f338ee18c",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "b9583af972a4f582",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "bb3a0acd6cf90038",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "bbb88d9d8e9bbcea",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "bc31b649773f31d6",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "bc8e9aa0fcc4482e",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "bce381b7b63ddcdf",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "be1f683e6cb45df3",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307200000"
+    },
+    {
+      "reference_bits": "bef087688965519e",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307199999"
+    },
+    {
+      "reference_bits": "bf40624dd2f1a9fb",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307199999"
+    },
+    {
+      "reference_bits": "bf40624dd2f1a9fc",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307199999"
+    },
+    {
+      "reference_bits": "bf40624dd2f1a9fd",
+      "rounded_ms": "978307200000",
+      "truncated_ms": "978307199999"
+    },
+    {
+      "reference_bits": "bf6168f2fc64ba84",
+      "rounded_ms": "978307199998",
+      "truncated_ms": "978307199997"
+    },
+    {
+      "reference_bits": "bfd84ccd21e1d13e",
+      "rounded_ms": "978307199620",
+      "truncated_ms": "978307199620"
+    },
+    {
+      "reference_bits": "c08c0eee55837524",
+      "rounded_ms": "978306302134",
+      "truncated_ms": "978306302133"
+    },
+    {
+      "reference_bits": "c1cd27e43f7fef9d",
+      "rounded_ms": "1001",
+      "truncated_ms": "1000"
+    },
+    {
+      "reference_bits": "c1cd27e43f7fef9e",
+      "rounded_ms": "1000",
+      "truncated_ms": "1000"
+    },
+    {
+      "reference_bits": "c1cd27e43f7fef9f",
+      "rounded_ms": "1000",
+      "truncated_ms": "1000"
+    },
+    {
+      "reference_bits": "c1cd27e43fffced8",
+      "rounded_ms": "2",
+      "truncated_ms": "1"
+    },
+    {
+      "reference_bits": "c1cd27e43fffced9",
+      "rounded_ms": "2",
+      "truncated_ms": "1"
+    },
+    {
+      "reference_bits": "c1cd27e43fffceda",
+      "rounded_ms": "1",
+      "truncated_ms": "1"
+    },
+    {
+      "reference_bits": "c1cd27e43fffef9d",
+      "rounded_ms": "1",
+      "truncated_ms": "0"
+    },
+    {
+      "reference_bits": "c1cd27e43fffef9e",
+      "rounded_ms": "0",
+      "truncated_ms": "0"
+    },
+    {
+      "reference_bits": "c1cd27e43fffef9f",
+      "rounded_ms": "0",
+      "truncated_ms": "0"
+    },
+    {
+      "reference_bits": "c1cd27e43fffffff",
+      "rounded_ms": "0",
+      "truncated_ms": "0"
+    },
+    {
+      "reference_bits": "c1cd27e440000000",
+      "rounded_ms": "0",
+      "truncated_ms": "0"
+    },
+    {
+      "reference_bits": "c1cd27e440000001",
+      "rounded_ms": "0",
+      "truncated_ms": "0"
+    },
+    {
+      "reference_bits": "c1cd27e440001061",
+      "rounded_ms": "0",
+      "truncated_ms": "0"
+    },
+    {
+      "reference_bits": "c1cd27e440001062",
+      "rounded_ms": "0",
+      "truncated_ms": "0"
+    },
+    {
+      "reference_bits": "c1cd27e440001063",
+      "rounded_ms": "-1",
+      "truncated_ms": "0"
+    },
+    {
+      "reference_bits": "c1cd27e440003126",
+      "rounded_ms": "-1",
+      "truncated_ms": "-1"
+    },
+    {
+      "reference_bits": "c1cd27e440003127",
+      "rounded_ms": "-2",
+      "truncated_ms": "-1"
+    },
+    {
+      "reference_bits": "c1cd27e440003128",
+      "rounded_ms": "-2",
+      "truncated_ms": "-1"
+    },
+    {
+      "reference_bits": "c1cd27e440801061",
+      "rounded_ms": "-1000",
+      "truncated_ms": "-1000"
+    },
+    {
+      "reference_bits": "c1cd27e440801062",
+      "rounded_ms": "-1000",
+      "truncated_ms": "-1000"
+    },
+    {
+      "reference_bits": "c1cd27e440801063",
+      "rounded_ms": "-1001",
+      "truncated_ms": "-1000"
+    },
+    {
+      "reference_bits": "c340624df0198e3b",
+      "rounded_ms": "-9223372036854773760",
+      "truncated_ms": "-9223372036854773760"
+    },
+    {
+      "reference_bits": "c340624df0198e3c",
+      "rounded_ms": "-9223372036854775808",
+      "truncated_ms": "-9223372036854775808"
+    },
+    {
+      "reference_bits": "c340624df0198e3d",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "c341e37646c9caf4",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "c3f2d19845ca4932",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "c458b4b6be8741aa",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "c52369edbe227c0a",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "c5da1353ceffe17b",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "c6af29bc8b9d9028",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "c6f4f62a8ab1913f",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "c840d8457fd02be8",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "c9e088778700b2c3",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "ca495b5941210fb2",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "ca4fbbe6b764dc5c",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "cc09e98ce20782d2",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "cc5f99792667c1b3",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "cce27f3ecec54636",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "ce9bf4afcb9a9199",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "d08ccfebef60fdd4",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "d0d0323840821314",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "d1519cb05ae1d968",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "d1866586352f5a64",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "d29e5341bf32eecc",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "d49ca1073cdc69fb",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "d81ffdec1bf02eb5",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "d906c890563788c2",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "d9aa1028c964c07e",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "d9ee10796fd41918",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "db0ad53bfab4aa96",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "dc26ba23c4345abc",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "dc320d8066e05327",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "dd5f1cb78b827709",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "dd7f8ca55b06f478",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "ddb682eeb33904d8",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "de819d82caf1d975",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "ded276a336466854",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "df8c5cc6d9b8e8cb",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "dfa7b32ad5394fbd",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "e37d800e660a4888",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "e4e5b41892c32d6c",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "e80b1f05ab0effc4",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "e869e0773f8105bb",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "e9cf8579a2d70946",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "eaeae293d3927101",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "ec1052c227042be1",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "ec6472f2707d0365",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "ecf27459bfe59aeb",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "ee5e0c6aa35809b9",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "eed262ea85c33c8d",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "efa0f39b74e3d258",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "f0aa7cdc154ac4a0",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "f14e8b0627a537f1",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "f1b12ed959d9b41c",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "f31aa568744bf73a",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "f4e1103d982869af",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "f50860bed23bd5b4",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "f678e8772beff41b",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "f9081f721ac600e3",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "fac710c3baf06f42",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "fb1e45af08aee079",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "fdb575e0ba8c21fe",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "fde29dbff215b307",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "fe9bd380ac38c51f",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "ff160710d823b2be",
+      "rounded_ms": null,
+      "truncated_ms": null
+    },
+    {
+      "reference_bits": "ffefffffffffffff",
+      "rounded_ms": null,
+      "truncated_ms": null
+    }
+  ],
+  "format": "phi-apple-timestamp-projection-v1",
+  "source_hashes": {
+    "Sources/Sync/Phi/BookmarkKind.swift": "cee722d7aa9b4f1bd16d9a6c85d464e62a57dcf6909a902ad688784cb9b909fb",
+    "Sources/Sync/Phi/PhiSpaceLocalAccess.swift": "5331e6ac4ac1b3b43f58400c2ad6c3ae134eb7cf518b646772bcdd0895685a8b",
+    "Sources/Sync/Phi/PinKind.swift": "6d6cfca9811a477148f06402cfb607fbb523a6d308f0f1c979ebe437d9890b5e",
+    "Sources/Sync/Phi/SyncableSpaces.swift": "04370846dddeac289a08bc1da26e630aa783c5267b64d1c4dc235a780a54cc7a",
+    "Sources/Sync/Phi/URLRuleKind.swift": "9ed21a58a44b4cb049903b4aeb43b6e291ed6a5985ba529350d4ce17541a4feb"
+  },
+  "source_revision": "686381487f281e9cd6278bd002666a5fef1f283b"
+}

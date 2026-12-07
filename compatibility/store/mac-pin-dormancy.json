@@ -1,0 +1,3901 @@
+{
+  "cases": [
+    {
+      "added_space": {
+        "BrowserDataSettingsModel": [
+          {
+            "id": "browser-data-settings",
+            "pinnedTabScopeRawValue": "space"
+          }
+        ],
+        "ProfileModel": [
+          {
+            "bookmarkRoot": null,
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "displayName": "Default",
+            "guid": "profile-Default",
+            "profileId": "Default",
+            "syncId": null,
+            "tabs": [
+              "generated-0",
+              "generated-1",
+              "generated-2",
+              "generated-3",
+              "source-0-0",
+              "source-0-1"
+            ]
+          },
+          {
+            "bookmarkRoot": null,
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "displayName": "NoSpace",
+            "guid": "profile-NoSpace",
+            "profileId": "NoSpace",
+            "syncId": null,
+            "tabs": [
+              "source-2-0",
+              "source-2-1"
+            ]
+          },
+          {
+            "bookmarkRoot": null,
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "displayName": "Other",
+            "guid": "profile-Other",
+            "profileId": "Other",
+            "syncId": null,
+            "tabs": [
+              "generated-4",
+              "generated-5",
+              "source-1-0",
+              "source-1-1"
+            ]
+          }
+        ],
+        "SpaceModel": [
+          {
+            "bookmarkRoot": null,
+            "colorHex": "#123456",
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "iconName": "phi:test",
+            "name": "home",
+            "profileId": "Other",
+            "sortOrder": 0,
+            "spaceId": "home",
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            }
+          },
+          {
+            "bookmarkRoot": null,
+            "colorHex": "#123456",
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "iconName": "phi:test",
+            "name": "leisure",
+            "profileId": "Default",
+            "sortOrder": 0,
+            "spaceId": "leisure",
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            }
+          },
+          {
+            "bookmarkRoot": null,
+            "colorHex": "#123456",
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "iconName": "phi:test",
+            "name": "work",
+            "profileId": "Default",
+            "sortOrder": 0,
+            "spaceId": "work",
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            }
+          },
+          {
+            "bookmarkRoot": null,
+            "colorHex": "#fff",
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40d800000"
+            },
+            "iconName": "x",
+            "name": "New",
+            "profileId": "NoSpace",
+            "sortOrder": 5,
+            "spaceId": "new-space",
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40d800000"
+            }
+          }
+        ],
+        "SpaceURLRule": [],
+        "TabDataModel": [
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43a000000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AgA=",
+            "guid": "source-2-0",
+            "icon": "icon-2",
+            "index": 0,
+            "isCreatedByChromium": false,
+            "isOpenned": true,
+            "isPinnedTabDormant": true,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e435000000"
+            },
+            "layout": null,
+            "locationUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43c800000"
+            },
+            "needUpdateMetaData": false,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000001",
+            "profile": "profile-NoSpace",
+            "profileId": "NoSpace",
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 3,
+            "spaceId": null,
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "dormant-content-0",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/0"
+          },
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43a000000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AgE=",
+            "guid": "source-2-1",
+            "icon": "icon-2",
+            "index": 1,
+            "isCreatedByChromium": false,
+            "isOpenned": true,
+            "isPinnedTabDormant": true,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e435000000"
+            },
+            "layout": null,
+            "locationUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43c800000"
+            },
+            "needUpdateMetaData": false,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000002",
+            "profile": "profile-NoSpace",
+            "profileId": "NoSpace",
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 3,
+            "spaceId": null,
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "dormant-content-1",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/1"
+          },
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43a800000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AQA=",
+            "guid": "generated-4",
+            "icon": "icon-1",
+            "index": 0,
+            "isCreatedByChromium": false,
+            "isOpenned": false,
+            "isPinnedTabDormant": false,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e435800000"
+            },
+            "layout": null,
+            "locationUpdatedDate": null,
+            "needUpdateMetaData": true,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000001",
+            "profile": "profile-Other",
+            "profileId": "Other",
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 2,
+            "spaceId": "home",
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "title-0",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/0"
+          },
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43a800000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AQA=",
+            "guid": "source-1-0",
+            "icon": "icon-1",
+            "index": 0,
+            "isCreatedByChromium": false,
+            "isOpenned": true,
+            "isPinnedTabDormant": false,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e435800000"
+            },
+            "layout": null,
+            "locationUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43c800000"
+            },
+            "needUpdateMetaData": true,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000001",
+            "profile": "profile-Other",
+            "profileId": "Other",
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 2,
+            "spaceId": null,
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "title-0",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/0"
+          },
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43a800000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AQE=",
+            "guid": "generated-5",
+            "icon": "icon-1",
+            "index": 1,
+            "isCreatedByChromium": false,
+            "isOpenned": false,
+            "isPinnedTabDormant": false,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e435800000"
+            },
+            "layout": null,
+            "locationUpdatedDate": null,
+            "needUpdateMetaData": true,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000002",
+            "profile": "profile-Other",
+            "profileId": "Other",
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 2,
+            "spaceId": "home",
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "title-1",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/1"
+          },
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43a800000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AQE=",
+            "guid": "source-1-1",
+            "icon": "icon-1",
+            "index": 1,
+            "isCreatedByChromium": false,
+            "isOpenned": true,
+            "isPinnedTabDormant": false,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e435800000"
+            },
+            "layout": null,
+            "locationUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43c800000"
+            },
+            "needUpdateMetaData": true,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000002",
+            "profile": "profile-Other",
+            "profileId": "Other",
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 2,
+            "spaceId": null,
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "title-1",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/1"
+          },
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43b000000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AAA=",
+            "guid": "generated-0",
+            "icon": "icon-0",
+            "index": 0,
+            "isCreatedByChromium": false,
+            "isOpenned": false,
+            "isPinnedTabDormant": false,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e436000000"
+            },
+            "layout": null,
+            "locationUpdatedDate": null,
+            "needUpdateMetaData": false,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000001",
+            "profile": "profile-Default",
+            "profileId": "Default",
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 1,
+            "spaceId": "leisure",
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "title-0",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/0"
+          },
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43b000000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AAA=",
+            "guid": "generated-2",
+            "icon": "icon-0",
+            "index": 0,
+            "isCreatedByChromium": false,
+            "isOpenned": false,
+            "isPinnedTabDormant": false,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e436000000"
+            },
+            "layout": null,
+            "locationUpdatedDate": null,
+            "needUpdateMetaData": false,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000001",
+            "profile": "profile-Default",
+            "profileId": "Default",
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 1,
+            "spaceId": "work",
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "title-0",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/0"
+          },
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43b000000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AAA=",
+            "guid": "source-0-0",
+            "icon": "icon-0",
+            "index": 0,
+            "isCreatedByChromium": false,
+            "isOpenned": true,
+            "isPinnedTabDormant": false,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e436000000"
+            },
+            "layout": null,
+            "locationUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43c800000"
+            },
+            "needUpdateMetaData": false,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000001",
+            "profile": "profile-Default",
+            "profileId": "Default",
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 1,
+            "spaceId": null,
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "title-0",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/0"
+          },
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43b000000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AAE=",
+            "guid": "generated-1",
+            "icon": "icon-0",
+            "index": 1,
+            "isCreatedByChromium": false,
+            "isOpenned": false,
+            "isPinnedTabDormant": false,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e436000000"
+            },
+            "layout": null,
+            "locationUpdatedDate": null,
+            "needUpdateMetaData": false,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000002",
+            "profile": "profile-Default",
+            "profileId": "Default",
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 1,
+            "spaceId": "leisure",
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "title-1",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/1"
+          },
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43b000000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AAE=",
+            "guid": "generated-3",
+            "icon": "icon-0",
+            "index": 1,
+            "isCreatedByChromium": false,
+            "isOpenned": false,
+            "isPinnedTabDormant": false,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e436000000"
+            },
+            "layout": null,
+            "locationUpdatedDate": null,
+            "needUpdateMetaData": false,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000002",
+            "profile": "profile-Default",
+            "profileId": "Default",
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 1,
+            "spaceId": "work",
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "title-1",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/1"
+          },
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43b000000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AAE=",
+            "guid": "source-0-1",
+            "icon": "icon-0",
+            "index": 1,
+            "isCreatedByChromium": false,
+            "isOpenned": true,
+            "isPinnedTabDormant": false,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e436000000"
+            },
+            "layout": null,
+            "locationUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43c800000"
+            },
+            "needUpdateMetaData": false,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000002",
+            "profile": "profile-Default",
+            "profileId": "Default",
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 1,
+            "spaceId": null,
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "title-1",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/1"
+          }
+        ]
+      },
+      "after": {
+        "BrowserDataSettingsModel": [
+          {
+            "id": "browser-data-settings",
+            "pinnedTabScopeRawValue": "app"
+          }
+        ],
+        "ProfileModel": [
+          {
+            "bookmarkRoot": null,
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "displayName": "Default",
+            "guid": "profile-Default",
+            "profileId": "Default",
+            "syncId": null,
+            "tabs": [
+              "generated-4",
+              "generated-5",
+              "generated-6",
+              "generated-7",
+              "source-0-0",
+              "source-0-1"
+            ]
+          },
+          {
+            "bookmarkRoot": null,
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "displayName": "NoSpace",
+            "guid": "profile-NoSpace",
+            "profileId": "NoSpace",
+            "syncId": null,
+            "tabs": [
+              "source-2-0",
+              "source-2-1"
+            ]
+          },
+          {
+            "bookmarkRoot": null,
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "displayName": "Other",
+            "guid": "profile-Other",
+            "profileId": "Other",
+            "syncId": null,
+            "tabs": [
+              "generated-8",
+              "generated-9",
+              "source-1-0",
+              "source-1-1"
+            ]
+          }
+        ],
+        "SpaceModel": [
+          {
+            "bookmarkRoot": null,
+            "colorHex": "#123456",
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "iconName": "phi:test",
+            "name": "home",
+            "profileId": "Other",
+            "sortOrder": 0,
+            "spaceId": "home",
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            }
+          },
+          {
+            "bookmarkRoot": null,
+            "colorHex": "#123456",
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "iconName": "phi:test",
+            "name": "leisure",
+            "profileId": "Default",
+            "sortOrder": 0,
+            "spaceId": "leisure",
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            }
+          },
+          {
+            "bookmarkRoot": null,
+            "colorHex": "#123456",
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "iconName": "phi:test",
+            "name": "work",
+            "profileId": "Default",
+            "sortOrder": 0,
+            "spaceId": "work",
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            }
+          },
+          {
+            "bookmarkRoot": null,
+            "colorHex": "#fff",
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40d800000"
+            },
+            "iconName": "x",
+            "name": "New",
+            "profileId": "NoSpace",
+            "sortOrder": 5,
+            "spaceId": "new-space",
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40d800000"
+            }
+          }
+        ],
+        "SpaceURLRule": [],
+        "TabDataModel": [
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43a000000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AgA=",
+            "guid": "generated-0",
+            "icon": "icon-2",
+            "index": 0,
+            "isCreatedByChromium": false,
+            "isOpenned": false,
+            "isPinnedTabDormant": false,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e435000000"
+            },
+            "layout": null,
+            "locationUpdatedDate": null,
+            "needUpdateMetaData": false,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000001",
+            "profile": null,
+            "profileId": null,
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 3,
+            "spaceId": null,
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "dormant-content-0",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/0"
+          },
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43a000000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AgA=",
+            "guid": "source-2-0",
+            "icon": "icon-2",
+            "index": 0,
+            "isCreatedByChromium": false,
+            "isOpenned": true,
+            "isPinnedTabDormant": false,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e435000000"
+            },
+            "layout": null,
+            "locationUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43c800000"
+            },
+            "needUpdateMetaData": false,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000001",
+            "profile": "profile-NoSpace",
+            "profileId": "NoSpace",
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 3,
+            "spaceId": null,
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "dormant-content-0",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/0"
+          },
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43a000000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AgE=",
+            "guid": "generated-1",
+            "icon": "icon-2",
+            "index": 1,
+            "isCreatedByChromium": false,
+            "isOpenned": false,
+            "isPinnedTabDormant": false,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e435000000"
+            },
+            "layout": null,
+            "locationUpdatedDate": null,
+            "needUpdateMetaData": false,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000002",
+            "profile": null,
+            "profileId": null,
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 3,
+            "spaceId": null,
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "dormant-content-1",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/1"
+          },
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43a000000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AgE=",
+            "guid": "source-2-1",
+            "icon": "icon-2",
+            "index": 1,
+            "isCreatedByChromium": false,
+            "isOpenned": true,
+            "isPinnedTabDormant": false,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e435000000"
+            },
+            "layout": null,
+            "locationUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43c800000"
+            },
+            "needUpdateMetaData": false,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000002",
+            "profile": "profile-NoSpace",
+            "profileId": "NoSpace",
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 3,
+            "spaceId": null,
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "dormant-content-1",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/1"
+          },
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43a800000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AAA=",
+            "guid": "generated-2",
+            "icon": "icon-0",
+            "index": 2,
+            "isCreatedByChromium": false,
+            "isOpenned": false,
+            "isPinnedTabDormant": false,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e435800000"
+            },
+            "layout": null,
+            "locationUpdatedDate": null,
+            "needUpdateMetaData": false,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000001",
+            "profile": null,
+            "profileId": null,
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 1,
+            "spaceId": null,
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "title-0",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/0"
+          },
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43a800000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AAE=",
+            "guid": "generated-3",
+            "icon": "icon-0",
+            "index": 3,
+            "isCreatedByChromium": false,
+            "isOpenned": false,
+            "isPinnedTabDormant": false,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e435800000"
+            },
+            "layout": null,
+            "locationUpdatedDate": null,
+            "needUpdateMetaData": false,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000002",
+            "profile": null,
+            "profileId": null,
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 1,
+            "spaceId": null,
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "title-1",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/1"
+          },
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43a800000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AQA=",
+            "guid": "generated-8",
+            "icon": "icon-1",
+            "index": 0,
+            "isCreatedByChromium": false,
+            "isOpenned": false,
+            "isPinnedTabDormant": false,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e435800000"
+            },
+            "layout": null,
+            "locationUpdatedDate": null,
+            "needUpdateMetaData": true,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000001",
+            "profile": "profile-Other",
+            "profileId": "Other",
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 2,
+            "spaceId": "home",
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "title-0",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/0"
+          },
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43a800000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AQA=",
+            "guid": "source-1-0",
+            "icon": "icon-1",
+            "index": 0,
+            "isCreatedByChromium": false,
+            "isOpenned": true,
+            "isPinnedTabDormant": false,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e435800000"
+            },
+            "layout": null,
+            "locationUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43c800000"
+            },
+            "needUpdateMetaData": true,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000001",
+            "profile": "profile-Other",
+            "profileId": "Other",
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 2,
+            "spaceId": null,
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "title-0",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/0"
+          },
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43a800000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AQE=",
+            "guid": "generated-9",
+            "icon": "icon-1",
+            "index": 1,
+            "isCreatedByChromium": false,
+            "isOpenned": false,
+            "isPinnedTabDormant": false,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e435800000"
+            },
+            "layout": null,
+            "locationUpdatedDate": null,
+            "needUpdateMetaData": true,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000002",
+            "profile": "profile-Other",
+            "profileId": "Other",
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 2,
+            "spaceId": "home",
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "title-1",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/1"
+          },
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43a800000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AQE=",
+            "guid": "source-1-1",
+            "icon": "icon-1",
+            "index": 1,
+            "isCreatedByChromium": false,
+            "isOpenned": true,
+            "isPinnedTabDormant": false,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e435800000"
+            },
+            "layout": null,
+            "locationUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43c800000"
+            },
+            "needUpdateMetaData": true,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000002",
+            "profile": "profile-Other",
+            "profileId": "Other",
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 2,
+            "spaceId": null,
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "title-1",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/1"
+          },
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43b000000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AAA=",
+            "guid": "generated-4",
+            "icon": "icon-0",
+            "index": 0,
+            "isCreatedByChromium": false,
+            "isOpenned": false,
+            "isPinnedTabDormant": false,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e436000000"
+            },
+            "layout": null,
+            "locationUpdatedDate": null,
+            "needUpdateMetaData": false,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000001",
+            "profile": "profile-Default",
+            "profileId": "Default",
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 1,
+            "spaceId": "leisure",
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "title-0",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/0"
+          },
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43b000000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AAA=",
+            "guid": "generated-6",
+            "icon": "icon-0",
+            "index": 0,
+            "isCreatedByChromium": false,
+            "isOpenned": false,
+            "isPinnedTabDormant": false,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e436000000"
+            },
+            "layout": null,
+            "locationUpdatedDate": null,
+            "needUpdateMetaData": false,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000001",
+            "profile": "profile-Default",
+            "profileId": "Default",
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 1,
+            "spaceId": "work",
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "title-0",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/0"
+          },
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43b000000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AAA=",
+            "guid": "source-0-0",
+            "icon": "icon-0",
+            "index": 0,
+            "isCreatedByChromium": false,
+            "isOpenned": true,
+            "isPinnedTabDormant": false,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e436000000"
+            },
+            "layout": null,
+            "locationUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43c800000"
+            },
+            "needUpdateMetaData": false,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000001",
+            "profile": "profile-Default",
+            "profileId": "Default",
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 1,
+            "spaceId": null,
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "title-0",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/0"
+          },
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43b000000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AAE=",
+            "guid": "generated-5",
+            "icon": "icon-0",
+            "index": 1,
+            "isCreatedByChromium": false,
+            "isOpenned": false,
+            "isPinnedTabDormant": false,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e436000000"
+            },
+            "layout": null,
+            "locationUpdatedDate": null,
+            "needUpdateMetaData": false,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000002",
+            "profile": "profile-Default",
+            "profileId": "Default",
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 1,
+            "spaceId": "leisure",
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "title-1",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/1"
+          },
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43b000000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AAE=",
+            "guid": "generated-7",
+            "icon": "icon-0",
+            "index": 1,
+            "isCreatedByChromium": false,
+            "isOpenned": false,
+            "isPinnedTabDormant": false,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e436000000"
+            },
+            "layout": null,
+            "locationUpdatedDate": null,
+            "needUpdateMetaData": false,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000002",
+            "profile": "profile-Default",
+            "profileId": "Default",
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 1,
+            "spaceId": "work",
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "title-1",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/1"
+          },
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43b000000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AAE=",
+            "guid": "source-0-1",
+            "icon": "icon-0",
+            "index": 1,
+            "isCreatedByChromium": false,
+            "isOpenned": true,
+            "isPinnedTabDormant": false,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e436000000"
+            },
+            "layout": null,
+            "locationUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43c800000"
+            },
+            "needUpdateMetaData": false,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000002",
+            "profile": "profile-Default",
+            "profileId": "Default",
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 1,
+            "spaceId": null,
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "title-1",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/1"
+          }
+        ]
+      },
+      "dormant": {
+        "BrowserDataSettingsModel": [
+          {
+            "id": "browser-data-settings",
+            "pinnedTabScopeRawValue": "space"
+          }
+        ],
+        "ProfileModel": [
+          {
+            "bookmarkRoot": null,
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "displayName": "Default",
+            "guid": "profile-Default",
+            "profileId": "Default",
+            "syncId": null,
+            "tabs": [
+              "generated-0",
+              "generated-1",
+              "generated-2",
+              "generated-3",
+              "source-0-0",
+              "source-0-1"
+            ]
+          },
+          {
+            "bookmarkRoot": null,
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "displayName": "NoSpace",
+            "guid": "profile-NoSpace",
+            "profileId": "NoSpace",
+            "syncId": null,
+            "tabs": [
+              "source-2-0",
+              "source-2-1"
+            ]
+          },
+          {
+            "bookmarkRoot": null,
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "displayName": "Other",
+            "guid": "profile-Other",
+            "profileId": "Other",
+            "syncId": null,
+            "tabs": [
+              "generated-4",
+              "generated-5",
+              "source-1-0",
+              "source-1-1"
+            ]
+          }
+        ],
+        "SpaceModel": [
+          {
+            "bookmarkRoot": null,
+            "colorHex": "#123456",
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "iconName": "phi:test",
+            "name": "home",
+            "profileId": "Other",
+            "sortOrder": 0,
+            "spaceId": "home",
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            }
+          },
+          {
+            "bookmarkRoot": null,
+            "colorHex": "#123456",
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "iconName": "phi:test",
+            "name": "leisure",
+            "profileId": "Default",
+            "sortOrder": 0,
+            "spaceId": "leisure",
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            }
+          },
+          {
+            "bookmarkRoot": null,
+            "colorHex": "#123456",
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "iconName": "phi:test",
+            "name": "work",
+            "profileId": "Default",
+            "sortOrder": 0,
+            "spaceId": "work",
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            }
+          }
+        ],
+        "SpaceURLRule": [],
+        "TabDataModel": [
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43a000000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AgA=",
+            "guid": "source-2-0",
+            "icon": "icon-2",
+            "index": 0,
+            "isCreatedByChromium": false,
+            "isOpenned": true,
+            "isPinnedTabDormant": true,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e435000000"
+            },
+            "layout": null,
+            "locationUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43c800000"
+            },
+            "needUpdateMetaData": false,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000001",
+            "profile": "profile-NoSpace",
+            "profileId": "NoSpace",
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 3,
+            "spaceId": null,
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "dormant-content-0",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/0"
+          },
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43a000000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AgE=",
+            "guid": "source-2-1",
+            "icon": "icon-2",
+            "index": 1,
+            "isCreatedByChromium": false,
+            "isOpenned": true,
+            "isPinnedTabDormant": true,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e435000000"
+            },
+            "layout": null,
+            "locationUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43c800000"
+            },
+            "needUpdateMetaData": false,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000002",
+            "profile": "profile-NoSpace",
+            "profileId": "NoSpace",
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 3,
+            "spaceId": null,
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "dormant-content-1",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/1"
+          },
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43a800000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AQA=",
+            "guid": "generated-4",
+            "icon": "icon-1",
+            "index": 0,
+            "isCreatedByChromium": false,
+            "isOpenned": false,
+            "isPinnedTabDormant": false,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e435800000"
+            },
+            "layout": null,
+            "locationUpdatedDate": null,
+            "needUpdateMetaData": true,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000001",
+            "profile": "profile-Other",
+            "profileId": "Other",
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 2,
+            "spaceId": "home",
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "title-0",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/0"
+          },
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43a800000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AQA=",
+            "guid": "source-1-0",
+            "icon": "icon-1",
+            "index": 0,
+            "isCreatedByChromium": false,
+            "isOpenned": true,
+            "isPinnedTabDormant": false,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e435800000"
+            },
+            "layout": null,
+            "locationUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43c800000"
+            },
+            "needUpdateMetaData": true,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000001",
+            "profile": "profile-Other",
+            "profileId": "Other",
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 2,
+            "spaceId": null,
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "title-0",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/0"
+          },
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43a800000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AQE=",
+            "guid": "generated-5",
+            "icon": "icon-1",
+            "index": 1,
+            "isCreatedByChromium": false,
+            "isOpenned": false,
+            "isPinnedTabDormant": false,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e435800000"
+            },
+            "layout": null,
+            "locationUpdatedDate": null,
+            "needUpdateMetaData": true,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000002",
+            "profile": "profile-Other",
+            "profileId": "Other",
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 2,
+            "spaceId": "home",
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "title-1",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/1"
+          },
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43a800000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AQE=",
+            "guid": "source-1-1",
+            "icon": "icon-1",
+            "index": 1,
+            "isCreatedByChromium": false,
+            "isOpenned": true,
+            "isPinnedTabDormant": false,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e435800000"
+            },
+            "layout": null,
+            "locationUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43c800000"
+            },
+            "needUpdateMetaData": true,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000002",
+            "profile": "profile-Other",
+            "profileId": "Other",
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 2,
+            "spaceId": null,
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "title-1",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/1"
+          },
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43b000000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AAA=",
+            "guid": "generated-0",
+            "icon": "icon-0",
+            "index": 0,
+            "isCreatedByChromium": false,
+            "isOpenned": false,
+            "isPinnedTabDormant": false,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e436000000"
+            },
+            "layout": null,
+            "locationUpdatedDate": null,
+            "needUpdateMetaData": false,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000001",
+            "profile": "profile-Default",
+            "profileId": "Default",
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 1,
+            "spaceId": "leisure",
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "title-0",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/0"
+          },
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43b000000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AAA=",
+            "guid": "generated-2",
+            "icon": "icon-0",
+            "index": 0,
+            "isCreatedByChromium": false,
+            "isOpenned": false,
+            "isPinnedTabDormant": false,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e436000000"
+            },
+            "layout": null,
+            "locationUpdatedDate": null,
+            "needUpdateMetaData": false,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000001",
+            "profile": "profile-Default",
+            "profileId": "Default",
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 1,
+            "spaceId": "work",
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "title-0",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/0"
+          },
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43b000000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AAA=",
+            "guid": "source-0-0",
+            "icon": "icon-0",
+            "index": 0,
+            "isCreatedByChromium": false,
+            "isOpenned": true,
+            "isPinnedTabDormant": false,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e436000000"
+            },
+            "layout": null,
+            "locationUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43c800000"
+            },
+            "needUpdateMetaData": false,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000001",
+            "profile": "profile-Default",
+            "profileId": "Default",
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 1,
+            "spaceId": null,
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "title-0",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/0"
+          },
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43b000000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AAE=",
+            "guid": "generated-1",
+            "icon": "icon-0",
+            "index": 1,
+            "isCreatedByChromium": false,
+            "isOpenned": false,
+            "isPinnedTabDormant": false,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e436000000"
+            },
+            "layout": null,
+            "locationUpdatedDate": null,
+            "needUpdateMetaData": false,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000002",
+            "profile": "profile-Default",
+            "profileId": "Default",
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 1,
+            "spaceId": "leisure",
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "title-1",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/1"
+          },
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43b000000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AAE=",
+            "guid": "generated-3",
+            "icon": "icon-0",
+            "index": 1,
+            "isCreatedByChromium": false,
+            "isOpenned": false,
+            "isPinnedTabDormant": false,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e436000000"
+            },
+            "layout": null,
+            "locationUpdatedDate": null,
+            "needUpdateMetaData": false,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000002",
+            "profile": "profile-Default",
+            "profileId": "Default",
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 1,
+            "spaceId": "work",
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "title-1",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/1"
+          },
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43b000000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AAE=",
+            "guid": "source-0-1",
+            "icon": "icon-0",
+            "index": 1,
+            "isCreatedByChromium": false,
+            "isOpenned": true,
+            "isPinnedTabDormant": false,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e436000000"
+            },
+            "layout": null,
+            "locationUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43c800000"
+            },
+            "needUpdateMetaData": false,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000002",
+            "profile": "profile-Default",
+            "profileId": "Default",
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 1,
+            "spaceId": null,
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "title-1",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/1"
+          }
+        ]
+      },
+      "target": "app"
+    },
+    {
+      "added_space": {
+        "BrowserDataSettingsModel": [
+          {
+            "id": "browser-data-settings",
+            "pinnedTabScopeRawValue": "space"
+          }
+        ],
+        "ProfileModel": [
+          {
+            "bookmarkRoot": null,
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "displayName": "Default",
+            "guid": "profile-Default",
+            "profileId": "Default",
+            "syncId": null,
+            "tabs": [
+              "generated-0",
+              "generated-1",
+              "generated-2",
+              "generated-3",
+              "source-0-0",
+              "source-0-1"
+            ]
+          },
+          {
+            "bookmarkRoot": null,
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "displayName": "NoSpace",
+            "guid": "profile-NoSpace",
+            "profileId": "NoSpace",
+            "syncId": null,
+            "tabs": [
+              "source-2-0",
+              "source-2-1"
+            ]
+          },
+          {
+            "bookmarkRoot": null,
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "displayName": "Other",
+            "guid": "profile-Other",
+            "profileId": "Other",
+            "syncId": null,
+            "tabs": [
+              "generated-4",
+              "generated-5",
+              "source-1-0",
+              "source-1-1"
+            ]
+          }
+        ],
+        "SpaceModel": [
+          {
+            "bookmarkRoot": null,
+            "colorHex": "#123456",
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "iconName": "phi:test",
+            "name": "home",
+            "profileId": "Other",
+            "sortOrder": 0,
+            "spaceId": "home",
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            }
+          },
+          {
+            "bookmarkRoot": null,
+            "colorHex": "#123456",
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "iconName": "phi:test",
+            "name": "leisure",
+            "profileId": "Default",
+            "sortOrder": 0,
+            "spaceId": "leisure",
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            }
+          },
+          {
+            "bookmarkRoot": null,
+            "colorHex": "#123456",
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "iconName": "phi:test",
+            "name": "work",
+            "profileId": "Default",
+            "sortOrder": 0,
+            "spaceId": "work",
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            }
+          },
+          {
+            "bookmarkRoot": null,
+            "colorHex": "#fff",
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40d800000"
+            },
+            "iconName": "x",
+            "name": "New",
+            "profileId": "NoSpace",
+            "sortOrder": 5,
+            "spaceId": "new-space",
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40d800000"
+            }
+          }
+        ],
+        "SpaceURLRule": [],
+        "TabDataModel": [
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43a000000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AgA=",
+            "guid": "source-2-0",
+            "icon": "icon-2",
+            "index": 0,
+            "isCreatedByChromium": false,
+            "isOpenned": true,
+            "isPinnedTabDormant": true,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e435000000"
+            },
+            "layout": null,
+            "locationUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43c800000"
+            },
+            "needUpdateMetaData": false,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000001",
+            "profile": "profile-NoSpace",
+            "profileId": "NoSpace",
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 3,
+            "spaceId": null,
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "dormant-content-0",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/0"
+          },
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43a000000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AgE=",
+            "guid": "source-2-1",
+            "icon": "icon-2",
+            "index": 1,
+            "isCreatedByChromium": false,
+            "isOpenned": true,
+            "isPinnedTabDormant": true,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e435000000"
+            },
+            "layout": null,
+            "locationUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43c800000"
+            },
+            "needUpdateMetaData": false,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000002",
+            "profile": "profile-NoSpace",
+            "profileId": "NoSpace",
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 3,
+            "spaceId": null,
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "dormant-content-1",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/1"
+          },
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43a800000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AQA=",
+            "guid": "generated-4",
+            "icon": "icon-1",
+            "index": 0,
+            "isCreatedByChromium": false,
+            "isOpenned": false,
+            "isPinnedTabDormant": false,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e435800000"
+            },
+            "layout": null,
+            "locationUpdatedDate": null,
+            "needUpdateMetaData": true,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000001",
+            "profile": "profile-Other",
+            "profileId": "Other",
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 2,
+            "spaceId": "home",
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "title-0",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/0"
+          },
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43a800000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AQA=",
+            "guid": "source-1-0",
+            "icon": "icon-1",
+            "index": 0,
+            "isCreatedByChromium": false,
+            "isOpenned": true,
+            "isPinnedTabDormant": false,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e435800000"
+            },
+            "layout": null,
+            "locationUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43c800000"
+            },
+            "needUpdateMetaData": true,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000001",
+            "profile": "profile-Other",
+            "profileId": "Other",
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 2,
+            "spaceId": null,
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "title-0",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/0"
+          },
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43a800000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AQE=",
+            "guid": "generated-5",
+            "icon": "icon-1",
+            "index": 1,
+            "isCreatedByChromium": false,
+            "isOpenned": false,
+            "isPinnedTabDormant": false,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e435800000"
+            },
+            "layout": null,
+            "locationUpdatedDate": null,
+            "needUpdateMetaData": true,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000002",
+            "profile": "profile-Other",
+            "profileId": "Other",
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 2,
+            "spaceId": "home",
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "title-1",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/1"
+          },
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43a800000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AQE=",
+            "guid": "source-1-1",
+            "icon": "icon-1",
+            "index": 1,
+            "isCreatedByChromium": false,
+            "isOpenned": true,
+            "isPinnedTabDormant": false,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e435800000"
+            },
+            "layout": null,
+            "locationUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43c800000"
+            },
+            "needUpdateMetaData": true,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000002",
+            "profile": "profile-Other",
+            "profileId": "Other",
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 2,
+            "spaceId": null,
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "title-1",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/1"
+          },
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43b000000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AAA=",
+            "guid": "generated-0",
+            "icon": "icon-0",
+            "index": 0,
+            "isCreatedByChromium": false,
+            "isOpenned": false,
+            "isPinnedTabDormant": false,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e436000000"
+            },
+            "layout": null,
+            "locationUpdatedDate": null,
+            "needUpdateMetaData": false,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000001",
+            "profile": "profile-Default",
+            "profileId": "Default",
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 1,
+            "spaceId": "leisure",
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "title-0",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/0"
+          },
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43b000000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AAA=",
+            "guid": "generated-2",
+            "icon": "icon-0",
+            "index": 0,
+            "isCreatedByChromium": false,
+            "isOpenned": false,
+            "isPinnedTabDormant": false,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e436000000"
+            },
+            "layout": null,
+            "locationUpdatedDate": null,
+            "needUpdateMetaData": false,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000001",
+            "profile": "profile-Default",
+            "profileId": "Default",
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 1,
+            "spaceId": "work",
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "title-0",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/0"
+          },
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43b000000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AAA=",
+            "guid": "source-0-0",
+            "icon": "icon-0",
+            "index": 0,
+            "isCreatedByChromium": false,
+            "isOpenned": true,
+            "isPinnedTabDormant": false,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e436000000"
+            },
+            "layout": null,
+            "locationUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43c800000"
+            },
+            "needUpdateMetaData": false,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000001",
+            "profile": "profile-Default",
+            "profileId": "Default",
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 1,
+            "spaceId": null,
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "title-0",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/0"
+          },
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43b000000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AAE=",
+            "guid": "generated-1",
+            "icon": "icon-0",
+            "index": 1,
+            "isCreatedByChromium": false,
+            "isOpenned": false,
+            "isPinnedTabDormant": false,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e436000000"
+            },
+            "layout": null,
+            "locationUpdatedDate": null,
+            "needUpdateMetaData": false,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000002",
+            "profile": "profile-Default",
+            "profileId": "Default",
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 1,
+            "spaceId": "leisure",
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "title-1",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/1"
+          },
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43b000000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AAE=",
+            "guid": "generated-3",
+            "icon": "icon-0",
+            "index": 1,
+            "isCreatedByChromium": false,
+            "isOpenned": false,
+            "isPinnedTabDormant": false,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e436000000"
+            },
+            "layout": null,
+            "locationUpdatedDate": null,
+            "needUpdateMetaData": false,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000002",
+            "profile": "profile-Default",
+            "profileId": "Default",
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 1,
+            "spaceId": "work",
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "title-1",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/1"
+          },
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43b000000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AAE=",
+            "guid": "source-0-1",
+            "icon": "icon-0",
+            "index": 1,
+            "isCreatedByChromium": false,
+            "isOpenned": true,
+            "isPinnedTabDormant": false,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e436000000"
+            },
+            "layout": null,
+            "locationUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43c800000"
+            },
+            "needUpdateMetaData": false,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000002",
+            "profile": "profile-Default",
+            "profileId": "Default",
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 1,
+            "spaceId": null,
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "title-1",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/1"
+          }
+        ]
+      },
+      "after": {
+        "BrowserDataSettingsModel": [
+          {
+            "id": "browser-data-settings",
+            "pinnedTabScopeRawValue": "profile"
+          }
+        ],
+        "ProfileModel": [
+          {
+            "bookmarkRoot": null,
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "displayName": "Default",
+            "guid": "profile-Default",
+            "profileId": "Default",
+            "syncId": null,
+            "tabs": [
+              "generated-0",
+              "generated-1",
+              "generated-2",
+              "generated-3",
+              "generated-4",
+              "generated-5"
+            ]
+          },
+          {
+            "bookmarkRoot": null,
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "displayName": "NoSpace",
+            "guid": "profile-NoSpace",
+            "profileId": "NoSpace",
+            "syncId": null,
+            "tabs": [
+              "generated-6",
+              "generated-7"
+            ]
+          },
+          {
+            "bookmarkRoot": null,
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "displayName": "Other",
+            "guid": "profile-Other",
+            "profileId": "Other",
+            "syncId": null,
+            "tabs": [
+              "generated-10",
+              "generated-11",
+              "generated-8",
+              "generated-9"
+            ]
+          }
+        ],
+        "SpaceModel": [
+          {
+            "bookmarkRoot": null,
+            "colorHex": "#123456",
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "iconName": "phi:test",
+            "name": "home",
+            "profileId": "Other",
+            "sortOrder": 0,
+            "spaceId": "home",
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            }
+          },
+          {
+            "bookmarkRoot": null,
+            "colorHex": "#123456",
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "iconName": "phi:test",
+            "name": "leisure",
+            "profileId": "Default",
+            "sortOrder": 0,
+            "spaceId": "leisure",
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            }
+          },
+          {
+            "bookmarkRoot": null,
+            "colorHex": "#123456",
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "iconName": "phi:test",
+            "name": "work",
+            "profileId": "Default",
+            "sortOrder": 0,
+            "spaceId": "work",
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            }
+          },
+          {
+            "bookmarkRoot": null,
+            "colorHex": "#fff",
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40d800000"
+            },
+            "iconName": "x",
+            "name": "New",
+            "profileId": "NoSpace",
+            "sortOrder": 5,
+            "spaceId": "new-space",
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40d800000"
+            }
+          }
+        ],
+        "SpaceURLRule": [],
+        "TabDataModel": [
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43a000000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AgA=",
+            "guid": "generated-6",
+            "icon": "icon-2",
+            "index": 0,
+            "isCreatedByChromium": false,
+            "isOpenned": false,
+            "isPinnedTabDormant": false,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e435000000"
+            },
+            "layout": null,
+            "locationUpdatedDate": null,
+            "needUpdateMetaData": false,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000001",
+            "profile": "profile-NoSpace",
+            "profileId": "NoSpace",
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 3,
+            "spaceId": null,
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "dormant-content-0",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/0"
+          },
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43a000000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AgE=",
+            "guid": "generated-7",
+            "icon": "icon-2",
+            "index": 1,
+            "isCreatedByChromium": false,
+            "isOpenned": false,
+            "isPinnedTabDormant": false,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e435000000"
+            },
+            "layout": null,
+            "locationUpdatedDate": null,
+            "needUpdateMetaData": false,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000002",
+            "profile": "profile-NoSpace",
+            "profileId": "NoSpace",
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 3,
+            "spaceId": null,
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "dormant-content-1",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/1"
+          },
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43a800000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AQA=",
+            "guid": "generated-10",
+            "icon": "icon-1",
+            "index": 0,
+            "isCreatedByChromium": false,
+            "isOpenned": false,
+            "isPinnedTabDormant": false,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e435800000"
+            },
+            "layout": null,
+            "locationUpdatedDate": null,
+            "needUpdateMetaData": true,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000001",
+            "profile": "profile-Other",
+            "profileId": "Other",
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 2,
+            "spaceId": "home",
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "title-0",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/0"
+          },
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43a800000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AQA=",
+            "guid": "generated-8",
+            "icon": "icon-1",
+            "index": 0,
+            "isCreatedByChromium": false,
+            "isOpenned": false,
+            "isPinnedTabDormant": false,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e435800000"
+            },
+            "layout": null,
+            "locationUpdatedDate": null,
+            "needUpdateMetaData": true,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000001",
+            "profile": "profile-Other",
+            "profileId": "Other",
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 2,
+            "spaceId": null,
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "title-0",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/0"
+          },
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43a800000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AQE=",
+            "guid": "generated-11",
+            "icon": "icon-1",
+            "index": 1,
+            "isCreatedByChromium": false,
+            "isOpenned": false,
+            "isPinnedTabDormant": false,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e435800000"
+            },
+            "layout": null,
+            "locationUpdatedDate": null,
+            "needUpdateMetaData": true,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000002",
+            "profile": "profile-Other",
+            "profileId": "Other",
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 2,
+            "spaceId": "home",
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "title-1",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/1"
+          },
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43a800000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AQE=",
+            "guid": "generated-9",
+            "icon": "icon-1",
+            "index": 1,
+            "isCreatedByChromium": false,
+            "isOpenned": false,
+            "isPinnedTabDormant": false,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e435800000"
+            },
+            "layout": null,
+            "locationUpdatedDate": null,
+            "needUpdateMetaData": true,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000002",
+            "profile": "profile-Other",
+            "profileId": "Other",
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 2,
+            "spaceId": null,
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "title-1",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/1"
+          },
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43b000000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AAA=",
+            "guid": "generated-0",
+            "icon": "icon-0",
+            "index": 0,
+            "isCreatedByChromium": false,
+            "isOpenned": false,
+            "isPinnedTabDormant": false,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e436000000"
+            },
+            "layout": null,
+            "locationUpdatedDate": null,
+            "needUpdateMetaData": false,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000001",
+            "profile": "profile-Default",
+            "profileId": "Default",
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 1,
+            "spaceId": null,
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "title-0",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/0"
+          },
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43b000000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AAA=",
+            "guid": "generated-2",
+            "icon": "icon-0",
+            "index": 0,
+            "isCreatedByChromium": false,
+            "isOpenned": false,
+            "isPinnedTabDormant": false,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e436000000"
+            },
+            "layout": null,
+            "locationUpdatedDate": null,
+            "needUpdateMetaData": false,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000001",
+            "profile": "profile-Default",
+            "profileId": "Default",
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 1,
+            "spaceId": "leisure",
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "title-0",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/0"
+          },
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43b000000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AAA=",
+            "guid": "generated-4",
+            "icon": "icon-0",
+            "index": 0,
+            "isCreatedByChromium": false,
+            "isOpenned": false,
+            "isPinnedTabDormant": false,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e436000000"
+            },
+            "layout": null,
+            "locationUpdatedDate": null,
+            "needUpdateMetaData": false,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000001",
+            "profile": "profile-Default",
+            "profileId": "Default",
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 1,
+            "spaceId": "work",
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "title-0",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/0"
+          },
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43b000000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AAE=",
+            "guid": "generated-1",
+            "icon": "icon-0",
+            "index": 1,
+            "isCreatedByChromium": false,
+            "isOpenned": false,
+            "isPinnedTabDormant": false,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e436000000"
+            },
+            "layout": null,
+            "locationUpdatedDate": null,
+            "needUpdateMetaData": false,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000002",
+            "profile": "profile-Default",
+            "profileId": "Default",
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 1,
+            "spaceId": null,
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "title-1",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/1"
+          },
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43b000000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AAE=",
+            "guid": "generated-3",
+            "icon": "icon-0",
+            "index": 1,
+            "isCreatedByChromium": false,
+            "isOpenned": false,
+            "isPinnedTabDormant": false,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e436000000"
+            },
+            "layout": null,
+            "locationUpdatedDate": null,
+            "needUpdateMetaData": false,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000002",
+            "profile": "profile-Default",
+            "profileId": "Default",
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 1,
+            "spaceId": "leisure",
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "title-1",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/1"
+          },
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43b000000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AAE=",
+            "guid": "generated-5",
+            "icon": "icon-0",
+            "index": 1,
+            "isCreatedByChromium": false,
+            "isOpenned": false,
+            "isPinnedTabDormant": false,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e436000000"
+            },
+            "layout": null,
+            "locationUpdatedDate": null,
+            "needUpdateMetaData": false,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000002",
+            "profile": "profile-Default",
+            "profileId": "Default",
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 1,
+            "spaceId": "work",
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "title-1",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/1"
+          }
+        ]
+      },
+      "dormant": {
+        "BrowserDataSettingsModel": [
+          {
+            "id": "browser-data-settings",
+            "pinnedTabScopeRawValue": "space"
+          }
+        ],
+        "ProfileModel": [
+          {
+            "bookmarkRoot": null,
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "displayName": "Default",
+            "guid": "profile-Default",
+            "profileId": "Default",
+            "syncId": null,
+            "tabs": [
+              "generated-0",
+              "generated-1",
+              "generated-2",
+              "generated-3",
+              "source-0-0",
+              "source-0-1"
+            ]
+          },
+          {
+            "bookmarkRoot": null,
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "displayName": "NoSpace",
+            "guid": "profile-NoSpace",
+            "profileId": "NoSpace",
+            "syncId": null,
+            "tabs": [
+              "source-2-0",
+              "source-2-1"
+            ]
+          },
+          {
+            "bookmarkRoot": null,
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "displayName": "Other",
+            "guid": "profile-Other",
+            "profileId": "Other",
+            "syncId": null,
+            "tabs": [
+              "generated-4",
+              "generated-5",
+              "source-1-0",
+              "source-1-1"
+            ]
+          }
+        ],
+        "SpaceModel": [
+          {
+            "bookmarkRoot": null,
+            "colorHex": "#123456",
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "iconName": "phi:test",
+            "name": "home",
+            "profileId": "Other",
+            "sortOrder": 0,
+            "spaceId": "home",
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            }
+          },
+          {
+            "bookmarkRoot": null,
+            "colorHex": "#123456",
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "iconName": "phi:test",
+            "name": "leisure",
+            "profileId": "Default",
+            "sortOrder": 0,
+            "spaceId": "leisure",
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            }
+          },
+          {
+            "bookmarkRoot": null,
+            "colorHex": "#123456",
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "iconName": "phi:test",
+            "name": "work",
+            "profileId": "Default",
+            "sortOrder": 0,
+            "spaceId": "work",
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            }
+          }
+        ],
+        "SpaceURLRule": [],
+        "TabDataModel": [
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43a000000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AgA=",
+            "guid": "source-2-0",
+            "icon": "icon-2",
+            "index": 0,
+            "isCreatedByChromium": false,
+            "isOpenned": true,
+            "isPinnedTabDormant": true,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e435000000"
+            },
+            "layout": null,
+            "locationUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43c800000"
+            },
+            "needUpdateMetaData": false,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000001",
+            "profile": "profile-NoSpace",
+            "profileId": "NoSpace",
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 3,
+            "spaceId": null,
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "dormant-content-0",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/0"
+          },
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43a000000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AgE=",
+            "guid": "source-2-1",
+            "icon": "icon-2",
+            "index": 1,
+            "isCreatedByChromium": false,
+            "isOpenned": true,
+            "isPinnedTabDormant": true,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e435000000"
+            },
+            "layout": null,
+            "locationUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43c800000"
+            },
+            "needUpdateMetaData": false,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000002",
+            "profile": "profile-NoSpace",
+            "profileId": "NoSpace",
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 3,
+            "spaceId": null,
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "dormant-content-1",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/1"
+          },
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43a800000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AQA=",
+            "guid": "generated-4",
+            "icon": "icon-1",
+            "index": 0,
+            "isCreatedByChromium": false,
+            "isOpenned": false,
+            "isPinnedTabDormant": false,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e435800000"
+            },
+            "layout": null,
+            "locationUpdatedDate": null,
+            "needUpdateMetaData": true,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000001",
+            "profile": "profile-Other",
+            "profileId": "Other",
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 2,
+            "spaceId": "home",
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "title-0",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/0"
+          },
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43a800000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AQA=",
+            "guid": "source-1-0",
+            "icon": "icon-1",
+            "index": 0,
+            "isCreatedByChromium": false,
+            "isOpenned": true,
+            "isPinnedTabDormant": false,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e435800000"
+            },
+            "layout": null,
+            "locationUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43c800000"
+            },
+            "needUpdateMetaData": true,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000001",
+            "profile": "profile-Other",
+            "profileId": "Other",
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 2,
+            "spaceId": null,
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "title-0",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/0"
+          },
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43a800000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AQE=",
+            "guid": "generated-5",
+            "icon": "icon-1",
+            "index": 1,
+            "isCreatedByChromium": false,
+            "isOpenned": false,
+            "isPinnedTabDormant": false,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e435800000"
+            },
+            "layout": null,
+            "locationUpdatedDate": null,
+            "needUpdateMetaData": true,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000002",
+            "profile": "profile-Other",
+            "profileId": "Other",
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 2,
+            "spaceId": "home",
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "title-1",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/1"
+          },
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43a800000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AQE=",
+            "guid": "source-1-1",
+            "icon": "icon-1",
+            "index": 1,
+            "isCreatedByChromium": false,
+            "isOpenned": true,
+            "isPinnedTabDormant": false,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e435800000"
+            },
+            "layout": null,
+            "locationUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43c800000"
+            },
+            "needUpdateMetaData": true,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000002",
+            "profile": "profile-Other",
+            "profileId": "Other",
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 2,
+            "spaceId": null,
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "title-1",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/1"
+          },
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43b000000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AAA=",
+            "guid": "generated-0",
+            "icon": "icon-0",
+            "index": 0,
+            "isCreatedByChromium": false,
+            "isOpenned": false,
+            "isPinnedTabDormant": false,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e436000000"
+            },
+            "layout": null,
+            "locationUpdatedDate": null,
+            "needUpdateMetaData": false,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000001",
+            "profile": "profile-Default",
+            "profileId": "Default",
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 1,
+            "spaceId": "leisure",
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "title-0",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/0"
+          },
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43b000000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AAA=",
+            "guid": "generated-2",
+            "icon": "icon-0",
+            "index": 0,
+            "isCreatedByChromium": false,
+            "isOpenned": false,
+            "isPinnedTabDormant": false,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e436000000"
+            },
+            "layout": null,
+            "locationUpdatedDate": null,
+            "needUpdateMetaData": false,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000001",
+            "profile": "profile-Default",
+            "profileId": "Default",
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 1,
+            "spaceId": "work",
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "title-0",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/0"
+          },
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43b000000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AAA=",
+            "guid": "source-0-0",
+            "icon": "icon-0",
+            "index": 0,
+            "isCreatedByChromium": false,
+            "isOpenned": true,
+            "isPinnedTabDormant": false,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e436000000"
+            },
+            "layout": null,
+            "locationUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43c800000"
+            },
+            "needUpdateMetaData": false,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000001",
+            "profile": "profile-Default",
+            "profileId": "Default",
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 1,
+            "spaceId": null,
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "title-0",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/0"
+          },
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43b000000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AAE=",
+            "guid": "generated-1",
+            "icon": "icon-0",
+            "index": 1,
+            "isCreatedByChromium": false,
+            "isOpenned": false,
+            "isPinnedTabDormant": false,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e436000000"
+            },
+            "layout": null,
+            "locationUpdatedDate": null,
+            "needUpdateMetaData": false,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000002",
+            "profile": "profile-Default",
+            "profileId": "Default",
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 1,
+            "spaceId": "leisure",
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "title-1",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/1"
+          },
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43b000000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AAE=",
+            "guid": "generated-3",
+            "icon": "icon-0",
+            "index": 1,
+            "isCreatedByChromium": false,
+            "isOpenned": false,
+            "isPinnedTabDormant": false,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e436000000"
+            },
+            "layout": null,
+            "locationUpdatedDate": null,
+            "needUpdateMetaData": false,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000002",
+            "profile": "profile-Default",
+            "profileId": "Default",
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 1,
+            "spaceId": "work",
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "title-1",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/1"
+          },
+          {
+            "children": [],
+            "contentUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43b000000"
+            },
+            "createdDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "favicon": "AAE=",
+            "guid": "source-0-1",
+            "icon": "icon-0",
+            "index": 1,
+            "isCreatedByChromium": false,
+            "isOpenned": true,
+            "isPinnedTabDormant": false,
+            "lastSeen": {
+              "reference_seconds_f64_bits": "c1cd27e436000000"
+            },
+            "layout": null,
+            "locationUpdatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e43c800000"
+            },
+            "needUpdateMetaData": false,
+            "overrideTitle": null,
+            "parent": null,
+            "pinLineageId": "00000000-0000-0000-0000-000000000002",
+            "profile": "profile-Default",
+            "profileId": "Default",
+            "secondaryTitle": null,
+            "secondaryUrl": null,
+            "source": 1,
+            "spaceId": null,
+            "splitExtraPanes": null,
+            "splitPaneGuids": null,
+            "splitPartnerGuid": null,
+            "syncId": null,
+            "title": "title-1",
+            "type": 1,
+            "updatedDate": {
+              "reference_seconds_f64_bits": "c1cd27e40e000000"
+            },
+            "url": "https://example.test/1"
+          }
+        ]
+      },
+      "target": "profile"
+    }
+  ],
+  "checks": [
+    "persisted_dormancy_survives_new_space",
+    "later_scope_conversion_represents_dormant_content",
+    "separate_process_reopen"
+  ],
+  "source_revision": "461fd42daf4496597c0fad5d9dc03ecda4678685",
+  "source_sha256": "08c108bfa5b29b115a82b84d235ea54ec61812b6dd5724631fdf0a7b5d711df1"
+}

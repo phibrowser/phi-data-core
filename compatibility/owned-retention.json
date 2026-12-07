@@ -1,0 +1,1238 @@
+{
+  "cases": {
+    "failed-live-read": [
+      {
+        "rehomed": 0,
+        "saves": 0,
+        "table": {
+          "cursors": {
+            "absent": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-absent",
+              "ownerUuid": "old",
+              "pendingDelete": true,
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "live-new": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-live-new",
+              "ownerUuid": "old",
+              "pendingDelete": false,
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "live-same": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-live-same",
+              "ownerUuid": "old",
+              "pendingDelete": false,
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "live-unresolved": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-live-unresolved",
+              "ownerUuid": "old",
+              "pendingDelete": false,
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "nil-owner": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-nil-owner",
+              "pendingDelete": false,
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "pending-live": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-pending-live",
+              "ownerUuid": "old",
+              "pendingApply": "CQg=",
+              "pendingDelete": false,
+              "pendingOwnerUuid": "future",
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "pending-missing": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-pending-missing",
+              "ownerUuid": "old",
+              "pendingApply": "CQg=",
+              "pendingDelete": false,
+              "pendingOwnerUuid": "future",
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "unpurged": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-unpurged",
+              "ownerUuid": "keep",
+              "pendingDelete": false,
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            }
+          },
+          "formatVersion": 1
+        }
+      }
+    ],
+    "failed-round-read": [
+      {
+        "rehomed": 0,
+        "saves": 0,
+        "table": {
+          "cursors": {
+            "absent": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-absent",
+              "ownerUuid": "old",
+              "pendingDelete": true,
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "live-new": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-live-new",
+              "ownerUuid": "old",
+              "pendingDelete": false,
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "live-same": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-live-same",
+              "ownerUuid": "old",
+              "pendingDelete": false,
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "live-unresolved": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-live-unresolved",
+              "ownerUuid": "old",
+              "pendingDelete": false,
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "nil-owner": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-nil-owner",
+              "pendingDelete": false,
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "pending-live": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-pending-live",
+              "ownerUuid": "old",
+              "pendingApply": "CQg=",
+              "pendingDelete": false,
+              "pendingOwnerUuid": "future",
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "pending-missing": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-pending-missing",
+              "ownerUuid": "old",
+              "pendingApply": "CQg=",
+              "pendingDelete": false,
+              "pendingOwnerUuid": "future",
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "unpurged": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-unpurged",
+              "ownerUuid": "keep",
+              "pendingDelete": false,
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            }
+          },
+          "formatVersion": 1
+        }
+      }
+    ],
+    "gate": [
+      {
+        "rehomed": 0,
+        "saves": 0,
+        "table": {
+          "cursors": {
+            "absent": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-absent",
+              "ownerUuid": "old",
+              "pendingDelete": true,
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "live-new": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-live-new",
+              "ownerUuid": "old",
+              "pendingDelete": false,
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "live-same": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-live-same",
+              "ownerUuid": "old",
+              "pendingDelete": false,
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "live-unresolved": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-live-unresolved",
+              "ownerUuid": "old",
+              "pendingDelete": false,
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "nil-owner": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-nil-owner",
+              "pendingDelete": false,
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "pending-live": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-pending-live",
+              "ownerUuid": "old",
+              "pendingApply": "CQg=",
+              "pendingDelete": false,
+              "pendingOwnerUuid": "future",
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "pending-missing": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-pending-missing",
+              "ownerUuid": "old",
+              "pendingApply": "CQg=",
+              "pendingDelete": false,
+              "pendingOwnerUuid": "future",
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "unpurged": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-unpurged",
+              "ownerUuid": "keep",
+              "pendingDelete": false,
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            }
+          },
+          "formatVersion": 1
+        }
+      }
+    ],
+    "no-store": [
+      {
+        "rehomed": 0,
+        "saves": 0,
+        "table": {
+          "cursors": {
+            "absent": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-absent",
+              "ownerUuid": "old",
+              "pendingDelete": true,
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "live-new": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-live-new",
+              "ownerUuid": "old",
+              "pendingDelete": false,
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "live-same": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-live-same",
+              "ownerUuid": "old",
+              "pendingDelete": false,
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "live-unresolved": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-live-unresolved",
+              "ownerUuid": "old",
+              "pendingDelete": false,
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "nil-owner": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-nil-owner",
+              "pendingDelete": false,
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "pending-live": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-pending-live",
+              "ownerUuid": "old",
+              "pendingApply": "CQg=",
+              "pendingDelete": false,
+              "pendingOwnerUuid": "future",
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "pending-missing": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-pending-missing",
+              "ownerUuid": "old",
+              "pendingApply": "CQg=",
+              "pendingDelete": false,
+              "pendingOwnerUuid": "future",
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "unpurged": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-unpurged",
+              "ownerUuid": "keep",
+              "pendingDelete": false,
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            }
+          },
+          "formatVersion": 1
+        }
+      }
+    ],
+    "ordinary": [
+      {
+        "rehomed": 1,
+        "saves": 1,
+        "table": {
+          "cursors": {
+            "live-new": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-live-new",
+              "ownerUuid": "new",
+              "pendingDelete": false,
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "live-same": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-live-same",
+              "ownerUuid": "old",
+              "pendingDelete": false,
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "live-unresolved": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-live-unresolved",
+              "ownerUuid": "old",
+              "pendingDelete": false,
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "nil-owner": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-nil-owner",
+              "pendingDelete": false,
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "pending-live": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-pending-live",
+              "ownerUuid": "old",
+              "pendingApply": "CQg=",
+              "pendingDelete": false,
+              "pendingOwnerUuid": "future",
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "pending-missing": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-pending-missing",
+              "ownerUuid": "old",
+              "pendingApply": "CQg=",
+              "pendingDelete": false,
+              "pendingOwnerUuid": "future",
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "unpurged": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-unpurged",
+              "ownerUuid": "keep",
+              "pendingDelete": false,
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            }
+          },
+          "formatVersion": 1
+        }
+      }
+    ],
+    "pending-retry": [
+      {
+        "rehomed": 1,
+        "saves": 1,
+        "table": {
+          "cursors": {
+            "live-new": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-live-new",
+              "ownerUuid": "new",
+              "pendingDelete": false,
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "live-same": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-live-same",
+              "ownerUuid": "old",
+              "pendingDelete": false,
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "live-unresolved": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-live-unresolved",
+              "ownerUuid": "old",
+              "pendingDelete": false,
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "nil-owner": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-nil-owner",
+              "pendingDelete": false,
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "pending-live": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-pending-live",
+              "ownerUuid": "old",
+              "pendingApply": "CQg=",
+              "pendingDelete": false,
+              "pendingOwnerUuid": "future",
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "pending-missing": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-pending-missing",
+              "ownerUuid": "old",
+              "pendingApply": "CQg=",
+              "pendingDelete": false,
+              "pendingOwnerUuid": "future",
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "unpurged": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-unpurged",
+              "ownerUuid": "keep",
+              "pendingDelete": false,
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            }
+          },
+          "formatVersion": 1
+        }
+      },
+      {
+        "rehomed": 1,
+        "saves": 2,
+        "table": {
+          "cursors": {
+            "live-new": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-live-new",
+              "ownerUuid": "new",
+              "pendingDelete": false,
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "live-same": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-live-same",
+              "ownerUuid": "old",
+              "pendingDelete": false,
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "live-unresolved": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-live-unresolved",
+              "ownerUuid": "old",
+              "pendingDelete": false,
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "nil-owner": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-nil-owner",
+              "pendingDelete": false,
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "pending-live": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-pending-live",
+              "ownerUuid": "old",
+              "pendingApply": "CQg=",
+              "pendingDelete": false,
+              "pendingOwnerUuid": "future",
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "unpurged": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-unpurged",
+              "ownerUuid": "keep",
+              "pendingDelete": false,
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            }
+          },
+          "formatVersion": 1
+        }
+      }
+    ],
+    "purge-later": [
+      {
+        "rehomed": 0,
+        "saves": 0,
+        "table": {
+          "cursors": {
+            "absent": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-absent",
+              "ownerUuid": "old",
+              "pendingDelete": true,
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "live-new": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-live-new",
+              "ownerUuid": "old",
+              "pendingDelete": false,
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "live-same": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-live-same",
+              "ownerUuid": "old",
+              "pendingDelete": false,
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "live-unresolved": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-live-unresolved",
+              "ownerUuid": "old",
+              "pendingDelete": false,
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "nil-owner": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-nil-owner",
+              "pendingDelete": false,
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "pending-live": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-pending-live",
+              "ownerUuid": "old",
+              "pendingApply": "CQg=",
+              "pendingDelete": false,
+              "pendingOwnerUuid": "future",
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "pending-missing": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-pending-missing",
+              "ownerUuid": "old",
+              "pendingApply": "CQg=",
+              "pendingDelete": false,
+              "pendingOwnerUuid": "future",
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "unpurged": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-unpurged",
+              "ownerUuid": "keep",
+              "pendingDelete": false,
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            }
+          },
+          "formatVersion": 1
+        }
+      },
+      {
+        "rehomed": 1,
+        "saves": 1,
+        "table": {
+          "cursors": {
+            "live-new": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-live-new",
+              "ownerUuid": "new",
+              "pendingDelete": false,
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "live-same": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-live-same",
+              "ownerUuid": "old",
+              "pendingDelete": false,
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "live-unresolved": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-live-unresolved",
+              "ownerUuid": "old",
+              "pendingDelete": false,
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "nil-owner": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-nil-owner",
+              "pendingDelete": false,
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "pending-live": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-pending-live",
+              "ownerUuid": "old",
+              "pendingApply": "CQg=",
+              "pendingDelete": false,
+              "pendingOwnerUuid": "future",
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "pending-missing": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-pending-missing",
+              "ownerUuid": "old",
+              "pendingApply": "CQg=",
+              "pendingDelete": false,
+              "pendingOwnerUuid": "future",
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "unpurged": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-unpurged",
+              "ownerUuid": "keep",
+              "pendingDelete": false,
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            }
+          },
+          "formatVersion": 1
+        }
+      }
+    ],
+    "resolve-retry": [
+      {
+        "rehomed": 1,
+        "saves": 1,
+        "table": {
+          "cursors": {
+            "live-new": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-live-new",
+              "ownerUuid": "new",
+              "pendingDelete": false,
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "live-same": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-live-same",
+              "ownerUuid": "old",
+              "pendingDelete": false,
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "live-unresolved": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-live-unresolved",
+              "ownerUuid": "old",
+              "pendingDelete": false,
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "nil-owner": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-nil-owner",
+              "pendingDelete": false,
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "pending-live": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-pending-live",
+              "ownerUuid": "old",
+              "pendingApply": "CQg=",
+              "pendingDelete": false,
+              "pendingOwnerUuid": "future",
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "pending-missing": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-pending-missing",
+              "ownerUuid": "old",
+              "pendingApply": "CQg=",
+              "pendingDelete": false,
+              "pendingOwnerUuid": "future",
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "unpurged": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-unpurged",
+              "ownerUuid": "keep",
+              "pendingDelete": false,
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            }
+          },
+          "formatVersion": 1
+        }
+      },
+      {
+        "rehomed": 2,
+        "saves": 2,
+        "table": {
+          "cursors": {
+            "live-new": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-live-new",
+              "ownerUuid": "new",
+              "pendingDelete": false,
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "live-same": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-live-same",
+              "ownerUuid": "old",
+              "pendingDelete": false,
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "live-unresolved": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-live-unresolved",
+              "ownerUuid": "new",
+              "pendingDelete": false,
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "nil-owner": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-nil-owner",
+              "pendingDelete": false,
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "pending-live": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-pending-live",
+              "ownerUuid": "old",
+              "pendingApply": "CQg=",
+              "pendingDelete": false,
+              "pendingOwnerUuid": "future",
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "pending-missing": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-pending-missing",
+              "ownerUuid": "old",
+              "pendingApply": "CQg=",
+              "pendingDelete": false,
+              "pendingOwnerUuid": "future",
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "unpurged": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-unpurged",
+              "ownerUuid": "keep",
+              "pendingDelete": false,
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            }
+          },
+          "formatVersion": 1
+        }
+      }
+    ],
+    "stopped": [
+      {
+        "rehomed": 0,
+        "saves": 0,
+        "table": {
+          "cursors": {
+            "absent": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-absent",
+              "ownerUuid": "old",
+              "pendingDelete": true,
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "live-new": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-live-new",
+              "ownerUuid": "old",
+              "pendingDelete": false,
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "live-same": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-live-same",
+              "ownerUuid": "old",
+              "pendingDelete": false,
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "live-unresolved": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-live-unresolved",
+              "ownerUuid": "old",
+              "pendingDelete": false,
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "nil-owner": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-nil-owner",
+              "pendingDelete": false,
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "pending-live": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-pending-live",
+              "ownerUuid": "old",
+              "pendingApply": "CQg=",
+              "pendingDelete": false,
+              "pendingOwnerUuid": "future",
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "pending-missing": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-pending-missing",
+              "ownerUuid": "old",
+              "pendingApply": "CQg=",
+              "pendingDelete": false,
+              "pendingOwnerUuid": "future",
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            },
+            "unpurged": {
+              "deleteDecidedAtMs": 9,
+              "deleteRejectRounds": 2,
+              "entityId": "server-unpurged",
+              "ownerUuid": "keep",
+              "pendingDelete": false,
+              "pendingTombstone": false,
+              "reconciled": "AwQ=",
+              "rekeyRejectRounds": 1,
+              "server": "AQI=",
+              "version": 7
+            }
+          },
+          "formatVersion": 1
+        }
+      }
+    ]
+  },
+  "format": 1,
+  "source_hashes": {
+    "Sources/Sync/Phi/PhiOwnedItemState.swift": "b299443d8f2198bc80101b00c8ba6702e47b76c056de572fb2355f5456107420",
+    "Sources/Sync/Phi/PhiSyncEngine.swift": "07eb53c2bcf89abb4eb22d3c84cdbe99d0c46abe58685718541a520d0f95a6e8"
+  },
+  "source_revision": "686381487f281e9cd6278bd002666a5fef1f283b"
+}

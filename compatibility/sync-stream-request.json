@@ -1,0 +1,387 @@
+{
+ "cases": [
+  {
+   "base": "https://sync.example.test",
+   "chunks": [
+    "event: ",
+    "ready\nda",
+    "ta: {}\n\n",
+    "event: invalidate\ndata: {\"namespace\":\"ch",
+    "romium:phi\",\"data_types\":[2000],\"source_client_id\":\"other\"}\n\n"
+   ],
+   "content_type": "text/event-stream",
+   "device": "device-key-1",
+   "name": "stream_open_ok",
+   "received": [
+    "event: ready\n",
+    "data: {}\n",
+    "\n",
+    "event: invalidate\n",
+    "data: {\"namespace\":\"chromium:phi\",\"data_types\":[2000],\"source_client_id\":\"other\"}\n",
+    "\n"
+   ],
+   "redirect": false,
+   "requests": [
+    {
+     "accept": "text/event-stream",
+     "authorization": "Bearer synthetic-token",
+     "cookie": null,
+     "handles_cookies": false,
+     "has_body": false,
+     "host": "sync.example.test",
+     "ignores_cache": true,
+     "method": "GET",
+     "path": "/sync/invalidations",
+     "query": "client_id=device-key-1",
+     "timeout": 45
+    }
+   ],
+   "result": {
+    "kind": "ended"
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "base": "https://sync.example.test/base/",
+   "chunks": [
+    "event: ready\ndata: {}\n\n"
+   ],
+   "content_type": "text/event-stream",
+   "device": "device-key-1",
+   "name": "stream_open_ok_base_path",
+   "received": [
+    "event: ready\n",
+    "data: {}\n",
+    "\n"
+   ],
+   "redirect": false,
+   "requests": [
+    {
+     "accept": "text/event-stream",
+     "authorization": "Bearer synthetic-token",
+     "cookie": null,
+     "handles_cookies": false,
+     "has_body": false,
+     "host": "sync.example.test",
+     "ignores_cache": true,
+     "method": "GET",
+     "path": "/base/sync/invalidations",
+     "query": "client_id=device-key-1",
+     "timeout": 45
+    }
+   ],
+   "result": {
+    "kind": "ended"
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "base": "https://sync.example.test",
+   "chunks": [
+    "event: ready\ndata: {}\n\n"
+   ],
+   "content_type": "text/event-stream; charset=utf-8",
+   "device": "device-key-1",
+   "name": "stream_open_ok_charset",
+   "received": [
+    "event: ready\n",
+    "data: {}\n",
+    "\n"
+   ],
+   "redirect": false,
+   "requests": [
+    {
+     "accept": "text/event-stream",
+     "authorization": "Bearer synthetic-token",
+     "cookie": null,
+     "handles_cookies": false,
+     "has_body": false,
+     "host": "sync.example.test",
+     "ignores_cache": true,
+     "method": "GET",
+     "path": "/sync/invalidations",
+     "query": "client_id=device-key-1",
+     "timeout": 45
+    }
+   ],
+   "result": {
+    "kind": "ended"
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "base": "https://sync.example.test",
+   "chunks": [
+    "{\"code\":\"x\"}"
+   ],
+   "content_type": "application/json",
+   "device": "device-key-1",
+   "name": "stream_open_401",
+   "received": [],
+   "redirect": false,
+   "requests": [
+    {
+     "accept": "text/event-stream",
+     "authorization": "Bearer synthetic-token",
+     "cookie": null,
+     "handles_cookies": false,
+     "has_body": false,
+     "host": "sync.example.test",
+     "ignores_cache": true,
+     "method": "GET",
+     "path": "/sync/invalidations",
+     "query": "client_id=device-key-1",
+     "timeout": 45
+    }
+   ],
+   "result": {
+    "kind": "http",
+    "status": 401
+   },
+   "status": 401,
+   "token": true
+  },
+  {
+   "base": "https://sync.example.test",
+   "chunks": [
+    "{\"code\":\"x\"}"
+   ],
+   "content_type": "application/json",
+   "device": "device-key-1",
+   "name": "stream_open_403",
+   "received": [],
+   "redirect": false,
+   "requests": [
+    {
+     "accept": "text/event-stream",
+     "authorization": "Bearer synthetic-token",
+     "cookie": null,
+     "handles_cookies": false,
+     "has_body": false,
+     "host": "sync.example.test",
+     "ignores_cache": true,
+     "method": "GET",
+     "path": "/sync/invalidations",
+     "query": "client_id=device-key-1",
+     "timeout": 45
+    }
+   ],
+   "result": {
+    "kind": "http",
+    "status": 403
+   },
+   "status": 403,
+   "token": true
+  },
+  {
+   "base": "https://sync.example.test",
+   "chunks": [
+    "{\"code\":\"x\"}"
+   ],
+   "content_type": "application/json",
+   "device": "device-key-1",
+   "name": "stream_open_429",
+   "received": [],
+   "redirect": false,
+   "requests": [
+    {
+     "accept": "text/event-stream",
+     "authorization": "Bearer synthetic-token",
+     "cookie": null,
+     "handles_cookies": false,
+     "has_body": false,
+     "host": "sync.example.test",
+     "ignores_cache": true,
+     "method": "GET",
+     "path": "/sync/invalidations",
+     "query": "client_id=device-key-1",
+     "timeout": 45
+    }
+   ],
+   "result": {
+    "kind": "http",
+    "status": 429
+   },
+   "status": 429,
+   "token": true
+  },
+  {
+   "base": "https://sync.example.test",
+   "chunks": [
+    "{\"code\":\"x\"}"
+   ],
+   "content_type": "application/json",
+   "device": "device-key-1",
+   "name": "stream_open_500",
+   "received": [],
+   "redirect": false,
+   "requests": [
+    {
+     "accept": "text/event-stream",
+     "authorization": "Bearer synthetic-token",
+     "cookie": null,
+     "handles_cookies": false,
+     "has_body": false,
+     "host": "sync.example.test",
+     "ignores_cache": true,
+     "method": "GET",
+     "path": "/sync/invalidations",
+     "query": "client_id=device-key-1",
+     "timeout": 45
+    }
+   ],
+   "result": {
+    "kind": "http",
+    "status": 500
+   },
+   "status": 500,
+   "token": true
+  },
+  {
+   "base": "https://sync.example.test",
+   "chunks": [
+    "{\"code\":\"x\"}"
+   ],
+   "content_type": "application/json",
+   "device": "device-key-1",
+   "name": "stream_open_503",
+   "received": [],
+   "redirect": false,
+   "requests": [
+    {
+     "accept": "text/event-stream",
+     "authorization": "Bearer synthetic-token",
+     "cookie": null,
+     "handles_cookies": false,
+     "has_body": false,
+     "host": "sync.example.test",
+     "ignores_cache": true,
+     "method": "GET",
+     "path": "/sync/invalidations",
+     "query": "client_id=device-key-1",
+     "timeout": 45
+    }
+   ],
+   "result": {
+    "kind": "http",
+    "status": 503
+   },
+   "status": 503,
+   "token": true
+  },
+  {
+   "base": "https://sync.example.test",
+   "chunks": [
+    "event: ready\ndata: {}\n\n"
+   ],
+   "content_type": "application/json",
+   "device": "device-key-1",
+   "name": "stream_open_wrong_content_type",
+   "received": [],
+   "redirect": false,
+   "requests": [
+    {
+     "accept": "text/event-stream",
+     "authorization": "Bearer synthetic-token",
+     "cookie": null,
+     "handles_cookies": false,
+     "has_body": false,
+     "host": "sync.example.test",
+     "ignores_cache": true,
+     "method": "GET",
+     "path": "/sync/invalidations",
+     "query": "client_id=device-key-1",
+     "timeout": 45
+    }
+   ],
+   "result": {
+    "kind": "invalid_response"
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "base": "https://sync.example.test",
+   "chunks": [],
+   "content_type": "text/event-stream",
+   "device": "device-key-1",
+   "name": "stream_open_redirect",
+   "received": [],
+   "redirect": true,
+   "requests": [
+    {
+     "accept": "text/event-stream",
+     "authorization": "Bearer synthetic-token",
+     "cookie": null,
+     "handles_cookies": false,
+     "has_body": false,
+     "host": "sync.example.test",
+     "ignores_cache": true,
+     "method": "GET",
+     "path": "/sync/invalidations",
+     "query": "client_id=device-key-1",
+     "timeout": 45
+    }
+   ],
+   "result": {
+    "kind": "http",
+    "status": 302
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "base": "https://sync.example.test",
+   "chunks": [],
+   "content_type": "text/event-stream",
+   "device": "device-key-1",
+   "name": "stream_open_no_token",
+   "received": [],
+   "redirect": false,
+   "requests": [],
+   "result": {
+    "kind": "missing_token"
+   },
+   "status": 200,
+   "token": false
+  },
+  {
+   "base": "https://sync.example.test",
+   "chunks": [],
+   "content_type": "text/event-stream",
+   "device": "device-key-1",
+   "name": "stream_open_no_answer",
+   "received": [],
+   "redirect": false,
+   "requests": [
+    {
+     "accept": "text/event-stream",
+     "authorization": "Bearer synthetic-token",
+     "cookie": null,
+     "handles_cookies": false,
+     "has_body": false,
+     "host": "sync.example.test",
+     "ignores_cache": true,
+     "method": "GET",
+     "path": "/sync/invalidations",
+     "query": "client_id=device-key-1",
+     "timeout": 45
+    }
+   ],
+   "result": {
+    "code": -1009,
+    "kind": "transport"
+   },
+   "status": null,
+   "token": true
+  }
+ ],
+ "format": 1,
+ "source_hashes": {
+  "Sources/Sync/Phi/PhiSyncInvalidation.swift": "d237bf325c7654c90e426eed9e04456e546e51f67119651c5ec64b636ab6a556"
+ },
+ "source_revision": "461fd42daf4496597c0fad5d9dc03ecda4678685"
+}

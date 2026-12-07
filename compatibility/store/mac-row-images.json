@@ -1,0 +1,384 @@
+{
+  "format": 1,
+  "scenarios": [
+    {
+      "input": {
+        "favicon": "BQ==",
+        "guid": "a",
+        "onlyIfMissing": false,
+        "write": "single"
+      },
+      "jobs": 1,
+      "label": "set-missing",
+      "rows": [
+        {
+          "favicon": "BQ==",
+          "guid": "a",
+          "updatedIsFixed": false
+        },
+        {
+          "favicon": "AQI=",
+          "guid": "b",
+          "updatedIsFixed": true
+        },
+        {
+          "favicon": "AP8B",
+          "guid": "pin-a",
+          "updatedIsFixed": true
+        },
+        {
+          "favicon": null,
+          "guid": "root",
+          "updatedIsFixed": true
+        }
+      ]
+    },
+    {
+      "input": {
+        "favicon": "AQI=",
+        "guid": "b",
+        "onlyIfMissing": false,
+        "write": "single"
+      },
+      "jobs": 1,
+      "label": "equal-bytes",
+      "rows": [
+        {
+          "favicon": null,
+          "guid": "a",
+          "updatedIsFixed": true
+        },
+        {
+          "favicon": "AQI=",
+          "guid": "b",
+          "updatedIsFixed": true
+        },
+        {
+          "favicon": "AP8B",
+          "guid": "pin-a",
+          "updatedIsFixed": true
+        },
+        {
+          "favicon": null,
+          "guid": "root",
+          "updatedIsFixed": true
+        }
+      ]
+    },
+    {
+      "input": {
+        "favicon": "Aw==",
+        "guid": "b",
+        "onlyIfMissing": false,
+        "write": "single"
+      },
+      "jobs": 1,
+      "label": "replace",
+      "rows": [
+        {
+          "favicon": null,
+          "guid": "a",
+          "updatedIsFixed": true
+        },
+        {
+          "favicon": "Aw==",
+          "guid": "b",
+          "updatedIsFixed": false
+        },
+        {
+          "favicon": "AP8B",
+          "guid": "pin-a",
+          "updatedIsFixed": true
+        },
+        {
+          "favicon": null,
+          "guid": "root",
+          "updatedIsFixed": true
+        }
+      ]
+    },
+    {
+      "input": {
+        "favicon": "Aw==",
+        "guid": "b",
+        "onlyIfMissing": true,
+        "write": "single"
+      },
+      "jobs": 1,
+      "label": "only-if-missing-held",
+      "rows": [
+        {
+          "favicon": null,
+          "guid": "a",
+          "updatedIsFixed": true
+        },
+        {
+          "favicon": "AQI=",
+          "guid": "b",
+          "updatedIsFixed": true
+        },
+        {
+          "favicon": "AP8B",
+          "guid": "pin-a",
+          "updatedIsFixed": true
+        },
+        {
+          "favicon": null,
+          "guid": "root",
+          "updatedIsFixed": true
+        }
+      ]
+    },
+    {
+      "input": {
+        "favicon": "Aw==",
+        "guid": "a",
+        "onlyIfMissing": true,
+        "write": "single"
+      },
+      "jobs": 1,
+      "label": "only-if-missing-empty",
+      "rows": [
+        {
+          "favicon": "Aw==",
+          "guid": "a",
+          "updatedIsFixed": false
+        },
+        {
+          "favicon": "AQI=",
+          "guid": "b",
+          "updatedIsFixed": true
+        },
+        {
+          "favicon": "AP8B",
+          "guid": "pin-a",
+          "updatedIsFixed": true
+        },
+        {
+          "favicon": null,
+          "guid": "root",
+          "updatedIsFixed": true
+        }
+      ]
+    },
+    {
+      "input": {
+        "favicon": "BA==",
+        "guid": "pin-a",
+        "onlyIfMissing": false,
+        "write": "single"
+      },
+      "jobs": 1,
+      "label": "pin",
+      "rows": [
+        {
+          "favicon": null,
+          "guid": "a",
+          "updatedIsFixed": true
+        },
+        {
+          "favicon": "AQI=",
+          "guid": "b",
+          "updatedIsFixed": true
+        },
+        {
+          "favicon": "BA==",
+          "guid": "pin-a",
+          "updatedIsFixed": false
+        },
+        {
+          "favicon": null,
+          "guid": "root",
+          "updatedIsFixed": true
+        }
+      ]
+    },
+    {
+      "input": {
+        "favicon": "Aw==",
+        "guid": "root",
+        "onlyIfMissing": false,
+        "write": "single"
+      },
+      "jobs": 1,
+      "label": "folder",
+      "rows": [
+        {
+          "favicon": null,
+          "guid": "a",
+          "updatedIsFixed": true
+        },
+        {
+          "favicon": "AQI=",
+          "guid": "b",
+          "updatedIsFixed": true
+        },
+        {
+          "favicon": "AP8B",
+          "guid": "pin-a",
+          "updatedIsFixed": true
+        },
+        {
+          "favicon": "Aw==",
+          "guid": "root",
+          "updatedIsFixed": false
+        }
+      ]
+    },
+    {
+      "input": {
+        "favicon": "Aw==",
+        "guid": "missing",
+        "onlyIfMissing": false,
+        "write": "single"
+      },
+      "jobs": 1,
+      "label": "missing-row",
+      "rows": [
+        {
+          "favicon": null,
+          "guid": "a",
+          "updatedIsFixed": true
+        },
+        {
+          "favicon": "AQI=",
+          "guid": "b",
+          "updatedIsFixed": true
+        },
+        {
+          "favicon": "AP8B",
+          "guid": "pin-a",
+          "updatedIsFixed": true
+        },
+        {
+          "favicon": null,
+          "guid": "root",
+          "updatedIsFixed": true
+        }
+      ]
+    },
+    {
+      "input": {
+        "favicon": "Aw==",
+        "guid": "a",
+        "sourceURL": "https://example.test/",
+        "write": "pinned"
+      },
+      "jobs": 1,
+      "label": "pinned-only-bookmark",
+      "rows": [
+        {
+          "favicon": null,
+          "guid": "a",
+          "updatedIsFixed": true
+        },
+        {
+          "favicon": "AQI=",
+          "guid": "b",
+          "updatedIsFixed": true
+        },
+        {
+          "favicon": "AP8B",
+          "guid": "pin-a",
+          "updatedIsFixed": true
+        },
+        {
+          "favicon": null,
+          "guid": "root",
+          "updatedIsFixed": true
+        }
+      ]
+    },
+    {
+      "input": {
+        "write": "batch",
+        "writes": [
+          {
+            "favicon": "BA==",
+            "guid": "a"
+          },
+          {
+            "favicon": "AQI=",
+            "guid": "b"
+          },
+          {
+            "favicon": "CQ==",
+            "guid": "missing"
+          },
+          {
+            "favicon": "Bg==",
+            "guid": "pin-a"
+          },
+          {
+            "favicon": "Bw==",
+            "guid": "a"
+          }
+        ]
+      },
+      "jobs": 0,
+      "label": "batch",
+      "rows": [
+        {
+          "favicon": "Bw==",
+          "guid": "a",
+          "updatedIsFixed": false
+        },
+        {
+          "favicon": "AQI=",
+          "guid": "b",
+          "updatedIsFixed": true
+        },
+        {
+          "favicon": "Bg==",
+          "guid": "pin-a",
+          "updatedIsFixed": false
+        },
+        {
+          "favicon": null,
+          "guid": "root",
+          "updatedIsFixed": true
+        }
+      ]
+    },
+    {
+      "input": {
+        "write": "batch",
+        "writes": [
+          {
+            "favicon": "AQI=",
+            "guid": "b"
+          },
+          {
+            "favicon": "AP8B",
+            "guid": "pin-a"
+          }
+        ]
+      },
+      "jobs": 0,
+      "label": "batch-unchanged",
+      "rows": [
+        {
+          "favicon": null,
+          "guid": "a",
+          "updatedIsFixed": true
+        },
+        {
+          "favicon": "AQI=",
+          "guid": "b",
+          "updatedIsFixed": true
+        },
+        {
+          "favicon": "AP8B",
+          "guid": "pin-a",
+          "updatedIsFixed": true
+        },
+        {
+          "favicon": null,
+          "guid": "root",
+          "updatedIsFixed": true
+        }
+      ]
+    }
+  ],
+  "source_revision": "461fd42daf4496597c0fad5d9dc03ecda4678685"
+}

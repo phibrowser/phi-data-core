@@ -1,0 +1,862 @@
+{
+  "format": 1,
+  "source_hashes": {
+    "Sources/Sync/Phi/PhiSyncEngine.swift": "07eb53c2bcf89abb4eb22d3c84cdbe99d0c46abe58685718541a520d0f95a6e8"
+  },
+  "source_revision": "686381487f281e9cd6278bd002666a5fef1f283b",
+  "traces": [
+    {
+      "cursor": {
+        "id": "server-p",
+        "pending_apply": true,
+        "pending_projection": true,
+        "server": true,
+        "version": 2
+      },
+      "enumerated": true,
+      "incoming_id": "server-p",
+      "incoming_version": 3,
+      "intent": false,
+      "mapped": true,
+      "name": "ordinary-live",
+      "observation": {
+        "cursor": {
+          "defer_rounds": 0,
+          "delete_rejections": 0,
+          "deleted": null,
+          "deleted_before_publish": null,
+          "first_deferred": null,
+          "id": "server-p",
+          "pending_apply": true,
+          "pending_delete": false,
+          "pending_projection": true,
+          "pending_tombstone": false,
+          "purged": null,
+          "server": true,
+          "version": 2
+        },
+        "dropped": [],
+        "merge": true,
+        "unreadable": [
+          "p"
+        ]
+      },
+      "present": true
+    },
+    {
+      "cursor": {
+        "id": "server-p",
+        "pending_apply": true,
+        "pending_delete": true,
+        "pending_projection": true,
+        "server": true,
+        "version": 2
+      },
+      "enumerated": true,
+      "incoming_id": "server-p",
+      "incoming_version": 1,
+      "intent": false,
+      "mapped": true,
+      "name": "local-delete-1",
+      "observation": {
+        "cursor": {
+          "defer_rounds": 0,
+          "delete_rejections": 0,
+          "deleted": null,
+          "deleted_before_publish": null,
+          "first_deferred": null,
+          "id": "server-p",
+          "pending_apply": false,
+          "pending_delete": true,
+          "pending_projection": true,
+          "pending_tombstone": false,
+          "purged": null,
+          "server": true,
+          "version": 2
+        },
+        "dropped": [],
+        "merge": false,
+        "unreadable": []
+      },
+      "present": true
+    },
+    {
+      "cursor": {
+        "deleted": 100,
+        "deleted_before_publish": true,
+        "id": "server-p",
+        "pending_apply": true,
+        "pending_projection": true,
+        "server": true,
+        "version": 2
+      },
+      "enumerated": true,
+      "incoming_id": "server-p",
+      "incoming_version": 1,
+      "intent": false,
+      "mapped": true,
+      "name": "before-publish-1",
+      "observation": {
+        "cursor": {
+          "defer_rounds": 0,
+          "delete_rejections": 0,
+          "deleted": 100,
+          "deleted_before_publish": true,
+          "first_deferred": null,
+          "id": "server-p",
+          "pending_apply": false,
+          "pending_delete": true,
+          "pending_projection": true,
+          "pending_tombstone": false,
+          "purged": null,
+          "server": true,
+          "version": 2
+        },
+        "dropped": [],
+        "merge": false,
+        "unreadable": []
+      },
+      "present": true
+    },
+    {
+      "cursor": {
+        "defer_rounds": 2,
+        "first_deferred": 100,
+        "id": "server-p",
+        "pending_apply": true,
+        "pending_projection": true,
+        "pending_tombstone": true,
+        "server": true,
+        "version": 2
+      },
+      "enumerated": true,
+      "incoming_id": "server-p",
+      "incoming_version": 1,
+      "intent": false,
+      "mapped": true,
+      "name": "remote-pending-1",
+      "observation": {
+        "cursor": {
+          "defer_rounds": 2,
+          "delete_rejections": 0,
+          "deleted": null,
+          "deleted_before_publish": null,
+          "first_deferred": 100,
+          "id": "server-p",
+          "pending_apply": false,
+          "pending_delete": false,
+          "pending_projection": true,
+          "pending_tombstone": true,
+          "purged": null,
+          "server": true,
+          "version": 2
+        },
+        "dropped": [],
+        "merge": false,
+        "unreadable": [
+          "p"
+        ]
+      },
+      "present": true
+    },
+    {
+      "cursor": {
+        "deleted": 100,
+        "id": "server-p",
+        "pending_apply": true,
+        "pending_projection": true,
+        "server": true,
+        "version": 2
+      },
+      "enumerated": true,
+      "incoming_id": "server-p",
+      "incoming_version": 1,
+      "intent": false,
+      "mapped": true,
+      "name": "deleted-1",
+      "observation": {
+        "cursor": {
+          "defer_rounds": 0,
+          "delete_rejections": 0,
+          "deleted": 100,
+          "deleted_before_publish": null,
+          "first_deferred": null,
+          "id": "server-p",
+          "pending_apply": false,
+          "pending_delete": false,
+          "pending_projection": true,
+          "pending_tombstone": false,
+          "purged": null,
+          "server": true,
+          "version": 2
+        },
+        "dropped": [],
+        "merge": false,
+        "unreadable": [
+          "p"
+        ]
+      },
+      "present": true
+    },
+    {
+      "cursor": {
+        "deleted": 100,
+        "id": "server-p",
+        "pending_apply": true,
+        "pending_projection": true,
+        "purged": 200,
+        "server": true,
+        "version": 2
+      },
+      "enumerated": true,
+      "incoming_id": "server-p",
+      "incoming_version": 1,
+      "intent": false,
+      "mapped": true,
+      "name": "purged-1",
+      "observation": {
+        "cursor": {
+          "defer_rounds": 0,
+          "delete_rejections": 0,
+          "deleted": 100,
+          "deleted_before_publish": null,
+          "first_deferred": null,
+          "id": "server-p",
+          "pending_apply": false,
+          "pending_delete": false,
+          "pending_projection": true,
+          "pending_tombstone": false,
+          "purged": 200,
+          "server": true,
+          "version": 2
+        },
+        "dropped": [],
+        "merge": false,
+        "unreadable": [
+          "p"
+        ]
+      },
+      "present": true
+    },
+    {
+      "cursor": {
+        "id": "server-p",
+        "pending_apply": true,
+        "pending_delete": true,
+        "pending_projection": true,
+        "server": true,
+        "version": 2
+      },
+      "enumerated": true,
+      "incoming_id": "server-p",
+      "incoming_version": 2,
+      "intent": false,
+      "mapped": true,
+      "name": "local-delete-2",
+      "observation": {
+        "cursor": {
+          "defer_rounds": 0,
+          "delete_rejections": 0,
+          "deleted": null,
+          "deleted_before_publish": null,
+          "first_deferred": null,
+          "id": "server-p",
+          "pending_apply": false,
+          "pending_delete": true,
+          "pending_projection": true,
+          "pending_tombstone": false,
+          "purged": null,
+          "server": true,
+          "version": 2
+        },
+        "dropped": [],
+        "merge": false,
+        "unreadable": []
+      },
+      "present": true
+    },
+    {
+      "cursor": {
+        "deleted": 100,
+        "deleted_before_publish": true,
+        "id": "server-p",
+        "pending_apply": true,
+        "pending_projection": true,
+        "server": true,
+        "version": 2
+      },
+      "enumerated": true,
+      "incoming_id": "server-p",
+      "incoming_version": 2,
+      "intent": false,
+      "mapped": true,
+      "name": "before-publish-2",
+      "observation": {
+        "cursor": {
+          "defer_rounds": 0,
+          "delete_rejections": 0,
+          "deleted": 100,
+          "deleted_before_publish": true,
+          "first_deferred": null,
+          "id": "server-p",
+          "pending_apply": false,
+          "pending_delete": true,
+          "pending_projection": true,
+          "pending_tombstone": false,
+          "purged": null,
+          "server": true,
+          "version": 2
+        },
+        "dropped": [],
+        "merge": false,
+        "unreadable": []
+      },
+      "present": true
+    },
+    {
+      "cursor": {
+        "defer_rounds": 2,
+        "first_deferred": 100,
+        "id": "server-p",
+        "pending_apply": true,
+        "pending_projection": true,
+        "pending_tombstone": true,
+        "server": true,
+        "version": 2
+      },
+      "enumerated": true,
+      "incoming_id": "server-p",
+      "incoming_version": 2,
+      "intent": false,
+      "mapped": true,
+      "name": "remote-pending-2",
+      "observation": {
+        "cursor": {
+          "defer_rounds": 2,
+          "delete_rejections": 0,
+          "deleted": null,
+          "deleted_before_publish": null,
+          "first_deferred": 100,
+          "id": "server-p",
+          "pending_apply": false,
+          "pending_delete": false,
+          "pending_projection": true,
+          "pending_tombstone": true,
+          "purged": null,
+          "server": true,
+          "version": 2
+        },
+        "dropped": [],
+        "merge": false,
+        "unreadable": [
+          "p"
+        ]
+      },
+      "present": true
+    },
+    {
+      "cursor": {
+        "deleted": 100,
+        "id": "server-p",
+        "pending_apply": true,
+        "pending_projection": true,
+        "server": true,
+        "version": 2
+      },
+      "enumerated": true,
+      "incoming_id": "server-p",
+      "incoming_version": 2,
+      "intent": false,
+      "mapped": true,
+      "name": "deleted-2",
+      "observation": {
+        "cursor": {
+          "defer_rounds": 0,
+          "delete_rejections": 0,
+          "deleted": 100,
+          "deleted_before_publish": null,
+          "first_deferred": null,
+          "id": "server-p",
+          "pending_apply": false,
+          "pending_delete": false,
+          "pending_projection": true,
+          "pending_tombstone": false,
+          "purged": null,
+          "server": true,
+          "version": 2
+        },
+        "dropped": [],
+        "merge": false,
+        "unreadable": [
+          "p"
+        ]
+      },
+      "present": true
+    },
+    {
+      "cursor": {
+        "deleted": 100,
+        "id": "server-p",
+        "pending_apply": true,
+        "pending_projection": true,
+        "purged": 200,
+        "server": true,
+        "version": 2
+      },
+      "enumerated": true,
+      "incoming_id": "server-p",
+      "incoming_version": 2,
+      "intent": false,
+      "mapped": true,
+      "name": "purged-2",
+      "observation": {
+        "cursor": {
+          "defer_rounds": 0,
+          "delete_rejections": 0,
+          "deleted": 100,
+          "deleted_before_publish": null,
+          "first_deferred": null,
+          "id": "server-p",
+          "pending_apply": false,
+          "pending_delete": false,
+          "pending_projection": true,
+          "pending_tombstone": false,
+          "purged": 200,
+          "server": true,
+          "version": 2
+        },
+        "dropped": [],
+        "merge": false,
+        "unreadable": [
+          "p"
+        ]
+      },
+      "present": true
+    },
+    {
+      "cursor": {
+        "id": "server-p",
+        "pending_apply": true,
+        "pending_delete": true,
+        "pending_projection": true,
+        "server": true,
+        "version": 2
+      },
+      "enumerated": true,
+      "incoming_id": "server-p",
+      "incoming_version": 3,
+      "intent": false,
+      "mapped": true,
+      "name": "local-delete-3",
+      "observation": {
+        "cursor": {
+          "defer_rounds": 0,
+          "delete_rejections": 0,
+          "deleted": null,
+          "deleted_before_publish": null,
+          "first_deferred": null,
+          "id": "server-p",
+          "pending_apply": false,
+          "pending_delete": true,
+          "pending_projection": true,
+          "pending_tombstone": false,
+          "purged": null,
+          "server": true,
+          "version": 3
+        },
+        "dropped": [],
+        "merge": false,
+        "unreadable": []
+      },
+      "present": true
+    },
+    {
+      "cursor": {
+        "deleted": 100,
+        "deleted_before_publish": true,
+        "id": "server-p",
+        "pending_apply": true,
+        "pending_projection": true,
+        "server": true,
+        "version": 2
+      },
+      "enumerated": true,
+      "incoming_id": "server-p",
+      "incoming_version": 3,
+      "intent": false,
+      "mapped": true,
+      "name": "before-publish-3",
+      "observation": {
+        "cursor": {
+          "defer_rounds": 0,
+          "delete_rejections": 0,
+          "deleted": 100,
+          "deleted_before_publish": true,
+          "first_deferred": null,
+          "id": "server-p",
+          "pending_apply": false,
+          "pending_delete": true,
+          "pending_projection": true,
+          "pending_tombstone": false,
+          "purged": null,
+          "server": true,
+          "version": 3
+        },
+        "dropped": [],
+        "merge": false,
+        "unreadable": []
+      },
+      "present": true
+    },
+    {
+      "cursor": {
+        "defer_rounds": 2,
+        "first_deferred": 100,
+        "id": "server-p",
+        "pending_apply": true,
+        "pending_projection": true,
+        "pending_tombstone": true,
+        "server": true,
+        "version": 2
+      },
+      "enumerated": true,
+      "incoming_id": "server-p",
+      "incoming_version": 3,
+      "intent": false,
+      "mapped": true,
+      "name": "remote-pending-3",
+      "observation": {
+        "cursor": {
+          "defer_rounds": 0,
+          "delete_rejections": 0,
+          "deleted": null,
+          "deleted_before_publish": null,
+          "first_deferred": 100,
+          "id": "server-p",
+          "pending_apply": true,
+          "pending_delete": false,
+          "pending_projection": true,
+          "pending_tombstone": false,
+          "purged": null,
+          "server": true,
+          "version": 2
+        },
+        "dropped": [],
+        "merge": true,
+        "unreadable": [
+          "p"
+        ]
+      },
+      "present": true
+    },
+    {
+      "cursor": {
+        "deleted": 100,
+        "id": "server-p",
+        "pending_apply": true,
+        "pending_projection": true,
+        "server": true,
+        "version": 2
+      },
+      "enumerated": true,
+      "incoming_id": "server-p",
+      "incoming_version": 3,
+      "intent": false,
+      "mapped": true,
+      "name": "deleted-3",
+      "observation": {
+        "cursor": {
+          "defer_rounds": 0,
+          "delete_rejections": 0,
+          "deleted": null,
+          "deleted_before_publish": null,
+          "first_deferred": null,
+          "id": null,
+          "pending_apply": false,
+          "pending_delete": false,
+          "pending_projection": false,
+          "pending_tombstone": false,
+          "purged": null,
+          "server": false,
+          "version": 0
+        },
+        "dropped": [],
+        "merge": true,
+        "unreadable": [
+          "p"
+        ]
+      },
+      "present": true
+    },
+    {
+      "cursor": {
+        "deleted": 100,
+        "id": "server-p",
+        "pending_apply": true,
+        "pending_projection": true,
+        "purged": 200,
+        "server": true,
+        "version": 2
+      },
+      "enumerated": true,
+      "incoming_id": "server-p",
+      "incoming_version": 3,
+      "intent": false,
+      "mapped": true,
+      "name": "purged-3",
+      "observation": {
+        "cursor": {
+          "defer_rounds": 0,
+          "delete_rejections": 0,
+          "deleted": null,
+          "deleted_before_publish": null,
+          "first_deferred": null,
+          "id": null,
+          "pending_apply": false,
+          "pending_delete": false,
+          "pending_projection": false,
+          "pending_tombstone": false,
+          "purged": null,
+          "server": false,
+          "version": 0
+        },
+        "dropped": [],
+        "merge": true,
+        "unreadable": [
+          "p"
+        ]
+      },
+      "present": true
+    },
+    {
+      "cursor": {
+        "id": "server-p",
+        "pending_apply": true,
+        "pending_projection": true,
+        "server": true,
+        "version": 2
+      },
+      "enumerated": true,
+      "incoming_id": "server-p",
+      "incoming_version": 3,
+      "intent": true,
+      "mapped": true,
+      "name": "local-intent-before-cursor",
+      "observation": {
+        "cursor": {
+          "defer_rounds": 0,
+          "delete_rejections": 0,
+          "deleted": null,
+          "deleted_before_publish": null,
+          "first_deferred": null,
+          "id": "server-p",
+          "pending_apply": false,
+          "pending_delete": false,
+          "pending_projection": true,
+          "pending_tombstone": false,
+          "purged": null,
+          "server": true,
+          "version": 3
+        },
+        "dropped": [],
+        "merge": false,
+        "unreadable": []
+      },
+      "present": true
+    },
+    {
+      "cursor": {
+        "defer_rounds": 2,
+        "id": "server-p",
+        "pending_apply": true,
+        "pending_projection": true,
+        "pending_tombstone": true,
+        "server": true,
+        "version": 2
+      },
+      "enumerated": true,
+      "incoming_id": "server-p",
+      "incoming_version": 3,
+      "intent": true,
+      "mapped": true,
+      "name": "unknown-local-intent-dominates-defer",
+      "observation": {
+        "cursor": {
+          "defer_rounds": 2,
+          "delete_rejections": 0,
+          "deleted": null,
+          "deleted_before_publish": null,
+          "first_deferred": null,
+          "id": "server-p",
+          "pending_apply": false,
+          "pending_delete": false,
+          "pending_projection": true,
+          "pending_tombstone": true,
+          "purged": null,
+          "server": true,
+          "version": 3
+        },
+        "dropped": [],
+        "merge": false,
+        "unreadable": []
+      },
+      "present": true
+    },
+    {
+      "cursor": {
+        "id": "server-p",
+        "pending_apply": true,
+        "pending_delete": true,
+        "pending_projection": true,
+        "server": true,
+        "version": 2
+      },
+      "enumerated": true,
+      "incoming_id": "",
+      "incoming_version": 3,
+      "intent": false,
+      "mapped": true,
+      "name": "empty-id-keeps-known-association",
+      "observation": {
+        "cursor": {
+          "defer_rounds": 0,
+          "delete_rejections": 0,
+          "deleted": null,
+          "deleted_before_publish": null,
+          "first_deferred": null,
+          "id": "server-p",
+          "pending_apply": false,
+          "pending_delete": true,
+          "pending_projection": true,
+          "pending_tombstone": false,
+          "purged": null,
+          "server": true,
+          "version": 3
+        },
+        "dropped": [],
+        "merge": false,
+        "unreadable": []
+      },
+      "present": true
+    },
+    {
+      "cursor": {
+        "deleted": 100,
+        "id": "server-p",
+        "pending_apply": true,
+        "pending_projection": true,
+        "server": true,
+        "version": 2
+      },
+      "enumerated": true,
+      "incoming_id": "server-p",
+      "incoming_version": 3,
+      "intent": false,
+      "mapped": true,
+      "name": "deleted-missing-native-drops-mapping",
+      "observation": {
+        "cursor": {
+          "defer_rounds": 0,
+          "delete_rejections": 0,
+          "deleted": null,
+          "deleted_before_publish": null,
+          "first_deferred": null,
+          "id": null,
+          "pending_apply": false,
+          "pending_delete": false,
+          "pending_projection": false,
+          "pending_tombstone": false,
+          "purged": null,
+          "server": false,
+          "version": 0
+        },
+        "dropped": [
+          "local"
+        ],
+        "merge": true,
+        "unreadable": [
+          "p"
+        ]
+      },
+      "present": false
+    },
+    {
+      "cursor": {
+        "deleted": 100,
+        "id": "server-p",
+        "pending_apply": true,
+        "pending_projection": true,
+        "server": true,
+        "version": 2
+      },
+      "enumerated": false,
+      "incoming_id": "server-p",
+      "incoming_version": 3,
+      "intent": false,
+      "mapped": true,
+      "name": "deleted-unread-native-keeps-mapping",
+      "observation": {
+        "cursor": {
+          "defer_rounds": 0,
+          "delete_rejections": 0,
+          "deleted": null,
+          "deleted_before_publish": null,
+          "first_deferred": null,
+          "id": null,
+          "pending_apply": false,
+          "pending_delete": false,
+          "pending_projection": false,
+          "pending_tombstone": false,
+          "purged": null,
+          "server": false,
+          "version": 0
+        },
+        "dropped": [],
+        "merge": true,
+        "unreadable": [
+          "p"
+        ]
+      },
+      "present": false
+    },
+    {
+      "cursor": {
+        "deleted": 100,
+        "id": "server-p",
+        "pending_apply": true,
+        "pending_projection": true,
+        "server": true,
+        "version": 2
+      },
+      "enumerated": true,
+      "incoming_id": "server-p",
+      "incoming_version": 3,
+      "intent": false,
+      "mapped": false,
+      "name": "deleted-unmapped-needs-no-drop",
+      "observation": {
+        "cursor": {
+          "defer_rounds": 0,
+          "delete_rejections": 0,
+          "deleted": null,
+          "deleted_before_publish": null,
+          "first_deferred": null,
+          "id": null,
+          "pending_apply": false,
+          "pending_delete": false,
+          "pending_projection": false,
+          "pending_tombstone": false,
+          "purged": null,
+          "server": false,
+          "version": 0
+        },
+        "dropped": [],
+        "merge": true,
+        "unreadable": [
+          "p"
+        ]
+      },
+      "present": false
+    }
+  ]
+}

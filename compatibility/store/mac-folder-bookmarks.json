@@ -1,0 +1,992 @@
+{
+  "checks": [
+    "folder_and_bookmarks_share_one_date_in_one_write",
+    "an_empty_list_creates_an_empty_folder",
+    "an_invalid_url_writes_nothing_and_queues_no_write",
+    "an_invalid_secondary_url_writes_nothing",
+    "a_missing_parent_falls_back_to_the_root",
+    "a_bookmark_as_parent_falls_back_to_the_root"
+  ],
+  "format": 1,
+  "scenarios": [
+    {
+      "bookmarks": [
+        {
+          "favicon": null,
+          "guid": "f1-0",
+          "layout": null,
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "title": null,
+          "url": "first.test"
+        },
+        {
+          "favicon": "AP8A/w==",
+          "guid": "f1-1",
+          "layout": "vertical",
+          "secondaryTitle": "Second",
+          "secondaryUrl": "second.test",
+          "title": "",
+          "url": "https://split.test/a"
+        },
+        {
+          "favicon": null,
+          "guid": "f1-2",
+          "layout": "ignored",
+          "secondaryTitle": "",
+          "secondaryUrl": null,
+          "title": "Third",
+          "url": "https://third.test/"
+        }
+      ],
+      "folderGuid": "f1",
+      "folderTitle": "Saved tabs",
+      "index": 0,
+      "jobs": 1,
+      "label": "three",
+      "parentId": "root",
+      "rows": [
+        {
+          "contentUpdated": false,
+          "createdIsUpdated": false,
+          "favicon": null,
+          "folder": false,
+          "guid": "a",
+          "index": 1,
+          "layout": null,
+          "locationUpdated": false,
+          "parent": "root",
+          "profileId": "Default",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "spaceId": "default-space",
+          "syncId": null,
+          "title": "\u00e9",
+          "url": "https://example.test/"
+        },
+        {
+          "contentUpdated": false,
+          "createdIsUpdated": true,
+          "favicon": null,
+          "folder": true,
+          "guid": "f1",
+          "index": 0,
+          "layout": null,
+          "locationUpdated": false,
+          "parent": "root",
+          "profileId": "Default",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "spaceId": "default-space",
+          "syncId": null,
+          "title": "Saved tabs",
+          "url": "https://bookmark.phi/folder"
+        },
+        {
+          "contentUpdated": false,
+          "createdIsUpdated": true,
+          "favicon": null,
+          "folder": false,
+          "guid": "f1-0",
+          "index": 0,
+          "layout": null,
+          "locationUpdated": false,
+          "parent": "f1",
+          "profileId": "Default",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "spaceId": "default-space",
+          "syncId": null,
+          "title": "https://first.test",
+          "url": "https://first.test"
+        },
+        {
+          "contentUpdated": false,
+          "createdIsUpdated": false,
+          "favicon": "AP8A/w==",
+          "folder": false,
+          "guid": "f1-1",
+          "index": 1,
+          "layout": "vertical",
+          "locationUpdated": false,
+          "parent": "f1",
+          "profileId": "Default",
+          "secondaryTitle": "Second",
+          "secondaryUrl": "https://second.test",
+          "spaceId": "default-space",
+          "syncId": null,
+          "title": "https://split.test/a",
+          "url": "https://split.test/a"
+        },
+        {
+          "contentUpdated": false,
+          "createdIsUpdated": false,
+          "favicon": null,
+          "folder": false,
+          "guid": "f1-2",
+          "index": 2,
+          "layout": null,
+          "locationUpdated": false,
+          "parent": "f1",
+          "profileId": "Default",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "spaceId": "default-space",
+          "syncId": null,
+          "title": "Third",
+          "url": "https://third.test/"
+        }
+      ]
+    },
+    {
+      "bookmarks": [],
+      "folderGuid": "f2",
+      "folderTitle": "Empty",
+      "index": null,
+      "jobs": 1,
+      "label": "empty",
+      "parentId": "root",
+      "rows": [
+        {
+          "contentUpdated": false,
+          "createdIsUpdated": true,
+          "favicon": null,
+          "folder": false,
+          "guid": "a",
+          "index": 0,
+          "layout": null,
+          "locationUpdated": false,
+          "parent": "root",
+          "profileId": "Default",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "spaceId": "default-space",
+          "syncId": null,
+          "title": "\u00e9",
+          "url": "https://example.test/"
+        },
+        {
+          "contentUpdated": false,
+          "createdIsUpdated": false,
+          "favicon": null,
+          "folder": true,
+          "guid": "f2",
+          "index": 1,
+          "layout": null,
+          "locationUpdated": false,
+          "parent": "root",
+          "profileId": "Default",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "spaceId": "default-space",
+          "syncId": null,
+          "title": "Empty",
+          "url": "https://bookmark.phi/folder"
+        }
+      ]
+    },
+    {
+      "bookmarks": [
+        {
+          "favicon": null,
+          "guid": "f1-0",
+          "layout": null,
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "title": null,
+          "url": "first.test"
+        },
+        {
+          "favicon": "AP8A/w==",
+          "guid": "f1-1",
+          "layout": "vertical",
+          "secondaryTitle": "Second",
+          "secondaryUrl": "second.test",
+          "title": "",
+          "url": "https://split.test/a"
+        },
+        {
+          "favicon": null,
+          "guid": "f1-2",
+          "layout": "ignored",
+          "secondaryTitle": "",
+          "secondaryUrl": null,
+          "title": "Third",
+          "url": "   "
+        }
+      ],
+      "folderGuid": "f3",
+      "folderTitle": "Saved tabs",
+      "index": 0,
+      "jobs": 0,
+      "label": "invalid",
+      "parentId": "root",
+      "rows": [
+        {
+          "contentUpdated": false,
+          "createdIsUpdated": true,
+          "favicon": null,
+          "folder": false,
+          "guid": "a",
+          "index": 0,
+          "layout": null,
+          "locationUpdated": false,
+          "parent": "root",
+          "profileId": "Default",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "spaceId": "default-space",
+          "syncId": null,
+          "title": "\u00e9",
+          "url": "https://example.test/"
+        }
+      ]
+    },
+    {
+      "bookmarks": [
+        {
+          "favicon": null,
+          "guid": "f1-0",
+          "layout": null,
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "title": null,
+          "url": "first.test"
+        },
+        {
+          "favicon": "AP8A/w==",
+          "guid": "f1-1",
+          "layout": "vertical",
+          "secondaryTitle": "Second",
+          "secondaryUrl": " ",
+          "title": "",
+          "url": "https://split.test/a"
+        },
+        {
+          "favicon": null,
+          "guid": "f1-2",
+          "layout": "ignored",
+          "secondaryTitle": "",
+          "secondaryUrl": null,
+          "title": "Third",
+          "url": "https://third.test/"
+        }
+      ],
+      "folderGuid": "f4",
+      "folderTitle": "Saved tabs",
+      "index": 0,
+      "jobs": 0,
+      "label": "invalid-secondary",
+      "parentId": "root",
+      "rows": [
+        {
+          "contentUpdated": false,
+          "createdIsUpdated": true,
+          "favicon": null,
+          "folder": false,
+          "guid": "a",
+          "index": 0,
+          "layout": null,
+          "locationUpdated": false,
+          "parent": "root",
+          "profileId": "Default",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "spaceId": "default-space",
+          "syncId": null,
+          "title": "\u00e9",
+          "url": "https://example.test/"
+        }
+      ]
+    },
+    {
+      "bookmarks": [
+        {
+          "favicon": null,
+          "guid": "f1-0",
+          "layout": null,
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "title": null,
+          "url": "first.test"
+        }
+      ],
+      "folderGuid": "f5",
+      "folderTitle": "Fallback",
+      "index": null,
+      "jobs": 1,
+      "label": "missing-parent",
+      "parentId": "missing",
+      "rows": [
+        {
+          "contentUpdated": false,
+          "createdIsUpdated": true,
+          "favicon": null,
+          "folder": false,
+          "guid": "a",
+          "index": 0,
+          "layout": null,
+          "locationUpdated": false,
+          "parent": "root",
+          "profileId": "Default",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "spaceId": "default-space",
+          "syncId": null,
+          "title": "\u00e9",
+          "url": "https://example.test/"
+        },
+        {
+          "contentUpdated": false,
+          "createdIsUpdated": true,
+          "favicon": null,
+          "folder": false,
+          "guid": "f1-0",
+          "index": 0,
+          "layout": null,
+          "locationUpdated": false,
+          "parent": "f5",
+          "profileId": "Default",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "spaceId": "default-space",
+          "syncId": null,
+          "title": "https://first.test",
+          "url": "https://first.test"
+        },
+        {
+          "contentUpdated": false,
+          "createdIsUpdated": false,
+          "favicon": null,
+          "folder": true,
+          "guid": "f5",
+          "index": 1,
+          "layout": null,
+          "locationUpdated": false,
+          "parent": "root",
+          "profileId": "Default",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "spaceId": "default-space",
+          "syncId": null,
+          "title": "Fallback",
+          "url": "https://bookmark.phi/folder"
+        }
+      ]
+    },
+    {
+      "bookmarks": [
+        {
+          "favicon": null,
+          "guid": "f1-0",
+          "layout": null,
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "title": null,
+          "url": "first.test"
+        }
+      ],
+      "folderGuid": "f6",
+      "folderTitle": "Inner",
+      "index": 5,
+      "jobs": 1,
+      "label": "into-folder",
+      "parentId": "a",
+      "rows": [
+        {
+          "contentUpdated": false,
+          "createdIsUpdated": true,
+          "favicon": null,
+          "folder": false,
+          "guid": "a",
+          "index": 0,
+          "layout": null,
+          "locationUpdated": false,
+          "parent": "root",
+          "profileId": "Default",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "spaceId": "default-space",
+          "syncId": null,
+          "title": "\u00e9",
+          "url": "https://example.test/"
+        },
+        {
+          "contentUpdated": false,
+          "createdIsUpdated": true,
+          "favicon": null,
+          "folder": false,
+          "guid": "f1-0",
+          "index": 0,
+          "layout": null,
+          "locationUpdated": false,
+          "parent": "f6",
+          "profileId": "Default",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "spaceId": "default-space",
+          "syncId": null,
+          "title": "https://first.test",
+          "url": "https://first.test"
+        },
+        {
+          "contentUpdated": false,
+          "createdIsUpdated": false,
+          "favicon": null,
+          "folder": true,
+          "guid": "f6",
+          "index": 1,
+          "layout": null,
+          "locationUpdated": false,
+          "parent": "root",
+          "profileId": "Default",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "spaceId": "default-space",
+          "syncId": null,
+          "title": "Inner",
+          "url": "https://bookmark.phi/folder"
+        }
+      ]
+    },
+    {
+      "bookmarks": [
+        {
+          "favicon": "AP8A/w==",
+          "guid": "f7-0",
+          "layout": "horizontal",
+          "secondaryTitle": "B",
+          "secondaryUrl": "https://four-b.test/",
+          "splitExtraPanes": [
+            {
+              "title": "C",
+              "url": "https://four-c.test/"
+            },
+            {
+              "title": null,
+              "url": "https://four-d.test/"
+            }
+          ],
+          "title": "Four",
+          "url": "https://four.test/"
+        },
+        {
+          "favicon": null,
+          "guid": "f7-1",
+          "layout": null,
+          "secondaryTitle": null,
+          "secondaryUrl": "https://three-b.test/",
+          "splitExtraPanes": [
+            {
+              "title": null,
+              "url": "https://three-c.test/"
+            }
+          ],
+          "title": "Three",
+          "url": "https://three.test/"
+        },
+        {
+          "favicon": null,
+          "guid": "f7-2",
+          "layout": null,
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "splitExtraPanes": [],
+          "title": "One",
+          "url": "https://one.test/"
+        }
+      ],
+      "folderGuid": "f7",
+      "folderTitle": "Wide",
+      "index": 0,
+      "jobs": 1,
+      "label": "wide",
+      "parentId": "root",
+      "rows": [
+        {
+          "contentUpdated": false,
+          "createdIsUpdated": false,
+          "extraPanes": [],
+          "extraPanesColumnIsNil": true,
+          "favicon": null,
+          "folder": false,
+          "guid": "a",
+          "index": 1,
+          "layout": null,
+          "locationUpdated": false,
+          "parent": "root",
+          "profileId": "Default",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "spaceId": "default-space",
+          "syncId": null,
+          "title": "\u00e9",
+          "url": "https://example.test/"
+        },
+        {
+          "contentUpdated": false,
+          "createdIsUpdated": true,
+          "extraPanes": [],
+          "extraPanesColumnIsNil": true,
+          "favicon": null,
+          "folder": true,
+          "guid": "f7",
+          "index": 0,
+          "layout": null,
+          "locationUpdated": false,
+          "parent": "root",
+          "profileId": "Default",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "spaceId": "default-space",
+          "syncId": null,
+          "title": "Wide",
+          "url": "https://bookmark.phi/folder"
+        },
+        {
+          "contentUpdated": false,
+          "createdIsUpdated": true,
+          "extraPanes": [
+            {
+              "title": "C",
+              "url": "https://four-c.test/"
+            },
+            {
+              "title": null,
+              "url": "https://four-d.test/"
+            }
+          ],
+          "extraPanesColumnIsNil": false,
+          "favicon": "AP8A/w==",
+          "folder": false,
+          "guid": "f7-0",
+          "index": 0,
+          "layout": "horizontal",
+          "locationUpdated": false,
+          "parent": "f7",
+          "profileId": "Default",
+          "secondaryTitle": "B",
+          "secondaryUrl": "https://four-b.test/",
+          "spaceId": "default-space",
+          "syncId": null,
+          "title": "Four",
+          "url": "https://four.test/"
+        },
+        {
+          "contentUpdated": false,
+          "createdIsUpdated": false,
+          "extraPanes": [
+            {
+              "title": null,
+              "url": "https://three-c.test/"
+            }
+          ],
+          "extraPanesColumnIsNil": false,
+          "favicon": null,
+          "folder": false,
+          "guid": "f7-1",
+          "index": 1,
+          "layout": null,
+          "locationUpdated": false,
+          "parent": "f7",
+          "profileId": "Default",
+          "secondaryTitle": null,
+          "secondaryUrl": "https://three-b.test/",
+          "spaceId": "default-space",
+          "syncId": null,
+          "title": "Three",
+          "url": "https://three.test/"
+        },
+        {
+          "contentUpdated": false,
+          "createdIsUpdated": false,
+          "extraPanes": [],
+          "extraPanesColumnIsNil": true,
+          "favicon": null,
+          "folder": false,
+          "guid": "f7-2",
+          "index": 2,
+          "layout": null,
+          "locationUpdated": false,
+          "parent": "f7",
+          "profileId": "Default",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "spaceId": "default-space",
+          "syncId": null,
+          "title": "One",
+          "url": "https://one.test/"
+        }
+      ]
+    },
+    {
+      "bookmarks": [
+        {
+          "favicon": null,
+          "guid": "f7-2",
+          "layout": null,
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "splitExtraPanes": [
+            {
+              "title": "C",
+              "url": "https://one-c.test/"
+            }
+          ],
+          "title": "One",
+          "url": "https://one.test/"
+        }
+      ],
+      "folderGuid": "f8",
+      "folderTitle": "Wide",
+      "index": 0,
+      "jobs": 1,
+      "label": "wide-panes-without-second-pane",
+      "parentId": "root",
+      "rows": [
+        {
+          "contentUpdated": false,
+          "createdIsUpdated": false,
+          "extraPanes": [],
+          "extraPanesColumnIsNil": true,
+          "favicon": null,
+          "folder": false,
+          "guid": "a",
+          "index": 1,
+          "layout": null,
+          "locationUpdated": false,
+          "parent": "root",
+          "profileId": "Default",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "spaceId": "default-space",
+          "syncId": null,
+          "title": "\u00e9",
+          "url": "https://example.test/"
+        },
+        {
+          "contentUpdated": false,
+          "createdIsUpdated": true,
+          "extraPanes": [
+            {
+              "title": "C",
+              "url": "https://one-c.test/"
+            }
+          ],
+          "extraPanesColumnIsNil": false,
+          "favicon": null,
+          "folder": false,
+          "guid": "f7-2",
+          "index": 0,
+          "layout": null,
+          "locationUpdated": false,
+          "parent": "f8",
+          "profileId": "Default",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "spaceId": "default-space",
+          "syncId": null,
+          "title": "One",
+          "url": "https://one.test/"
+        },
+        {
+          "contentUpdated": false,
+          "createdIsUpdated": true,
+          "extraPanes": [],
+          "extraPanesColumnIsNil": true,
+          "favicon": null,
+          "folder": true,
+          "guid": "f8",
+          "index": 0,
+          "layout": null,
+          "locationUpdated": false,
+          "parent": "root",
+          "profileId": "Default",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "spaceId": "default-space",
+          "syncId": null,
+          "title": "Wide",
+          "url": "https://bookmark.phi/folder"
+        }
+      ]
+    },
+    {
+      "bookmarks": [
+        {
+          "favicon": "AP8A/w==",
+          "guid": "f7-0",
+          "layout": "horizontal",
+          "secondaryTitle": "B",
+          "secondaryUrl": "https://four-b.test/",
+          "splitExtraPanes": [
+            {
+              "title": "Blank",
+              "url": "   "
+            }
+          ],
+          "title": "Four",
+          "url": "https://four.test/"
+        }
+      ],
+      "folderGuid": "f9",
+      "folderTitle": "Wide",
+      "index": 0,
+      "jobs": 1,
+      "label": "wide-unvalidated-url",
+      "parentId": "root",
+      "rows": [
+        {
+          "contentUpdated": false,
+          "createdIsUpdated": false,
+          "extraPanes": [],
+          "extraPanesColumnIsNil": true,
+          "favicon": null,
+          "folder": false,
+          "guid": "a",
+          "index": 1,
+          "layout": null,
+          "locationUpdated": false,
+          "parent": "root",
+          "profileId": "Default",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "spaceId": "default-space",
+          "syncId": null,
+          "title": "\u00e9",
+          "url": "https://example.test/"
+        },
+        {
+          "contentUpdated": false,
+          "createdIsUpdated": true,
+          "extraPanes": [
+            {
+              "title": "Blank",
+              "url": "   "
+            }
+          ],
+          "extraPanesColumnIsNil": false,
+          "favicon": "AP8A/w==",
+          "folder": false,
+          "guid": "f7-0",
+          "index": 0,
+          "layout": "horizontal",
+          "locationUpdated": false,
+          "parent": "f9",
+          "profileId": "Default",
+          "secondaryTitle": "B",
+          "secondaryUrl": "https://four-b.test/",
+          "spaceId": "default-space",
+          "syncId": null,
+          "title": "Four",
+          "url": "https://four.test/"
+        },
+        {
+          "contentUpdated": false,
+          "createdIsUpdated": true,
+          "extraPanes": [],
+          "extraPanesColumnIsNil": true,
+          "favicon": null,
+          "folder": true,
+          "guid": "f9",
+          "index": 0,
+          "layout": null,
+          "locationUpdated": false,
+          "parent": "root",
+          "profileId": "Default",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "spaceId": "default-space",
+          "syncId": null,
+          "title": "Wide",
+          "url": "https://bookmark.phi/folder"
+        }
+      ]
+    },
+    {
+      "bookmarks": [
+        {
+          "favicon": "AP8A/w==",
+          "guid": "f7-0",
+          "layout": "horizontal",
+          "secondaryTitle": "B",
+          "secondaryUrl": "https://four-b.test/",
+          "splitExtraPanes": [
+            {
+              "title": "D",
+              "url": " d.test "
+            }
+          ],
+          "title": "Four",
+          "url": "https://four.test/"
+        }
+      ],
+      "folderGuid": "f10",
+      "folderTitle": "Wide",
+      "index": 0,
+      "jobs": 1,
+      "label": "wide-unnormalized-url",
+      "parentId": "root",
+      "rows": [
+        {
+          "contentUpdated": false,
+          "createdIsUpdated": false,
+          "extraPanes": [],
+          "extraPanesColumnIsNil": true,
+          "favicon": null,
+          "folder": false,
+          "guid": "a",
+          "index": 1,
+          "layout": null,
+          "locationUpdated": false,
+          "parent": "root",
+          "profileId": "Default",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "spaceId": "default-space",
+          "syncId": null,
+          "title": "\u00e9",
+          "url": "https://example.test/"
+        },
+        {
+          "contentUpdated": false,
+          "createdIsUpdated": true,
+          "extraPanes": [],
+          "extraPanesColumnIsNil": true,
+          "favicon": null,
+          "folder": true,
+          "guid": "f10",
+          "index": 0,
+          "layout": null,
+          "locationUpdated": false,
+          "parent": "root",
+          "profileId": "Default",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "spaceId": "default-space",
+          "syncId": null,
+          "title": "Wide",
+          "url": "https://bookmark.phi/folder"
+        },
+        {
+          "contentUpdated": false,
+          "createdIsUpdated": true,
+          "extraPanes": [
+            {
+              "title": "D",
+              "url": " d.test "
+            }
+          ],
+          "extraPanesColumnIsNil": false,
+          "favicon": "AP8A/w==",
+          "folder": false,
+          "guid": "f7-0",
+          "index": 0,
+          "layout": "horizontal",
+          "locationUpdated": false,
+          "parent": "f10",
+          "profileId": "Default",
+          "secondaryTitle": "B",
+          "secondaryUrl": "https://four-b.test/",
+          "spaceId": "default-space",
+          "syncId": null,
+          "title": "Four",
+          "url": "https://four.test/"
+        }
+      ]
+    },
+    {
+      "bookmarks": [
+        {
+          "favicon": "AP8A/w==",
+          "guid": "f7-0",
+          "layout": "horizontal",
+          "secondaryTitle": "B",
+          "secondaryUrl": "https://four-b.test/",
+          "splitExtraPanes": [
+            {
+              "title": "",
+              "url": "https://four-c.test/"
+            }
+          ],
+          "title": "Four",
+          "url": "https://four.test/"
+        }
+      ],
+      "folderGuid": "f11",
+      "folderTitle": "Wide",
+      "index": 0,
+      "jobs": 1,
+      "label": "wide-empty-title",
+      "parentId": "root",
+      "rows": [
+        {
+          "contentUpdated": false,
+          "createdIsUpdated": false,
+          "extraPanes": [],
+          "extraPanesColumnIsNil": true,
+          "favicon": null,
+          "folder": false,
+          "guid": "a",
+          "index": 1,
+          "layout": null,
+          "locationUpdated": false,
+          "parent": "root",
+          "profileId": "Default",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "spaceId": "default-space",
+          "syncId": null,
+          "title": "\u00e9",
+          "url": "https://example.test/"
+        },
+        {
+          "contentUpdated": false,
+          "createdIsUpdated": true,
+          "extraPanes": [],
+          "extraPanesColumnIsNil": true,
+          "favicon": null,
+          "folder": true,
+          "guid": "f11",
+          "index": 0,
+          "layout": null,
+          "locationUpdated": false,
+          "parent": "root",
+          "profileId": "Default",
+          "secondaryTitle": null,
+          "secondaryUrl": null,
+          "spaceId": "default-space",
+          "syncId": null,
+          "title": "Wide",
+          "url": "https://bookmark.phi/folder"
+        },
+        {
+          "contentUpdated": false,
+          "createdIsUpdated": true,
+          "extraPanes": [
+            {
+              "title": "",
+              "url": "https://four-c.test/"
+            }
+          ],
+          "extraPanesColumnIsNil": false,
+          "favicon": "AP8A/w==",
+          "folder": false,
+          "guid": "f7-0",
+          "index": 0,
+          "layout": "horizontal",
+          "locationUpdated": false,
+          "parent": "f11",
+          "profileId": "Default",
+          "secondaryTitle": "B",
+          "secondaryUrl": "https://four-b.test/",
+          "spaceId": "default-space",
+          "syncId": null,
+          "title": "Four",
+          "url": "https://four.test/"
+        }
+      ]
+    }
+  ],
+  "source_revision": "461fd42daf4496597c0fad5d9dc03ecda4678685"
+}

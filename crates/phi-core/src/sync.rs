@@ -19,8 +19,13 @@ pub mod unlock_retry;
 
 /// Inbound acceptance version of this build (`docs/sync-design.md`, "Inbound
 /// acceptance version"), the equivalent of the Mac's
-/// `PhiSpaceSyncTable.currentInboundAcceptanceVersion` (48d4c4a6) and of the
-/// Windows `inboundAcceptanceVersion` (cfc90d6).
+/// `PhiSpaceSyncTable.currentInboundAcceptanceVersion` (1 at 48d4c4a6, 2 at the
+/// development line reviewed at 3d5863f2) and of the Windows
+/// `inboundAcceptanceVersion` (cfc90d6). The numbers share one sequence: an
+/// import stores the legacy table's value as it is, and a stored value is never
+/// lowered, so a store imported from a Mac at 2 does not replay for a bump of
+/// this constant to 2. A bump of this core takes a number above every Mac
+/// version (3 at least); see the history.
 ///
 /// A legacy client that refused an inbound entity recorded nothing, and the
 /// shared type-2000 marker walked past it, so a relaxed refusal never lands such
@@ -43,4 +48,9 @@ pub mod unlock_retry;
 /// History:
 /// - 1 (Mac 48d4c4a6, 2026-10): URL-rule hosts of the `app:<bundle id>` form
 ///   (App rules).
+/// - 2 (Mac only, 81abea43, 2026-12; not taken here): Mac owned cursors whose
+///   parked payload landed, or is still parked, without the remote bytes for
+///   `server`. This core keeps the raw arrival as `server` when it admits it,
+///   and an import replays every row from a nil marker anyway, so it needs no
+///   replay for it (review of Mac 3d5863f2, `compatibility/README.md`).
 pub const INBOUND_ACCEPTANCE_VERSION: u32 = 1;

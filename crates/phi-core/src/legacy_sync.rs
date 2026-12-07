@@ -5,7 +5,9 @@
 //! marker and the Profile deletion journal.
 //!
 //! The shapes are those that the reviewed Mac client writes with Swift's
-//! `JSONEncoder` (Mac `52a6f6e2`): `PhiOwnedItemState.swift` (`PhiOwnedItemTable`,
+//! `JSONEncoder` (Mac `3d5863f2`, the development line reviewed on 2026-12-07;
+//! the earlier reviewed `52a6f6e2` writes the same shapes without the owned
+//! cursor's `pendingServer`): `PhiOwnedItemState.swift` (`PhiOwnedItemTable`,
 //! `PhiOwnedItemCursor`), `PhiSyncMarkerFile.swift`, `PhiSpaceSyncState.swift`
 //! (`PhiSpaceSyncTable` with its explicit decoder, `PhiSpaceCursor`,
 //! `PhiProfileCursor`), `SyncPairingState.swift` (`SyncPairingRecord`),
@@ -103,6 +105,12 @@ pub struct OwnedCursor {
     pub owner_uuid: Option<String>,
     #[serde(default, deserialize_with = "data_opt")]
     pub pending_apply: Option<Vec<u8>>,
+    /// The remote entity that `pending_apply` was parked with (Mac `81abea43`,
+    /// reviewed at `3d5863f2`): inbound work like `pending_apply`, which the
+    /// import does not carry. The Mac writes it only beside a pending apply;
+    /// the decoder, like Swift's, does not check that.
+    #[serde(default, deserialize_with = "data_opt")]
+    pub pending_server: Option<Vec<u8>>,
     #[serde(default)]
     pub pending_owner_uuid: Option<String>,
     #[serde(default)]

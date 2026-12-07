@@ -43,6 +43,40 @@ fn incremental_parser_matches_all_independent_native_cases() {
     }
 }
 
+/// Which hints name a Profile, against the Mac development line reviewed at
+/// `3d5863f2` (`compatibility/sync-hint-profiles.json`): a hint that the Mac
+/// holds invalid closes the stream here too, and a valid one names a Profile
+/// exactly when its segment after `chromium:` is a UUID, unchanged.
+#[test]
+fn a_hint_names_a_profile_only_for_a_uuid_segment_as_the_mac_does() {
+    let fixture: serde_json::Value = serde_json::from_str(include_str!(
+        "../../../compatibility/sync-hint-profiles.json"
+    ))
+    .unwrap();
+    let cases = fixture["cases"].as_array().unwrap();
+    assert!(cases.len() >= 38);
+    for case in cases {
+        let namespace = case["namespace"].as_str().unwrap();
+        let data = serde_json::json!({"namespace": namespace, "data_types": [1],
+            "source_client_id": "peer"});
+        let event = format!("event: invalidate\ndata: {data}\n\n");
+        let mut parser = Parser::default();
+        match parser.feed(event.as_bytes()) {
+            Ok(events) => {
+                assert!(case["valid"].as_bool().unwrap(), "{namespace}");
+                let [Event::Invalidate(hint)] = events.as_slice() else {
+                    panic!("{namespace} {events:?}");
+                };
+                assert_eq!(hint.profile(), case["profile"].as_str(), "{namespace}");
+            }
+            Err(error) => {
+                assert_eq!(error, Error::MalformedEvent, "{namespace}");
+                assert!(!case["valid"].as_bool().unwrap(), "{namespace}");
+            }
+        }
+    }
+}
+
 fn open(now: u64) -> Connection {
     let mut stream = Connection::new(now);
     stream

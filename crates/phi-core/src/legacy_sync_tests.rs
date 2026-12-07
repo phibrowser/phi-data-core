@@ -144,7 +144,7 @@ mod reference {
     fn owned(c: &OwnedCursor) -> Value {
         json!({"entityId": c.entity_id, "version": num(c.version), "reconciled": hex(&c.reconciled),
             "server": hex(&c.server), "ownerUuid": c.owner_uuid, "pendingApply": hex(&c.pending_apply),
-            "pendingOwnerUuid": c.pending_owner_uuid, "parkedForScope": c.parked_for_scope,
+            "pendingServer": hex(&c.pending_server), "pendingOwnerUuid": c.pending_owner_uuid, "parkedForScope": c.parked_for_scope,
             "parkReason": c.park_reason, "pendingTombstone": c.pending_tombstone,
             "pendingPartnerLineage": c.pending_partner_lineage, "pendingDelete": c.pending_delete,
             "deleteDecidedAtMs": num(c.delete_decided_at_ms), "deleteRejectRounds": num(c.delete_reject_rounds),

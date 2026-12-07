@@ -97,6 +97,11 @@ struct History {
     blocked: bool,
     pending_delete: bool,
     delete_stamp: i64,
+    /// An imported legacy baseline without its server bytes: a server
+    /// association, a reconciled payload of Mac provenance and no server
+    /// payload, as Mac builds before `pendingServer` left a parked Pin that
+    /// landed (review of Mac 3d5863f2).
+    imported_without_server: bool,
 }
 fn pin(raw: &[u8], key: &Key) -> Result<PinTabEntity, Error> {
     let Some(EntityKind::PinTab(pin)) = cursors::payload(raw, key)?.kind else {
@@ -182,8 +187,8 @@ fn owner(db: &Connection, key: &Key) -> Result<Option<Owner>, Error> {
     Ok(None)
 }
 fn histories(db: &Connection) -> Result<BTreeMap<Key, History>, Error> {
-    let mut q = db.prepare("SELECT identity,server_id,server_version,server_payload,reconciled_payload,pending_inbound IS NOT NULL OR pending_tombstone OR hidden OR refused OR purged OR deleted_before_publish OR deleted_at_ms IS NOT NULL,pending_delete,coalesce(delete_decided_at,0) FROM entity_cursors WHERE kind=4")?;
-    let mut rows = q.query([])?;
+    let mut q = db.prepare("SELECT identity,server_id,server_version,server_payload,reconciled_payload,pending_inbound IS NOT NULL OR pending_tombstone OR hidden OR refused OR purged OR deleted_before_publish OR deleted_at_ms IS NOT NULL,pending_delete,coalesce(delete_decided_at,0),server_id IS NOT NULL AND server_version>0 AND server_payload IS NULL AND reconciled_payload IS NOT NULL AND reconciled_provenance=?1 FROM entity_cursors WHERE kind=4")?;
+    let mut rows = q.query([phi_core::legacy_import::sync::PROVENANCE_MAC])?;
     let mut out = BTreeMap::new();
     while let Some(r) = rows.next()? {
         let key = Key::decode(&r.get::<_, Vec<u8>>(0)?).map_err(|_| Error::InvalidData)?;
@@ -197,6 +202,7 @@ fn histories(db: &Connection) -> Result<BTreeMap<Key, History>, Error> {
                 blocked: r.get(5)?,
                 pending_delete: r.get(6)?,
                 delete_stamp: r.get(7)?,
+                imported_without_server: r.get(8)?,
             },
         );
     }
@@ -1265,9 +1271,15 @@ fn land(
             // A processed rejection explains the missing server baseline. Its
             // exact journal proves the harvested/reset association; the
             // actual versioned pull, not the response, supplies the new bytes.
+            // An imported legacy baseline of the same association explains it
+            // too: Mac builds before `pendingServer` landed a parked Pin
+            // without writing `server`. Its next arrival lands as the Mac
+            // lands it, and the landing writes the arrival as `server` (Mac
+            // `4600aa30`, review of Mac 3d5863f2).
             let detached = h.server.is_none()
                 && h.baseline.is_some()
-                && publication::detached(db, &entity_key(&key), h.id.as_deref(), h.version)?;
+                && (h.imported_without_server
+                    || publication::detached(db, &entity_key(&key), h.id.as_deref(), h.version)?);
             if ((h.id.is_none() || h.server.is_none()) && !detached && !reviving && !cancelling)
                 || (h.server.is_some()
                     && h.version == next.transport.version

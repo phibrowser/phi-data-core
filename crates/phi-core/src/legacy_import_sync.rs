@@ -142,6 +142,28 @@ fn inbound_only(cursor: &OwnedCursor) -> bool {
         && !cursor.pending_delete
 }
 
+/// Whether a legacy owned cursor holds no baseline and no pending deletion:
+/// at most a parked arrival, a tombstone seen and the server association that
+/// the legacy client harvested with them (all inbound work, R4).
+fn inbound_work_only(cursor: &OwnedCursor) -> bool {
+    cursor.reconciled.is_none() && cursor.server.is_none() && !cursor.pending_delete
+}
+
+/// Whether a Pin cursor key `<pin_uuid>:<ownerKey>` is a well-formed identity
+/// whose owner is a Profile or Space of the account (not `app` and not the
+/// legacy client's unresolved-owner placeholder, which starts with NUL).
+fn unmapped_owner_key(key: &str) -> bool {
+    key.rsplit_once(':').is_some_and(|(lineage, owner)| {
+        owner != "app"
+            && !owner.contains('\0')
+            && crate::pin_identity::Key::new(
+                lineage.to_owned(),
+                crate::wire::PinOwner::Space(owner.to_owned()),
+            )
+            .is_ok()
+    })
+}
+
 fn some(id: &str) -> Option<String> {
     (!id.is_empty()).then(|| id.to_owned())
 }
@@ -465,7 +487,17 @@ impl<'a> Planner<'a> {
                         let Some((identity, claim)) =
                             self.pin_identity(key, tabs, profile_mappings, space_mappings)
                         else {
-                            self.refuse_part(RefusalClass::PinIdentityDivergent, kind.file());
+                            // An owner that this device does not map (a Profile
+                            // or Space of the account that it does not hold):
+                            // no local Pin can stand behind the cursor. When the
+                            // cursor holds only inbound work (a parked arrival, a
+                            // tombstone seen, the harvested association), it is
+                            // not carried (R4) and the replay delivers the entity
+                            // again; one with a baseline or a pending deletion, or
+                            // a key that is no identity, stays refused.
+                            if !inbound_work_only(cursor) || !unmapped_owner_key(key) {
+                                self.refuse_part(RefusalClass::PinIdentityDivergent, kind.file());
+                            }
                             continue;
                         };
                         (KIND_PIN, identity, claim)

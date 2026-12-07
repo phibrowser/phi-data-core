@@ -1419,6 +1419,147 @@ fn healing_counts_complete_rounds_and_an_intervening_unreadable_record_breaks_th
     Store::open(&mut control, &f.path).unwrap();
 }
 
+/// Finding 2 of the review of Mac `3d5863f2` (recorded difference, not
+/// built): with an explicit local edit, the round that arms the healing of a
+/// settings tombstone already sends the create, where the Mac waits one round.
+/// When another device created the account's settings record meanwhile, the
+/// service refuses that create as a conflict; the pull then lands the
+/// account's record and the values follow their stamps as for any two
+/// edits: the user's later edit is published over the account's record, and a
+/// later edit of the account is kept. Nothing is lost either way.
+#[test]
+fn an_early_heal_create_meets_the_accounts_new_record_and_values_follow_their_stamps() {
+    for account_later in [false, true] {
+        let f = Fixture::new();
+        let mut lock = locking::AccountLock::acquire(&f.dir).unwrap();
+        let mut control = ControlStore::open(&mut lock, &f.identity).unwrap();
+        let mut store = Store::open(&mut control, &f.path).unwrap();
+        let (private, proof) = paired(&mut store);
+        seed(&mut store);
+        let h = start(&mut store, &private, &proof);
+        let a = issue(&mut store, &h, &private, 161);
+        complete(&mut store, a, 1, "server", 1);
+        let mut h = start(&mut store, &private, &proof);
+        for round in 1..=3 {
+            h = begin(&mut store, &private, &proof);
+            let entries = if round == 1 {
+                vec![tombstone(2)]
+            } else {
+                vec![]
+            };
+            finish(&mut store, &h, &private, &page(b"deleted", false, &entries)).unwrap();
+            if round == 1 {
+                local(&mut store, 152, false);
+            }
+        }
+        let edited = value(&store, "PhiSelectionTintEnabled");
+        assert_eq!(edited.value, Some(Scalar::Bool(false)));
+        // The arming round sends the create of the user's edit.
+        let a = issue(&mut store, &h, &private, 162);
+        let request = commits::Request::restore(a.body()).unwrap();
+        assert_eq!(request.entries()[0].base_version, 0);
+        // The record another device created, as the service names it.
+        let id = format!("server-{}", merge::client_tag_hash("phi-settings"));
+        assert_eq!(
+            complete(&mut store, a, 2, &id, 5),
+            publish::Progress::PullRequired
+        );
+        // The account's record of another device arrives.
+        let stamp = edited.updated_at_ms + if account_later { 1000 } else { -1000 };
+        let theirs = payload([(
+            "PhiSelectionTintEnabled",
+            SettingValue {
+                value: Some(Scalar::Bool(true)),
+                updated_at_ms: stamp,
+                ..Default::default()
+            },
+        )]);
+        finish(
+            &mut store,
+            &h,
+            &private,
+            &page(b"account-record", false, &[incoming(5, &theirs)]),
+        )
+        .unwrap();
+        let kept = value(&store, "PhiSelectionTintEnabled");
+        assert_eq!(
+            kept.value,
+            Some(Scalar::Bool(account_later)),
+            "{account_later}"
+        );
+        let h = begin(&mut store, &private, &proof);
+        finish(&mut store, &h, &private, &page(b"after", false, &[])).unwrap();
+        // The next publication carries the value that won, over the
+        // account's record (the store's own registers that the record lacks
+        // go with it).
+        let a = issue(&mut store, &h, &private, 163);
+        let request = commits::Request::restore(a.body()).unwrap();
+        assert_eq!(request.entries()[0].base_version, 5);
+        assert_eq!(request.entries()[0].server_id.as_deref(), Some(id.as_str()));
+        let sent = journal(&store, 163).artifact.record().entries[0]
+            .snapshot
+            .projection
+            .clone()
+            .unwrap();
+        let Some(EntityKind::Setting(sent)) = PhiEntity::decode(&sent).unwrap().kind else {
+            panic!()
+        };
+        assert_eq!(
+            sent.values["PhiSelectionTintEnabled"], kept,
+            "{account_later}"
+        );
+        drop(store);
+        Store::open(&mut control, &f.path).unwrap();
+    }
+}
+
+/// C2 of the review of Mac `3d5863f2` (Mac `66be9950`): while the account's
+/// settings entity is recorded as unreadable, the settings publication waits
+/// and the shared marker is never rewound for it: every round's pull keeps
+/// its marker and no replay is armed, so the other kinds go on syncing.
+#[test]
+fn an_unreadable_settings_record_holds_publication_and_never_rewinds_the_marker() {
+    let f = Fixture::new();
+    let mut lock = locking::AccountLock::acquire(&f.dir).unwrap();
+    let mut control = ControlStore::open(&mut lock, &f.identity).unwrap();
+    let mut store = Store::open(&mut control, &f.path).unwrap();
+    let (private, proof) = paired(&mut store);
+    seed(&mut store);
+    let h = start(&mut store, &private, &proof);
+    let a = issue(&mut store, &h, &private, 161);
+    complete(&mut store, a, 1, "server", 1);
+    local(&mut store, 152, false);
+    let unreadable = entity(&merge::client_tag_hash("phi-settings"), 2, false, b"bad");
+    for (round, marker) in [b"unreadable".as_slice(), b"later", b"later-still"]
+        .into_iter()
+        .enumerate()
+    {
+        let h = begin(&mut store, &private, &proof);
+        let entries = if round == 0 {
+            vec![unreadable.clone()]
+        } else {
+            vec![]
+        };
+        finish(&mut store, &h, &private, &page(marker, false, &entries)).unwrap();
+        assert!(matches!(
+            store
+                .prepare_sync_settings(
+                    store.token(),
+                    &h,
+                    OperationId::from_bytes([162; 16]),
+                    &private
+                )
+                .unwrap(),
+            Preparation::Blocked(publish::Block::HeldArrival)
+        ));
+        let state = sync::read_state(&store.db).unwrap().unwrap();
+        assert_eq!(state.marker.as_deref(), Some(marker), "{round}");
+        assert!(!state.replay_in_progress, "{round}");
+    }
+    drop(store);
+    Store::open(&mut control, &f.path).unwrap();
+}
+
 #[test]
 fn healed_deletion_cursor_and_marker_commit_atomically_and_never_erase_values() {
     for failure in [

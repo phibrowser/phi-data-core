@@ -2111,6 +2111,327 @@ fn a_missing_key_beside_another_device_is_removed_and_joins_without_doubling() {
     assert_eq!(b.sync.rows.len(), rows);
 }
 
+impl Host {
+    /// The server and reconciled baselines of the cursor of the server row
+    /// `server_id`, read from the closed store; the store is mounted again.
+    fn cursor_baselines(&mut self, server_id: &str) -> (Option<Vec<u8>>, Option<Vec<u8>>) {
+        let closed = close(&self.runtime, self.handle);
+        assert_eq!(closed.report, CloseReport::Clean);
+        let row = rusqlite::Connection::open(self.account.directory.join("data.sqlite"))
+            .unwrap()
+            .query_row(
+                "SELECT server_payload,reconciled_payload FROM entity_cursors WHERE server_id=?",
+                [server_id],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .unwrap();
+        self.handle = self.runtime.open(self.account.config()).unwrap();
+        self.store = match next(&self.runtime, self.handle) {
+            Event::Mount(MountStatus::Ready { store, .. }) => store,
+            other => panic!("{other:?}"),
+        };
+        self.revisions.clear();
+        row
+    }
+}
+
+/// A6 of the review of Mac `3d5863f2`: builds before `pendingServer` left
+/// owned cursors that landed a parked payload with `reconciled` and no
+/// `server` (Mac `docs/sync.md`, "A parked item that lands gets a server
+/// baseline"). Imported so, a bookmark and a URL rule each take the
+/// account's bytes as their `server` baseline from the replay's arrival that
+/// equals them, nothing is published, and a later duplicate of the rule
+/// (reduced only when the rule is at rest, `server == reconciled`) is reduced
+/// exactly as for cursors that kept their `server`. The Pin's case is
+/// `an_imported_pin_without_its_server_takes_later_changes`.
+#[test]
+fn an_imported_cursor_without_its_server_takes_the_equal_replayed_arrival() {
+    let mut outcomes = Vec::new();
+    for without_server in [false, true] {
+        let (service, mut sync, _) = legacy_account();
+        let rule = published_rule();
+        sync.seed(commits::Kind::UrlRule, &rule);
+        let mut state = synced_state(&sync);
+        let mut cursor = owned_cursor(&sync, &rule);
+        if without_server {
+            for c in [&mut cursor, &mut state.bookmarks["cursors"][B_AT_ROOT]] {
+                c.as_object_mut().unwrap().remove("server");
+            }
+        }
+        state.rules = Some(serde_json::json!({"formatVersion": 1, "cursors": {RULE: cursor}}));
+        let rows = sync.rows.len();
+        let records = synced_records(
+            &Legacy {
+                rules: vec![("rule-live", RULE, "live.example", false)],
+                ..Legacy::default()
+            },
+            &state,
+        );
+        let mut b = imported_in(service, sync, records);
+        let carried = [published_bookmark(B_AT_ROOT), rule.clone()];
+        let ids: Vec<String> = carried
+            .iter()
+            .map(|p| b.sync.rows[&tag(p)].id.clone())
+            .collect();
+        for id in &ids {
+            assert_eq!(b.cursor_baselines(id).0.is_none(), without_server, "{id}");
+        }
+        let (start, asked) = b.unlocks_with(Some(LEGACY_KEY));
+        assert_eq!(start, UnlockStart::Started);
+        assert_eq!(b.statuses.last(), Some(&SyncStatus::Ready), "{asked:?}");
+        assert_eq!(committed(&b.sync), Default::default(), "{asked:?}");
+        assert_eq!(b.sync.rows.len(), rows);
+        for (id, payload) in ids.iter().zip(&carried) {
+            assert_eq!(
+                b.cursor_baselines(id),
+                (Some(payload.clone()), Some(payload.clone())),
+                "{without_server} {id}"
+            );
+        }
+        // The reading closed the store: unlock it again.
+        assert_eq!(b.unlocks_with(Some(LEGACY_KEY)).0, UnlockStart::Started);
+        assert_eq!(committed(&b.sync), Default::default());
+        // A peer publishes a duplicate of the rule.
+        let duplicate = entity(EntityKind::UrlRule(phi_core::wire::UrlRuleEntity {
+            rule_uuid: "6b1f1d2e-0000-4000-8000-000000000002".into(),
+            rank: s("V"),
+            created_at_ms: created(21),
+            ..match PhiEntity::decode(&rule).unwrap().kind.unwrap() {
+                EntityKind::UrlRule(r) => r,
+                _ => unreachable!(),
+            }
+        }));
+        b.sync.seed(commits::Kind::UrlRule, &duplicate);
+        b.syncs();
+        b.syncs();
+        let live: Vec<String> = b
+            .sync
+            .rules()
+            .into_iter()
+            .filter_map(|e| match e.kind {
+                Some(EntityKind::UrlRule(r)) => Some(r.rule_uuid),
+                _ => None,
+            })
+            .collect();
+        outcomes.push((b.rule_hosts(), live, committed(&b.sync)));
+    }
+    assert_eq!(outcomes[0], outcomes[1]);
+    // One rule is left on the device and in the account.
+    assert_eq!(outcomes[1].0, ["live.example"], "{:?}", outcomes[1]);
+    assert_eq!(outcomes[1].1.len(), 1, "{:?}", outcomes[1]);
+}
+
+/// Finding 1 of the review of Mac `3d5863f2` (the coordinator's ruling of
+/// 2026-12-07): a Pin imported with its baseline and no `server`, as Mac
+/// builds before `pendingServer` left it, lands the replay's arrival as the
+/// Mac does (Mac `4600aa30`) and takes it as `server`. An arrival equal to the
+/// baseline changes nothing on the device; one that another device changed
+/// before the import lands. Nothing is published, a later rename by another
+/// device reaches this device, and the Pin's deletion is published once.
+#[test]
+fn an_imported_pin_without_its_server_takes_later_changes() {
+    for changed_before in [false, true] {
+        let (service, mut sync, _) = legacy_account();
+        let mut state = synced_state(&sync);
+        state.pins["cursors"][format!("{PIN_LINEAGE}:{PROFILE}")]
+            .as_object_mut()
+            .unwrap()
+            .remove("server");
+        let published = published_entities()
+            .into_iter()
+            .find(|(k, _)| *k == commits::Kind::Pin)
+            .unwrap()
+            .1;
+        let renamed = |title: &str, stamp: i64| {
+            let mut p = match PhiEntity::decode(&published).unwrap().kind.unwrap() {
+                EntityKind::PinTab(p) => p,
+                _ => unreachable!(),
+            };
+            p.title = Some(SettingValue::string(title, stamp));
+            entity(EntityKind::PinTab(p))
+        };
+        let mut account = published.clone();
+        if changed_before {
+            account = renamed("RenamedBefore", 1_700_000_000_000);
+            sync.revise(&account);
+        }
+        let rows = sync.rows.len();
+        let id = sync.rows[&tag(&published)].id.clone();
+        let mut b = imported_in(service, sync, synced_records(&Legacy::default(), &state));
+        assert_eq!(b.cursor_baselines(&id), (None, Some(published.clone())));
+        let (start, asked) = b.unlocks_with(Some(LEGACY_KEY));
+        assert_eq!(start, UnlockStart::Started);
+        assert_eq!(b.statuses.last(), Some(&SyncStatus::Ready), "{asked:?}");
+        assert_eq!(committed(&b.sync), Default::default(), "{asked:?}");
+        let expected = if changed_before {
+            "RenamedBefore"
+        } else {
+            "ImportedPin"
+        };
+        assert_eq!(b.pin_family().2, [expected], "{changed_before}");
+        let (server, reconciled) = b.cursor_baselines(&id);
+        assert_eq!(server.as_ref(), Some(&account), "{changed_before}");
+        assert!(reconciled.is_some());
+        assert_eq!(b.unlocks_with(Some(LEGACY_KEY)).0, UnlockStart::Started);
+        // Another device renames the Pin: the rename reaches this device.
+        b.sync.revise(&renamed("PeerPin", 1_800_000_000_000));
+        b.syncs();
+        assert_eq!(b.pin_family().2, ["PeerPin"], "{changed_before}");
+        assert_eq!(account_pins(&b.sync), ["PeerPin"]);
+        assert_eq!(committed(&b.sync), Default::default(), "{changed_before}");
+        assert_eq!(b.sync.rows.len(), rows);
+        // Its deletion here is published once.
+        let (owner, generation) = b.pin_owner();
+        let pin = b.pin_id("PeerPin");
+        b.next_operation += 1;
+        let deleted = b.commands(
+            b.next_operation,
+            Command::DeletePin(pins::Delete {
+                id: pin,
+                owner,
+                scope_generation: generation,
+                only_this_pane: false,
+            }),
+        );
+        assert!(!matches!(deleted, Outcome::Rejected { .. }), "{deleted:?}");
+        b.syncs();
+        b.syncs();
+        assert_eq!(b.pin_family().2, Vec::<String>::new());
+        assert_eq!(account_pins(&b.sync), Vec::<String>::new());
+        assert_eq!(
+            committed(&b.sync).into_values().collect::<Vec<_>>(),
+            [1],
+            "{changed_before}"
+        );
+    }
+}
+
+/// Finding 3 of the review of Mac `3d5863f2` on the real path: the legacy
+/// device held a Pin of an account Profile that it does not map, parked for
+/// its unmapped owner. The store imports; the replay delivers that Pin again
+/// and the core holds it exactly as it does when the legacy cursor is absent
+/// (a device that never saw it): not shown, not lost in the account, nothing
+/// published.
+#[test]
+fn a_parked_pin_of_an_unmapped_profile_imports_and_is_held_by_the_replay() {
+    const OTHER: &str = "5f0e0d1c-0000-4000-8000-0000000000ff";
+    let mut outcomes = Vec::new();
+    for with_cursor in [false, true] {
+        let (service, mut sync, _) = legacy_account();
+        let other = entity(EntityKind::PinTab(PinTabEntity {
+            pin_uuid: "lineage-other".into(),
+            owner: PinOwner::Profile(OTHER.into()),
+            rank: s("U"),
+            title: s("OtherProfilePin"),
+            url: s("https://other.example/"),
+            split_partner_uuid: s(""),
+            created_at_ms: created(9),
+            ..Default::default()
+        }));
+        sync.seed(commits::Kind::Pin, &other);
+        let mut state = synced_state(&sync);
+        if with_cursor {
+            let row = &sync.rows[&tag(&other)];
+            state.pins["cursors"][format!("lineage-other:{OTHER}")] = serde_json::json!({
+                "entityId": row.id,
+                "version": row.version,
+                "pendingApply": b64(&other),
+                "pendingServer": b64(&other),
+                "pendingOwnerUuid": OTHER,
+                "parkReason": "unmappedProfileOwner",
+                "pendingTombstone": false,
+                "pendingDelete": false,
+                "deleteDecidedAtMs": 0,
+                "deleteRejectRounds": 0,
+            });
+        }
+        let rows = sync.rows.len();
+        let mut b = imported_in(service, sync, synced_records(&Legacy::default(), &state));
+        let (start, asked) = b.unlocks_with(Some(LEGACY_KEY));
+        assert_eq!(start, UnlockStart::Started);
+        assert_eq!(b.statuses.last(), Some(&SyncStatus::Ready), "{asked:?}");
+        b.syncs();
+        let shown = b.pin_family().2;
+        let sent = committed(&b.sync);
+        let live = account_pins(&b.sync);
+        assert_eq!(b.sync.rows.len(), rows);
+        let closed = close(&b.runtime, b.handle);
+        assert_eq!(closed.report, CloseReport::Clean);
+        let held: i64 = rusqlite::Connection::open(b.account.directory.join("data.sqlite"))
+            .unwrap()
+            .query_row(
+                "SELECT count(*) FROM unreadable_arrivals WHERE inferred_kind=4 AND disposition IN (0,8)",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
+        outcomes.push((shown, sent, live, held));
+    }
+    assert_eq!(outcomes[0], outcomes[1]);
+    let (shown, sent, live, held) = &outcomes[1];
+    assert_eq!(shown, &["ImportedPin"]);
+    assert_eq!(sent, &Default::default());
+    assert_eq!(live, &["ImportedPin", "OtherProfilePin"]);
+    assert_eq!(*held, 1);
+}
+
+/// C3 of the review of Mac `3d5863f2` (Mac `f92b0590`): a peer's edit of a
+/// URL rule that is refused (an illegal rank) and whose host also normalizes
+/// (`NEW.example`) lands nothing and is never answered by a publication, so
+/// the local rule is not sent over the account's entity; with and without
+/// the imported cursor's `server` baseline.
+#[test]
+fn a_refused_rule_arrival_is_never_republished_for_its_normalization() {
+    for without_server in [false, true] {
+        let (service, mut sync, _) = legacy_account();
+        let rule = published_rule();
+        sync.seed(commits::Kind::UrlRule, &rule);
+        let mut state = synced_state(&sync);
+        let mut cursor = owned_cursor(&sync, &rule);
+        if without_server {
+            cursor.as_object_mut().unwrap().remove("server");
+        }
+        state.rules = Some(serde_json::json!({"formatVersion": 1, "cursors": {RULE: cursor}}));
+        let records = synced_records(
+            &Legacy {
+                rules: vec![("rule-live", RULE, "live.example", false)],
+                ..Legacy::default()
+            },
+            &state,
+        );
+        let mut b = imported_in(service, sync, records);
+        let (start, asked) = b.unlocks_with(Some(LEGACY_KEY));
+        assert_eq!(start, UnlockStart::Started);
+        assert_eq!(b.statuses.last(), Some(&SyncStatus::Ready), "{asked:?}");
+        let refused = entity(EntityKind::UrlRule(phi_core::wire::UrlRuleEntity {
+            host: Some(SettingValue::string("NEW.example", 1_800_000_000_000)),
+            rank: Some(SettingValue::string("V0", 1_800_000_000_000)),
+            ..match PhiEntity::decode(&rule).unwrap().kind.unwrap() {
+                EntityKind::UrlRule(r) => r,
+                _ => unreachable!(),
+            }
+        }));
+        b.sync.revise(&refused);
+        for _ in 0..3 {
+            b.syncs();
+        }
+        assert_eq!(committed(&b.sync), Default::default(), "{without_server}");
+        assert_eq!(b.rule_hosts(), ["live.example"], "{without_server}");
+        let account: Vec<String> = b
+            .sync
+            .rules()
+            .into_iter()
+            .filter_map(|e| match e.kind {
+                Some(EntityKind::UrlRule(r)) => {
+                    Some(phi_core::wire::value(&r.host).str().to_owned())
+                }
+                _ => None,
+            })
+            .collect();
+        assert_eq!(account, ["NEW.example"], "{without_server}");
+    }
+}
+
 /// The lowercase hexadecimal form in which the host takes a key.
 fn hex_of(bytes: &[u8]) -> String {
     bytes.iter().map(|byte| format!("{byte:02x}")).collect()

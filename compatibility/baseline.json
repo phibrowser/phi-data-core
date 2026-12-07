@@ -324,6 +324,10 @@
       "sha256": "b6b58f8f98cafe4022052d09bd917c6272b7d9f5c8f8ccef71a6cf9b4486eeac",
       "source": "mac"
     },
+    "compatibility/sync-hint-profiles.json": {
+      "sha256": "71d867a977bbe65a68432cd781ccb6fd189c1c9c688179e89bf0aeaee44271d8",
+      "source": "mac"
+    },
     "compatibility/sync-invalidation.json": {
       "sha256": "2ebb613462812fd8b56fcd8bfcce320ea2676ee87799f8b923fbd66c40cdbeb3",
       "source": "mac"
@@ -429,7 +433,7 @@
       "source": "mac"
     },
     "crates/phi-core/tests/fixtures/legacy_sync_state.json": {
-      "sha256": "ad0cf7eeed191a3c274938f7cd22cfc02783f64ea45a81882502283262551f77",
+      "sha256": "ab1153e5cb1c70dcefb3842c739d2671fe438368ac793f8b554cfcfbf98bf40c",
       "source": "mac"
     },
     "crates/phi-core/tests/fixtures/owned_queue.json": {
@@ -525,6 +529,7 @@
   "sources": {
     "mac": {
       "reviewed": "461fd42daf4496597c0fad5d9dc03ecda4678685",
+      "reviewed_3d5863f2": "3d5863f23dd9568b3db916f50ebe1773bbf9feb6",
       "reviewed_v15": "52a6f6e2f461f5259aed51b9ea280e6fea5635b6",
       "revision": "686381487f281e9cd6278bd002666a5fef1f283b"
     },

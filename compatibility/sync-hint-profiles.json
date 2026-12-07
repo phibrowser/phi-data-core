@@ -1,0 +1,199 @@
+{
+  "format": 1,
+  "source_revision": "3d5863f23dd9568b3db916f50ebe1773bbf9feb6",
+  "source_hashes": {
+    "Sources/Sync/Phi/PhiSyncInvalidation.swift": "5fd8558e1aceaa9442f3c159c9042a211e69c3fc704de26164399ab1451e56c1"
+  },
+  "cases": [
+    {
+      "namespace": "chromium:phi",
+      "profile": null,
+      "valid": true
+    },
+    {
+      "namespace": "chromium:folio",
+      "profile": null,
+      "valid": true
+    },
+    {
+      "namespace": "chromium:account-profile",
+      "profile": null,
+      "valid": true
+    },
+    {
+      "namespace": "chromium:work",
+      "profile": null,
+      "valid": true
+    },
+    {
+      "namespace": "chromium:p000",
+      "profile": null,
+      "valid": true
+    },
+    {
+      "namespace": "chromium:5f0e0d1c-0000-4000-8000-00000000000a",
+      "profile": "5f0e0d1c-0000-4000-8000-00000000000a",
+      "valid": true
+    },
+    {
+      "namespace": "chromium:5F0E0D1C-0000-4000-8000-00000000000A",
+      "profile": "5F0E0D1C-0000-4000-8000-00000000000A",
+      "valid": true
+    },
+    {
+      "namespace": "chromium:5f0E0d1C-0000-4000-8000-00000000000a",
+      "profile": "5f0E0d1C-0000-4000-8000-00000000000a",
+      "valid": true
+    },
+    {
+      "namespace": "chromium:00000000-0000-0000-0000-000000000000",
+      "profile": "00000000-0000-0000-0000-000000000000",
+      "valid": true
+    },
+    {
+      "namespace": "chromium:ffffffff-ffff-ffff-ffff-ffffffffffff",
+      "profile": "ffffffff-ffff-ffff-ffff-ffffffffffff",
+      "valid": true
+    },
+    {
+      "namespace": "chromium:5f0e0d1c-0000-4000-8000-00000000000a-x",
+      "profile": null,
+      "valid": true
+    },
+    {
+      "namespace": "chromium:5f0e0d1c-0000-4000-8000-00000000000a.1",
+      "profile": null,
+      "valid": true
+    },
+    {
+      "namespace": "chromium:5f0e0d1c-0000-4000-8000-00000000000a0",
+      "profile": null,
+      "valid": true
+    },
+    {
+      "namespace": "chromium:5f0e0d1c-0000-4000-8000-00000000000a_",
+      "profile": null,
+      "valid": true
+    },
+    {
+      "namespace": "chromium:x5f0e0d1c-0000-4000-8000-00000000000a",
+      "profile": null,
+      "valid": true
+    },
+    {
+      "namespace": "chromium:-5f0e0d1c-0000-4000-8000-00000000000a",
+      "profile": null,
+      "valid": true
+    },
+    {
+      "namespace": "chromium:05f0e0d1c-0000-4000-8000-00000000000a",
+      "profile": null,
+      "valid": true
+    },
+    {
+      "namespace": "chromium:5f0e0d1c-0000-4000-8000-00000000000",
+      "profile": null,
+      "valid": true
+    },
+    {
+      "namespace": "chromium:5f0e0d1c00004000800000000000000a",
+      "profile": null,
+      "valid": true
+    },
+    {
+      "namespace": "chromium:5f0e0d1c0-000-4000-8000-00000000000a",
+      "profile": null,
+      "valid": true
+    },
+    {
+      "namespace": "chromium:5f0e0d1c-0000-4000-8000-00000000000g",
+      "profile": null,
+      "valid": true
+    },
+    {
+      "namespace": "chromium:5f0e0d1c-0000-4000-8000-00000000000G",
+      "profile": null,
+      "valid": true
+    },
+    {
+      "namespace": "chromium:5f0e0d1c_0000_4000_8000_00000000000a",
+      "profile": null,
+      "valid": true
+    },
+    {
+      "namespace": "chromium:5f0e0d1c.0000.4000.8000.00000000000a",
+      "profile": null,
+      "valid": true
+    },
+    {
+      "namespace": "chromium:{5f0e0d1c-0000-4000-8000-00000000000a}",
+      "profile": null,
+      "valid": false
+    },
+    {
+      "namespace": "chromium: 5f0e0d1c-0000-4000-8000-00000000000a",
+      "profile": null,
+      "valid": false
+    },
+    {
+      "namespace": "chromium:5f0e0d1c-0000-4000-8000-00000000000a ",
+      "profile": null,
+      "valid": false
+    },
+    {
+      "namespace": "chromium:urn:uuid:5f0e0d1c-0000-4000-8000-00000000000a",
+      "profile": null,
+      "valid": false
+    },
+    {
+      "namespace": "chromium:chromium:5f0e0d1c-0000-4000-8000-00000000000a",
+      "profile": null,
+      "valid": false
+    },
+    {
+      "namespace": "chromium:５f0e0d1c-0000-4000-8000-00000000000a",
+      "profile": null,
+      "valid": false
+    },
+    {
+      "namespace": "chromium:",
+      "profile": null,
+      "valid": false
+    },
+    {
+      "namespace": "chromium:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "profile": null,
+      "valid": true
+    },
+    {
+      "namespace": "chromium:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "profile": null,
+      "valid": false
+    },
+    {
+      "namespace": "Chromium:5f0e0d1c-0000-4000-8000-00000000000a",
+      "profile": null,
+      "valid": false
+    },
+    {
+      "namespace": "other:5f0e0d1c-0000-4000-8000-00000000000a",
+      "profile": null,
+      "valid": false
+    },
+    {
+      "namespace": "5f0e0d1c-0000-4000-8000-00000000000a",
+      "profile": null,
+      "valid": false
+    },
+    {
+      "namespace": "chromium5f0e0d1c-0000-4000-8000-00000000000a",
+      "profile": null,
+      "valid": false
+    },
+    {
+      "namespace": "chromium::5f0e0d1c-0000-4000-8000-00000000000a",
+      "profile": null,
+      "valid": false
+    }
+  ]
+}

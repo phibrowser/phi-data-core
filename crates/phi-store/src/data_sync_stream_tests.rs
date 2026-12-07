@@ -250,7 +250,7 @@ fn routing_hints_coalesce_with_bounded_overflow_and_retirement_clears_pending_de
     );
     for (now, types, peer) in [(1000, "[2,1]", "a"), (1200, "[3,2]", "b")] {
         let bytes = format!(
-            "event: invalidate\ndata: {{\"namespace\":\"chromium:p\",\"data_types\":{types},\"source_client_id\":\"{peer}\"}}\n\n"
+            "event: invalidate\ndata: {{\"namespace\":\"chromium:5f0e0d1c-0000-4000-8000-00000000000a\",\"data_types\":{types},\"source_client_id\":\"{peer}\"}}\n\n"
         );
         store
             .receive_sync_stream_bytes(&stream, now, bytes.as_bytes())
@@ -262,7 +262,10 @@ fn routing_hints_coalesce_with_bounded_overflow_and_retirement_clears_pending_de
         panic!()
     };
     assert_eq!(hints.len(), 1);
-    assert_eq!(hints[0].profile(), Some("p"));
+    assert_eq!(
+        hints[0].profile(),
+        Some("5f0e0d1c-0000-4000-8000-00000000000a")
+    );
     assert_eq!(hints[0].data_types, vec![1, 2, 3]);
     assert!(hints[0].source_client_id.is_empty());
     for index in 0..129 {
@@ -309,7 +312,7 @@ fn account_purge_burst_with_empty_source_is_taken_as_ordinary_changes() {
     );
     let before = store.sync_state(store.token()).unwrap();
     let scan = f.scan();
-    let burst = b"event: invalidate\ndata: {\"namespace\":\"chromium:phi\",\"data_types\":[2000,2001],\"source_client_id\":\"\"}\n\nevent: invalidate\ndata: {\"namespace\":\"chromium:p\",\"data_types\":[1],\"source_client_id\":\"\"}\n\n";
+    let burst = b"event: invalidate\ndata: {\"namespace\":\"chromium:phi\",\"data_types\":[2000,2001],\"source_client_id\":\"\"}\n\nevent: invalidate\ndata: {\"namespace\":\"chromium:5f0e0d1c-0000-4000-8000-00000000000a\",\"data_types\":[1],\"source_client_id\":\"\"}\n\n";
     store
         .receive_sync_stream_bytes(&stream, 1000, burst)
         .unwrap();
@@ -319,7 +322,10 @@ fn account_purge_burst_with_empty_source_is_taken_as_ordinary_changes() {
         panic!()
     };
     assert_eq!(hints.len(), 2);
-    assert_eq!(hints[0].profile(), Some("p"));
+    assert_eq!(
+        hints[0].profile(),
+        Some("5f0e0d1c-0000-4000-8000-00000000000a")
+    );
     assert_eq!(hints[0].data_types, vec![1]);
     // The Phi data namespace names no Profile.
     assert_eq!(hints[1].namespace, "chromium:phi");
@@ -395,7 +401,7 @@ fn the_end_of_the_routing_window_is_read_without_changing_it() {
         .unwrap();
     assert_eq!(store.sync_invalidations_due(store.token()).unwrap(), None);
     store.receive_sync_stream_bytes(&stream, 10, READY).unwrap();
-    let hint = b"event: invalidate\ndata: {\"namespace\":\"chromium:p\",\"data_types\":[1],\"source_client_id\":\"a\"}\n\n";
+    let hint = b"event: invalidate\ndata: {\"namespace\":\"chromium:5f0e0d1c-0000-4000-8000-00000000000a\",\"data_types\":[1],\"source_client_id\":\"a\"}\n\n";
     store.receive_sync_stream_bytes(&stream, 200, hint).unwrap();
     // Reading it twice, and a take before it, leave it as it is.
     for _ in 0..2 {

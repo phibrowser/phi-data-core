@@ -307,6 +307,222 @@ fn a_synced_store_imports_its_sync_state_and_mounts() {
     assert_eq!(one::<i64>(&db, "SELECT count(*) FROM kind_sync_state"), 6);
 }
 
+/// Adds `cursors` to the cursor file `name` of `records`.
+fn add_cursors(records: &mut [Record], name: &str, cursors: serde_json::Value) {
+    for record in records.iter_mut() {
+        if let Body::FilePart(p) = &mut record.body
+            && p.name == name
+        {
+            let mut table: serde_json::Value = serde_json::from_slice(&p.content).unwrap();
+            for (key, cursor) in cursors.as_object().unwrap() {
+                table["cursors"][key] = cursor.clone();
+            }
+            p.content = serde_json::to_vec(&table).unwrap();
+        }
+    }
+}
+
+/// The Mac development line (`81abea43`, reviewed at `3d5863f2`) keeps the
+/// remote entity of a parked arrival as `pendingServer` beside its
+/// `pendingApply`. Such a store imports: the parked arrivals are inbound work
+/// that the import does not carry (R4), so no cursor holds them and the
+/// replay delivers them again, and a published item's carried baseline is its
+/// `server`, never a `pendingServer` (which the Mac writes only beside a
+/// pending apply; a stray one is ignored as well).
+#[test]
+fn parked_arrivals_with_their_remote_entity_import_and_are_not_carried() {
+    let account = Account::new();
+    let codec = Codec::default();
+    let mut records = synced_records(true, |_| {});
+    let (applied, remote) = (b64(b"merged-result"), b64(b"remote-entity"));
+    let parked = |entity: &str, extra: serde_json::Value| {
+        let mut cursor = serde_json::json!({"entityId": entity, "version": 9,
+            "pendingApply": applied, "pendingServer": remote, "pendingTombstone": false,
+            "pendingDelete": false, "deleteDecidedAtMs": 0, "deleteRejectRounds": 0});
+        for (key, value) in extra.as_object().unwrap() {
+            cursor[key] = value.clone();
+        }
+        cursor
+    };
+    add_cursors(
+        &mut records,
+        "pins-cursors.json",
+        serde_json::json!({
+            // A dormant copy of another Pin scope.
+            "lineage-dormant:app": parked("e-dormant", serde_json::json!(
+                {"parkedForScope": true, "parkReason": "unknown"})),
+            "lineage-held:app": parked("e-held", serde_json::json!(
+                {"parkReason": "landingFailed"})),
+        }),
+    );
+    add_cursors(
+        &mut records,
+        "bookmarks-cursors.json",
+        serde_json::json!({
+            "bookmark-parked": parked("e-parked", serde_json::json!(
+                {"pendingOwnerUuid": "space-other", "parkReason": "unmappedSpaceOwner"})),
+        }),
+    );
+    // A published bookmark's cursor with a stray `pendingServer`.
+    for record in records.iter_mut() {
+        if let Body::FilePart(p) = &mut record.body
+            && p.name == "bookmarks-cursors.json"
+        {
+            let mut table: serde_json::Value = serde_json::from_slice(&p.content).unwrap();
+            table["cursors"]["bookmark-sync-id"]["pendingServer"] = remote.clone().into();
+            p.content = serde_json::to_vec(&table).unwrap();
+        }
+    }
+    let digest = account.verified(&codec, records);
+    account.activate(digest).unwrap();
+    assert!(account.mounts());
+    let db = Connection::open(account.data()).unwrap();
+    assert_eq!(
+        one::<i64>(
+            &db,
+            "SELECT count(*) FROM entity_cursors WHERE server_id IN ('e-dormant','e-held','e-parked')"
+        ),
+        0
+    );
+    let (server, reconciled): (Vec<u8>, Vec<u8>) = db
+        .query_row(
+            "SELECT server_payload,reconciled_payload FROM entity_cursors WHERE kind=3 AND local_claim='bookmark'",
+            [],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )
+        .unwrap();
+    assert_eq!(server, reconciled);
+    assert_ne!(server, b"remote-entity");
+    assert_eq!(
+        one::<i64>(&db, "SELECT count(*) FROM entity_cursors WHERE kind=4"),
+        2
+    );
+}
+
+/// Finding 3 of the review of Mac `3d5863f2` (the coordinator's ruling of
+/// 2026-12-07): a Pin cursor of a Profile or Space of the account that this
+/// device does not map, holding only inbound work (an arrival parked for
+/// its unmapped owner, a tombstone seen, the harvested association), is not
+/// carried and does not refuse the store; nor does a bookmark or URL-rule
+/// cursor parked for an unmapped owner. A cursor of such an owner with a
+/// baseline or a pending deletion, and a key that is no identity, stay
+/// refused as `PinIdentityDivergent`.
+#[test]
+fn inbound_work_of_an_unmapped_owner_imports_and_divergence_stays_refused() {
+    const PROFILE: &str = "7C9E6679-7425-40DE-944B-E07FC1F90AE7";
+    const SPACE: &str = "6BA7B810-9DAD-11D1-80B4-00C04FD430C8";
+    let parked = |reason: &str, owner: &str| {
+        serde_json::json!({"entityId": "e-unmapped", "version": 3,
+            "pendingApply": b64(b"parked"), "pendingServer": b64(b"parked"),
+            "pendingOwnerUuid": owner, "parkReason": reason, "pendingTombstone": false,
+            "pendingDelete": false, "deleteDecidedAtMs": 0, "deleteRejectRounds": 0})
+    };
+    let mut tombstone = parked("unmappedProfileOwner", PROFILE);
+    for key in [
+        "pendingApply",
+        "pendingServer",
+        "parkReason",
+        "pendingOwnerUuid",
+    ] {
+        tombstone.as_object_mut().unwrap().remove(key);
+    }
+    tombstone["pendingTombstone"] = true.into();
+    let mut baseline = parked("unmappedProfileOwner", PROFILE);
+    baseline["reconciled"] = b64(b"landed").into();
+    let mut deleting = baseline.clone();
+    deleting["pendingDelete"] = true.into();
+    deleting["deleteDecidedAtMs"] = 1_758_400_000_000i64.into();
+    let imported = [
+        (
+            "pins-cursors.json",
+            format!("lineage-x:{PROFILE}"),
+            parked("unmappedProfileOwner", PROFILE),
+        ),
+        (
+            "pins-cursors.json",
+            format!("lineage-y:{SPACE}"),
+            parked("unmappedSpaceOwner", SPACE),
+        ),
+        (
+            "pins-cursors.json",
+            format!("lineage-z:{PROFILE}"),
+            tombstone,
+        ),
+        (
+            "bookmarks-cursors.json",
+            "bookmark-unmapped".into(),
+            parked("unmappedSpaceOwner", SPACE),
+        ),
+        (
+            "urlrules-cursors.json",
+            "rule-unmapped".into(),
+            parked("unmappedSpaceOwner", SPACE),
+        ),
+    ];
+    let refused = [
+        (
+            "pins-cursors.json",
+            format!("lineage-b:{PROFILE}"),
+            baseline,
+        ),
+        (
+            "pins-cursors.json",
+            format!("lineage-d:{PROFILE}"),
+            deleting,
+        ),
+        (
+            "pins-cursors.json",
+            "lineage-u:\u{0}unresolved-owner".into(),
+            parked("unknown", ""),
+        ),
+    ];
+    let records_with = |name: &str, key: &str, cursor: &serde_json::Value| {
+        let mut records = synced_records(true, |_| {});
+        if !records
+            .iter()
+            .any(|r| matches!(&r.body, Body::FilePart(p) if p.name == name))
+        {
+            records.push(file(name, r#"{"formatVersion":1,"cursors":{}}"#));
+        }
+        add_cursors(&mut records, name, serde_json::json!({ key: cursor }));
+        records
+    };
+    for (name, key, cursor) in &imported {
+        let account = Account::new();
+        let codec = Codec::default();
+        let digest = account.verified(&codec, records_with(name, key, cursor));
+        account.activate(digest).unwrap();
+        assert!(account.mounts(), "{key}");
+        let db = Connection::open(account.data()).unwrap();
+        assert_eq!(
+            one::<i64>(
+                &db,
+                "SELECT count(*) FROM entity_cursors WHERE server_id='e-unmapped'"
+            ),
+            0,
+            "{key}"
+        );
+    }
+    for (name, key, cursor) in &refused {
+        let account = Account::new();
+        let codec = Codec::default();
+        let export = account.sealed_export(&codec, records_with(name, key, cursor));
+        let attempt = account
+            .build(export.digest, TARGET, &codec)
+            .unwrap()
+            .attempt
+            .unwrap();
+        assert_eq!(attempt.stage, Stage::Blocked, "{key:?}");
+        assert!(
+            attempt
+                .refusals
+                .iter()
+                .any(|(c, _)| *c == phi_core::legacy_import::RefusalClass::PinIdentityDivergent),
+            "{key:?}"
+        );
+    }
+}
+
 /// Form A: an unpaired legacy device keeps its local data and identities in
 /// M5's cleanup form, with no enrollment, and the store is marked.
 #[test]

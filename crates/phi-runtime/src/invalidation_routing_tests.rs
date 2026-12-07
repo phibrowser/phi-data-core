@@ -27,6 +27,14 @@ fn profiles(hints: &[(&str, &[u32], &str)]) -> ChromiumInvalidation {
     )
 }
 
+/// Two Profiles of the account, in the order of their namespaces.
+const HOME: &str = "5f0e0d1c-0000-4000-8000-0000000000a1";
+const WORK: &str = "5f0e0d1c-0000-4000-8000-0000000000b2";
+/// The account's Profile number `index`, in the order of the numbers.
+fn numbered(index: u32) -> String {
+    format!("5f0e0d1c-0000-4000-8000-{index:012}")
+}
+
 const CATCH_UP: ChromiumInvalidation = ChromiumInvalidation::CatchUp {
     user_initiated: false,
 };
@@ -170,15 +178,17 @@ fn a_hint_of_a_profile_reaches_the_host_once_with_its_types_and_client() {
     assert_eq!(host.round_after_the_window(), ["pull"]);
     assert_eq!(routed(), [CATCH_UP]);
 
-    // Hints of two Profiles of the account and one of Phi's own data. After
-    // the Store's window the host is told once, with the types of a Profile
-    // joined, in the order of the namespaces, and without Phi's hint, which
-    // is the core's: its round runs as well.
+    // Hints of two Profiles of the account, one of Phi's own data and one of
+    // another product of the account. After the Store's window the host is
+    // told once, with the types of a Profile joined, in the order of the
+    // namespaces, without Phi's hint, which is the core's (its round runs as
+    // well), and without the other product's, which names no Profile.
     for data in [
-        profile_hint("work", &[32904], "other-device"),
+        profile_hint(WORK, &[32904], "other-device"),
         hint("other-device"),
-        profile_hint("work", &[37702], "other-device"),
-        profile_hint("home", &[32904], "third-device"),
+        profile_hint("folio", &[32904], "other-device"),
+        profile_hint(WORK, &[37702], "other-device"),
+        profile_hint(HOME, &[32904], "third-device"),
     ] {
         assert_eq!(host.feed(stream, &data), StreamDelivery::Taken);
     }
@@ -186,8 +196,8 @@ fn a_hint_of_a_profile_reaches_the_host_once_with_its_types_and_client() {
     assert_eq!(
         routed(),
         [profiles(&[
-            ("home", &[32904], "third-device"),
-            ("work", &[32904, 37702], "other-device"),
+            (HOME, &[32904], "third-device"),
+            (WORK, &[32904, 37702], "other-device"),
         ])]
     );
     host.advance(COALESCE_MS);
@@ -197,12 +207,12 @@ fn a_hint_of_a_profile_reaches_the_host_once_with_its_types_and_client() {
     // Hints of one Profile from two clients exclude none of them.
     for source in ["other-device", "third-device"] {
         assert_eq!(
-            host.feed(stream, &profile_hint("work", &[32904], source)),
+            host.feed(stream, &profile_hint(WORK, &[32904], source)),
             StreamDelivery::Taken
         );
     }
     assert_eq!(host.round_after_the_window(), ["pull"]);
-    assert_eq!(routed(), [profiles(&[("work", &[32904], "")])]);
+    assert_eq!(routed(), [profiles(&[(WORK, &[32904], "")])]);
 
     // Hints of Phi's data alone tell the host nothing.
     assert_eq!(
@@ -223,23 +233,23 @@ fn hints_for_a_host_that_does_not_poll_leave_one_word() {
     assert_eq!(routed(), [CATCH_UP]);
 
     // The host stops polling. A hint, and after the window its word waits.
-    host.feed_unpolled(stream, profile_hint("p000", &[32904], "other"));
+    host.feed_unpolled(stream, profile_hint(&numbered(0), &[32904], "other"));
     host.advance_unpolled(COALESCE_MS);
     // Hints of 200 more Profiles, more than the Store keeps, and two more
     // windows.
     let many: Vec<u8> = (1..=200)
-        .flat_map(|index| profile_hint(&format!("p{index:03}"), &[32904], "other"))
+        .flat_map(|index| profile_hint(&numbered(index), &[32904], "other"))
         .collect();
     host.feed_unpolled(stream, many);
     host.advance_unpolled(COALESCE_MS);
-    host.feed_unpolled(stream, profile_hint("p201", &[32904], "other"));
+    host.feed_unpolled(stream, profile_hint(&numbered(201), &[32904], "other"));
     let last = host.advance_unpolled(COALESCE_MS);
     // One word waits: the first. The core took nothing more from the Store
     // while it waited.
     let waited = host.waiting_until(last);
     assert_eq!(
         words(&waited),
-        [profiles(&[("p000", &[32904], "other")])],
+        [profiles(&[(&numbered(0), &[32904], "other")])],
         "{waited:?}"
     );
     // Taking it lets the core take what the Store kept: hints of more
@@ -261,7 +271,7 @@ fn the_routing_and_the_round_do_not_wait_for_each_other() {
     // Profile list, and the word for Chromium is handed out too, before the
     // host answered the one or took the other.
     assert_eq!(
-        host.feed(stream, &profile_hint("work", &[32904], "other")),
+        host.feed(stream, &profile_hint(WORK, &[32904], "other")),
         StreamDelivery::Taken
     );
     host.advance_unpolled(COALESCE_MS);
@@ -278,7 +288,7 @@ fn the_routing_and_the_round_do_not_wait_for_each_other() {
     );
     assert_eq!(
         words(&waited),
-        [profiles(&[("work", &[32904], "other")])],
+        [profiles(&[(WORK, &[32904], "other")])],
         "{waited:?}"
     );
     // The round goes on when the host answers it.
@@ -306,14 +316,14 @@ fn the_routing_and_the_round_do_not_wait_for_each_other() {
         host.held
     );
     assert_eq!(
-        host.feed(stream, &profile_hint("home", &[32904], "other")),
+        host.feed(stream, &profile_hint(HOME, &[32904], "other")),
         StreamDelivery::Taken
     );
     host.advance_unpolled(COALESCE_MS);
     let waited = host.waiting();
     assert_eq!(
         words(&waited),
-        [profiles(&[("home", &[32904], "other")])],
+        [profiles(&[(HOME, &[32904], "other")])],
         "{waited:?}"
     );
     host.held.extend(
@@ -371,7 +381,7 @@ fn nothing_is_routed_after_the_pass_ended() {
     // A hint, and a new pass of the startup before the window is over: the
     // stream of the pass before is closed, and its hint is not routed.
     assert_eq!(
-        host.feed(stream, &profile_hint("work", &[32904], "other")),
+        host.feed(stream, &profile_hint(WORK, &[32904], "other")),
         StreamDelivery::Taken
     );
     let ticket = host.unlock();

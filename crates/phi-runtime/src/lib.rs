@@ -742,7 +742,8 @@ pub enum MigrationOutcome {
 
 /// Hints of the account's invalidation stream for Chromium's own sync, as
 /// the Store's window coalesced them. Hints of Phi's own data are the
-/// core's and are not among them.
+/// core's and are not among them, nor are hints of a namespace whose segment
+/// is not a UUID (another product of the account; `Hint::profile`).
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum ChromiumInvalidation {
     /// Every Profile of the account may have changed: the stream became

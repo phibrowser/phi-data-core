@@ -15,10 +15,18 @@ pub struct Hint {
     pub source_client_id: String,
 }
 impl Hint {
+    /// The Profile of the account that this hint is for: its namespace's
+    /// segment after `chromium:`, unchanged, when that segment is a UUID as
+    /// Foundation's `UUID(uuidString:)` reads one (36 characters, hyphens at
+    /// 8, 13, 18 and 23, hexadecimal digits of either case). Every device of
+    /// the account receives the hints of every namespace, and the account's
+    /// other products sync under segments of their own (`chromium:folio`),
+    /// as Phi's own data does (`chromium:phi`); such a hint names no Profile
+    /// (Mac `8214b1dc`, reviewed at `3d5863f2`).
     pub fn profile(&self) -> Option<&str> {
-        (self.namespace != "chromium:phi")
-            .then(|| self.namespace.strip_prefix("chromium:"))
-            .flatten()
+        self.namespace
+            .strip_prefix("chromium:")
+            .filter(|segment| crate::ids::parse_uuid(segment).is_ok())
     }
     fn decode(payload: &str) -> Result<Self, Error> {
         let value: serde_json::Value =

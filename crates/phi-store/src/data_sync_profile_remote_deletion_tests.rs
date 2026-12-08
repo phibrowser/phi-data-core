@@ -1047,6 +1047,7 @@ fn protected_first_arrival_tombstone_seeds_native_projection_without_losing_serv
             InventoryResult::Observed(vec![NativeProfile {
                 id: LocalProfileId::new("Default".into()).unwrap(),
                 name: "Native Name".into(),
+                device_only: false,
             }]),
         )
         .unwrap();

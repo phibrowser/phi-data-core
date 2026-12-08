@@ -16,6 +16,7 @@ fn local(id: &str, name: &str) -> NativeProfile {
     NativeProfile {
         id: LocalProfileId::new(id.into()).unwrap(),
         name: name.into(),
+        device_only: false,
     }
 }
 struct Context {
@@ -521,7 +522,7 @@ fn retained_receipts_cannot_authorize_same_named_or_unavailable_native_identitie
             }
             "duplicate" => native.push(native[1].clone()),
             "unavailable_stored" => {
-                store.db.execute("INSERT INTO profiles VALUES('created-1','unavailable','Remote 1',NULL,NULL,1,0)",[]).unwrap();
+                store.db.execute("INSERT INTO profiles VALUES('created-1','unavailable','Remote 1',NULL,NULL,1,0,0)",[]).unwrap();
             }
             _ => unreachable!(),
         }

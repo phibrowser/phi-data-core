@@ -45,7 +45,7 @@ fn mapped_ordinary(
     store.end_sync_round(store.token(), &h, 0).unwrap();
     store.commit_lifecycle(|db| {
         let rev=header(db)?.0+1;
-        db.execute("INSERT INTO profiles(local_id,guid,display_name,availability,revision) VALUES('Ordinary','ordinary-guid','Work',0,?)",[rev])?;
+        db.execute("INSERT INTO profiles(local_id,guid,display_name,availability,revision,scope) VALUES('Ordinary','ordinary-guid','Work',0,?,0)",[rev])?;
         db.execute("INSERT INTO profile_mappings VALUES('Ordinary',CAST('ordinary' AS BLOB),?,0)",[rev])?;
         db.execute("UPDATE entity_cursors SET local_claim='Ordinary',baseline_local_name='Work',reconciled_payload=pending_inbound,reconciled_provenance=3,pending_inbound=NULL WHERE kind=6 AND identity=CAST('ordinary' AS BLOB)",[])?;
         Ok(())
@@ -714,10 +714,12 @@ fn deleting_a_mapped_profile_does_not_consume_a_late_live_request_ack_as_a_new_l
                 NativeProfile {
                     id: LocalProfileId::new("Default".into()).unwrap(),
                     name: "Local".into(),
+                    device_only: false,
                 },
                 NativeProfile {
                     id: local(),
                     name: "Work".into(),
+                    device_only: false,
                 },
             ]),
         )
@@ -825,10 +827,12 @@ fn unknown_initial_publication_schedule(absent: bool) {
             NativeProfile {
                 id: LocalProfileId::new("Default".into()).unwrap(),
                 name: "Local".into(),
+                device_only: false,
             },
             NativeProfile {
                 id: local(),
                 name: "Work".into(),
+                device_only: false,
             },
         ])
     };

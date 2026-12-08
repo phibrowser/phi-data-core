@@ -17,7 +17,7 @@ pub(in crate::data) fn fixture_target(scope: i64, pair: bool, mapped: bool) -> F
     let fixture = established(scope, pair);
     let db = fixture.connection();
     db.execute(
-        "INSERT INTO profiles VALUES('Target','target-guid',NULL,NULL,NULL,0,0)",
+        "INSERT INTO profiles VALUES('Target','target-guid',NULL,NULL,NULL,0,0,0)",
         [],
     )
     .unwrap();
@@ -616,7 +616,7 @@ fn unclaimed_transfer_chains_preserve_source_seed_pending_fields_and_later_field
     )
     .unwrap();
     db.execute(
-        "INSERT INTO profiles VALUES('Third','third-guid',NULL,NULL,NULL,0,0)",
+        "INSERT INTO profiles VALUES('Third','third-guid',NULL,NULL,NULL,0,0,0)",
         [],
     )
     .unwrap();

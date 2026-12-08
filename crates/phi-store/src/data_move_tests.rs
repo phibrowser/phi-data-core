@@ -15,7 +15,7 @@ fn id(id: &str) -> LocalTabId {
 pub(super) fn fixture() -> Fixture {
     let fixture = Fixture::new();
     let db = fixture.connection();
-    db.execute_batch("INSERT INTO profiles VALUES('Other','other-guid',NULL,NULL,NULL,0,0)")
+    db.execute_batch("INSERT INTO profiles VALUES('Other','other-guid',NULL,NULL,NULL,0,0,0)")
         .unwrap();
     let date = TimestampValue(LocalTimestamp::from_unix_milliseconds(10));
     for (id, kind, parent, profile, index, rank) in [

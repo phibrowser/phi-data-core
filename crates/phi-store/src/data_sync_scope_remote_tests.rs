@@ -857,6 +857,7 @@ fn reserved_space_remote_following_waits_for_real_space_claim_before_pin_publica
                         InventoryResult::Observed(vec![NativeProfile {
                             id: LocalProfileId::new("Default".into()).unwrap(),
                             name: "Local".into(),
+                            device_only: false,
                         }]),
                     )
                     .unwrap();

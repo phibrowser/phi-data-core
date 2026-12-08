@@ -43,6 +43,8 @@ pub mod cleanup;
 mod creation;
 #[path = "data_deletion.rs"]
 mod deletion;
+#[path = "data_device_only.rs"]
+pub(in crate::data) mod device_only;
 #[path = "data_editing.rs"]
 mod editing;
 #[path = "data_enrollment.rs"]
@@ -63,6 +65,8 @@ pub mod last_seen;
 pub mod local_replace;
 #[path = "data_local_tabs.rs"]
 mod local_tabs;
+#[path = "data_migration_v13.rs"]
+pub(crate) mod migration_v13;
 #[path = "data_movement.rs"]
 mod movement;
 #[path = "data_pairing_operation.rs"]
@@ -275,6 +279,10 @@ fn plan(db: &Connection, request: &Request) -> Result<Result<Option<Planned>, Re
         if !writable_owner(db, profile, space)? {
             return Ok(Err(Rejection::UnavailableOwner));
         }
+    }
+    // Nothing crosses between a device-only Profile and the account.
+    if matches!(planned, Ok(Some(_))) && device_only::crosses(db, &request.command)? {
+        return Ok(Err(Rejection::UnavailableOwner));
     }
     if let Ok(Some(plan)) = &planned
         && let Some(case) = gates.mutation(db, &plan.mutation)?
@@ -662,6 +670,9 @@ impl<'owner, 'lock> Store<'owner, 'lock> {
             locking::validate_path(&path.with_file_name(format!("{name}{suffix}")), true)
                 .map_err(|_| Error::InvalidPath)?;
         }
+        // A version-12 file is migrated in place first (the one migration of
+        // this build); every other older version is refused below as before.
+        migration_v13::migrate(control, path, verification_control)?;
         let mut progress = progress;
         let mut observed = verification::scan(path, verification_control, &mut progress)
             .map_err(verification_error)?;

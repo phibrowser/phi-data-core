@@ -21,12 +21,12 @@ impl File {
         let mut db = Connection::open(&file.0).unwrap();
         schema::create_data(&mut db).unwrap();
         db.execute(
-            "INSERT INTO store_meta VALUES(1,?,'backend','account',12,12,NULL,0,1,NULL,1,7,1)",
+            "INSERT INTO store_meta VALUES(1,?,'backend','account',13,13,NULL,0,1,NULL,1,7,1)",
             [&[1_u8; 16][..]],
         )
         .unwrap();
         db.execute(
-            "INSERT INTO schema_history VALUES(12,?,0)",
+            "INSERT INTO schema_history VALUES(13,?,0)",
             [&schema::definition_digest()[..]],
         )
         .unwrap();
@@ -50,7 +50,7 @@ fn opaque_identity_columns_preserve_bytes_and_refuse_invalid_utf8_at_the_correct
     use phi_store::snapshot::Error;
     let (file, db) = File::new();
     db.execute_batch(
-        "INSERT INTO profiles VALUES('p','guid',NULL,NULL,NULL,0,0);
+        "INSERT INTO profiles VALUES('p','guid',NULL,NULL,NULL,0,0,0);
          INSERT INTO tab_rows(local_id,row_kind,source_type,title,url,local_index,created_at,updated_at,source,icon,is_opened,created_by_chromium,needs_metadata,pin_dormant,revision)
          VALUES('tab',1,1,'title','https://example.test',0,x'0101000000000000000a',x'0101000000000000000a',0,'',0,0,0,0,0);
          INSERT INTO url_rules(local_id,host,target_kind,ask,sort_order,created_at,pending_local_edit,revision)
@@ -314,7 +314,7 @@ fn missing_headers_unknown_history_and_bad_dates_refuse_a_checkpoint() {
         "DELETE FROM store_meta",
         "DELETE FROM schema_history",
         "UPDATE schema_history SET definition_digest=zeroblob(32)",
-        "INSERT INTO profiles VALUES('Default','guid',NULL,NULL,x'0101',0,0)",
+        "INSERT INTO profiles VALUES('Default','guid',NULL,NULL,x'0101',0,0,0)",
         "INSERT INTO space_preferences VALUES('default-space','opacity',NULL,x'0104')",
     ] {
         let (file, db) = File::new();

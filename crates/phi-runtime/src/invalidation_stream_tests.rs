@@ -538,3 +538,46 @@ fn the_echo_of_this_devices_own_commit_costs_one_more_round() {
     host.quiet();
     host.close();
 }
+
+/// Where the host offers starting over (ABI 1.62), an SSE `account` event
+/// and a stream that reaches `ready` tell the host, once for each, so that
+/// it looks for a request to start over; an account event starts no round,
+/// and a kind that is not known tells nothing. A host that does not offer
+/// it is told nothing, and its stream behaves as before.
+#[test]
+fn an_account_event_and_a_new_connection_tell_a_host_that_offers_starting_over() {
+    for offered in [false, true] {
+        OFFERS_START_OVER.with(|offers| offers.set(offered));
+        let mut host = Host::ready();
+        OFFERS_START_OVER.with(|offers| offers.set(false));
+        assert_eq!(host.sync(), first_publication());
+        start_over_notices();
+        // `ready` may follow a missed account event.
+        let stream = host.streams();
+        assert_eq!(host.round_after_the_window(), ["pull"]);
+        assert_eq!(start_over_notices(), usize::from(offered), "{offered}");
+        // An account event: a notice, and no round.
+        for kind in ["reset_requested", "reset_resolved"] {
+            let event = format!("event: account\ndata: {{\"kind\":\"{kind}\"}}\n\n");
+            assert_eq!(host.feed(stream, event.as_bytes()), StreamDelivery::Taken);
+            host.advance(COALESCE_MS);
+            host.quiet();
+            assert_eq!(
+                start_over_notices(),
+                usize::from(offered),
+                "{offered} {kind}"
+            );
+        }
+        // A kind that is not known, a heartbeat and a hint tell nothing.
+        let unknown = b"event: account\ndata: {\"kind\":\"account_deleted\"}\n\n";
+        assert_eq!(host.feed(stream, unknown), StreamDelivery::Taken);
+        assert_eq!(host.feed(stream, HEARTBEAT), StreamDelivery::Taken);
+        assert_eq!(
+            host.feed(stream, &hint("other-device")),
+            StreamDelivery::Taken
+        );
+        assert_eq!(host.round_after_the_window(), ["pull"]);
+        assert_eq!(start_over_notices(), 0, "{offered}");
+        host.close();
+    }
+}

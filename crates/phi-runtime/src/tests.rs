@@ -123,6 +123,12 @@ thread_local! {
     /// How many notices that the Chromium passphrases changed `next` and
     /// `polled` took on this thread. A witness of the passphrase reads them.
     static KEYS_NOTICES: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+    /// How many notices of a request to start over `next` and `polled` took
+    /// on this thread (ABI 1.62).
+    static START_OVER_NOTICES: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+    /// The hosts that this thread mounts offer starting over
+    /// (`Policy::start_over_requests`), for the witnesses of ABI 1.62.
+    static OFFERS_START_OVER: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
     /// The reduced statuses that `next` and `polled` took on this thread, in
     /// their order. A witness of the reduced status reads them.
     static REPORTS: std::cell::RefCell<Vec<crate::SyncReport>> =
@@ -132,6 +138,11 @@ thread_local! {
 /// The reduced statuses that were taken since the last call.
 fn reports() -> Vec<crate::SyncReport> {
     REPORTS.with(|reports| std::mem::take(&mut *reports.borrow_mut()))
+}
+
+/// The notices of a request to start over since the last call.
+fn start_over_notices() -> usize {
+    START_OVER_NOTICES.with(|notices| notices.replace(0))
 }
 
 /// The notices that the Chromium passphrases changed since the last call.
@@ -176,6 +187,11 @@ fn chromium_passphrase(
 fn keys_notice(event: &Event) -> bool {
     if matches!(event, Event::ChromiumKeysChanged) {
         KEYS_NOTICES.with(|notices| notices.set(notices.get() + 1));
+        return true;
+    }
+    // The notice of a request to start over (ABI 1.62) is counted too.
+    if matches!(event, Event::StartOverNotice) {
+        START_OVER_NOTICES.with(|notices| notices.set(notices.get() + 1));
         return true;
     }
     // The reduced status (ABI 1.40) is kept apart in the same way.
@@ -639,6 +655,7 @@ fn an_empty_account_gets_its_first_rows_and_the_host_follows_the_change_feed() {
             profiles: vec![NativeProfileName {
                 id: default(),
                 name: "Person 1".into(),
+                device_only: false,
             }],
             owner: default(),
             root_title: "Bookmarks".into(),
@@ -1133,6 +1150,7 @@ fn first_rows() -> Command {
         profiles: vec![NativeProfileName {
             id: default_profile(),
             name: "Person 1".into(),
+            device_only: false,
         }],
         owner: default_profile(),
         root_title: "Bookmarks".into(),

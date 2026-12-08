@@ -146,11 +146,13 @@ fn snapshots_follow_the_commands_and_every_change_is_a_named_family() {
                 id: profile("Default"),
                 display_name: Some("Person 1".into()),
                 available: true,
+                device_only: false,
             },
             Profile {
                 id: profile("Profile 1"),
                 display_name: None,
                 available: true,
+                device_only: false,
             },
         ])
     );
@@ -973,7 +975,7 @@ fn initialize_second_profile(store: &mut Store<'_, '_>) {
     store
         .db
         .execute(
-            "INSERT INTO profiles SELECT 'Profile 1','second-guid','Work',NULL,created_at,0,revision FROM profiles WHERE local_id='Default'",
+            "INSERT INTO profiles SELECT 'Profile 1','second-guid','Work',NULL,created_at,0,revision,0 FROM profiles WHERE local_id='Default'",
             [],
         )
         .unwrap();

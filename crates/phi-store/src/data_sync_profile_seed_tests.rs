@@ -4,6 +4,7 @@ fn native(name: &str) -> InventoryResult {
     InventoryResult::Observed(vec![NativeProfile {
         id: LocalProfileId::new("Default".into()).unwrap(),
         name: name.into(),
+        device_only: false,
     }])
 }
 fn observe(
@@ -228,11 +229,12 @@ fn initial_profile_batches_share_one_fresh_inventory_and_publish_in_identity_ord
     for i in 0..30 {
         let id = format!("P{i:02}");
         let remote = format!("profile-{i:02}");
-        store.db.execute("INSERT INTO profiles(local_id,guid,display_name,created_at,availability,revision) VALUES(?,?,?,NULL,0,0)",params![id,format!("guid-{i}"),id]).unwrap();
+        store.db.execute("INSERT INTO profiles(local_id,guid,display_name,created_at,availability,revision,scope) VALUES(?,?,?,NULL,0,0,0)",params![id,format!("guid-{i}"),id]).unwrap();
         store.db.execute("INSERT INTO profile_mappings(local_id,global_uuid,mapping_revision,provenance) VALUES(?,?,0,0)",params![id,remote.as_bytes()]).unwrap();
         natives.push(NativeProfile {
             id: LocalProfileId::new(id.clone()).unwrap(),
             name: id,
+            device_only: false,
         });
     }
     let a = store

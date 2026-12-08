@@ -71,12 +71,13 @@ fn natives(two: bool) -> InventoryResult {
         .map(|id| NativeProfile {
             id: local(id),
             name: id.into(),
+            device_only: false,
         })
         .collect(),
     )
 }
 fn ordinary(store: &Store<'_, '_>) {
-    store.db.execute("INSERT INTO profiles(local_id,guid,availability,revision) VALUES('Ordinary','ordinary-guid',0,0)", []).unwrap();
+    store.db.execute("INSERT INTO profiles(local_id,guid,availability,revision,scope) VALUES('Ordinary','ordinary-guid',0,0,0)", []).unwrap();
     store
         .db
         .execute(
@@ -281,7 +282,7 @@ fn a_refusal_names_why_no_chromium_passphrase_is_handed_out() {
     assert!(!u.keys_withdrawn);
     assert!(info(&mut store, &private, "Ordinary", 15_000).is_some());
     // A Profile of this device without a Profile of the account.
-    store.db.execute("INSERT INTO profiles(local_id,guid,availability,revision) VALUES('Loose','loose-guid',0,0)", []).unwrap();
+    store.db.execute("INSERT INTO profiles(local_id,guid,availability,revision,scope) VALUES('Loose','loose-guid',0,0,0)", []).unwrap();
     assert!(info(&mut store, &private, "Loose", 15_000).is_none());
     assert_eq!(refusal(&store, "Loose"), Refusal::Unmapped);
 }
@@ -560,7 +561,7 @@ fn committed_local_changes_invalidate_pause_cache_and_stale_inventory_is_retryab
         Status::None
     );
     store.commit_lifecycle(|db| {
-        db.execute("INSERT INTO profiles(local_id,guid,availability,revision) VALUES('Ordinary','ordinary-guid',0,?)", [header(db)?.0+1])?;
+        db.execute("INSERT INTO profiles(local_id,guid,availability,revision,scope) VALUES('Ordinary','ordinary-guid',0,?,0)", [header(db)?.0+1])?;
         Ok(())
     }).unwrap();
     assert_eq!(
@@ -586,12 +587,13 @@ fn a_large_missing_key_pass_keeps_all_evidence_without_rebuilding_the_pause_for_
     let mut rows = vec![NativeProfile {
         id: local("Default"),
         name: "Default".into(),
+        device_only: false,
     }];
     store
         .commit_lifecycle(|db| {
             let revision = header(db)?.0 + 1;
             let mut p = db.prepare(
-                "INSERT INTO profiles(local_id,guid,availability,revision) VALUES(?,?,0,?)",
+                "INSERT INTO profiles(local_id,guid,availability,revision,scope) VALUES(?,?,0,?,0)",
             )?;
             let mut m = db.prepare("INSERT INTO profile_mappings VALUES(?,?,?,0)")?;
             for i in 0..2048 {
@@ -601,6 +603,7 @@ fn a_large_missing_key_pass_keeps_all_evidence_without_rebuilding_the_pause_for_
                 rows.push(NativeProfile {
                     id: local(&id),
                     name: id,
+                    device_only: false,
                 });
             }
             Ok(())

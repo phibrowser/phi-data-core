@@ -155,6 +155,7 @@ fn prepared_in_store(host: &mut Host, byte: u8, name: &str) {
             .map(|native| data::pairing_review::NativeProfile {
                 id: native.id,
                 name: native.name,
+                device_only: false,
             })
             .collect(),
         unavailable: false,

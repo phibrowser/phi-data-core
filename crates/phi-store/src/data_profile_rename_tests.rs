@@ -9,7 +9,7 @@ fn local() -> LocalProfileId {
 }
 fn observe(store: &Store<'_, '_>, check: &rename::Check, unavailable: bool) -> rename::Observation {
     let native=store.db.prepare("SELECT local_id,coalesce(display_name,'Local') FROM profiles WHERE availability=0 ORDER BY local_id").unwrap()
-        .query_map([],|r|Ok(pairing_review::NativeProfile{id:LocalProfileId::new(r.get(0)?).unwrap(),name:r.get(1)?})).unwrap().map(Result::unwrap).collect();
+        .query_map([],|r|Ok(pairing_review::NativeProfile{id:LocalProfileId::new(r.get(0)?).unwrap(),name:r.get(1)?,device_only:false})).unwrap().map(Result::unwrap).collect();
     rename::Observation {
         local: local(),
         guid: check.guid().into(),
@@ -354,6 +354,7 @@ fn local_profile_rename_does_not_rewrite_an_uncertain_initial_create_or_its_orig
             pairing_review::InventoryResult::Observed(vec![pairing_review::NativeProfile {
                 id: local(),
                 name: "Local".into(),
+                device_only: false,
             }]),
         )
         .unwrap();

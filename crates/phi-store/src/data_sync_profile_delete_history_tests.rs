@@ -431,6 +431,7 @@ fn runtime_profile_recreation(reuse_basename: bool, identity: Option<u8>) {
     native.push(NativeProfile {
         id: next_id,
         name: "New a".into(),
+        device_only: false,
     });
     let next = store
         .finish_profile_claim_completion(a, InventoryResult::Observed(native), &private, 0)

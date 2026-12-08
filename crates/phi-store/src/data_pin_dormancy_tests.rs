@@ -28,7 +28,7 @@ fn historical_dormancy_survives_later_live_or_hidden_spaces_without_becoming_wri
         let f = fixture(2);
         let db = f.connection();
         db.execute(
-            "INSERT INTO profiles VALUES('NoSpace','no-space-guid',NULL,NULL,NULL,0,0)",
+            "INSERT INTO profiles VALUES('NoSpace','no-space-guid',NULL,NULL,NULL,0,0,0)",
             [],
         )
         .unwrap();

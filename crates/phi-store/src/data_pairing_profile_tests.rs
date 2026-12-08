@@ -41,6 +41,7 @@ fn native() -> Vec<NativeProfile> {
     vec![NativeProfile {
         id: LocalProfileId::new("Default".into()).unwrap(),
         name: "Local".into(),
+        device_only: false,
     }]
 }
 fn names() -> Names {
@@ -401,7 +402,7 @@ fn unresolved_and_terminal_receipts_do_not_guess_or_replace_identity() {
                 store
                     .db
                     .execute(
-                        "INSERT INTO profiles VALUES('already-local','g','Local',NULL,NULL,0,0)",
+                        "INSERT INTO profiles VALUES('already-local','g','Local',NULL,NULL,0,0,0)",
                         [],
                     )
                     .unwrap();

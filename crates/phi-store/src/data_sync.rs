@@ -225,6 +225,10 @@ pub(super) struct Session {
     reconnect: phi_core::sync::invalidation::Reconnect,
     invalidations: phi_core::sync::invalidation::Pending,
     invalidations_at: Option<u64>,
+    /// The stream told an account event, or reached `ready` (the service
+    /// keeps no log of account events, so a new connection may have missed
+    /// one): `take_sync_account_notice`.
+    account_notice: bool,
 }
 impl Session {
     #[cfg(test)]
@@ -439,12 +443,23 @@ impl Store<'_, '_> {
                 return Err(Error::InvalidData);
             }
         }
+        // A device-only Profile takes no part in a round: the round's set is
+        // the list without them, against the rows in the account's scope.
+        let view = crate::data::profile_reconcile::account_view(&self.db, &rows)?;
+        let ids: BTreeSet<String> = view
+            .iter()
+            .flatten()
+            .map(|row| row.id.as_str().to_owned())
+            .collect();
         let expected: BTreeSet<String> = self
             .db
-            .prepare("SELECT local_id FROM profiles WHERE availability=0")?
+            .prepare("SELECT local_id FROM profiles WHERE availability=0 AND scope=0")?
             .query_map([], |r| r.get(0))?
             .collect::<Result<_, _>>()?;
-        if ids != expected {
+        if view.is_none()
+            || ids != expected
+            || crate::data::profile_reconcile::moves_device_only(&self.db, &rows)?
+        {
             // The store follows the native list at the round's boundary (open
             // point 21): the attempt is not put back, so no round holds the
             // Profile set, and the round is not admitted. A host that sees the
@@ -453,7 +468,7 @@ impl Store<'_, '_> {
             let _ = self.reconcile_profiles(&rows)?;
             return Err(Error::SyncGate(round::Gate::MappingPaused));
         }
-        if self.db.query_row("SELECT EXISTS(SELECT 1 FROM profiles p WHERE availability=0 AND NOT EXISTS(SELECT 1 FROM profile_mappings m WHERE m.local_id=p.local_id))", [], |r| r.get::<_,bool>(0))? {
+        if self.db.query_row("SELECT EXISTS(SELECT 1 FROM profiles p WHERE availability=0 AND scope=0 AND NOT EXISTS(SELECT 1 FROM profile_mappings m WHERE m.local_id=p.local_id))", [], |r| r.get::<_,bool>(0))? {
             return Err(Error::SyncGate(round::Gate::MappingPaused));
         }
         active.inventory = ids;
@@ -875,6 +890,14 @@ impl Store<'_, '_> {
     pub fn take_sync_pin_scope_landing(&mut self, token: MountToken) -> Result<bool, Error> {
         self.ready(token)?;
         Ok(std::mem::take(&mut self.sync_session.pin_scope_landed))
+    }
+    /// Whether the invalidation stream told an account event, or reached
+    /// `ready`, since the last call: the account may hold a request to start
+    /// over that is new or that ended. It schedules no round. Reading it
+    /// clears it.
+    pub fn take_sync_account_notice(&mut self, token: MountToken) -> Result<bool, Error> {
+        self.ready(token)?;
+        Ok(std::mem::take(&mut self.sync_session.account_notice))
     }
     /// Retry a failed durable reset latch. An observed birthday reset blocks new
     /// rounds in memory before this write; failure never restores publication.

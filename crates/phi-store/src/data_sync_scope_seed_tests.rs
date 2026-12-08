@@ -138,6 +138,7 @@ fn scope_and_default_role_seeds_recover_as_one_inventory_transaction() {
                 InventoryResult::Observed(vec![NativeProfile {
                     id: LocalProfileId::new("Default".into()).unwrap(),
                     name: "Local".into(),
+                    device_only: false,
                 }]),
             )
             .unwrap_err();

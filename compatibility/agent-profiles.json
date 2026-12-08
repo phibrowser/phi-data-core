@@ -1,0 +1,790 @@
+{
+  "format": 1,
+  "source_revision": "3d5863f23dd9568b3db916f50ebe1773bbf9feb6",
+  "source_hashes": {
+    "Sources/UserInterface/Preferences/PhiPreferences.swift": "60277227880aa5e4534fcf0630f773a406800686e976a9972805be4f2ada1c6a",
+    "Sources/States/ProfileManager.swift": "333b614679d917e4a0dc6374c9094284f6c66f8f6c6edaa82fc313b83180a651"
+  },
+  "cases": [
+    {
+      "agent": [
+        false,
+        false
+      ],
+      "agent_only_ids": [],
+      "assignable": [
+        "Default",
+        "Profile 1"
+      ],
+      "case": "nothing-marked",
+      "fallback": null,
+      "ids": null,
+      "profiles": [
+        {
+          "id": "Default",
+          "name": "Person 1"
+        },
+        {
+          "id": "Profile 1",
+          "name": "Work"
+        }
+      ],
+      "steps": [],
+      "stored_fallback": null,
+      "stored_ids": null
+    },
+    {
+      "agent": [
+        false,
+        false,
+        true
+      ],
+      "agent_only_ids": [],
+      "assignable": [
+        "Default",
+        "Profile 1"
+      ],
+      "case": "reserved-name",
+      "fallback": null,
+      "ids": null,
+      "profiles": [
+        {
+          "id": "Default",
+          "name": "Person 1"
+        },
+        {
+          "id": "Profile 1",
+          "name": "Work"
+        },
+        {
+          "id": "Profile 2",
+          "name": "Phi Agent (reserved)"
+        }
+      ],
+      "steps": [],
+      "stored_fallback": null,
+      "stored_ids": null
+    },
+    {
+      "agent": [
+        false,
+        false,
+        false
+      ],
+      "agent_only_ids": [],
+      "assignable": [
+        "Default",
+        "Profile 1",
+        "Profile 2"
+      ],
+      "case": "reserved-name-lower-case",
+      "fallback": null,
+      "ids": null,
+      "profiles": [
+        {
+          "id": "Default",
+          "name": "Person 1"
+        },
+        {
+          "id": "Profile 1",
+          "name": "Work"
+        },
+        {
+          "id": "Profile 2",
+          "name": "phi agent (reserved)"
+        }
+      ],
+      "steps": [],
+      "stored_fallback": null,
+      "stored_ids": null
+    },
+    {
+      "agent": [
+        false,
+        false,
+        false
+      ],
+      "agent_only_ids": [],
+      "assignable": [
+        "Default",
+        "Profile 1",
+        "Profile 2"
+      ],
+      "case": "reserved-name-upper-case",
+      "fallback": null,
+      "ids": null,
+      "profiles": [
+        {
+          "id": "Default",
+          "name": "Person 1"
+        },
+        {
+          "id": "Profile 1",
+          "name": "Work"
+        },
+        {
+          "id": "Profile 2",
+          "name": "PHI AGENT (RESERVED)"
+        }
+      ],
+      "steps": [],
+      "stored_fallback": null,
+      "stored_ids": null
+    },
+    {
+      "agent": [
+        false,
+        false,
+        false
+      ],
+      "agent_only_ids": [],
+      "assignable": [
+        "Default",
+        "Profile 1",
+        "Profile 2"
+      ],
+      "case": "reserved-name-padded",
+      "fallback": null,
+      "ids": null,
+      "profiles": [
+        {
+          "id": "Default",
+          "name": "Person 1"
+        },
+        {
+          "id": "Profile 1",
+          "name": "Work"
+        },
+        {
+          "id": "Profile 2",
+          "name": " Phi Agent (reserved)"
+        }
+      ],
+      "steps": [],
+      "stored_fallback": null,
+      "stored_ids": null
+    },
+    {
+      "agent": [
+        false,
+        false,
+        false
+      ],
+      "agent_only_ids": [],
+      "assignable": [
+        "Default",
+        "Profile 1",
+        "Profile 2"
+      ],
+      "case": "reserved-name-trailing-space",
+      "fallback": null,
+      "ids": null,
+      "profiles": [
+        {
+          "id": "Default",
+          "name": "Person 1"
+        },
+        {
+          "id": "Profile 1",
+          "name": "Work"
+        },
+        {
+          "id": "Profile 2",
+          "name": "Phi Agent (reserved) "
+        }
+      ],
+      "steps": [],
+      "stored_fallback": null,
+      "stored_ids": null
+    },
+    {
+      "agent": [
+        false,
+        false,
+        false
+      ],
+      "agent_only_ids": [],
+      "assignable": [
+        "Default",
+        "Profile 1",
+        "Profile 2"
+      ],
+      "case": "reserved-name-prefix",
+      "fallback": null,
+      "ids": null,
+      "profiles": [
+        {
+          "id": "Default",
+          "name": "Person 1"
+        },
+        {
+          "id": "Profile 1",
+          "name": "Work"
+        },
+        {
+          "id": "Profile 2",
+          "name": "Phi Agent"
+        }
+      ],
+      "steps": [],
+      "stored_fallback": null,
+      "stored_ids": null
+    },
+    {
+      "agent": [
+        false,
+        false,
+        false
+      ],
+      "agent_only_ids": [],
+      "assignable": [
+        "Default",
+        "Profile 1",
+        "Profile 2"
+      ],
+      "case": "reserved-name-suffixed",
+      "fallback": null,
+      "ids": null,
+      "profiles": [
+        {
+          "id": "Default",
+          "name": "Person 1"
+        },
+        {
+          "id": "Profile 1",
+          "name": "Work"
+        },
+        {
+          "id": "Profile 2",
+          "name": "Phi Agent (reserved) (2)"
+        }
+      ],
+      "steps": [],
+      "stored_fallback": null,
+      "stored_ids": null
+    },
+    {
+      "agent": [
+        false,
+        false,
+        false
+      ],
+      "agent_only_ids": [],
+      "assignable": [
+        "Default",
+        "Profile 1",
+        "Profile 2"
+      ],
+      "case": "reserved-name-empty",
+      "fallback": null,
+      "ids": null,
+      "profiles": [
+        {
+          "id": "Default",
+          "name": "Person 1"
+        },
+        {
+          "id": "Profile 1",
+          "name": "Work"
+        },
+        {
+          "id": "Profile 2",
+          "name": ""
+        }
+      ],
+      "steps": [],
+      "stored_fallback": null,
+      "stored_ids": null
+    },
+    {
+      "agent": [
+        false,
+        false,
+        true
+      ],
+      "agent_only_ids": [
+        "Profile 3"
+      ],
+      "assignable": [
+        "Default",
+        "Profile 1"
+      ],
+      "case": "marked-id",
+      "fallback": null,
+      "ids": [
+        "Profile 3"
+      ],
+      "profiles": [
+        {
+          "id": "Default",
+          "name": "Person 1"
+        },
+        {
+          "id": "Profile 1",
+          "name": "Work"
+        },
+        {
+          "id": "Profile 3",
+          "name": "Research"
+        }
+      ],
+      "steps": [],
+      "stored_fallback": null,
+      "stored_ids": [
+        "Profile 3"
+      ]
+    },
+    {
+      "agent": [
+        false,
+        false,
+        true,
+        true
+      ],
+      "agent_only_ids": [
+        "Profile 3",
+        "Profile 4"
+      ],
+      "assignable": [
+        "Default",
+        "Profile 1"
+      ],
+      "case": "marked-ids-unsorted",
+      "fallback": null,
+      "ids": [
+        "Profile 4",
+        "Profile 3"
+      ],
+      "profiles": [
+        {
+          "id": "Default",
+          "name": "Person 1"
+        },
+        {
+          "id": "Profile 1",
+          "name": "Work"
+        },
+        {
+          "id": "Profile 3",
+          "name": "A"
+        },
+        {
+          "id": "Profile 4",
+          "name": "B"
+        }
+      ],
+      "steps": [],
+      "stored_fallback": null,
+      "stored_ids": [
+        "Profile 4",
+        "Profile 3"
+      ]
+    },
+    {
+      "agent": [
+        false,
+        false
+      ],
+      "agent_only_ids": [
+        "Profile 9"
+      ],
+      "assignable": [
+        "Default",
+        "Profile 1"
+      ],
+      "case": "marked-id-absent",
+      "fallback": null,
+      "ids": [
+        "Profile 9"
+      ],
+      "profiles": [
+        {
+          "id": "Default",
+          "name": "Person 1"
+        },
+        {
+          "id": "Profile 1",
+          "name": "Work"
+        }
+      ],
+      "steps": [],
+      "stored_fallback": null,
+      "stored_ids": [
+        "Profile 9"
+      ]
+    },
+    {
+      "agent": [
+        false,
+        false,
+        false
+      ],
+      "agent_only_ids": [
+        ""
+      ],
+      "assignable": [
+        "Default",
+        "Profile 1"
+      ],
+      "case": "marked-empty-id",
+      "fallback": null,
+      "ids": [
+        ""
+      ],
+      "profiles": [
+        {
+          "id": "Default",
+          "name": "Person 1"
+        },
+        {
+          "id": "Profile 1",
+          "name": "Work"
+        },
+        {
+          "id": "",
+          "name": "Nameless"
+        }
+      ],
+      "steps": [],
+      "stored_fallback": null,
+      "stored_ids": [
+        ""
+      ]
+    },
+    {
+      "agent": [
+        false,
+        false,
+        true
+      ],
+      "agent_only_ids": [
+        "Profile 5"
+      ],
+      "assignable": [
+        "Default",
+        "Profile 1"
+      ],
+      "case": "fallback-id",
+      "fallback": "Profile 5",
+      "ids": null,
+      "profiles": [
+        {
+          "id": "Default",
+          "name": "Person 1"
+        },
+        {
+          "id": "Profile 1",
+          "name": "Work"
+        },
+        {
+          "id": "Profile 5",
+          "name": "Renamed agent"
+        }
+      ],
+      "steps": [],
+      "stored_fallback": "Profile 5",
+      "stored_ids": null
+    },
+    {
+      "agent": [
+        false,
+        false,
+        true,
+        true
+      ],
+      "agent_only_ids": [
+        "Profile 5",
+        "Profile 6"
+      ],
+      "assignable": [
+        "Default",
+        "Profile 1"
+      ],
+      "case": "fallback-id-and-marks",
+      "fallback": "Profile 5",
+      "ids": [
+        "Profile 6"
+      ],
+      "profiles": [
+        {
+          "id": "Default",
+          "name": "Person 1"
+        },
+        {
+          "id": "Profile 1",
+          "name": "Work"
+        },
+        {
+          "id": "Profile 5",
+          "name": "Renamed agent"
+        },
+        {
+          "id": "Profile 6",
+          "name": "Other"
+        }
+      ],
+      "steps": [],
+      "stored_fallback": "Profile 5",
+      "stored_ids": [
+        "Profile 6"
+      ]
+    },
+    {
+      "agent": [
+        false,
+        false
+      ],
+      "agent_only_ids": [
+        ""
+      ],
+      "assignable": [
+        "Default",
+        "Profile 1"
+      ],
+      "case": "fallback-id-empty",
+      "fallback": "",
+      "ids": null,
+      "profiles": [
+        {
+          "id": "Default",
+          "name": "Person 1"
+        },
+        {
+          "id": "Profile 1",
+          "name": "Work"
+        }
+      ],
+      "steps": [],
+      "stored_fallback": "",
+      "stored_ids": null
+    },
+    {
+      "agent": [
+        true,
+        false
+      ],
+      "agent_only_ids": [
+        "Default"
+      ],
+      "assignable": [
+        "Profile 1"
+      ],
+      "case": "default-marked",
+      "fallback": null,
+      "ids": [
+        "Default"
+      ],
+      "profiles": [
+        {
+          "id": "Default",
+          "name": "Person 1"
+        },
+        {
+          "id": "Profile 1",
+          "name": "Work"
+        }
+      ],
+      "steps": [],
+      "stored_fallback": null,
+      "stored_ids": [
+        "Default"
+      ]
+    },
+    {
+      "agent": [
+        false,
+        false,
+        false
+      ],
+      "agent_only_ids": [],
+      "assignable": [
+        "Default",
+        "Profile 1",
+        "Profile 7"
+      ],
+      "case": "mark-then-forget",
+      "fallback": null,
+      "ids": null,
+      "profiles": [
+        {
+          "id": "Default",
+          "name": "Person 1"
+        },
+        {
+          "id": "Profile 1",
+          "name": "Work"
+        },
+        {
+          "id": "Profile 7",
+          "name": "Tmp"
+        }
+      ],
+      "steps": [
+        [
+          "mark",
+          "Profile 7"
+        ],
+        [
+          "forget",
+          "Profile 7"
+        ]
+      ],
+      "stored_fallback": null,
+      "stored_ids": null
+    },
+    {
+      "agent": [
+        false,
+        false,
+        true
+      ],
+      "agent_only_ids": [
+        "Profile 7"
+      ],
+      "assignable": [
+        "Default",
+        "Profile 1"
+      ],
+      "case": "mark-twice",
+      "fallback": null,
+      "ids": null,
+      "profiles": [
+        {
+          "id": "Default",
+          "name": "Person 1"
+        },
+        {
+          "id": "Profile 1",
+          "name": "Work"
+        },
+        {
+          "id": "Profile 7",
+          "name": "Tmp"
+        }
+      ],
+      "steps": [
+        [
+          "mark",
+          "Profile 7"
+        ],
+        [
+          "mark",
+          "Profile 7"
+        ]
+      ],
+      "stored_fallback": null,
+      "stored_ids": [
+        "Profile 7"
+      ]
+    },
+    {
+      "agent": [
+        false,
+        false
+      ],
+      "agent_only_ids": [],
+      "assignable": [
+        "Default",
+        "Profile 1"
+      ],
+      "case": "mark-empty",
+      "fallback": null,
+      "ids": null,
+      "profiles": [
+        {
+          "id": "Default",
+          "name": "Person 1"
+        },
+        {
+          "id": "Profile 1",
+          "name": "Work"
+        }
+      ],
+      "steps": [
+        [
+          "mark",
+          ""
+        ]
+      ],
+      "stored_fallback": null,
+      "stored_ids": null
+    },
+    {
+      "agent": [
+        false,
+        false,
+        true
+      ],
+      "agent_only_ids": [],
+      "assignable": [
+        "Default",
+        "Profile 1"
+      ],
+      "case": "forget-fallback",
+      "fallback": "Profile 5",
+      "ids": null,
+      "profiles": [
+        {
+          "id": "Default",
+          "name": "Person 1"
+        },
+        {
+          "id": "Profile 1",
+          "name": "Work"
+        },
+        {
+          "id": "Profile 5",
+          "name": "Phi Agent (reserved)"
+        }
+      ],
+      "steps": [
+        [
+          "forget",
+          "Profile 5"
+        ]
+      ],
+      "stored_fallback": null,
+      "stored_ids": null
+    },
+    {
+      "agent": [
+        false,
+        false,
+        false
+      ],
+      "agent_only_ids": [],
+      "assignable": [
+        "Default",
+        "Profile 1",
+        "Profile 3"
+      ],
+      "case": "forget-last-mark",
+      "fallback": null,
+      "ids": [
+        "Profile 3"
+      ],
+      "profiles": [
+        {
+          "id": "Default",
+          "name": "Person 1"
+        },
+        {
+          "id": "Profile 1",
+          "name": "Work"
+        },
+        {
+          "id": "Profile 3",
+          "name": "Research"
+        }
+      ],
+      "steps": [
+        [
+          "forget",
+          "Profile 3"
+        ]
+      ],
+      "stored_fallback": null,
+      "stored_ids": null
+    }
+  ]
+}

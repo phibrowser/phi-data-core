@@ -892,7 +892,7 @@ fn a_copy_into_a_space_of_another_profile_is_admitted() {
     store
         .db
         .execute(
-            "INSERT INTO profiles VALUES('Other','other-guid',NULL,NULL,NULL,0,0)",
+            "INSERT INTO profiles VALUES('Other','other-guid',NULL,NULL,NULL,0,0,0)",
             [],
         )
         .unwrap();

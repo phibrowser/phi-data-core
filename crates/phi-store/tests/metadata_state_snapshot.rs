@@ -26,14 +26,14 @@ impl File {
         )));
         let mut db = Connection::open(&file.0).unwrap();
         schema::create_data(&mut db).unwrap();
-        db.execute("INSERT INTO store_meta VALUES(1,zeroblob(16),'backend','account',12,12,NULL,0,1,NULL,1,7,1)",[]).unwrap();
+        db.execute("INSERT INTO store_meta VALUES(1,zeroblob(16),'backend','account',13,13,NULL,0,1,NULL,1,7,1)",[]).unwrap();
         db.execute(
-            "INSERT INTO schema_history VALUES(12,?,0)",
+            "INSERT INTO schema_history VALUES(13,?,0)",
             [schema::definition_digest()],
         )
         .unwrap();
         db.execute(
-            "INSERT INTO profiles VALUES('p','guid',NULL,NULL,NULL,0,0)",
+            "INSERT INTO profiles VALUES('p','guid',NULL,NULL,NULL,0,0,0)",
             [],
         )
         .unwrap();

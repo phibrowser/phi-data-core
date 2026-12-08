@@ -71,6 +71,7 @@ fn requests_and_readings_follow_the_reviewed_mac_client() {
                 argument("id"),
                 &standard_bytes(argument("envelope")),
                 argument("device"),
+                None,
             ),
             "denyJoinRequest" => deny(argument("id")),
             other => panic!("{other}"),
@@ -283,6 +284,6 @@ fn a_request_waits_until_its_named_expiry_or_for_the_fixed_time() {
         assert_eq!(request(bad), None);
         assert_eq!(deny(bad), None);
     }
-    assert_eq!(approve("r", &[], "device-0001"), None);
-    assert_eq!(approve("r", &[1], "bad id"), None);
+    assert_eq!(approve("r", &[], "device-0001", None), None);
+    assert_eq!(approve("r", &[1], "bad id", None), None);
 }

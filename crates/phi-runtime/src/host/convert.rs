@@ -151,7 +151,7 @@ pub const ABI_MAJOR: u32 = 1;
 /// the answer's `mismatches` (`MigrationMismatch`) and `mount_refusal`
 /// (`MigrationMountRefusal`), and the outcomes `VERIFICATION_FAILED`,
 /// `TARGET_NOT_MOUNTABLE`, `BUILD_INCOMPLETE` and `VERIFICATION_MISMATCH`.
-pub const ABI_MINOR: u32 = 60;
+pub const ABI_MINOR: u32 = 63;
 pub const HOST_SCHEMA: u32 = 1;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -204,6 +204,7 @@ pub fn open_request(bytes: &[u8]) -> Result<Config, Refusal> {
         config.no_legacy_source = Some(NoLegacySource::attested_by_host_discovery());
     }
     config.migration = message.migration;
+    config.policy.start_over_requests = message.start_over_requests;
     Ok(config)
 }
 
@@ -975,6 +976,7 @@ pub fn effect_completion(bytes: &[u8]) -> Result<(EffectToken, EffectResult), Re
                             Ok(NativeProfileName {
                                 id: local_profile(profile.id)?,
                                 name: profile.name,
+                                device_only: profile.device_only,
                             })
                         })
                         .collect::<Result<_, Refusal>>()?,
@@ -992,6 +994,7 @@ pub fn effect_completion(bytes: &[u8]) -> Result<(EffectToken, EffectResult), Re
                             Ok(NativeProfileName {
                                 id: local_profile(profile.id)?,
                                 name: profile.name,
+                                device_only: profile.device_only,
                             })
                         })
                         .collect::<Result<_, Refusal>>()?,
@@ -1024,6 +1027,7 @@ pub fn effect_completion(bytes: &[u8]) -> Result<(EffectToken, EffectResult), Re
                             Ok(NativeProfileName {
                                 id: local_profile(profile.id)?,
                                 name: profile.name,
+                                device_only: profile.device_only,
                             })
                         })
                         .collect::<Result<_, Refusal>>()?,
@@ -1576,6 +1580,7 @@ fn command(kind: pb::CommandKind) -> Result<Command, Refusal> {
                         Ok(NativeProfileName {
                             id: local_profile(profile.id)?,
                             name: profile.name,
+                            device_only: profile.device_only,
                         })
                     })
                     .collect::<Result<_, Refusal>>()?,
@@ -3143,10 +3148,14 @@ fn event_message(event: Event) -> pb::Event {
                     }
                     Completion::JoinRequests(answer) => {
                         use pb::JoinRequestsOutcome as Outcome;
-                        let (outcome, requests) = match answer {
-                            JoinRequests::Listed(list) => (
+                        let (outcome, requests, start_over) = match answer {
+                            JoinRequests::Listed {
+                                requests,
+                                start_over,
+                            } => (
                                 Outcome::Listed,
-                                list.into_iter()
+                                requests
+                                    .into_iter()
                                     .map(|item| pb::PendingJoinRequest {
                                         request_id: item.request_id,
                                         name: item.name,
@@ -3156,14 +3165,24 @@ fn event_message(event: Event) -> pb::Event {
                                         expires_ms: item.expires_ms,
                                     })
                                     .collect(),
+                                start_over.map(|item| pb::StartOverRequest {
+                                    join_request_id: item.join_request_id,
+                                    name: item.name,
+                                    platform: item.platform,
+                                    verification_code: item.verification_code,
+                                    created_ms: item.created_ms,
+                                    execute_after_ms: item.execute_after_ms,
+                                    approvable: item.approvable,
+                                }),
                             ),
-                            JoinRequests::NotSignedIn => (Outcome::NotSignedIn, Vec::new()),
-                            JoinRequests::Unavailable => (Outcome::Unavailable, Vec::new()),
-                            JoinRequests::Busy => (Outcome::Busy, Vec::new()),
+                            JoinRequests::NotSignedIn => (Outcome::NotSignedIn, Vec::new(), None),
+                            JoinRequests::Unavailable => (Outcome::Unavailable, Vec::new(), None),
+                            JoinRequests::Busy => (Outcome::Busy, Vec::new(), None),
                         };
                         pb::CompletedResult::JoinRequests(Box::new(pb::JoinRequests {
                             outcome,
                             requests,
+                            start_over,
                         }))
                     }
                     Completion::JoinRequestDecision(decision) => {
@@ -3173,6 +3192,9 @@ fn event_message(event: Event) -> pb::Event {
                                 outcome: match decision {
                                     JoinRequestDecision::Approved => Outcome::Approved,
                                     JoinRequestDecision::Denied => Outcome::Denied,
+                                    JoinRequestDecision::DeclinedStartOver => {
+                                        Outcome::DeclinedStartOver
+                                    }
                                     JoinRequestDecision::AlreadyResolved => {
                                         Outcome::AlreadyResolved
                                     }
@@ -3414,6 +3436,7 @@ fn event_message(event: Event) -> pb::Event {
             }))
         }
         Event::ChromiumKeysChanged => pb::EventKind::ChromiumKeysChanged(Box::default()),
+        Event::StartOverNotice => pb::EventKind::StartOverNotice(Box::default()),
         Event::SyncReport(report) => pb::EventKind::SyncReport(Box::new(pb::SyncReport {
             last_success_ms: report.last_success_ms,
             round_running: report.round_running,
@@ -3639,6 +3662,7 @@ fn snapshot_message(value: Snapshot) -> pb::Snapshot {
                             id: profile.id.as_str().into(),
                             display_name: profile.display_name,
                             available: profile.available,
+                            device_only: profile.device_only,
                         })
                         .collect(),
                 }))

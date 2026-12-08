@@ -567,7 +567,7 @@ fn local_space_delete_corrupt_receipt_or_changed_incarnation_refuses_mount_witho
         store
             .commit_lifecycle(|db| {
                 db.execute(
-                    "INSERT INTO profiles VALUES('Other','other',NULL,NULL,NULL,0,0)",
+                    "INSERT INTO profiles VALUES('Other','other',NULL,NULL,NULL,0,0,0)",
                     [],
                 )?;
                 Ok(())

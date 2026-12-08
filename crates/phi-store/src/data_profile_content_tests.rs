@@ -153,6 +153,7 @@ fn profile_content_initial_publication_rebinds_only_identity_and_keeps_field_pro
             InventoryResult::Observed(vec![NativeProfile {
                 id: LocalProfileId::new("Default".into()).unwrap(),
                 name: "Account (2)".into(),
+                device_only: false,
             }]),
         )
         .unwrap();
@@ -312,6 +313,7 @@ fn profile_content_maximum_seed_remains_retained_when_new_identity_exceeds_wire_
             InventoryResult::Observed(vec![NativeProfile {
                 id: LocalProfileId::new("Default".into()).unwrap(),
                 name: "Native".into(),
+                device_only: false,
             }]),
         )
         .unwrap();
@@ -340,11 +342,12 @@ fn profile_content_initialization_byte_budget_revisits_the_first_unprocessed_ide
     let mut natives = vec![NativeProfile {
         id: LocalProfileId::new("Default".into()).unwrap(),
         name: "Local".into(),
+        device_only: false,
     }];
     for i in 0..2 {
         let local = format!("Large-{i}");
         let global = format!("profile-{i}");
-        store.db.execute("INSERT INTO profiles(local_id,guid,display_name,availability,revision) VALUES(?,?,?,0,0)",params![local,format!("guid-{i}"),local]).unwrap();
+        store.db.execute("INSERT INTO profiles(local_id,guid,display_name,availability,revision,scope) VALUES(?,?,?,0,0,0)",params![local,format!("guid-{i}"),local]).unwrap();
         store
             .db
             .execute(
@@ -365,6 +368,7 @@ fn profile_content_initialization_byte_budget_revisits_the_first_unprocessed_ide
         natives.push(NativeProfile {
             id: LocalProfileId::new(local.clone()).unwrap(),
             name: local,
+            device_only: false,
         });
     }
     let a = store

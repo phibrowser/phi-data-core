@@ -69,6 +69,7 @@ pub(in crate::data::sync) fn observed_profiles(
             .map(|(id, name)| pairing_review::NativeProfile {
                 id: id.clone(),
                 name: name.clone(),
+                device_only: false,
             })
             .collect()
     }))
@@ -108,6 +109,7 @@ impl Store<'_, '_> {
         let pairing_review::InventoryResult::Observed(native) = result else {
             return Err(Error::SyncGate(round::Gate::AwaitingProfiles));
         };
+        let native = self.account_natives(&native)?;
         let locals = super::super::profiles::locals(&self.db, &native, BTreeMap::new())?;
         locals.validate().map_err(Error::SyncProfiles)?;
         let names = locals

@@ -18,16 +18,19 @@ use std::collections::{BTreeMap, BTreeSet};
 
 const MAX_BYTES: usize = 16 * 1024 * 1024;
 const MAX_ROWS: usize = 200_000;
+/// A device-only Profile (`scope=1`) and its Spaces take no part in a
+/// pairing: they are not review evidence, as the native list without them is
+/// the pairing's list. Their mappings and states do not exist.
 const QUERIES: [&str; 9] = [
-    "SELECT local_id,guid,display_name,sync_uuid,created_at,availability,revision FROM profiles ORDER BY local_id",
-    "SELECT local_id,profile_id,name,color_hex,icon_name,sort_order,display_order,created_at,updated_at,visibility,revision FROM spaces ORDER BY display_order,local_id",
-    "SELECT space_id,key,text_value,raw_number FROM space_preferences ORDER BY space_id,key",
+    "SELECT local_id,guid,display_name,sync_uuid,created_at,availability,revision FROM profiles WHERE scope=0 ORDER BY local_id",
+    "SELECT local_id,profile_id,name,color_hex,icon_name,sort_order,display_order,created_at,updated_at,visibility,revision FROM spaces WHERE profile_id NOT IN (SELECT local_id FROM profiles WHERE scope=1) ORDER BY display_order,local_id",
+    "SELECT space_id,key,text_value,raw_number FROM space_preferences WHERE space_id NOT IN (SELECT s.local_id FROM spaces s JOIN profiles p ON p.local_id=s.profile_id WHERE p.scope=1) ORDER BY space_id,key",
     "SELECT local_id,global_uuid,mapping_revision,provenance FROM profile_mappings ORDER BY local_id",
     "SELECT local_ref_kind,local_ref_id,global_uuid,mapping_revision,provenance FROM space_mappings ORDER BY local_ref_kind,local_ref_id",
     "SELECT * FROM data_settings ORDER BY singleton",
     "SELECT * FROM sync_state ORDER BY singleton",
-    "SELECT local_id,intent,projection_seed,revision FROM profile_local_state ORDER BY local_id",
-    "SELECT local_id,intent,projection_seed,revision FROM space_local_state ORDER BY local_id",
+    "SELECT local_id,intent,projection_seed,revision FROM profile_local_state WHERE local_id NOT IN (SELECT local_id FROM profiles WHERE scope=1) ORDER BY local_id",
+    "SELECT local_id,intent,projection_seed,revision FROM space_local_state WHERE local_id NOT IN (SELECT s.local_id FROM spaces s JOIN profiles p ON p.local_id=s.profile_id WHERE p.scope=1) ORDER BY local_id",
 ];
 #[derive(Clone, Debug, PartialEq)]
 pub(super) struct State {

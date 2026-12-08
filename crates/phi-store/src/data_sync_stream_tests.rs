@@ -31,6 +31,7 @@ fn drained(store: &mut Store<'_, '_>, private: &DevicePrivateKey, proof: &Device
             InventoryResult::Observed(vec![NativeProfile {
                 id: LocalProfileId::new("Default".into()).unwrap(),
                 name: "Local".into(),
+                device_only: false,
             }]),
         )
         .unwrap();
@@ -98,6 +99,7 @@ fn stream_retry_after_does_not_defer_data_polling_and_old_headers_have_no_effect
             InventoryResult::Observed(vec![NativeProfile {
                 id: LocalProfileId::new("Default".into()).unwrap(),
                 name: "Local".into(),
+                device_only: false,
             }]),
         )
         .unwrap();

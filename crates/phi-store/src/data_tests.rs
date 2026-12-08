@@ -283,6 +283,8 @@ mod golden_fixtures;
 mod local_space_deletion;
 #[path = "data_local_tabs_tests.rs"]
 mod local_tabs;
+#[path = "data_migration_v13_tests.rs"]
+mod migration_v13_tests;
 #[path = "data_mount_phases_tests.rs"]
 mod mount_phases;
 #[path = "data_move_tests.rs"]
@@ -327,6 +329,31 @@ mod settings;
 mod space_create;
 #[path = "data_sync_tests.rs"]
 mod sync_tests;
+/// The native list of the test device as a host gives it: `Default` named
+/// "Local", and each available device-only row with its mark (none unless a
+/// test made one).
+fn native_list(db: &Connection) -> Vec<pairing_review::NativeProfile> {
+    let mut list = vec![pairing_review::NativeProfile {
+        id: LocalProfileId::new("Default".into()).unwrap(),
+        name: "Local".into(),
+        device_only: false,
+    }];
+    let mut q = db
+        .prepare("SELECT local_id,coalesce(display_name,local_id) FROM profiles WHERE scope=1 AND availability=0 ORDER BY local_id")
+        .unwrap();
+    list.extend(
+        q.query_map([], |r| {
+            Ok(pairing_review::NativeProfile {
+                id: LocalProfileId::new(r.get(0)?).unwrap(),
+                name: r.get(1)?,
+                device_only: true,
+            })
+        })
+        .unwrap()
+        .map(Result::unwrap),
+    );
+    list
+}
 struct Fixture {
     dir: PathBuf,
     path: PathBuf,
@@ -353,24 +380,24 @@ impl Fixture {
         // Synthetic established-authority fixture. Production activation remains
         // the M6 journal; these tests do not exercise or bypass it in a client.
         let control = Connection::open(dir.join("control.sqlite")).unwrap();
-        control.execute("UPDATE control_meta SET authority_kind=1,store_uuid=?,data_schema=12,activation_sequence=7",[&store_uuid[..]]).unwrap();
+        control.execute("UPDATE control_meta SET authority_kind=1,store_uuid=?,data_schema=13,activation_sequence=7",[&store_uuid[..]]).unwrap();
         drop(control);
         let mut db = Connection::open(&path).unwrap();
         crate::schema::create_data(&mut db).unwrap();
         db.execute(
-            "INSERT INTO store_meta VALUES(1,?,'backend','account',12,12,NULL,0,1,NULL,1,7,1)",
+            "INSERT INTO store_meta VALUES(1,?,'backend','account',13,13,NULL,0,1,NULL,1,7,1)",
             [&store_uuid[..]],
         )
         .unwrap();
         db.execute("UPDATE store_meta SET account_storage_id=?", [account])
             .unwrap();
         db.execute(
-            "INSERT INTO schema_history VALUES(12,?,0)",
+            "INSERT INTO schema_history VALUES(13,?,0)",
             [&crate::schema::definition_digest()[..]],
         )
         .unwrap();
         db.execute_batch(
-            "INSERT INTO profiles VALUES('Default','profile-guid',NULL,NULL,NULL,0,0);",
+            "INSERT INTO profiles VALUES('Default','profile-guid',NULL,NULL,NULL,0,0,0);",
         )
         .unwrap();
         let date = TimestampValue(LocalTimestamp::from_unix_milliseconds(10));

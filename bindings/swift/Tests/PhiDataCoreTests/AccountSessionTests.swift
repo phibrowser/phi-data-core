@@ -171,9 +171,9 @@ final class AccountSessionTests: XCTestCase {
     func testTheLibraryReportsTheVersionsOfThisBinding() throws {
         let info = try CoreClient.info()
         XCTAssertEqual(info.abiMajor, 1)
-        XCTAssertEqual(info.abiMinor, 60)
+        XCTAssertEqual(info.abiMinor, 63)
         XCTAssertEqual(info.hostSchema, 1)
-        XCTAssertEqual(info.dataSchema, 12)
+        XCTAssertEqual(info.dataSchema, 13)
         XCTAssertEqual(info.maxMessageBytes, 16 * 1024 * 1024)
     }
 
@@ -654,7 +654,11 @@ final class AccountSessionTests: XCTestCase {
         // The code that the app showed creates the account's keys.
         let confirmed = try await session.confirmRecovery(code: code)
         XCTAssertEqual(confirmed, .confirmed)
-        XCTAssertEqual(service.requests, ["GET /keys/v1/account", "PUT /keys/v1/account"])
+        // The create's answer names no key state, so the core reads the
+        // account back and finds the recovery envelope that it sent.
+        XCTAssertEqual(
+            service.requests,
+            ["GET /keys/v1/account", "PUT /keys/v1/account", "GET /keys/v1/account"])
         let created = try XCTUnwrap(service.account)
         XCTAssertNil(created.range(of: Data(code)))
         XCTAssertNil(created.range(of: Data(key)))
@@ -677,7 +681,7 @@ final class AccountSessionTests: XCTestCase {
         XCTAssertEqual(registered, .registered)
         let device = try XCTUnwrap(service.deviceID)
         XCTAssertEqual(
-            Array(service.requests.dropFirst(2)),
+            Array(service.requests.dropFirst(3)),
             [
                 "GET /keys/v1/devices", "POST /keys/v1/devices", "GET /keys/v1/devices",
                 "GET /keys/v1/devices/\(device)/envelope", "GET /keys/v1/domains/phi",

@@ -30,6 +30,9 @@ pub enum Refusal {
 pub struct NativeProfile {
     pub id: LocalProfileId,
     pub name: String,
+    /// The host keeps this Profile on this device only (see
+    /// [`phi_core::commands::NativeProfileName::device_only`]).
+    pub device_only: bool,
 }
 /// Observed means a successful, complete enumeration of user-assignable native
 /// Profiles for the attempt's original account. A failed read is never empty.
@@ -213,6 +216,21 @@ fn observed(result: InventoryResult) -> Result<Vec<NativeProfile>, Error> {
     match result {
         InventoryResult::Observed(p) => Ok(p),
         InventoryResult::Unavailable => Err(Error::PreviewUnavailable),
+    }
+}
+impl Store<'_, '_> {
+    /// The native Profiles of a pairing: the host's list without the
+    /// device-only ones (`profile_reconcile::account_view`), which take no
+    /// part in it. A list whose marks the rows do not follow yet is followed
+    /// now and refused: the review's captured state is no longer current, so
+    /// the host starts a fresh review.
+    fn pairing_natives(&mut self, result: InventoryResult) -> Result<Vec<NativeProfile>, Error> {
+        let native = observed(result)?;
+        if let Some(view) = super::profile_reconcile::account_view(&self.db, &native)? {
+            return Ok(view);
+        }
+        let _ = self.reconcile_profiles(&native)?;
+        Err(refusal(Refusal::InventoryMismatch))
     }
 }
 fn same_handle(a: &Handle, b: &Handle) -> bool {
@@ -472,7 +490,7 @@ impl Store<'_, '_> {
         {
             return Err(refusal(Refusal::Changed));
         }
-        let native = observed(result)?;
+        let native = self.pairing_natives(result)?;
         let view = p.state.view(&native, &p.remote, &p.creations)?;
         self.pairing_review_session.active = Some(Active {
             pending: p,
@@ -690,8 +708,8 @@ impl Store<'_, '_> {
             .ok_or(Error::StaleSession)?;
         elapsed(fresh.started, now_ms)?;
         let (_, remote, _) = self.capture_pairing_evidence(token, &fresh.preview, now_ms)?;
+        let native = self.pairing_natives(result)?;
         let (active, chosen) = self.chosen_review(token, &attempt.choice)?;
-        let native = observed(result)?;
         if !remote.same_evidence(&active.pending.remote) || native != active.native {
             return Err(refusal(Refusal::Changed));
         }

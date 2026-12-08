@@ -64,7 +64,7 @@ impl Host {
         let mut host = Host::new();
         let code = host.code();
         let ticket = host.confirm_with_key(&code);
-        assert_eq!(host.serve(), "PUT /keys/v1/account");
+        host.serves_create();
         assert_eq!(host.recovery(ticket), Recovery::Confirmed);
         (host, code)
     }

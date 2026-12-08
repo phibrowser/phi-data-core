@@ -1,0 +1,378 @@
+{
+  "format": 1,
+  "source_revision": "3d5863f23dd9568b3db916f50ebe1773bbf9feb6",
+  "source_hashes": {
+    "Sources/Sync/Phi/PhiSyncInvalidation.swift": "5fd8558e1aceaa9442f3c159c9042a211e69c3fc704de26164399ab1451e56c1"
+  },
+  "cases": [
+    {
+      "case": "requested",
+      "chunks": [
+        "6576656e743a2072656164790a646174613a207b7d0a0a6576656e743a206163636f756e740a646174613a207b226b696e64223a2272657365745f726571756573746564227d0a0a"
+      ],
+      "error": null,
+      "events": [
+        {
+          "type": "ready"
+        },
+        {
+          "kind": "reset_requested",
+          "type": "account"
+        }
+      ]
+    },
+    {
+      "case": "resolved",
+      "chunks": [
+        "6576656e743a2072656164790a646174613a207b7d0a0a6576656e743a206163636f756e740a646174613a207b226b696e64223a2272657365745f7265736f6c766564227d0a0a"
+      ],
+      "error": null,
+      "events": [
+        {
+          "type": "ready"
+        },
+        {
+          "kind": "reset_resolved",
+          "type": "account"
+        }
+      ]
+    },
+    {
+      "case": "byte-chunks",
+      "chunks": [
+        "65",
+        "76",
+        "65",
+        "6e",
+        "74",
+        "3a",
+        "20",
+        "72",
+        "65",
+        "61",
+        "64",
+        "79",
+        "0a",
+        "64",
+        "61",
+        "74",
+        "61",
+        "3a",
+        "20",
+        "7b",
+        "7d",
+        "0a",
+        "0a",
+        "65",
+        "76",
+        "65",
+        "6e",
+        "74",
+        "3a",
+        "20",
+        "61",
+        "63",
+        "63",
+        "6f",
+        "75",
+        "6e",
+        "74",
+        "0a",
+        "64",
+        "61",
+        "74",
+        "61",
+        "3a",
+        "20",
+        "7b",
+        "22",
+        "6b",
+        "69",
+        "6e",
+        "64",
+        "22",
+        "3a",
+        "22",
+        "72",
+        "65",
+        "73",
+        "65",
+        "74",
+        "5f",
+        "72",
+        "65",
+        "71",
+        "75",
+        "65",
+        "73",
+        "74",
+        "65",
+        "64",
+        "22",
+        "7d",
+        "0a",
+        "0a"
+      ],
+      "error": null,
+      "events": [
+        {
+          "type": "ready"
+        },
+        {
+          "kind": "reset_requested",
+          "type": "account"
+        }
+      ]
+    },
+    {
+      "case": "crlf",
+      "chunks": [
+        "6576656e743a2072656164790d0a646174613a207b7d0d0a0d0a6576656e743a206163636f756e740d0a646174613a207b226b696e64223a2272657365745f7265736f6c766564227d0d0a0d0a"
+      ],
+      "error": null,
+      "events": [
+        {
+          "type": "ready"
+        },
+        {
+          "kind": "reset_resolved",
+          "type": "account"
+        }
+      ]
+    },
+    {
+      "case": "before-ready",
+      "chunks": [
+        "6576656e743a206163636f756e740a646174613a207b226b696e64223a2272657365745f726571756573746564227d0a0a6576656e743a2072656164790a646174613a207b7d0a0a"
+      ],
+      "error": null,
+      "events": [
+        {
+          "kind": "reset_requested",
+          "type": "account"
+        },
+        {
+          "type": "ready"
+        }
+      ]
+    },
+    {
+      "case": "beside-hints",
+      "chunks": [
+        "6576656e743a2072656164790a646174613a207b7d0a0a6576656e743a20696e76616c69646174650a646174613a207b226e616d657370616365223a226368726f6d69756d3a706869222c22646174615f7479706573223a5b323030305d2c22736f757263655f636c69656e745f6964223a2270656572227d0a0a6576656e743a206163636f756e740a646174613a207b226b696e64223a2272657365745f7265736f6c766564227d0a0a6576656e743a20696e76616c69646174650a646174613a207b226e616d657370616365223a226368726f6d69756d3a706869222c22646174615f7479706573223a5b323030305d2c22736f757263655f636c69656e745f6964223a2270656572227d0a0a"
+      ],
+      "error": null,
+      "events": [
+        {
+          "type": "ready"
+        },
+        {
+          "namespace": "chromium:phi",
+          "type": "invalidate"
+        },
+        {
+          "kind": "reset_resolved",
+          "type": "account"
+        },
+        {
+          "namespace": "chromium:phi",
+          "type": "invalidate"
+        }
+      ]
+    },
+    {
+      "case": "extra-members",
+      "chunks": [
+        "6576656e743a2072656164790a646174613a207b7d0a0a6576656e743a206163636f756e740a646174613a207b226b696e64223a2272657365745f726571756573746564222c226174223a226e6f77222c226e223a317d0a0a"
+      ],
+      "error": null,
+      "events": [
+        {
+          "type": "ready"
+        },
+        {
+          "kind": "reset_requested",
+          "type": "account"
+        }
+      ]
+    },
+    {
+      "case": "multiline-data",
+      "chunks": [
+        "6576656e743a2072656164790a646174613a207b7d0a0a6576656e743a206163636f756e740a646174613a207b226b696e64223a0a646174613a202272657365745f726571756573746564227d0a0a"
+      ],
+      "error": null,
+      "events": [
+        {
+          "type": "ready"
+        },
+        {
+          "kind": "reset_requested",
+          "type": "account"
+        }
+      ]
+    },
+    {
+      "case": "unknown-kind",
+      "chunks": [
+        "6576656e743a2072656164790a646174613a207b7d0a0a6576656e743a206163636f756e740a646174613a207b226b696e64223a226163636f756e745f64656c65746564227d0a0a6576656e743a20696e76616c69646174650a646174613a207b226e616d657370616365223a226368726f6d69756d3a706869222c22646174615f7479706573223a5b323030305d2c22736f757263655f636c69656e745f6964223a2270656572227d0a0a"
+      ],
+      "error": null,
+      "events": [
+        {
+          "type": "ready"
+        },
+        {
+          "namespace": "chromium:phi",
+          "type": "invalidate"
+        }
+      ]
+    },
+    {
+      "case": "kind-upper-case",
+      "chunks": [
+        "6576656e743a2072656164790a646174613a207b7d0a0a6576656e743a206163636f756e740a646174613a207b226b696e64223a2252455345545f524551554553544544227d0a0a"
+      ],
+      "error": null,
+      "events": [
+        {
+          "type": "ready"
+        }
+      ]
+    },
+    {
+      "case": "kind-empty",
+      "chunks": [
+        "6576656e743a2072656164790a646174613a207b7d0a0a6576656e743a206163636f756e740a646174613a207b226b696e64223a22227d0a0a"
+      ],
+      "error": null,
+      "events": [
+        {
+          "type": "ready"
+        }
+      ]
+    },
+    {
+      "case": "kind-number",
+      "chunks": [
+        "6576656e743a2072656164790a646174613a207b7d0a0a6576656e743a206163636f756e740a646174613a207b226b696e64223a317d0a0a"
+      ],
+      "error": "malformedEvent",
+      "events": []
+    },
+    {
+      "case": "kind-null",
+      "chunks": [
+        "6576656e743a2072656164790a646174613a207b7d0a0a6576656e743a206163636f756e740a646174613a207b226b696e64223a6e756c6c7d0a0a"
+      ],
+      "error": "malformedEvent",
+      "events": []
+    },
+    {
+      "case": "kind-missing",
+      "chunks": [
+        "6576656e743a2072656164790a646174613a207b7d0a0a6576656e743a206163636f756e740a646174613a207b7d0a0a"
+      ],
+      "error": "malformedEvent",
+      "events": []
+    },
+    {
+      "case": "data-array",
+      "chunks": [
+        "6576656e743a2072656164790a646174613a207b7d0a0a6576656e743a206163636f756e740a646174613a205b2272657365745f726571756573746564225d0a0a"
+      ],
+      "error": "malformedEvent",
+      "events": []
+    },
+    {
+      "case": "data-string",
+      "chunks": [
+        "6576656e743a2072656164790a646174613a207b7d0a0a6576656e743a206163636f756e740a646174613a202272657365745f726571756573746564220a0a"
+      ],
+      "error": "malformedEvent",
+      "events": []
+    },
+    {
+      "case": "data-not-json",
+      "chunks": [
+        "6576656e743a2072656164790a646174613a207b7d0a0a6576656e743a206163636f756e740a646174613a2072657365745f7265717565737465640a0a"
+      ],
+      "error": "malformedEvent",
+      "events": []
+    },
+    {
+      "case": "no-data",
+      "chunks": [
+        "6576656e743a2072656164790a646174613a207b7d0a0a6576656e743a206163636f756e740a0a6576656e743a20696e76616c69646174650a646174613a207b226e616d657370616365223a226368726f6d69756d3a706869222c22646174615f7479706573223a5b323030305d2c22736f757263655f636c69656e745f6964223a2270656572227d0a0a"
+      ],
+      "error": null,
+      "events": [
+        {
+          "type": "ready"
+        },
+        {
+          "namespace": "chromium:phi",
+          "type": "invalidate"
+        }
+      ]
+    },
+    {
+      "case": "comment-between",
+      "chunks": [
+        "6576656e743a2072656164790a646174613a207b7d0a0a6576656e743a206163636f756e740a3a206b6565700a646174613a207b226b696e64223a2272657365745f7265736f6c766564227d0a0a"
+      ],
+      "error": null,
+      "events": [
+        {
+          "type": "ready"
+        },
+        {
+          "type": "heartbeat"
+        },
+        {
+          "kind": "reset_resolved",
+          "type": "account"
+        }
+      ]
+    },
+    {
+      "case": "last-event-name",
+      "chunks": [
+        "6576656e743a2072656164790a646174613a207b7d0a0a6576656e743a206163636f756e740a6576656e743a2072656164790a646174613a207b7d0a0a"
+      ],
+      "error": null,
+      "events": [
+        {
+          "type": "ready"
+        },
+        {
+          "type": "ready"
+        }
+      ]
+    },
+    {
+      "case": "account-name-other-case",
+      "chunks": [
+        "6576656e743a2072656164790a646174613a207b7d0a0a6576656e743a204163636f756e740a646174613a207b226b696e64223a2272657365745f726571756573746564227d0a0a"
+      ],
+      "error": null,
+      "events": [
+        {
+          "type": "ready"
+        }
+      ]
+    },
+    {
+      "case": "incomplete-final",
+      "chunks": [
+        "6576656e743a2072656164790a646174613a207b7d0a0a6576656e743a206163636f756e740a646174613a207b226b696e64223a2272657365745f726571756573746564227d"
+      ],
+      "error": null,
+      "events": [
+        {
+          "type": "ready"
+        }
+      ]
+    }
+  ]
+}

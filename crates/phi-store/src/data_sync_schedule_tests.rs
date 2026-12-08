@@ -17,6 +17,7 @@ fn start_at(
             InventoryResult::Observed(vec![NativeProfile {
                 id: LocalProfileId::new("Default".into()).unwrap(),
                 name: "Local".into(),
+                device_only: false,
             }]),
         )
         .unwrap();

@@ -209,6 +209,24 @@
 //! with the device key inside it. Three messages and two `bytes` members,
 //! the two stores, were added. No call was added, and the rule holds.
 //!
+//! Revisited for device-only Profiles (ABI 1.63, 2026-12-07; data schema
+//! 13). `NativeProfile` gains `device_only`, the host's mark of a Profile
+//! that it keeps on this device, and `ProfileRow` shows whether the store
+//! keeps a Profile so. `CoreInfo.data_schema` moved from 12 to 13. A mark
+//! that the store refuses (on a Profile in the account, on "Default") is
+//! counted inside the Store only and reaches the host as nothing: no status,
+//! name or identifier. No message, `bytes` member or call was added, and the
+//! rule holds.
+//!
+//! Revisited for the answer to a request to start sync over (ABI 1.61,
+//! 2026-12-07). `OpenRequest` says whether the host's service has the
+//! routes; `JoinRequests` carries the account's pending request to start
+//! over (its join request, name, platform, code, two times and whether it can
+//! still be approved), and the decisions answer a decline of it. No account
+//! key and nothing of the account's data crosses; the request's public key
+//! stays inside the core, as a join request's does. One message and no
+//! `bytes` member were added. No call was added, and the rule holds.
+//!
 //! Revisited for the join by approval, the approving side (ABI 1.60,
 //! 2026-12-04). `ListJoinRequests`, `ApproveJoinRequest` and
 //! `DenyJoinRequest` name the store; the two decisions name the request, and
@@ -608,7 +626,7 @@ const EXPORTED: [&str; 20] = [
 /// input, and none carries a secret. The read model has six families: Profiles, Spaces, Pins, Bookmarks,
 /// Rules and Settings. The Pins family lists materialized Pins of the actual
 /// scope only.
-const HOST_MESSAGES: [&str; 332] = [
+const HOST_MESSAGES: [&str; 333] = [
     "CoreInfo",
     "OpenRequest",
     "Submission",
@@ -881,6 +899,7 @@ const HOST_MESSAGES: [&str; 332] = [
     "SetupState",
     "JoinApproval",
     "JoinRequests",
+    "StartOverRequest",
     "PendingJoinRequest",
     "JoinRequestDecision",
     "JoinCancellation",

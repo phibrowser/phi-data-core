@@ -120,7 +120,7 @@ pub(super) fn owners(db: &Connection) -> Result<Owners, Error> {
         db,
         "SELECT count(*),coalesce(sum(length(CAST(local_ref_id AS BLOB))+length(global_uuid)),0) FROM space_mappings",
     )?;
-    let mut q=db.prepare("SELECT s.local_id,s.profile_id,CASE WHEN s.local_id='default-space' THEN CAST('default-space' AS BLOB) ELSE m.global_uuid END,s.visibility=0 AND p.availability=0 FROM spaces s JOIN profiles p ON p.local_id=s.profile_id LEFT JOIN space_mappings m ON m.local_ref_kind=1 AND m.local_ref_id=s.local_id ORDER BY s.local_id")?;
+    let mut q=db.prepare("SELECT s.local_id,s.profile_id,CASE WHEN s.local_id='default-space' THEN CAST('default-space' AS BLOB) ELSE m.global_uuid END,s.visibility=0 AND p.availability=0 AND p.scope=0 FROM spaces s JOIN profiles p ON p.local_id=s.profile_id LEFT JOIN space_mappings m ON m.local_ref_kind=1 AND m.local_ref_id=s.local_id ORDER BY s.local_id")?;
     let mut rows = q.query([])?;
     let mut out = Owners::default();
     while let Some(r) = rows.next()? {

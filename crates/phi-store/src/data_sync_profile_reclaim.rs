@@ -427,7 +427,11 @@ impl Store<'_, '_> {
                 generation: header(&self.db)?,
                 native: expected
                     .into_iter()
-                    .map(|(id, name)| NativeProfile { id, name })
+                    .map(|(id, name)| NativeProfile {
+                        id,
+                        name,
+                        device_only: false,
+                    })
                     .collect(),
             },
         ));

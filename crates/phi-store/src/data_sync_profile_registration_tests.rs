@@ -666,13 +666,14 @@ fn registration_new_local_without_any_prior_mapping_is_minted_after_existing_loc
         if !initial {
             drain(&mut store, &private, &proof, &[]);
         }
-        store.db.execute("INSERT INTO profiles(local_id,guid,display_name,created_at,availability,revision) SELECT 'Work','work-guid','Work',created_at,0,revision FROM profiles WHERE local_id='Default'",[]).unwrap();
+        store.db.execute("INSERT INTO profiles(local_id,guid,display_name,created_at,availability,revision,scope) SELECT 'Work','work-guid','Work',created_at,0,revision,0 FROM profiles WHERE local_id='Default'",[]).unwrap();
         let InventoryResult::Observed(mut rows) = inventory() else {
             panic!("inventory")
         };
         rows.push(NativeProfile {
             id: LocalProfileId::new("Work".into()).unwrap(),
             name: "Work".into(),
+            device_only: false,
         });
         let a = store
             .begin_profile_registration_review(store.token(), domain(), &proof, &private, 0)

@@ -445,6 +445,29 @@ impl Store<'_, '_> {
         let envelope = phi_core::keys::seal_device(key.expose(), recipient).map_err(Error::Key)?;
         Ok((envelope, device))
     }
+    /// Seals the account key again for this device's own key, for the
+    /// naming of this device's envelope with its key state, and names this
+    /// device by the ID that the service holds for it. `current` is this
+    /// device's envelope as the service answered it; it is opened with
+    /// `private` under `proof` by the same rule as at the unlock, so the key
+    /// is the one that this registration holds. Only the new envelope
+    /// leaves; the account key is wiped, and nothing is written.
+    pub fn reseal_own_account_key(
+        &self,
+        token: MountToken,
+        proof: &DeviceAuthorization,
+        private: &DevicePrivateKey,
+        current: &[u8],
+    ) -> Result<(Vec<u8>, String), Error> {
+        let device = self.authorized_device_id(token, proof)?;
+        self.key_authorization_context(token, proof)?;
+        let key = required(&self.db, proof.operation)?
+            .material
+            .open(current, private)?;
+        let public = private.public_key().map_err(Error::Key)?;
+        let envelope = phi_core::keys::seal_device(key.expose(), &public).map_err(Error::Key)?;
+        Ok((envelope, device))
+    }
     pub(super) fn retire_device_authorization(&mut self) -> Result<(), Error> {
         self.sync_session.retire();
         self.registration_session.invalidate()

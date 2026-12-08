@@ -49,7 +49,7 @@ fn native(store: &Store<'_, '_>) -> Vec<NativeProfile> {
         .query_map([], |r| {
             Ok(NativeProfile {
                 id: LocalProfileId::new(r.get(0)?).unwrap(),
-                name: r.get(1)?,
+                name: r.get(1)?, device_only: false
             })
         })
         .unwrap()
@@ -61,6 +61,7 @@ fn with_native(store: &Store<'_, '_>, extra: &LocalProfileId, name: &str) -> Vec
     rows.push(NativeProfile {
         id: extra.clone(),
         name: name.into(),
+        device_only: false,
     });
     rows.sort_by(|a, b| a.id.as_str().cmp(b.id.as_str()));
     rows

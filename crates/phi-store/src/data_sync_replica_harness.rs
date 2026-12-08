@@ -96,12 +96,14 @@ pub(super) fn begin_observed(
     let handle = inventory.handle().clone();
     let native = store
         .db
-        .prepare("SELECT local_id,CASE WHEN local_id='Default' THEN 'Local' ELSE coalesce(display_name,'Local') END FROM profiles WHERE availability=0 ORDER BY local_id")
+        .prepare("SELECT local_id,CASE WHEN local_id='Default' THEN 'Local' ELSE coalesce(display_name,'Local') END,scope=1 FROM profiles WHERE availability=0 ORDER BY local_id")
         .unwrap()
         .query_map([], |r| {
+            // The host marks the device-only Profiles that it keeps.
             Ok(NativeProfile {
                 id: LocalProfileId::new(r.get(0)?).unwrap(),
                 name: r.get(1)?,
+                device_only: r.get(2)?,
             })
         })
         .unwrap()

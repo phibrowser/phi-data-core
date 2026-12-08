@@ -277,8 +277,12 @@ fn open_requests_are_validated_before_any_mount() {
     assert_eq!(config.directory, Path::new("/private/accounts/café"));
     assert_eq!(config.data_file, "data.sqlite");
     assert!(config.no_legacy_source.is_some());
+    assert!(!config.policy.start_over_requests);
     let config = open_request(&reference("open_request_active")).unwrap();
     assert!(config.no_legacy_source.is_none());
+    // ABI 1.61: the host's service has the routes of a request to start over.
+    let config = open_request(&reference("open_request_start_over")).unwrap();
+    assert!(config.policy.start_over_requests);
 
     let valid = pb::OpenRequest {
         backend_identity: "backend".into(),
@@ -287,6 +291,7 @@ fn open_requests_are_validated_before_any_mount() {
         data_file: "data.sqlite".into(),
         no_legacy_source: false,
         migration: false,
+        start_over_requests: false,
     };
     assert!(open_request(&valid.encode()).is_ok());
     let invalid = |change: &dyn Fn(&mut pb::OpenRequest)| {
@@ -305,7 +310,7 @@ fn open_requests_are_validated_before_any_mount() {
         invalid(&|request| request.data_file = name.into());
     }
     assert_eq!(
-        open_request(&[0x38, 0x01]).err(),
+        open_request(&[0x40, 0x01]).err(),
         Some(Refusal::Malformed(DecodeError::UnknownField))
     );
 }
@@ -394,6 +399,7 @@ fn the_first_rows_command_carries_the_native_profiles_as_listed() {
     let profile = |id: &str, name: &str| NativeProfileName {
         id: LocalProfileId::new(id.into()).unwrap(),
         name: name.into(),
+        device_only: false,
     };
     let capture = settings::CapturedPreferences::new([
         (settings::Key::OpenNewTabPageOnCmdT, Scalar::Bool(true)),
@@ -445,6 +451,32 @@ fn the_first_rows_command_carries_the_native_profiles_as_listed() {
         submission(&reference("submission_initialize_account")).err(),
         Some(Refusal::Invalid)
     );
+    // ABI 1.63: the device-only mark of a listed Profile reaches the command.
+    let mut flagged =
+        pb::Submission::decode(&reference("submission_initialize_account_preferences")).unwrap();
+    let Some(pb::SubmissionWork::Execute(execute)) = &mut flagged.work else {
+        panic!()
+    };
+    let Some(pb::CommandKind::InitializeAccount(command)) =
+        execute.command.as_mut().and_then(|c| c.kind.as_mut())
+    else {
+        panic!()
+    };
+    command.profiles[1].device_only = true;
+    match submission(&flagged.encode()).unwrap() {
+        Work::Execute(decoded) => match &decoded.command {
+            Command::InitializeAccount(command) => assert_eq!(
+                command
+                    .profiles
+                    .iter()
+                    .map(|p| p.device_only)
+                    .collect::<Vec<_>>(),
+                [false, true]
+            ),
+            other => panic!("{other:?}"),
+        },
+        other => panic!("{other:?}"),
+    }
     let listed = |key: pb::SettingKey, value: pb::EditSettingValue| pb::EditSetting {
         key,
         value: Some(value),
@@ -455,6 +487,7 @@ fn the_first_rows_command_carries_the_native_profiles_as_listed() {
             profiles: vec![pb::NativeProfile {
                 id: "Default".into(),
                 name: "Person 1".into(),
+                device_only: false,
             }],
             owner: "Default".into(),
             root_title: "Bookmarks".into(),
@@ -1748,11 +1781,34 @@ fn reads_snapshots_and_changes_use_the_reference_messages() {
                         id: profile("Default"),
                         display_name: Some("Person 1".into()),
                         available: true,
+                        device_only: false,
                     },
                     Profile {
                         id: profile("Profile 1"),
                         display_name: None,
                         available: false,
+                        device_only: false,
+                    },
+                ]),
+            ),
+        ),
+        (
+            "event_completed_snapshot_profiles_device_only",
+            snapshot(
+                11,
+                3,
+                Content::Profiles(vec![
+                    Profile {
+                        id: profile("Default"),
+                        display_name: Some("Person 1".into()),
+                        available: true,
+                        device_only: false,
+                    },
+                    Profile {
+                        id: profile("Profile 7"),
+                        display_name: None,
+                        available: true,
+                        device_only: true,
                     },
                 ]),
             ),
@@ -3249,11 +3305,23 @@ fn the_native_profile_list_and_its_answers_use_the_reference_messages() {
     let native = |id: &str, name: &str| NativeProfileName {
         id: LocalProfileId::new(id.into()).unwrap(),
         name: name.into(),
+        device_only: false,
     };
     for (name, expected) in [
         (
             "effect_completion_profiles_observed",
             Some(vec![native("Default", "Person 1"), native("Profile 1", "")]),
+        ),
+        // ABI 1.63: the host's device-only mark reaches the store.
+        (
+            "effect_completion_profiles_device_only",
+            Some(vec![
+                native("Default", "Person 1"),
+                NativeProfileName {
+                    device_only: true,
+                    ..native("Profile 7", "Phi Agent (reserved)")
+                },
+            ]),
         ),
         // A list that was read and is empty is a list.
         ("effect_completion_profiles_none", Some(Vec::new())),
@@ -4228,6 +4296,7 @@ fn the_native_profiles_of_a_pairing_use_the_reference_messages() {
     let person = || NativeProfileName {
         id: LocalProfileId::new("Default".into()).unwrap(),
         name: "Person 1".into(),
+        device_only: false,
     };
     for (name, expected) in [
         (
@@ -4345,6 +4414,7 @@ fn the_native_profiles_of_a_pairing_use_the_reference_messages() {
                         profiles: vec![pb::NativeProfile {
                             id: String::new(),
                             name: "Person 1".into(),
+                            device_only: false
                         }],
                         refused: Vec::new(),
                     }
@@ -6765,6 +6835,7 @@ fn the_migration_journal_messages_convert_both_ways() {
         data_file: "data.sqlite".into(),
         no_legacy_source: true,
         migration: true,
+        start_over_requests: false,
     };
     assert!(matches!(
         open_request(&both.encode()),
@@ -7273,7 +7344,7 @@ fn the_join_by_approval_uses_the_reference_messages() {
 
 #[test]
 fn the_approval_of_another_device_uses_the_reference_messages() {
-    use crate::{JoinRequestDecision, JoinRequests, PendingJoinRequest};
+    use crate::{JoinRequestDecision, JoinRequests, PendingJoinRequest, StartOverRequest};
     let store = StoreId::from_bytes([2; 16]);
     assert!(matches!(
         submission(&reference("submission_list_join_requests")).unwrap(),
@@ -7319,30 +7390,56 @@ fn the_approval_of_another_device_uses_the_reference_messages() {
             "{name}"
         );
     }
-    let listed = JoinRequests::Listed(vec![
-        PendingJoinRequest {
-            request_id: "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23".into(),
-            name: "Büro Mac".into(),
-            platform: "macos".into(),
-            verification_code: "K7QP-3M2A".into(),
-            created_ms: 1_796_379_072_345,
-            expires_ms: 1_796_379_972_345,
-        },
-        PendingJoinRequest {
-            request_id: "second".into(),
-            name: "Windows PC".into(),
-            platform: "windows".into(),
-            verification_code: "0123-4567".into(),
-            created_ms: 1_796_379_000_000,
-            expires_ms: 1_796_551_872_000,
-        },
-    ]);
+    let listed = JoinRequests::Listed {
+        requests: vec![
+            PendingJoinRequest {
+                request_id: "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23".into(),
+                name: "Büro Mac".into(),
+                platform: "macos".into(),
+                verification_code: "K7QP-3M2A".into(),
+                created_ms: 1_796_379_072_345,
+                expires_ms: 1_796_379_972_345,
+            },
+            PendingJoinRequest {
+                request_id: "second".into(),
+                name: "Windows PC".into(),
+                platform: "windows".into(),
+                verification_code: "0123-4567".into(),
+                created_ms: 1_796_379_000_000,
+                expires_ms: 1_796_551_872_000,
+            },
+        ],
+        start_over: None,
+    };
     assert_eq!(
         event(completed(164, Completion::JoinRequests(listed))),
         reference("event_completed_join_requests_listed")
     );
+    // ABI 1.61: the account's pending request to start over beside them.
+    let start_over = JoinRequests::Listed {
+        requests: Vec::new(),
+        start_over: Some(StartOverRequest {
+            join_request_id: "8f1e2d3c-4b5a-4968-8776-655443322110".into(),
+            name: "Büro Mac".into(),
+            platform: "macos".into(),
+            verification_code: "K7QP-3M2A".into(),
+            created_ms: 1_796_379_072_345,
+            execute_after_ms: 1_796_551_872_345,
+            approvable: true,
+        }),
+    };
+    assert_eq!(
+        event(completed(164, Completion::JoinRequests(start_over))),
+        reference("event_completed_join_requests_listed_start_over")
+    );
     for (name, answer) in [
-        ("listed_empty", JoinRequests::Listed(Vec::new())),
+        (
+            "listed_empty",
+            JoinRequests::Listed {
+                requests: Vec::new(),
+                start_over: None,
+            },
+        ),
         ("not_signed_in", JoinRequests::NotSignedIn),
         ("unavailable", JoinRequests::Unavailable),
         ("busy", JoinRequests::Busy),
@@ -7356,6 +7453,10 @@ fn the_approval_of_another_device_uses_the_reference_messages() {
     for (name, decision) in [
         ("approved", JoinRequestDecision::Approved),
         ("denied", JoinRequestDecision::Denied),
+        (
+            "declined_start_over",
+            JoinRequestDecision::DeclinedStartOver,
+        ),
         ("already_resolved", JoinRequestDecision::AlreadyResolved),
         ("expired", JoinRequestDecision::Expired),
         ("changed", JoinRequestDecision::Changed),
@@ -7370,5 +7471,50 @@ fn the_approval_of_another_device_uses_the_reference_messages() {
             reference(&format!("event_completed_join_request_decision_{name}")),
             "{name}"
         );
+    }
+}
+
+/// ABI 1.62: the notice that a request to start over may be new or have
+/// ended is an empty, replaceable event.
+#[test]
+fn the_notice_of_a_request_to_start_over_is_an_empty_event() {
+    assert_eq!(
+        event(Event::StartOverNotice),
+        reference("event_start_over_notice")
+    );
+}
+
+/// ABI 1.63: the answers of a name check and of a name comparison carry the
+/// host's device-only mark of each listed Profile into the core.
+#[test]
+fn the_name_answers_carry_the_device_only_mark() {
+    for name in [
+        "effect_completion_profile_names",
+        "effect_completion_profile_names_compared",
+    ] {
+        let mut completion = pb::EffectCompletion::decode(&reference(name)).unwrap();
+        let listed = match &mut completion.result {
+            Some(pb::EffectCompletionResult::ProfileNames(checked)) => match &mut checked.kind {
+                Some(pb::ProfileNamesCheckedKind::Checked(answers)) => &mut answers.profiles,
+                other => panic!("{other:?}"),
+            },
+            Some(pb::EffectCompletionResult::ProfileNamesCompared(compared)) => {
+                match &mut compared.kind {
+                    Some(pb::ProfileNamesComparedKind::Compared(comparison)) => {
+                        &mut comparison.profiles
+                    }
+                    other => panic!("{other:?}"),
+                }
+            }
+            other => panic!("{other:?}"),
+        };
+        listed[0].device_only = true;
+        let native = match effect_completion(&completion.encode()).unwrap().1 {
+            EffectResult::ProfileNames(Some(names)) => names.native,
+            EffectResult::ProfileNamesCompared(Some(compared)) => compared.native,
+            other => panic!("{other:?}"),
+        };
+        assert!(native[0].device_only, "{name}");
+        assert!(native[1..].iter().all(|p| !p.device_only), "{name}");
     }
 }

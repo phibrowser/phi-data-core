@@ -15,6 +15,7 @@ fn begin(
     let mut native = vec![NativeProfile {
         id: LocalProfileId::new("Default".into()).unwrap(),
         name: "Local".into(),
+        device_only: false,
     }];
     if store
         .db
@@ -28,6 +29,7 @@ fn begin(
         native.push(NativeProfile {
             id: local(),
             name: "Work".into(),
+            device_only: false,
         });
     }
     store
@@ -644,10 +646,12 @@ fn late_uncertain_initial_create_after_peer_tombstone_rearms_the_exact_local_del
             NativeProfile {
                 id: LocalProfileId::new("Default".into()).unwrap(),
                 name: "Local".into(),
+                device_only: false,
             },
             NativeProfile {
                 id: local(),
                 name: "Work".into(),
+                device_only: false,
             },
         ])
     };

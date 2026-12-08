@@ -9,10 +9,12 @@ fn native_rows() -> InventoryResult {
         NativeProfile {
             id: LocalProfileId::new("Default".into()).unwrap(),
             name: "Local".into(),
+            device_only: false,
         },
         NativeProfile {
             id: replaced(),
             name: "Replacement".into(),
+            device_only: false,
         },
     ])
 }

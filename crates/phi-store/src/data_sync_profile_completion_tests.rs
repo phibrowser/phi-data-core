@@ -71,6 +71,7 @@ fn created_rows() -> InventoryResult {
     rows.push(NativeProfile {
         id: LocalProfileId::new("Profile 1".into()).unwrap(),
         name: "Entity a".into(),
+        device_only: false,
     });
     InventoryResult::Observed(rows)
 }

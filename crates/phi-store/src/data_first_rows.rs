@@ -16,8 +16,9 @@ pub(super) struct Plan {
     owner: LocalProfileId,
     pub root: LocalTabId,
     root_title: String,
-    /// Local ID, model GUID and trimmed display name, in the command's order.
-    profiles: Vec<(LocalProfileId, String, Option<String>)>,
+    /// Local ID, model GUID, trimmed display name and scope (1 for a
+    /// device-only Profile), in the command's order.
+    profiles: Vec<(LocalProfileId, String, Option<String>, i64)>,
     seed: Seed,
     preferences: phi_core::settings::CapturedPreferences,
 }
@@ -104,10 +105,16 @@ pub(super) fn plan(
             return Ok(Err(Rejection::InvalidState));
         }
         let ordinal = u64::try_from(ordinal).map_err(|_| Error::Exhausted)?;
+        // A device-only mark is followed as at every later list
+        // (`profile_reconcile`), except on the `Default` Profile and on the
+        // owner of the default Space, where it is refused.
+        let device_only =
+            profile.device_only && profile.id.as_str() != "Default" && profile.id != command.owner;
         profiles.push((
             profile.id.clone(),
             generate_local_profile_guid(request.store, request.operation, ordinal),
             (!name.is_empty()).then(|| name.to_owned()),
+            i64::from(device_only),
         ));
     }
     Ok(Ok(Some(Planned {
@@ -135,10 +142,10 @@ pub(super) fn apply(
     if !pristine(db)? {
         return Err(Error::RecoveryRequired);
     }
-    for (id, guid, name) in &plan.profiles {
+    for (id, guid, name, scope) in &plan.profiles {
         db.execute(
-            "INSERT INTO profiles(local_id,guid,display_name,sync_uuid,created_at,availability,revision) VALUES(?,?,?,NULL,?,0,?)",
-            params![id.as_str(), guid, name, TimestampValue(date), revision],
+            "INSERT INTO profiles(local_id,guid,display_name,sync_uuid,created_at,availability,revision,scope) VALUES(?,?,?,NULL,?,0,?,?)",
+            params![id.as_str(), guid, name, TimestampValue(date), revision, scope],
         )?;
     }
     // The raw defaults of a `CreateSpace` root, under the Profile's default alias.

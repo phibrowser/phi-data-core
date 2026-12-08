@@ -219,7 +219,7 @@ fn default_alias(db: &Connection) -> Result<Option<bool>, Error> {
     }
     let eligible: bool = db.query_row(
         "SELECT EXISTS(SELECT 1 FROM spaces s JOIN profiles p ON p.local_id=s.profile_id \
-         WHERE s.local_id='default-space' AND s.visibility=0 AND p.availability=0) \
+         WHERE s.local_id='default-space' AND s.visibility=0 AND p.availability=0 AND p.scope=0) \
          AND NOT EXISTS(SELECT 1 FROM entity_cursors c WHERE c.kind=2 \
          AND c.identity=CAST(? AS BLOB) AND (c.hidden=1 OR c.purged=1))",
         [DEFAULT_SPACE_ALIAS],
@@ -233,7 +233,7 @@ fn owners(db: &Connection) -> Result<BTreeMap<SpaceUuid, landing::Owner>, Error>
         return Err(Error::RecoveryRequired);
     }
     let mut result = BTreeMap::new();
-    let mut q=db.prepare("SELECT m.global_uuid,m.local_ref_kind,m.local_ref_id,EXISTS(SELECT 1 FROM spaces s JOIN profiles p ON p.local_id=s.profile_id WHERE s.local_id=CASE WHEN m.local_ref_kind=0 THEN 'default-space' ELSE m.local_ref_id END AND s.visibility=0 AND p.availability=0) AND NOT EXISTS(SELECT 1 FROM entity_cursors c WHERE c.kind=2 AND c.identity=m.global_uuid AND (c.hidden=1 OR c.purged=1)) FROM space_mappings m ORDER BY m.global_uuid LIMIT 200001")?;
+    let mut q=db.prepare("SELECT m.global_uuid,m.local_ref_kind,m.local_ref_id,EXISTS(SELECT 1 FROM spaces s JOIN profiles p ON p.local_id=s.profile_id WHERE s.local_id=CASE WHEN m.local_ref_kind=0 THEN 'default-space' ELSE m.local_ref_id END AND s.visibility=0 AND p.availability=0 AND p.scope=0) AND NOT EXISTS(SELECT 1 FROM entity_cursors c WHERE c.kind=2 AND c.identity=m.global_uuid AND (c.hidden=1 OR c.purged=1)) FROM space_mappings m ORDER BY m.global_uuid LIMIT 200001")?;
     let values = q
         .query_map([], |r| {
             Ok((

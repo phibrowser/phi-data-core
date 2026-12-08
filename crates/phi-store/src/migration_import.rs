@@ -553,6 +553,13 @@ pub(crate) fn write_sync(
             params![local, global.as_bytes(), revision, MAPPING_ADOPTED],
         )?;
     }
+    // A Profile that the legacy client had mapped is in the account: its
+    // agents' mark is refused, as the store refuses a host's mark on a
+    // mapped Profile (`docs/sync-design.md`, "Device-only Profiles").
+    tx.execute(
+        "UPDATE profiles SET scope=0 WHERE scope=1 AND local_id IN (SELECT local_id FROM profile_mappings)",
+        [],
+    )?;
     for (kind, local, global) in &sync.space_mappings {
         tx.execute(
             "INSERT INTO space_mappings(local_ref_kind,local_ref_id,global_uuid,mapping_revision,provenance) VALUES(?,?,?,?,?)",
@@ -711,8 +718,8 @@ fn rows(
     let r = BUILD_REVISION;
     for p in &plan.profiles {
         tx.execute(
-            "INSERT INTO profiles(local_id,guid,display_name,sync_uuid,created_at,availability,revision) VALUES(?,?,?,?,?,0,?)",
-            params![p.local_id, p.guid, p.display_name, text(&p.sync_uuid), date(&p.created_at), r],
+            "INSERT INTO profiles(local_id,guid,display_name,sync_uuid,created_at,availability,revision,scope) VALUES(?,?,?,?,?,0,?,?)",
+            params![p.local_id, p.guid, p.display_name, text(&p.sync_uuid), date(&p.created_at), r, i64::from(p.device_only)],
         )?;
     }
     for s in &plan.spaces {

@@ -253,6 +253,7 @@ impl Store<'_, '_> {
         let pairing_review::InventoryResult::Observed(rows) = inventory else {
             return Err(Error::SyncGate(round::Gate::MappingPaused));
         };
+        let rows = self.account_natives(&rows)?;
         self.profile_locals(&rows)?;
         let old = active.inventory.as_ref().ok_or(Error::StaleSession)?;
         if created.is_some() {
@@ -331,7 +332,7 @@ impl Store<'_, '_> {
         self.commit_lifecycle_checked(|db| {
             if header(db)? != (old_revision, old_sequence) || local_rows(db)? != active.claim_rows.ok_or(Error::StaleSession)? { return Err(Error::StaleSession); }
             if created.is_some() {
-                db.execute("INSERT INTO profiles(local_id,guid,display_name,sync_uuid,created_at,availability,revision) VALUES(?,?,?,NULL,?,0,?)", params![local.as_str(),guid,name,TimestampValue(date),revision])?;
+                db.execute("INSERT INTO profiles(local_id,guid,display_name,sync_uuid,created_at,availability,revision,scope) VALUES(?,?,?,NULL,?,0,?,0)", params![local.as_str(),guid,name,TimestampValue(date),revision])?;
             } else if parent.binding.as_ref() != Some(&Binding::read(db, &local)?) { return Err(Error::StaleSession); }
             #[cfg(test)] tests::fail(failure, tests::Failure::SyncClaim(5))?;
             db.execute("INSERT INTO profile_mappings(local_id,global_uuid,mapping_revision,provenance) VALUES(?,?,?,1) ON CONFLICT(local_id) DO UPDATE SET global_uuid=excluded.global_uuid,mapping_revision=excluded.mapping_revision,provenance=1", params![local.as_str(),parent.public.profile.as_bytes(),revision])?;

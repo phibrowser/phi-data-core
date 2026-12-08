@@ -314,7 +314,7 @@ fn create_after(op: u8, after: Option<&str>) -> Request {
 fn seed_strip(f: &Fixture, rows: &[(&str, &str, i64, i64, i64)]) {
     let db = f.connection();
     db.execute(
-        "INSERT INTO profiles VALUES('Other','other-guid',NULL,NULL,NULL,0,0)",
+        "INSERT INTO profiles VALUES('Other','other-guid',NULL,NULL,NULL,0,0,0)",
         [],
     )
     .unwrap();

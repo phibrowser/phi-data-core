@@ -63,7 +63,7 @@ fn initial_date() -> LocalTimestamp {
 fn fixture(before: &Value) -> Fixture {
     let f = Fixture::new();
     let db = f.connection();
-    db.execute_batch("BEGIN; DELETE FROM entity_cursors; DELETE FROM bookmark_roots; DELETE FROM tab_rows; INSERT INTO profiles VALUES('Other','other-profile',NULL,NULL,NULL,0,0)").unwrap();
+    db.execute_batch("BEGIN; DELETE FROM entity_cursors; DELETE FROM bookmark_roots; DELETE FROM tab_rows; INSERT INTO profiles VALUES('Other','other-profile',NULL,NULL,NULL,0,0,0)").unwrap();
     let date = TimestampValue(initial_date());
     for (local, profile) in [
         ("default-space", "Default"),

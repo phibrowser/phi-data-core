@@ -224,6 +224,7 @@ fn inventory(list: Option<Vec<NativeProfileName>>) -> Option<pairing_review::Inv
             .map(|profile| pairing_review::NativeProfile {
                 id: profile.id,
                 name: profile.name,
+                device_only: profile.device_only,
             })
             .collect(),
     ))

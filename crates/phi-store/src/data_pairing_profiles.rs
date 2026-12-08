@@ -363,7 +363,8 @@ impl Store<'_, '_> {
             .lease
             .as_ref()
             .ok_or(Error::RecoveryRequired)?;
-        if names.native != lease.guard.native()
+        if crate::data::profile_reconcile::account_view(&self.db, &names.native)?.as_deref()
+            != Some(lease.guard.native())
             || attempt.reserved != reserved_names(&self.db, attempt.parent)?
         {
             return Err(Error::PairingReview(

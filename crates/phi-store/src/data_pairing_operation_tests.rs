@@ -508,10 +508,12 @@ fn all_profile_and_space_decisions_keep_exact_names_order_and_child_identities_o
             NativeProfile {
                 id: LocalProfileId::new("Default".into()).unwrap(),
                 name: "Local".into(),
+                device_only: false,
             },
             NativeProfile {
                 id: LocalProfileId::new("work".into()).unwrap(),
                 name: "e\u{301}\0New".into(),
+                device_only: false,
             },
         ])
     }
@@ -587,7 +589,7 @@ fn all_profile_and_space_decisions_keep_exact_names_order_and_child_identities_o
     store
         .db
         .execute(
-            "INSERT INTO profiles VALUES('work','work-guid',?,NULL,NULL,0,0)",
+            "INSERT INTO profiles VALUES('work','work-guid',?,NULL,NULL,0,0,0)",
             ["e\u{301}\0New"],
         )
         .unwrap();

@@ -651,6 +651,19 @@ impl Session<'_, '_, '_> {
             _ => PollResult::Unavailable,
         };
         let readable = matches!(result, PollResult::Operation { .. });
+        // The key state that the approver named with the grant, from the same
+        // answer as the grant.
+        if let Requested::Found(detail) = &read
+            && detail.request.status == "approved"
+        {
+            match &detail.granted_key_state {
+                Some(state) => self
+                    .setup
+                    .key_states
+                    .insert(asking.operation, state.clone()),
+                None => self.setup.key_states.remove(&asking.operation),
+            };
+        }
         if let Err(error) = self.store.finish_approval_poll(attempt, result) {
             return self.setup_failed(ticket, error);
         }
@@ -675,17 +688,22 @@ impl Session<'_, '_, '_> {
             return self.approval_unanswered(ticket, &asking, JoinApproval::Unavailable);
         };
         let staged = new_operation().and_then(|operation| {
-            self.store.stage_approval_registration(
-                self.token,
-                operation,
-                approval.operation,
-                key,
-                &approval.name,
-                &approval.platform,
-            )
+            self.store
+                .stage_approval_registration(
+                    self.token,
+                    operation,
+                    approval.operation,
+                    key,
+                    &approval.name,
+                    &approval.platform,
+                )
+                .map(|_| operation)
         });
         match staged {
-            Ok(_) => {
+            Ok(operation) => {
+                if let Some(state) = self.setup.key_states.get(&approval.operation).cloned() {
+                    self.setup.key_states.insert(operation, state);
+                }
                 self.announce_setup();
                 self.approval(ticket, JoinApproval::Approved);
             }

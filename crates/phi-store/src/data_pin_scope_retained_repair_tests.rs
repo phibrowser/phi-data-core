@@ -345,7 +345,7 @@ fn legacy_source_rules_remain_historical_and_require_a_new_case_for_target_reten
     let f = forward_fixture();
     let db = f.connection();
     db.execute(
-        "INSERT INTO profiles VALUES('Other','other-guid',NULL,NULL,NULL,0,0)",
+        "INSERT INTO profiles VALUES('Other','other-guid',NULL,NULL,NULL,0,0,0)",
         [],
     )
     .unwrap();

@@ -52,6 +52,8 @@ mod backfill;
 mod claim;
 #[path = "profile_deletions.rs"]
 mod deleting;
+#[path = "key_state_naming.rs"]
+mod key_states;
 #[path = "profile_maintenance.rs"]
 mod maintain;
 #[path = "profile_names.rs"]
@@ -93,6 +95,16 @@ struct Active {
     /// The device private key, once the host has answered with it. It is
     /// wiped when the startup ends.
     key: Option<DevicePrivateKey>,
+    /// The key state that this device's envelope was named with, as the
+    /// last read of it in this startup answered (`key_state_id`), or as this
+    /// startup named it. Memory only; the approval of a join and the create
+    /// of the `phi` key name it.
+    key_state: Option<phi_core::keys::key_state::KeyStateId>,
+    /// This device's envelope as the last read of it in this startup
+    /// answered: the account key that a naming seals again.
+    device_envelope: Option<Vec<u8>>,
+    /// The naming and the vouching that a read of the `phi` key left.
+    key_states: key_states::Work,
     /// The effects that the startup waits for, by serial. The unlock has one
     /// at most; a review reads several Profile keys side by side.
     flights: BTreeMap<u64, Flight>,
@@ -157,6 +169,13 @@ enum Flight {
     Envelope(Attempt<registration::EnvelopeAttempt>),
     DomainRead(Attempt<key_effects::ReadAttempt>),
     DomainWrite(Attempt<key_effects::WriteAttempt>),
+    /// The create of the `phi` key bound to the key state of this device.
+    BoundDomainWrite(Attempt<key_effects::WriteAttempt>),
+    /// The naming of this device's envelope with a key state, by the
+    /// generation of the owed work.
+    KeyStateNaming(u64, phi_core::keys::key_state::KeyStateId),
+    /// The vouch for the `phi` key, by the generation of the owed work.
+    KeyStateVouch(u64),
     /// The native Profile list for the maintenance.
     Profiles(profile_maintenance::InventoryAttempt),
     RegistrationProfiles(register::InventoryAttempt),
@@ -222,8 +241,17 @@ impl Flight {
     fn of_unlock(&self) -> bool {
         matches!(
             self,
-            Self::Status(_) | Self::Envelope(_) | Self::DomainRead(_) | Self::DomainWrite(_)
+            Self::Status(_)
+                | Self::Envelope(_)
+                | Self::DomainRead(_)
+                | Self::DomainWrite(_)
+                | Self::BoundDomainWrite(_)
         )
+    }
+    /// The naming of this device or the vouch for the `phi` key, which run
+    /// beside the startup and the rounds and change no status.
+    fn of_key_state(&self) -> bool {
+        matches!(self, Self::KeyStateNaming(..) | Self::KeyStateVouch(_))
     }
     /// An effect of a review, which ends with the review.
     fn of_review(&self) -> bool {
@@ -276,6 +304,7 @@ impl Flight {
             self,
             Self::RegistrationKey(_) | Self::DiscoveryKey(_) | Self::StreamOpen
         ) && !self.of_backfill()
+            && !self.of_key_state()
     }
 }
 
@@ -308,6 +337,7 @@ fn inventory(list: Option<Vec<NativeProfileName>>) -> pairing_review::InventoryR
                 .map(|profile| pairing_review::NativeProfile {
                     id: profile.id,
                     name: profile.name,
+                    device_only: profile.device_only,
                 })
                 .collect(),
         ),
@@ -373,6 +403,9 @@ impl Session<'_, '_, '_> {
                     handle,
                     domain,
                     key: None,
+                    key_state: None,
+                    device_envelope: None,
+                    key_states: key_states::Work::default(),
                     flights: BTreeMap::from([(serial, Flight::Key)]),
                     retry: None,
                     effect_deadline: None,
@@ -413,6 +446,7 @@ impl Session<'_, '_, '_> {
         // The reduced status names the problem of a pass that fails by the
         // answers of the service that the pass saw (ABI 1.40).
         if !flight.of_round()
+            && !flight.of_key_state()
             && let Answer::Result(EffectResult::Http(http)) = &answer
         {
             self.unlock.report.pass_answer(http);
@@ -455,6 +489,12 @@ impl Session<'_, '_, '_> {
                 self.with_device_key(|session, key| {
                     session.profile_renamed(attempt, answer, after, key);
                 });
+            }
+            (Flight::KeyStateNaming(generation, state), answer) => {
+                self.key_state_named(generation, state, answer);
+            }
+            (Flight::KeyStateVouch(generation), answer) => {
+                self.key_state_vouched(generation, answer);
             }
             (Flight::StreamOpen, Answer::Result(EffectResult::StreamOpened(head))) => {
                 self.stream_opened(head, received_ms);
@@ -561,7 +601,14 @@ impl Session<'_, '_, '_> {
                 self.store.finish_sync_startup_status(attempt, result, now)
             }
             Flight::Envelope(attempt) => {
-                let read = http::read_device_envelope(answer);
+                let (read, key_state) = http::read_device_envelope_named(answer);
+                if let Some(active) = &mut self.unlock.active {
+                    active.key_state = key_state;
+                    active.device_envelope = match &read {
+                        http::Envelope::Found(bytes) => Some(bytes.clone()),
+                        _ => None,
+                    };
+                }
                 let result = match &read {
                     http::Envelope::Found(bytes) => registration::EnvelopeResult::Envelope(bytes),
                     http::Envelope::Missing => registration::EnvelopeResult::Missing,
@@ -572,15 +619,27 @@ impl Session<'_, '_, '_> {
                     .finish_sync_startup_envelope(attempt, result, key, now)
             }
             Flight::DomainRead(attempt) => {
-                let read = http::read_domain_key(answer);
+                let (read, states) = http::read_domain_key_named(answer);
                 let result = match &read {
                     http::Envelope::Found(bytes) => key_effects::ReadResult::Envelope(bytes),
                     http::Envelope::Missing => key_effects::ReadResult::Missing,
                     http::Envelope::Unauthorized => key_effects::ReadResult::Unauthorized,
                     http::Envelope::Unavailable => key_effects::ReadResult::Unavailable,
                 };
-                self.store
-                    .finish_sync_startup_domain_read(attempt, result, key, now)
+                let finished = self
+                    .store
+                    .finish_sync_startup_domain_read(attempt, result, key, now);
+                // The Store opened the key with this device's account key:
+                // the read is evidence of its key state.
+                if let (http::Envelope::Found(bytes), Ok(update)) = (&read, &finished)
+                    && matches!(
+                        update.status,
+                        startup::Status::Resolving | startup::Status::Ready
+                    )
+                {
+                    self.key_state_evidence(bytes, states);
+                }
+                finished
             }
             Flight::DomainWrite(attempt) => {
                 let result = match http::read_put_domain_key(answer) {
@@ -589,6 +648,28 @@ impl Session<'_, '_, '_> {
                     http::Written::Unauthorized => key_effects::WriteResult::Unauthorized,
                     http::Written::Unavailable => key_effects::WriteResult::Unavailable,
                 };
+                if result != key_effects::WriteResult::Conflict {
+                    self.key_state_created();
+                }
+                self.store
+                    .finish_sync_startup_domain_write(attempt, result, now)
+            }
+            // The conditional create writes nothing on a 404 (an instance
+            // without the route) or on `key_state_changed`: the Store waits
+            // and tries again later, and nothing falls back to the
+            // unconditional create.
+            Flight::BoundDomainWrite(attempt) => {
+                let result = match http::read_put_bound_domain_key(answer) {
+                    http::BoundWritten::Written => key_effects::WriteResult::Applied,
+                    http::BoundWritten::Conflict => key_effects::WriteResult::Conflict,
+                    http::BoundWritten::Unauthorized => key_effects::WriteResult::Unauthorized,
+                    http::BoundWritten::RouteMissing
+                    | http::BoundWritten::KeyStateChanged
+                    | http::BoundWritten::Unavailable => key_effects::WriteResult::Unavailable,
+                };
+                if result != key_effects::WriteResult::Conflict {
+                    self.key_state_created();
+                }
                 self.store
                     .finish_sync_startup_domain_write(attempt, result, now)
             }
@@ -766,6 +847,8 @@ impl Session<'_, '_, '_> {
             | Flight::ProfileReview(_)
             | Flight::ProfileDelete(_)
             | Flight::StreamOpen
+            | Flight::KeyStateNaming(..)
+            | Flight::KeyStateVouch(_)
             | Flight::ClaimLookup(_)
             | Flight::ClaimCompare(_)
             | Flight::ClaimNames(..)
@@ -837,8 +920,10 @@ impl Session<'_, '_, '_> {
                     // The rounds take over: what the startup left is told
                     // before the first step of a round.
                     self.announce_startup();
-                    // The stream is a lane of its own beside them.
+                    // The stream is a lane of its own beside them, and so is
+                    // the naming of this device's key state.
                     self.stream_pump();
+                    self.key_state_pump(key);
                     // Between two rounds the Profile maintenance has its
                     // turn: a pass that it asks for comes before a round.
                     match self.maintain_profiles(key) {
@@ -899,14 +984,40 @@ impl Session<'_, '_, '_> {
                         now,
                     )
                 }
-                // The domain key is created, never replaced.
+                // The domain key is created, never replaced. With the key
+                // state of this device's envelope it is created only on the
+                // conditional route bound to it, as the Mac client does; the
+                // key state is read here, right before the create.
                 Ok(startup::Work::DomainWrite(attempt))
                     if *attempt.target() == key_effects::Target::PhiDomain
                         && attempt.expected().is_none() =>
                 {
-                    let request = http::put_domain_key(attempt.envelope());
-                    self.send_unlock_request(request, Flight::DomainWrite(attempt));
-                    return;
+                    let key_state = self.ready_key_state();
+                    match key_state {
+                        None => {
+                            let request = http::put_domain_key(attempt.envelope());
+                            self.send_unlock_request(request, Flight::DomainWrite(attempt));
+                            return;
+                        }
+                        Some(state) => {
+                            match http::put_bound_domain_key(&state, attempt.envelope()) {
+                                Some(request) => {
+                                    self.send_unlock_request(
+                                        request,
+                                        Flight::BoundDomainWrite(attempt),
+                                    );
+                                    return;
+                                }
+                                // No request can carry this key state:
+                                // nothing is written.
+                                None => self.store.finish_sync_startup_domain_write(
+                                    attempt,
+                                    key_effects::WriteResult::Unavailable,
+                                    now,
+                                ),
+                            }
+                        }
+                    }
                 }
                 Ok(startup::Work::DomainWrite(attempt)) => {
                     self.store.finish_sync_startup_domain_write(
@@ -975,6 +1086,7 @@ impl Session<'_, '_, '_> {
                         self.announce_startup();
                         self.schedule_round(key);
                         self.stream_pump();
+                        self.key_state_pump(key);
                     }
                     return;
                 }

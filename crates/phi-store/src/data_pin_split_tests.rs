@@ -436,7 +436,7 @@ fn split_cannot_rewire_another_owner_or_bypass_unavailable_owner_on_a_noop() {
             "pin-b"
         } else {
             db.execute(
-                "INSERT INTO profiles VALUES('Other','other-guid',NULL,NULL,NULL,0,0)",
+                "INSERT INTO profiles VALUES('Other','other-guid',NULL,NULL,NULL,0,0,0)",
                 [],
             )
             .unwrap();

@@ -338,5 +338,5 @@ fn eligible_owner(db: &Connection, owner: &SpaceUuid) -> Result<bool, Error> {
     {
         return Ok(eligible);
     }
-    db.query_row("SELECT EXISTS(SELECT 1 FROM space_mappings m JOIN spaces s ON s.local_id=CASE WHEN m.local_ref_kind=0 THEN 'default-space' ELSE m.local_ref_id END JOIN profiles p ON p.local_id=s.profile_id WHERE m.global_uuid=? AND s.visibility=0 AND p.availability=0 AND NOT EXISTS(SELECT 1 FROM entity_cursors c WHERE c.kind=2 AND c.identity=m.global_uuid AND (c.hidden=1 OR c.purged=1)))",[owner.as_bytes()],|r|r.get(0)).map_err(Into::into)
+    db.query_row("SELECT EXISTS(SELECT 1 FROM space_mappings m JOIN spaces s ON s.local_id=CASE WHEN m.local_ref_kind=0 THEN 'default-space' ELSE m.local_ref_id END JOIN profiles p ON p.local_id=s.profile_id WHERE m.global_uuid=? AND s.visibility=0 AND p.availability=0 AND p.scope=0 AND NOT EXISTS(SELECT 1 FROM entity_cursors c WHERE c.kind=2 AND c.identity=m.global_uuid AND (c.hidden=1 OR c.purged=1)))",[owner.as_bytes()],|r|r.get(0)).map_err(Into::into)
 }

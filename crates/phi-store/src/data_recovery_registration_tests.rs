@@ -831,6 +831,7 @@ fn recovered_registration_composes_with_final_pairing_and_receipt_recovery() {
     let native = vec![pairing_review::NativeProfile {
         id: LocalProfileId::new("Default".into()).unwrap(),
         name: "Local".into(),
+        device_only: false,
     }];
     let c = super::pairing_key_tests::confirm_registry(
         &mut store,

@@ -650,6 +650,7 @@ mod targets {
                                     .map(|id| crate::data::pairing_review::NativeProfile {
                                         name: id.clone(),
                                         id: LocalProfileId::new(id).unwrap(),
+                                        device_only: false,
                                     })
                                     .collect(),
                             ),

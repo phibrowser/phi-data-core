@@ -60,7 +60,7 @@ fn backfill(store: &Store<'_, '_>, local: &str) -> Intent {
         store
             .db
             .execute(
-                "INSERT INTO profiles VALUES(?,'ordinary-guid',NULL,NULL,NULL,0,0)",
+                "INSERT INTO profiles VALUES(?,'ordinary-guid',NULL,NULL,NULL,0,0,0)",
                 [local],
             )
             .unwrap();

@@ -237,14 +237,18 @@ fn capture(db: &Connection, store: StoreId, view: StoreRevision) -> Result<Vec<V
         .map(|i| i.original)
         .collect())
 }
+/// The Profiles and Spaces that a conversion converts into and out of. A
+/// device-only Profile (`scope=1`) and its Spaces are left out: their Pins
+/// stay as they are, are never folded into the account's App Pins, and get no
+/// copies (`docs/sync-design.md`, "Device-only Profiles").
 fn inventory(db: &Connection) -> Result<Inventory, Error> {
     budget::inventory(db)?;
-    let mut q = db.prepare("SELECT local_id FROM profiles ORDER BY local_id")?;
+    let mut q = db.prepare("SELECT local_id FROM profiles WHERE scope=0 ORDER BY local_id")?;
     let profiles = q
         .query_map([], |r| r.get::<_, String>(0))?
         .map(|r| LocalProfileId::new(r?).map_err(invalid))
         .collect::<Result<Vec<_>, Error>>()?;
-    let mut q = db.prepare("SELECT local_id,profile_id FROM spaces ORDER BY local_id")?;
+    let mut q = db.prepare("SELECT local_id,profile_id FROM spaces WHERE profile_id IN (SELECT local_id FROM profiles WHERE scope=0) ORDER BY local_id")?;
     let spaces = q
         .query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)))?
         .map(|r| {
@@ -397,13 +401,28 @@ fn materialize_inner(plan: &Plan, stamp: Option<i64>) -> Result<Materialization,
     if originals.keys().ne(rows.iter().map(|r| &r.row.id)) {
         return Err(Error::InvalidData);
     }
+    // A Pin of a Profile that the conversion's recorded inventory does not
+    // list takes no part: it is not staged, so it is neither converted nor
+    // retired, its owner gets no copies, and it is kept below as it is. The
+    // Store's inventory leaves out device-only Profiles and their Spaces
+    // (`docs/sync-design.md`, "Device-only Profiles"); every conversion
+    // recorded before lists every Profile and so stages every Pin, as before.
+    let listed: BTreeSet<&LocalProfileId> = inventory.profiles.iter().collect();
+    let staged_rows: Vec<_> = rows
+        .iter()
+        .filter(|r| match &r.row.owner {
+            Owner::App => true,
+            Owner::Profile(p) | Owner::Space { profile: p, .. } => listed.contains(p),
+        })
+        .cloned()
+        .collect();
     let stage = if version >= 7 {
         scope::stage_scope_with_reserved_space
     } else {
         scope::stage_scope_bounded
     };
     let staged = stage(
-        &rows,
+        &staged_rows,
         inventory,
         &pending.intent,
         2 * wire::MAX_MESSAGE_BYTES,
@@ -432,10 +451,12 @@ fn materialize_inner(plan: &Plan, stamp: Option<i64>) -> Result<Materialization,
     }
     let allocations = match version {
         1 => vec![],
-        2..=9 => scope::allocation::plan_ordered(&rows, &staged, plan.order, &bound_owners(plan))
-            .map_err(|_| blocked())?,
+        2..=9 => {
+            scope::allocation::plan_ordered(&staged_rows, &staged, plan.order, &bound_owners(plan))
+                .map_err(|_| blocked())?
+        }
         merge::VERSION | merge::KEPT_VERSION => scope::allocation::plan_ordered_by(
-            &rows,
+            &staged_rows,
             &staged,
             plan.order,
             &bound_owners(plan),
@@ -460,7 +481,7 @@ fn materialize_inner(plan: &Plan, stamp: Option<i64>) -> Result<Materialization,
     // Slice 4c: a claimed backup that no candidate names, whose lineage lives
     // in an owner this device does not have, returns unchanged.
     let kept = if merge_rule {
-        merge::kept(plan, &rows, &staged, &taken)?
+        merge::kept(plan, &staged_rows, &staged, &taken)?
     } else {
         BTreeSet::new()
     };

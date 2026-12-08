@@ -257,7 +257,7 @@ fn land_one(
     let default = key.identity == DEFAULT.as_bytes();
     // Hidden rows and rows outside the active mapping view are not recreated.
     if let Some((owner, visibility)) = &old
-        && (*visibility!=0 || !db.query_row("SELECT EXISTS(SELECT 1 FROM profiles p WHERE p.local_id=? AND p.availability=0 AND (? OR EXISTS(SELECT 1 FROM profile_mappings m WHERE m.local_id=p.local_id)))",params![owner,default],|r|r.get::<_,bool>(0))?) {return Ok(false);}
+        && (*visibility!=0 || !db.query_row("SELECT EXISTS(SELECT 1 FROM profiles p WHERE p.local_id=? AND p.availability=0 AND p.scope=0 AND (? OR EXISTS(SELECT 1 FROM profile_mappings m WHERE m.local_id=p.local_id)))",params![owner,default],|r|r.get::<_,bool>(0))?) {return Ok(false);}
     let target = if default {
         old.as_ref().map(|v| v.0.clone()).or(db
             .query_row(

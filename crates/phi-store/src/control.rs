@@ -393,6 +393,24 @@ impl<'lock> ControlStore<'lock> {
         })
     }
 
+    /// The control half of the in-place migration of a data file
+    /// (`migration_v13`): the core authority's data schema steps from `from`
+    /// to `to` in one control transaction. Nothing else changes; a control
+    /// that does not name `from` is refused unchanged.
+    pub(crate) fn step_data_schema(&mut self, from: u32, to: u32) -> Result<(), Error> {
+        self.ready()?;
+        self.write(|tx| {
+            if tx.execute(
+                "UPDATE control_meta SET data_schema=? WHERE singleton=1 AND authority_kind=1 AND data_schema=?",
+                params![to, from],
+            )? != 1
+            {
+                return Err(Error::CheckpointConflict);
+            }
+            Ok(())
+        })
+    }
+
     /// Every attempt of the migration journal in order; empty when the
     /// journal's table does not exist.
     pub(crate) fn attempts(&self) -> Result<Vec<crate::migration::Attempt>, Error> {

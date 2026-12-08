@@ -215,7 +215,7 @@ impl Store<'_, '_> {
             .is_some_and(|r| matches!(r.phase, Phase::Start))
         {
             let count = self.db.query_row(
-                "SELECT COUNT(*) FROM profiles WHERE availability=0",
+                "SELECT COUNT(*) FROM profiles WHERE availability=0 AND scope=0",
                 [],
                 |row| row.get::<_, i64>(0),
             )?;

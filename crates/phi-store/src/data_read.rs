@@ -237,6 +237,10 @@ pub struct Profile {
     /// False while the Profile is being deleted or is absent natively. Its
     /// rows accept no command.
     pub available: bool,
+    /// The host keeps this Profile on this device only: neither it nor
+    /// anything it owns is in the account (`docs/sync-design.md`,
+    /// "Device-only Profiles").
+    pub device_only: bool,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -371,21 +375,24 @@ pub fn families(command: &Command) -> &'static [Family] {
 }
 
 fn profiles(db: &Connection) -> Result<Vec<Profile>, Error> {
-    let mut query =
-        db.prepare("SELECT local_id,display_name,availability=0 FROM profiles ORDER BY local_id")?;
+    let mut query = db.prepare(
+        "SELECT local_id,display_name,availability=0,scope=1 FROM profiles ORDER BY local_id",
+    )?;
     let rows = query.query_map([], |r| {
         Ok((
             r.get::<_, String>(0)?,
             r.get::<_, Option<String>>(1)?,
             r.get::<_, bool>(2)?,
+            r.get::<_, bool>(3)?,
         ))
     })?;
     rows.map(|row| {
-        let (id, display_name, available) = row?;
+        let (id, display_name, available, device_only) = row?;
         Ok(Profile {
             id: LocalProfileId::new(id).map_err(|_| Error::InvalidData)?,
             display_name,
             available,
+            device_only,
         })
     })
     .collect()
@@ -480,11 +487,14 @@ fn held(assets: &std::collections::BTreeSet<(String, i64)>, id: &str) -> [bool; 
     [0, 1].map(|pane| assets.contains(&(id.to_owned(), pane)))
 }
 
-/// The number of Pins that the host's read of the Pins family shows (finding
-/// V10): the rows of [`pins`] for the actual scope, the same predicate, so a
-/// backup of another scope and a dormant copy are not counted.
-pub(super) fn visible_pin_count(db: &Connection) -> Result<usize, Error> {
-    Ok(pins(db, pin_scope::current(db)?.actual)?.len())
+/// The rows of the Pins that the host's read of the Pins family shows
+/// (finding V10): the rows of [`pins`] for the actual scope, the same
+/// predicate, so a backup of another scope and a dormant copy are not counted.
+pub(super) fn visible_pin_ids(db: &Connection) -> Result<Vec<LocalTabId>, Error> {
+    Ok(pins(db, pin_scope::current(db)?.actual)?
+        .into_iter()
+        .map(|pin| pin.id)
+        .collect())
 }
 
 fn pins(db: &Connection, scope: Scope) -> Result<Vec<Pin>, Error> {

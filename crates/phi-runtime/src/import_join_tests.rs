@@ -32,6 +32,9 @@ pub(crate) struct Legacy {
     rules: Vec<(&'static str, &'static str, &'static str, bool)>,
     /// The Pin's lineage.
     pin_lineage: &'static str,
+    /// A Profile of the agents (`Profile 7`) with this display name: a Space
+    /// with a bookmark, and a Pin of its own (Mac PHI-2264).
+    pub(crate) agent: Option<&'static str>,
 }
 impl Default for Legacy {
     /// As the legacy client seeds a fresh install's default Space
@@ -42,6 +45,7 @@ impl Default for Legacy {
             bookmarks: Vec::new(),
             rules: Vec::new(),
             pin_lineage: "lineage-pin",
+            agent: None,
         }
     }
 }
@@ -189,6 +193,46 @@ pub(crate) fn records_of(legacy: &Legacy) -> Vec<Record> {
             10 + n as i64,
         );
     }
+    if legacy.agent.is_some() {
+        tab(
+            "root-agent",
+            3,
+            "Bookmarks",
+            "https://example.com/",
+            Some("agent-space"),
+            None,
+            20,
+        );
+        tab(
+            "agent-bookmark",
+            2,
+            "AgentBookmark",
+            "https://agent-bookmark.example/",
+            Some("agent-space"),
+            Some("root-agent"),
+            21,
+        );
+        tab(
+            "agent-pin",
+            1,
+            "AgentPin",
+            "https://agent-pin.example/",
+            None,
+            None,
+            22,
+        );
+        for row in tabs.iter_mut() {
+            if ["root-agent", "agent-bookmark", "agent-pin"]
+                .contains(&row["guid"].as_str().unwrap())
+            {
+                row.insert("profileId".into(), json!("Profile 7"));
+                row.insert("profile".into(), json!("agent-profile-guid"));
+                if row["guid"] == "agent-pin" {
+                    row.insert("pinLineageId".into(), json!("lineage-agent-pin"));
+                }
+            }
+        }
+    }
     for (n, (_, _, created)) in legacy.bookmarks.iter().enumerate() {
         if let Some(seconds) = created {
             let row = tabs
@@ -219,11 +263,16 @@ pub(crate) fn records_of(legacy: &Legacy) -> Vec<Record> {
         children.sort();
         row.insert("children".into(), json!(children));
     }
-    let mut guids: Vec<String> = tabs
-        .iter()
-        .map(|t| t["guid"].as_str().unwrap().to_owned())
-        .collect();
-    guids.sort();
+    let guids_of = |profile: &str| {
+        let mut guids: Vec<String> = tabs
+            .iter()
+            .filter(|t| t["profileId"] == profile)
+            .map(|t| t["guid"].as_str().unwrap().to_owned())
+            .collect();
+        guids.sort();
+        guids
+    };
+    let guids = guids_of("Default");
     let mut profile = template("ProfileModel");
     for (key, value) in [
         ("guid", json!("profile-guid")),
@@ -275,6 +324,29 @@ pub(crate) fn records_of(legacy: &Legacy) -> Vec<Record> {
         ),
         mac_record("BrowserDataSettingsModel", &settings),
     ];
+    if let Some(name) = legacy.agent {
+        let mut agent = template("ProfileModel");
+        for (key, value) in [
+            ("guid", json!("agent-profile-guid")),
+            ("profileId", json!("Profile 7")),
+            ("displayName", json!(name)),
+            ("syncId", Value::Null),
+            ("createdDate", date(20.0)),
+            ("tabs", json!(guids_of("Profile 7"))),
+            ("bookmarkRoot", Value::Null),
+        ] {
+            agent.insert(key.into(), value);
+        }
+        records.push(mac_record("ProfileModel", &agent));
+        let mut agent_space = space(
+            "agent-space",
+            ("AgentWork", "#123456", "default", 20.0),
+            2,
+            Some("root-agent"),
+        );
+        agent_space.insert("profileId".into(), json!("Profile 7"));
+        records.push(mac_record("SpaceModel", &agent_space));
+    }
     for (order, (id, identity, host, deleted)) in legacy.rules.iter().enumerate() {
         let mut row = template("SpaceURLRule");
         for (key, value) in [
@@ -456,6 +528,7 @@ impl Host {
         let natives = vec![NativeProfileName {
             id: LocalProfileId::new("Default".into()).unwrap(),
             name: "Me".into(),
+            device_only: false,
         }];
         Self::mounted(account, runtime, handle, store, natives)
     }

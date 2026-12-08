@@ -450,6 +450,7 @@ fn pair_profiles(
         native.push(crate::data::pairing_review::NativeProfile {
             id,
             name: local.into(),
+            device_only: false,
         });
     }
     let spaces: Vec<String> = store

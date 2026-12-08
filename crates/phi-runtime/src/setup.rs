@@ -83,6 +83,13 @@ pub(super) struct State {
     /// reconfiguration that it runs first, for an account that has no keys
     /// (open point 63, the coordinator's rulings of 2026-12-03).
     keys_after: bool,
+    /// The key state of the account key that a flow of this mount obtained,
+    /// by the operation that holds that key: a bootstrap, a join's
+    /// registration, or a join by approval (until its registration is
+    /// staged). Memory only: nothing about the key state is stored, so a
+    /// later mount learns it again where a flow reads it, or registers
+    /// unnamed, which is what a device did before the key state.
+    key_states: std::collections::BTreeMap<OperationId, phi_core::keys::key_state::KeyStateId>,
 }
 
 struct Pending {
@@ -117,6 +124,13 @@ enum Step {
     /// `ConfirmRecovery`: what the service holds for the account.
     Lookup {
         attempt: LookupAttempt,
+        confirming: Confirming,
+    },
+    /// `ConfirmRecovery`: the read of the account after a create that
+    /// reported no key state (the Mac client's read-back). The create's
+    /// attempt is finished by what the read shows.
+    ReadBack {
+        attempt: CreateAttempt,
         confirming: Confirming,
     },
     /// `RegisterDevice`: one of its steps.
@@ -521,6 +535,13 @@ impl Session<'_, '_, '_> {
                 },
                 Answer::Result(EffectResult::Http(response)),
             ) => self.looked_up(ticket, attempt, confirming, &response),
+            (
+                Step::ReadBack {
+                    attempt,
+                    confirming,
+                },
+                Answer::Result(EffectResult::Http(response)),
+            ) => self.read_back(ticket, attempt, confirming, &response),
             (Step::Device(step), answer) => self.device_answer(ticket, *step, answer),
             (Step::Pairing(step), answer) => self.pairing_answer(ticket, *step, answer),
             (Step::Join(step), answer) => self.join_answer(ticket, step, answer),
@@ -543,7 +564,9 @@ impl Session<'_, '_, '_> {
     /// The service said what became of a create that an earlier step left
     /// without an answer.
     fn reconciled(&mut self, ticket: Ticket, attempt: LookupAttempt, response: &HttpAnswer) {
-        let account = match http::read_account(response.as_answer()) {
+        let (read, state) = http::read_account_named(response.as_answer());
+        self.remember_bootstrap_key_state(&read, state);
+        let account = match read {
             http::Account::Found(account) => Some(account),
             http::Account::Missing => None,
             http::Account::Unauthorized => {
@@ -701,6 +724,24 @@ impl Session<'_, '_, '_> {
         }
     }
 
+    /// The service holds this store's bootstrap when it holds the recovery
+    /// envelope that the bootstrap sealed (its nonce is random): the key
+    /// state reported with that envelope is then the bootstrap's account
+    /// key's. A read after a create without an answer, also in a later mount,
+    /// learns it so.
+    fn remember_bootstrap_key_state(
+        &mut self,
+        read: &http::Account,
+        state: Option<phi_core::keys::key_state::KeyStateId>,
+    ) {
+        if let (http::Account::Found(account), Some(state)) = (read, state)
+            && let Ok(Some(bootstrap)) = self.store.current_bootstrap(self.token)
+            && account.recovery_envelope == bootstrap.draft.recovery_envelope()
+        {
+            self.setup.key_states.insert(bootstrap.operation, state);
+        }
+    }
+
     /// The service answered the create of the account's keys.
     fn created(
         &mut self,
@@ -710,6 +751,26 @@ impl Session<'_, '_, '_> {
         response: &HttpAnswer,
     ) {
         let read = http::read_put_account(response.as_answer());
+        if read == http::AccountCreated::Created {
+            match http::read_put_account_key_state(response.as_answer()) {
+                Some(state) => {
+                    self.setup.key_states.insert(confirming.operation, state);
+                }
+                // A create that reports no key state (an instance without
+                // the key state answers 204) is read back first, as the Mac
+                // client does (`AccountKeyManager.keyStateIdOfAccount`).
+                None => {
+                    return self.setup_wait(
+                        ticket,
+                        Effect::Http(http::account()),
+                        Step::ReadBack {
+                            attempt,
+                            confirming,
+                        },
+                    );
+                }
+            }
+        }
         let result = match read {
             http::AccountCreated::Created => CreateResult::Created,
             http::AccountCreated::AlreadyExists => CreateResult::AlreadyExists,
@@ -729,6 +790,53 @@ impl Session<'_, '_, '_> {
         }
     }
 
+    /// The service answered the read-back after a create that reported no
+    /// key state. The account is this setup's only while it holds the
+    /// recovery envelope that this setup sealed (its nonce is random); its
+    /// key state, if any, is then this account key's. Another envelope, or
+    /// no account at all, means that the account was reset after this setup
+    /// created it. The Mac client then ends the setup with an error that
+    /// offers another try, and so does this: the create counts as not
+    /// known, nothing is registered, and the next confirmation asks the
+    /// account as it is then (another device's keys lead to the join; no
+    /// keys let the same keys, and so the same code, be created once more).
+    /// A read that fails proves nothing: the create stands and the key
+    /// stays unnamed, as on the Mac.
+    fn read_back(
+        &mut self,
+        ticket: Ticket,
+        attempt: CreateAttempt,
+        confirming: Confirming,
+        response: &HttpAnswer,
+    ) {
+        let (read, state) = http::read_account_named(response.as_answer());
+        let ours = match &read {
+            http::Account::Found(account) => {
+                Some(account.recovery_envelope == attempt.draft().recovery_envelope())
+            }
+            http::Account::Missing => Some(false),
+            http::Account::Unauthorized | http::Account::Unavailable => None,
+        };
+        if ours == Some(true)
+            && let Some(state) = state
+        {
+            self.setup.key_states.insert(confirming.operation, state);
+        }
+        let void = ours == Some(false);
+        let result = if void {
+            CreateResult::Unknown
+        } else {
+            CreateResult::Created
+        };
+        let finished = self.store.finish_bootstrap_create(attempt, result);
+        self.announce_setup();
+        match finished {
+            Err(error) => self.setup_failed(ticket, error),
+            Ok(_) if void => self.recovery(ticket, Recovery::Unavailable),
+            Ok(_) => self.advance_confirmation(ticket, confirming),
+        }
+    }
+
     /// The service said what it holds for the account.
     fn looked_up(
         &mut self,
@@ -737,7 +845,9 @@ impl Session<'_, '_, '_> {
         confirming: Confirming,
         response: &HttpAnswer,
     ) {
-        let account = match http::read_account(response.as_answer()) {
+        let (read, state) = http::read_account_named(response.as_answer());
+        self.remember_bootstrap_key_state(&read, state);
+        let account = match read {
             http::Account::Found(account) => Some(account),
             http::Account::Missing => None,
             http::Account::Unauthorized => return self.recovery(ticket, Recovery::NotSignedIn),
@@ -773,7 +883,7 @@ impl Session<'_, '_, '_> {
                 Completion::Cancelled
             }
             Step::Reconcile(_) => Completion::AccountKeys(AccountKeys::Unavailable),
-            Step::Create { .. } | Step::Lookup { .. } => {
+            Step::Create { .. } | Step::Lookup { .. } | Step::ReadBack { .. } => {
                 Completion::Recovery(Recovery::Unavailable)
             }
             Step::Device(step) => step.closing(),

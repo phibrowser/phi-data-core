@@ -13,6 +13,8 @@ const ORDINARY_UUID: &str = "ordinary";
 
 #[path = "data_sync_profile_absent_replica_tests.rs"]
 mod absent;
+#[path = "data_sync_device_only_replica_tests.rs"]
+mod device_only;
 #[path = "data_sync_pin_icon_replica_tests.rs"]
 mod pin_icon;
 #[path = "data_sync_pin_widening_replica_tests.rs"]
@@ -41,7 +43,7 @@ fn seed_ordinary(store: &mut Store<'_, '_>) {
     store
         .commit_lifecycle(|db| {
             let rev = header(db)?.0 + 1;
-            db.execute("INSERT INTO profiles(local_id,guid,display_name,availability,revision) VALUES(?1,'ordinary-guid','Work',0,?2)", rusqlite::params![ORDINARY, rev])?;
+            db.execute("INSERT INTO profiles(local_id,guid,display_name,availability,revision,scope) VALUES(?1,'ordinary-guid','Work',0,?2,0)", rusqlite::params![ORDINARY, rev])?;
             db.execute(
                 "INSERT INTO profile_mappings VALUES(?1,CAST(?2 AS BLOB),?3,0)",
                 rusqlite::params![ORDINARY, ORDINARY_UUID, rev],
@@ -55,6 +57,7 @@ fn listed(rows: &[(&str, &str)]) -> Vec<NativeProfile> {
         .map(|(id, name)| NativeProfile {
             id: LocalProfileId::new((*id).into()).unwrap(),
             name: (*name).into(),
+            device_only: false,
         })
         .collect()
 }

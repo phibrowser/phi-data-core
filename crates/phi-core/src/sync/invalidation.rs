@@ -72,12 +72,28 @@ impl Hint {
     }
 }
 
+/// The kind of an SSE `account` event: a notice about the account with no
+/// other payload (sync-service `b93d1a2`, `internal/model/invalidation.go`).
+/// A kind that is not known here is ignored, as an unknown event is.
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum AccountEvent {
+    /// A device that is not set up asked to start sync over.
+    ResetRequested,
+    /// A request to start over ended (answered, withdrawn or executed).
+    ResetResolved,
+}
+
 #[derive(Clone, Debug, Eq, PartialEq, Serialize)]
 #[serde(tag = "type", content = "hint", rename_all = "lowercase")]
 pub enum Event {
     Ready,
     Heartbeat,
     Invalidate(Hint),
+    /// Read as the Mac client at `3d5863f2` reads it
+    /// (`compatibility/sync-account-events.json`): its data must be an
+    /// object with a string `kind`, or the event is malformed.
+    Account(AccountEvent),
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -179,6 +195,18 @@ impl Parser {
                     Some(Event::Ready)
                 }
                 "invalidate" => Some(Event::Invalidate(Hint::decode(&payload)?)),
+                "account" => {
+                    let value: serde_json::Value =
+                        serde_json::from_str(&payload).map_err(|_| Error::MalformedEvent)?;
+                    match value.get("kind").and_then(serde_json::Value::as_str) {
+                        Some("reset_requested") => {
+                            Some(Event::Account(AccountEvent::ResetRequested))
+                        }
+                        Some("reset_resolved") => Some(Event::Account(AccountEvent::ResetResolved)),
+                        Some(_) if value.is_object() => None,
+                        _ => return Err(Error::MalformedEvent),
+                    }
+                }
                 _ => None,
             });
         }

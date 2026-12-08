@@ -321,7 +321,7 @@ fn children(db: &Connection, target: &str, ordinary: bool) -> Result<(), Error> 
         "DELETE FROM entity_cursors WHERE kind=3 AND local_claim='a'",
         [],
     )?;
-    db.execute("INSERT INTO profiles(local_id,guid,display_name,availability,revision) VALUES('Other','other-guid','Other',1,0)",[])?;
+    db.execute("INSERT INTO profiles(local_id,guid,display_name,availability,revision,scope) VALUES('Other','other-guid','Other',1,0,0)",[])?;
     db.execute(
         "INSERT INTO spaces VALUES('other-space','Default','Other','#fff','circle',1,1,?,?,0,0)",
         params![date, date],

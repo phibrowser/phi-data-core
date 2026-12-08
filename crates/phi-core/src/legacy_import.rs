@@ -558,6 +558,10 @@ pub struct ProfileRow {
     pub display_name: Option<String>,
     pub sync_uuid: Option<String>,
     pub created_at: Option<LocalTimestamp>,
+    /// The legacy client kept this Profile for its agents
+    /// (`crate::legacy_agent_profiles`): the store keeps it on the device
+    /// only. Never `Default`; the store refuses it on a mapped Profile.
+    pub device_only: bool,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -806,6 +810,8 @@ struct Planner<'a> {
     rules: Vec<(&'a Record, &'a MacUrlRule)>,
     settings: Vec<(&'a Record, &'a MacDataSettings)>,
     defaults: Vec<(&'a Record, &'a str, &'a [u8])>,
+    /// The device's marks of the agents' Profiles.
+    agent_marks: crate::legacy_agent_profiles::Marks,
     handles: BTreeMap<&'a [u8], Ref>,
     faults: BTreeSet<(RefusalClass, &'a [u8])>,
     extensions: Vec<ExtensionRow>,
@@ -839,6 +845,7 @@ impl<'a> Planner<'a> {
             rules: Vec::new(),
             settings: Vec::new(),
             defaults: Vec::new(),
+            agent_marks: Default::default(),
             handles: BTreeMap::new(),
             faults: BTreeSet::new(),
             extensions: Vec::new(),
@@ -872,6 +879,8 @@ impl<'a> Planner<'a> {
                         planner
                             .defaults
                             .push((record, value.key.as_str(), value.value.as_slice()));
+                    } else {
+                        planner.agent_mark(value.key.as_str(), &value.value);
                     }
                     Ref::Other
                 }
@@ -881,6 +890,29 @@ impl<'a> Planner<'a> {
             planner.handles.insert(&record.handle, reference);
         }
         planner
+    }
+
+    /// Reads a device default that marks the agents' Profiles, as the Mac
+    /// reads it: `stringArray(forKey:)` (an array of strings, or nothing) and
+    /// `string(forKey:)` (a string, or nothing). Other keys and other values
+    /// mark nothing.
+    fn agent_mark(&mut self, key: &str, bytes: &[u8]) {
+        use crate::legacy_agent_profiles::{AGENT_ONLY_IDS_KEY, FALLBACK_ID_KEY};
+        match (key, plist::decode(bytes)) {
+            (AGENT_ONLY_IDS_KEY, Ok(plist::Value::Array(items))) => {
+                self.agent_marks.ids = items
+                    .into_iter()
+                    .map(|item| match item {
+                        plist::Value::String(id) => Some(id),
+                        _ => None,
+                    })
+                    .collect();
+            }
+            (FALLBACK_ID_KEY, Ok(plist::Value::String(id))) => {
+                self.agent_marks.fallback = Some(id);
+            }
+            _ => {}
+        }
     }
 
     fn refuse(&mut self, class: RefusalClass, record: &'a Record) {
@@ -1161,12 +1193,20 @@ impl<'a> Planner<'a> {
                 self.refuse(RefusalClass::WrongKind, record);
             }
             if by_id.get(profile.profile_id.as_str()) == Some(&index) {
+                // The Mac's rule reads the native display name, which the
+                // legacy store keeps; `Default` is never kept on the device.
+                let device_only = profile.profile_id != "Default"
+                    && self.agent_marks.agent(
+                        &profile.profile_id,
+                        profile.display_name.as_deref().unwrap_or(""),
+                    );
                 rows.push(ProfileRow {
                     local_id: profile.profile_id.clone(),
                     guid: profile.guid.clone(),
                     display_name: profile.display_name.clone(),
                     sync_uuid,
                     created_at,
+                    device_only,
                 });
             }
         }

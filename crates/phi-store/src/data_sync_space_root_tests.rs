@@ -271,7 +271,7 @@ fn a_space_of_an_unavailable_profile_has_no_root_until_it_lands() {
     store
         .commit_lifecycle(|db| {
             db.execute(
-                "INSERT INTO profiles(local_id,guid,display_name,availability,revision) VALUES('Ordinary','guid-ordinary','Ordinary',1,0)",
+                "INSERT INTO profiles(local_id,guid,display_name,availability,revision,scope) VALUES('Ordinary','guid-ordinary','Ordinary',1,0,0)",
                 [],
             )?;
             db.execute(
@@ -301,6 +301,7 @@ fn a_space_of_an_unavailable_profile_has_no_root_until_it_lands() {
                         .map(|id| NativeProfile {
                             id: LocalProfileId::new((*id).into()).unwrap(),
                             name: (*id).into(),
+                            device_only: false,
                         })
                         .collect(),
                 ),

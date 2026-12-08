@@ -345,7 +345,7 @@ fn a_device_whose_own_keys_lost_to_another_device_joins() {
     let lost = second.code();
     let code = first.code();
     let ticket = first.confirm_with_key(&code);
-    assert_eq!(first.serve(), "PUT /keys/v1/account");
+    first.serves_create();
     assert_eq!(first.recovery(ticket), Recovery::Confirmed);
     second.service = std::mem::take(&mut first.service);
     let ticket = second.confirm_with_key(&lost);

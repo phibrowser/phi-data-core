@@ -207,6 +207,7 @@ fn native_identity_completion_and_local_retention_preserve_the_original_receipt(
         rows.push(NativeProfile {
             id: exact.local.clone().unwrap(),
             name: exact.name.clone().unwrap(),
+            device_only: false,
         });
         if retain {
             let retention::Work::Observe(a) = store

@@ -255,7 +255,7 @@ fn row_snapshot(
     let persisted_identity = (!initial).then_some(key.identity.as_slice());
     // Default Space roots may belong to different local Profiles. Test the real
     // row Profile, not the physical default-space row's Profile or the wire alias.
-    let eligible: bool = db.query_row("SELECT EXISTS(SELECT 1 FROM tab_rows t JOIN profiles p ON p.local_id=t.profile_id WHERE t.local_id=? AND t.row_kind IN(1,2) AND t.sync_uuid IS ? AND p.availability=0 AND (t.space_ref_kind=0 OR EXISTS(SELECT 1 FROM spaces s WHERE s.local_id=t.space_id AND s.profile_id=t.profile_id AND s.visibility=0)))", params![local,persisted_identity], |r|r.get(0))?;
+    let eligible: bool = db.query_row("SELECT EXISTS(SELECT 1 FROM tab_rows t JOIN profiles p ON p.local_id=t.profile_id WHERE t.local_id=? AND t.row_kind IN(1,2) AND t.sync_uuid IS ? AND p.availability=0 AND p.scope=0 AND (t.space_ref_kind=0 OR EXISTS(SELECT 1 FROM spaces s WHERE s.local_id=t.space_id AND s.profile_id=t.profile_id AND s.visibility=0)))", params![local,persisted_identity], |r|r.get(0))?;
     if !eligible || !ancestors(db, local, ancestry)? {
         return Ok(None);
     }

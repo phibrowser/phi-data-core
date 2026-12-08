@@ -1662,6 +1662,7 @@ pub enum JoinRequestDecisionOutcome {
     NotSignedIn = 8,
     Unavailable = 9,
     Busy = 10,
+    DeclinedStartOver = 11,
 }
 impl Enumeration for JoinRequestDecisionOutcome {
     fn number(self) -> u64 {
@@ -1680,6 +1681,7 @@ impl Enumeration for JoinRequestDecisionOutcome {
             8 => Some(Self::NotSignedIn),
             9 => Some(Self::Unavailable),
             10 => Some(Self::Busy),
+            11 => Some(Self::DeclinedStartOver),
             _ => None,
         }
     }
@@ -2371,6 +2373,7 @@ pub struct OpenRequest {
     pub data_file: String,
     pub no_legacy_source: bool,
     pub migration: bool,
+    pub start_over_requests: bool,
 }
 impl Message for OpenRequest {
     fn encode_into(&self, out: &mut Vec<u8>) {
@@ -2380,6 +2383,7 @@ impl Message for OpenRequest {
         wire::put_string(out, 4, &self.data_file);
         wire::put_bool(out, 5, &self.no_legacy_source);
         wire::put_bool(out, 6, &self.migration);
+        wire::put_bool(out, 7, &self.start_over_requests);
     }
     fn merge_field(&mut self, field: Field<'_>, depth: usize) -> Result<(), DecodeError> {
         let _ = depth;
@@ -2390,6 +2394,7 @@ impl Message for OpenRequest {
             4 => self.data_file = field.string()?,
             5 => self.no_legacy_source = field.boolean()?,
             6 => self.migration = field.boolean()?,
+            7 => self.start_over_requests = field.boolean()?,
             _ => return Err(DecodeError::UnknownField),
         }
         Ok(())
@@ -4333,17 +4338,20 @@ impl Message for InitializeAccount {
 pub struct NativeProfile {
     pub id: String,
     pub name: String,
+    pub device_only: bool,
 }
 impl Message for NativeProfile {
     fn encode_into(&self, out: &mut Vec<u8>) {
         wire::put_string(out, 1, &self.id);
         wire::put_string(out, 2, &self.name);
+        wire::put_bool(out, 3, &self.device_only);
     }
     fn merge_field(&mut self, field: Field<'_>, depth: usize) -> Result<(), DecodeError> {
         let _ = depth;
         match field.number() {
             1 => self.id = field.string()?,
             2 => self.name = field.string()?,
+            3 => self.device_only = field.boolean()?,
             _ => return Err(DecodeError::UnknownField),
         }
         Ok(())
@@ -6485,6 +6493,7 @@ pub enum EventKind {
     ChromiumKeysChanged(Box<Empty>),
     SyncReport(Box<SyncReport>),
     MigrationSession(Box<MigrationStatus>),
+    StartOverNotice(Box<Empty>),
 }
 
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
@@ -6541,6 +6550,9 @@ impl Message for Event {
         if let Some(EventKind::MigrationSession(value)) = &self.kind {
             wire::put_message(out, 16, value);
         }
+        if let Some(EventKind::StartOverNotice(value)) = &self.kind {
+            wire::put_message(out, 17, value);
+        }
     }
     fn merge_field(&mut self, field: Field<'_>, depth: usize) -> Result<(), DecodeError> {
         let _ = depth;
@@ -6569,6 +6581,7 @@ impl Message for Event {
             }
             15 => self.kind = Some(EventKind::SyncReport(Box::new(field.message(depth)?))),
             16 => self.kind = Some(EventKind::MigrationSession(Box::new(field.message(depth)?))),
+            17 => self.kind = Some(EventKind::StartOverNotice(Box::new(field.message(depth)?))),
             _ => return Err(DecodeError::UnknownField),
         }
         Ok(())
@@ -11218,6 +11231,7 @@ impl Message for JoinApproval {
 pub struct JoinRequests {
     pub outcome: JoinRequestsOutcome,
     pub requests: Vec<PendingJoinRequest>,
+    pub start_over: Option<StartOverRequest>,
 }
 impl Message for JoinRequests {
     fn encode_into(&self, out: &mut Vec<u8>) {
@@ -11225,12 +11239,52 @@ impl Message for JoinRequests {
         for value in &self.requests {
             wire::put_message(out, 2, value);
         }
+        if let Some(value) = &self.start_over {
+            wire::put_message(out, 3, value);
+        }
     }
     fn merge_field(&mut self, field: Field<'_>, depth: usize) -> Result<(), DecodeError> {
         let _ = depth;
         match field.number() {
             1 => self.outcome = field.enumeration()?,
             2 => self.requests.push(field.message(depth)?),
+            3 => self.start_over = Some(field.message(depth)?),
+            _ => return Err(DecodeError::UnknownField),
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct StartOverRequest {
+    pub join_request_id: String,
+    pub name: String,
+    pub platform: String,
+    pub verification_code: String,
+    pub created_ms: i64,
+    pub execute_after_ms: i64,
+    pub approvable: bool,
+}
+impl Message for StartOverRequest {
+    fn encode_into(&self, out: &mut Vec<u8>) {
+        wire::put_string(out, 1, &self.join_request_id);
+        wire::put_string(out, 2, &self.name);
+        wire::put_string(out, 3, &self.platform);
+        wire::put_string(out, 4, &self.verification_code);
+        wire::put_i64(out, 5, &self.created_ms);
+        wire::put_i64(out, 6, &self.execute_after_ms);
+        wire::put_bool(out, 7, &self.approvable);
+    }
+    fn merge_field(&mut self, field: Field<'_>, depth: usize) -> Result<(), DecodeError> {
+        let _ = depth;
+        match field.number() {
+            1 => self.join_request_id = field.string()?,
+            2 => self.name = field.string()?,
+            3 => self.platform = field.string()?,
+            4 => self.verification_code = field.string()?,
+            5 => self.created_ms = field.i64()?,
+            6 => self.execute_after_ms = field.i64()?,
+            7 => self.approvable = field.boolean()?,
             _ => return Err(DecodeError::UnknownField),
         }
         Ok(())
@@ -12585,6 +12639,7 @@ pub struct ProfileRow {
     pub id: String,
     pub display_name: Option<String>,
     pub available: bool,
+    pub device_only: bool,
 }
 impl Message for ProfileRow {
     fn encode_into(&self, out: &mut Vec<u8>) {
@@ -12593,6 +12648,7 @@ impl Message for ProfileRow {
             wire::put_string_always(out, 2, value);
         }
         wire::put_bool(out, 3, &self.available);
+        wire::put_bool(out, 4, &self.device_only);
     }
     fn merge_field(&mut self, field: Field<'_>, depth: usize) -> Result<(), DecodeError> {
         let _ = depth;
@@ -12600,6 +12656,7 @@ impl Message for ProfileRow {
             1 => self.id = field.string()?,
             2 => self.display_name = Some(field.string()?),
             3 => self.available = field.boolean()?,
+            4 => self.device_only = field.boolean()?,
             _ => return Err(DecodeError::UnknownField),
         }
         Ok(())

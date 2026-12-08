@@ -375,7 +375,7 @@ fn pin_stable_scope_owners_and_dormant_backups_preserve_separate_data() {
         let db = fixture.connection();
         // An inactive Profile copy remains data, including in App scope.
         db.execute(
-            "INSERT INTO profiles VALUES('NoSpace','no-space-guid',NULL,NULL,NULL,0,0)",
+            "INSERT INTO profiles VALUES('NoSpace','no-space-guid',NULL,NULL,NULL,0,0,0)",
             [],
         )
         .unwrap();

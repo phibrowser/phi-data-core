@@ -24,11 +24,13 @@ fn rows(twin: bool) -> Vec<NativeProfile> {
         rows.push(NativeProfile {
             id: LocalProfileId::new("Twin".into()).unwrap(),
             name: "Name twin".into(),
+            device_only: false,
         })
     }
     rows.push(NativeProfile {
         id: LocalProfileId::new("Profile 1".into()).unwrap(),
         name: "Created local name".into(),
+        device_only: false,
     });
     rows
 }
@@ -140,7 +142,7 @@ fn created_reuse_precedes_a_name_twin_and_cannot_be_rebound_to_another_parent() 
     let (private, proof) = paired(&mut store);
     drain(&mut store, &private, &proof, &["a"]);
     created(&mut store, &private, &proof);
-    store.commit_lifecycle(|db| {db.execute("INSERT INTO profiles(local_id,guid,display_name,availability,revision) VALUES('Twin','twin-guid','Name twin',0,?)",[header(db)?.0+1])?;Ok(())}).unwrap();
+    store.commit_lifecycle(|db| {db.execute("INSERT INTO profiles(local_id,guid,display_name,availability,revision,scope) VALUES('Twin','twin-guid','Name twin',0,?,0)",[header(db)?.0+1])?;Ok(())}).unwrap();
     let (_, claim) = proposal_with_receipt(&mut store, &private, &proof, true);
     assert_eq!(
         claim.target(),

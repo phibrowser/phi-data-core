@@ -11,6 +11,7 @@ pub(super) fn inventory(store: &Store<'_, '_>) -> InventoryResult {
             Ok(NativeProfile {
                 id: LocalProfileId::new(r.get(0)?).unwrap(),
                 name: r.get(1)?,
+                device_only: false,
             })
         })
         .unwrap()
@@ -40,7 +41,7 @@ fn setup_names(store: &mut Store<'_, '_>) -> (DevicePrivateKey, DeviceAuthorizat
     let (private, proof) = paired(store);
     store.commit_lifecycle(|db|{
         let rev=header(db)?.0+1;
-        db.execute("INSERT INTO profiles(local_id,guid,display_name,availability,revision) VALUES('Other','other-guid','Work',0,?)",[rev])?;
+        db.execute("INSERT INTO profiles(local_id,guid,display_name,availability,revision,scope) VALUES('Other','other-guid','Work',0,?,0)",[rev])?;
         db.execute("INSERT INTO profile_mappings VALUES('Other',CAST('other-account' AS BLOB),?,0)",[rev])?;
         Ok(())
     }).unwrap();
@@ -743,7 +744,7 @@ fn profile_convergence_skips_an_oversized_loser_and_can_complete_an_independent_
     store.commit_lifecycle(|db|{
         let rev=header(db)?.0+1;
         for (id,remote) in [("Third","z-winner"),("Fourth","z-loser")] {
-            db.execute("INSERT INTO profiles(local_id,guid,display_name,availability,revision) VALUES(?,?,'Other',0,?)",params![id,format!("guid-{id}"),rev])?;
+            db.execute("INSERT INTO profiles(local_id,guid,display_name,availability,revision,scope) VALUES(?,?,'Other',0,?,0)",params![id,format!("guid-{id}"),rev])?;
             db.execute("INSERT INTO profile_mappings VALUES(?,?,?,0)",params![id,remote.as_bytes(),rev])?;
         } Ok(())
     }).unwrap();

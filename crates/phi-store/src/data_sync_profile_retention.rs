@@ -154,7 +154,7 @@ impl Store<'_, '_> {
         let failure = self.failure;
         self.commit_lifecycle_checked(|db| {
             if header(db)?!=old || local_rows(db)?!=attempt.rows {return Err(Error::StaleSession)}
-            db.execute("INSERT INTO profiles(local_id,guid,display_name,sync_uuid,created_at,availability,revision) VALUES(?,?,?,NULL,?,0,?)",params![attempt.local.as_str(),guid,name,TimestampValue(date),revision])?;
+            db.execute("INSERT INTO profiles(local_id,guid,display_name,sync_uuid,created_at,availability,revision,scope) VALUES(?,?,?,NULL,?,0,?,0)",params![attempt.local.as_str(),guid,name,TimestampValue(date),revision])?;
             #[cfg(test)] tests::fail(failure,tests::Failure::SyncClaim(8))?;
             child.write(db)?;
             #[cfg(test)] tests::fail(failure,tests::Failure::SyncClaim(9))?;

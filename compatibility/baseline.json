@@ -4,6 +4,10 @@
       "sha256": "d836fc9b604b2603a89fe2823fc7b14df6af813a8035905266a41b1100e33b87",
       "source": "mac"
     },
+    "compatibility/agent-profiles.json": {
+      "sha256": "c41221f596805da0882c265e6442fb7fd9aeafc67e5de396bf093bb11648a7d3",
+      "source": "mac"
+    },
     "compatibility/approval-registration.json": {
       "sha256": "db05cbb950967d6fa7cf595557e3848d1d16034c899ab5f5c859a5c74dfefa2b",
       "source": "mac"
@@ -63,6 +67,14 @@
     "compatibility/key-service-http.json": {
       "sha256": "ccd1d5ec987f4bd41c88ac957b5ba929cc2b00734774a6b53f8c0b421f518a85",
       "source": "mac"
+    },
+    "compatibility/key-state-http.json": {
+      "sha256": "4bc9cb80e6952fb933fdbe15cf1ba093c089df172f0cbe7cad05907a8568c8e3",
+      "source": "mac"
+    },
+    "compatibility/key-state-service.json": {
+      "sha256": "ff70a09c8cccb221b2d5c949cda27ad7362705b1bb2ae33b4ca86c2bd7136bf1",
+      "source": "service"
     },
     "compatibility/local-space-deletion.json": {
       "sha256": "d55946b55a2ae10946c2822cebd708d074e82803a9ec1d2bed9a0be829823d18",
@@ -148,6 +160,14 @@
       "sha256": "2d6552f175979396ed909e9276f82e21cdc611433c7a14c4c5df406d362c876a",
       "source": "mac"
     },
+    "compatibility/reset-request-http.json": {
+      "sha256": "2a876536c0aae0cada479220d66494e4677551b9029098775b4c9a890a184d8d",
+      "source": "mac"
+    },
+    "compatibility/reset-request-service.json": {
+      "sha256": "b06da29335d4d8b642b798a041a95ca66db4fc311df6f61a2b6d97e8c1d8711a",
+      "source": "service"
+    },
     "compatibility/runtime-profiles.json": {
       "sha256": "2882d18b0ecc895b7af33d36ae5af86d10bf9fde7f29090d3133459b49a02a72",
       "source": "mac"
@@ -186,6 +206,14 @@
     },
     "compatibility/store/core-schema-v11.sql": {
       "sha256": "96720ea23ed4e4e310181c605355e593e527d2416381ea9fecf0902c27d4dec4",
+      "source": "core"
+    },
+    "compatibility/store/core-schema-v12.sql": {
+      "sha256": "244090b605b506d9707dd6f35bfa6f16e607c4365f9b96f793bacb2f1f9f58ea",
+      "source": "core"
+    },
+    "compatibility/store/core-schema-v13.sql": {
+      "sha256": "ecaf4016e3eabdd5135dcbf597040416d9dbc847cfbfcd0deb53f7af89f8bbaa",
       "source": "core"
     },
     "compatibility/store/core-schema-v5.sql": {
@@ -319,6 +347,10 @@
     "compatibility/store/windows-v13.json": {
       "sha256": "5c2849ce44d87186ce6ce4374ee4eb71c35ef6aa45201e5cad8648510fe26ccc",
       "source": "windows"
+    },
+    "compatibility/sync-account-events.json": {
+      "sha256": "28677798917aabd7216ac7e5a82871bd6fb7f30e9576cb86fd5f3df2a9454cc6",
+      "source": "mac"
     },
     "compatibility/sync-cleanup.json": {
       "sha256": "b6b58f8f98cafe4022052d09bd917c6272b7d9f5c8f8ccef71a6cf9b4486eeac",
@@ -523,6 +555,14 @@
     "crates/phi-core/tests/fixtures/wide_split_wire.json": {
       "sha256": "95aa6fede89682fd035e8e440da9b12bcb0e88f4a238540dbaad7c3f07be6188",
       "source": "mac"
+    },
+    "crates/phi-store/tests/fixtures/schema-12-store/control.sqlite": {
+      "sha256": "668b5a611f4c7e4ae391fdc5367bf1fd0043dc2242fa13acf47b7d2e10264287",
+      "source": "core"
+    },
+    "crates/phi-store/tests/fixtures/schema-12-store/data.sqlite": {
+      "sha256": "68e6e005ff43aa6079ffd8ffc18fff763f4837282584b728d7b6c995dcaad829",
+      "source": "core"
     }
   },
   "format": 1,
@@ -535,6 +575,7 @@
     },
     "service": {
       "reviewed": "f82283c076be0d5fda360c88958eb8fdf715f2ca",
+      "reviewed_b93d1a2": "b93d1a21e9441ade5bc46783abd505e1876722de",
       "revision": "a5a32f60619f5ea15891dd4a5a02dbc6d7cab401"
     },
     "windows": {

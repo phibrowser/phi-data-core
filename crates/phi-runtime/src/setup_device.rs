@@ -120,6 +120,9 @@ impl Step {
 pub(super) struct Going {
     registration: OperationId,
     key: DevicePrivateKey,
+    /// The key state of the account key that the registration seals, when
+    /// the flow that obtained that key learned it in this mount.
+    key_state: Option<phi_core::keys::key_state::KeyStateId>,
     registrations: u8,
     key_creates: u8,
 }
@@ -293,11 +296,15 @@ impl Session<'_, '_, '_> {
             Ok(registration) => registration,
             Err(error) => return self.setup_failed(ticket, error),
         };
+        let key_state = joined
+            .or(bootstrap)
+            .and_then(|source| self.setup.key_states.get(&source).cloned());
         self.check_device(
             ticket,
             Going {
                 registration,
                 key,
+                key_state,
                 registrations: 0,
                 key_creates: 0,
             },
@@ -382,6 +389,7 @@ impl Session<'_, '_, '_> {
                     attempt.name(),
                     attempt.platform(),
                     Some(attempt.envelope()),
+                    going.key_state.as_ref(),
                 );
                 let Some(request) = request else {
                     return self.setup_failed(ticket, data::Error::InvalidData);
@@ -446,6 +454,11 @@ impl Session<'_, '_, '_> {
             http::Registered::PublicKeyMismatch => RegisterResult::PublicKeyMismatch,
             http::Registered::Revoked => RegisterResult::Revoked,
             http::Registered::Unauthorized => RegisterResult::Unauthorized,
+            // The account was reset since the flow obtained its account key,
+            // which opens nothing of the account any more; nothing was
+            // written. A definitive refusal: the device joins the account as
+            // it is now (`DeviceRegistration::JoinRequired`).
+            http::Registered::KeyStateChanged => RegisterResult::InvalidRequest,
             http::Registered::Unknown => RegisterResult::Unknown,
         };
         let finished = self.store.finish_device_registration(attempt, result);
@@ -601,7 +614,23 @@ impl Session<'_, '_, '_> {
                 if attempt.expected().is_some() {
                     return self.setup_failed(ticket, data::Error::InvalidData);
                 }
-                let request = http::put_domain_key(attempt.envelope());
+                // With the key state of the account key that the device was
+                // registered with, the key is created only on the
+                // conditional route bound to it, as the Mac client does.
+                let request = match &going.key_state {
+                    None => Some(http::put_domain_key(attempt.envelope())),
+                    Some(state) => http::put_bound_domain_key(state, attempt.envelope()),
+                };
+                let Some(request) = request else {
+                    let finished = self
+                        .store
+                        .finish_key_write(attempt, key_effects::WriteResult::Unavailable);
+                    self.announce_setup();
+                    return match finished {
+                        Err(error) => self.setup_failed(ticket, error),
+                        Ok(_) => self.registration(ticket, DeviceRegistration::Unavailable),
+                    };
+                };
                 going.key_creates += 1;
                 self.setup_wait(
                     ticket,
@@ -638,23 +667,43 @@ impl Session<'_, '_, '_> {
         checked: Checked,
         response: &HttpAnswer,
     ) {
-        let read = http::read_put_domain_key(response.as_answer());
-        let result = match read {
-            http::Written::Applied => key_effects::WriteResult::Applied,
-            http::Written::Conflict => key_effects::WriteResult::Conflict,
-            http::Written::Unauthorized => key_effects::WriteResult::Unauthorized,
-            http::Written::Unavailable => key_effects::WriteResult::Unavailable,
+        let (result, stop) = if going.key_state.is_some() {
+            // The conditional create: a 404 (an instance without the
+            // route) or `key_state_changed` wrote nothing, and nothing falls
+            // back to the unconditional create; the registration says that
+            // the service is not available, and a later try goes on.
+            match http::read_put_bound_domain_key(response.as_answer()) {
+                http::BoundWritten::Written => (key_effects::WriteResult::Applied, None),
+                http::BoundWritten::Conflict => (key_effects::WriteResult::Conflict, None),
+                http::BoundWritten::Unauthorized => (
+                    key_effects::WriteResult::Unauthorized,
+                    Some(DeviceRegistration::NotSignedIn),
+                ),
+                http::BoundWritten::RouteMissing | http::BoundWritten::KeyStateChanged => (
+                    key_effects::WriteResult::Unavailable,
+                    Some(DeviceRegistration::Unavailable),
+                ),
+                http::BoundWritten::Unavailable => (key_effects::WriteResult::Unavailable, None),
+            }
+        } else {
+            match http::read_put_domain_key(response.as_answer()) {
+                http::Written::Applied => (key_effects::WriteResult::Applied, None),
+                http::Written::Conflict => (key_effects::WriteResult::Conflict, None),
+                http::Written::Unauthorized => (
+                    key_effects::WriteResult::Unauthorized,
+                    Some(DeviceRegistration::NotSignedIn),
+                ),
+                http::Written::Unavailable => (key_effects::WriteResult::Unavailable, None),
+            }
         };
         let finished = self.store.finish_key_write(attempt, result);
         self.announce_setup();
-        match finished {
-            Err(error) => self.setup_failed(ticket, error),
-            Ok(_) if read == http::Written::Unauthorized => {
-                self.registration(ticket, DeviceRegistration::NotSignedIn)
-            }
+        match (finished, stop) {
+            (Err(error), _) => self.setup_failed(ticket, error),
+            (Ok(_), Some(answer)) => self.registration(ticket, answer),
             // No answer to a create is a proof of the key: it is read again,
             // also after a refused create, which another device won.
-            Ok(_) => self.read_domain_key(ticket, going, checked),
+            (Ok(_), None) => self.read_domain_key(ticket, going, checked),
         }
     }
 }

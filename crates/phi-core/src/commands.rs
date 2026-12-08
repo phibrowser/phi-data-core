@@ -71,11 +71,16 @@ pub struct CreateSpace {
     pub after: Option<LocalSpaceId>,
 }
 
-/// One native Profile of the host's enumeration: its local ID and display name.
+/// One native Profile of the host's enumeration: its local ID, display name
+/// and whether the host keeps it on this device only.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct NativeProfileName {
     pub id: LocalProfileId,
     pub name: String,
+    /// The host keeps this Profile on this device: it belongs to the device's
+    /// agents rather than to the user, and neither it nor anything it owns
+    /// enters the account (`docs/sync-design.md`, "Device-only Profiles").
+    pub device_only: bool,
 }
 
 /// The first rows of a store that empty-account activation built: one Profile
@@ -524,6 +529,20 @@ impl Request {
                 for (key, value) in command.preferences.values() {
                     string(&mut hash, key.as_str());
                     scalar(&mut hash, value);
+                }
+                // Device-only marks add bytes only when a Profile has one, so
+                // the digests of lists without them are unchanged.
+                let marked: Vec<_> = command
+                    .profiles
+                    .iter()
+                    .filter(|profile| profile.device_only)
+                    .collect();
+                if !marked.is_empty() {
+                    string(&mut hash, "device-only");
+                    hash.update((marked.len() as u64).to_be_bytes());
+                    for profile in marked {
+                        string(&mut hash, profile.id.as_str());
+                    }
                 }
             }
             Command::CreateSpace(command) => {

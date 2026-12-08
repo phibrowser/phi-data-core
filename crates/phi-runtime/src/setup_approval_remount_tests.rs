@@ -36,7 +36,7 @@ impl Host {
             Approver::Legacy => assert_eq!(self.legacy_approves(ark), 204),
             Approver::Core => {
                 self.hands_over(first);
-                let JoinRequests::Listed(list) = first.lists_requests() else {
+                let JoinRequests::Listed { requests: list, .. } = first.lists_requests() else {
                     panic!()
                 };
                 let request = list
@@ -148,7 +148,7 @@ fn a_remount_between_the_registration_and_the_pairing_lets_the_setup_finish() {
             Approver::Legacy => assert_eq!(second.legacy_approves(&ark), 204),
             Approver::Core => {
                 second.hands_over(&mut first);
-                let JoinRequests::Listed(list) = first.lists_requests() else {
+                let JoinRequests::Listed { requests: list, .. } = first.lists_requests() else {
                     panic!()
                 };
                 let (_, decision) = first.decides(&list[0].request_id, Some(&shown));

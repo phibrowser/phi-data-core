@@ -42,8 +42,8 @@ fn production_manifest_scans_full_schema_and_accounts_for_durable_metadata() {
     // These exact synthetic records model a repair, retry receipt and pending
     // request; none contains secrets or personal browser content.
     let statements = [
-        "INSERT INTO store_meta VALUES(1,zeroblob(16),'backend','account',12,12,NULL,0,0,NULL,1,0,0)",
-        "INSERT INTO schema_history VALUES(12,zeroblob(32),0)",
+        "INSERT INTO store_meta VALUES(1,zeroblob(16),'backend','account',13,13,NULL,0,0,NULL,1,0,0)",
+        "INSERT INTO schema_history VALUES(13,zeroblob(32),0)",
         "INSERT INTO allocator_state VALUES('repair',1)",
         "INSERT INTO command_receipts VALUES(zeroblob(16),zeroblob(32),1,1,x'0100',0,1)",
         "INSERT INTO pin_identity_repairs VALUES(zeroblob(16),1,0,0,zeroblob(32),NULL,NULL,1,x'01')",

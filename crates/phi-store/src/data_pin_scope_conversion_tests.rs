@@ -212,7 +212,7 @@ fn actual_scope_conversion_keeps_no_space_profile_dormant_and_restores_it_when_l
     let f = fixture(1);
     let db = f.connection();
     db.execute(
-        "INSERT INTO profiles VALUES('NoSpace','no-space-guid',NULL,NULL,NULL,0,0)",
+        "INSERT INTO profiles VALUES('NoSpace','no-space-guid',NULL,NULL,NULL,0,0,0)",
         [],
     )
     .unwrap();
@@ -308,7 +308,7 @@ fn actual_scope_conversion_refuses_stale_choices_and_lossy_collapses_without_cha
         let f = fixture(1);
         let db = f.connection();
         db.execute(
-            "INSERT INTO profiles VALUES('Other','other-guid',NULL,NULL,NULL,0,0)",
+            "INSERT INTO profiles VALUES('Other','other-guid',NULL,NULL,NULL,0,0,0)",
             [],
         )
         .unwrap();
@@ -577,7 +577,7 @@ fn actual_scope_conversion_holds_wire_claims_default_aliases_and_foreign_row_id_
         if case == 3 {
             f.connection()
                 .execute(
-                    "INSERT INTO profiles VALUES('Other','other-guid',NULL,NULL,NULL,0,0)",
+                    "INSERT INTO profiles VALUES('Other','other-guid',NULL,NULL,NULL,0,0,0)",
                     [],
                 )
                 .unwrap();

@@ -112,7 +112,7 @@ fn seed_spare(
         store
             .commit_lifecycle(|db| {
                 let rev = header(db)?.0 + 1;
-                db.execute("INSERT INTO profiles(local_id,guid,display_name,availability,revision) VALUES(?1,'spare-guid','Spare',0,?2)", rusqlite::params![SPARE, rev])?;
+                db.execute("INSERT INTO profiles(local_id,guid,display_name,availability,revision,scope) VALUES(?1,'spare-guid','Spare',0,?2,0)", rusqlite::params![SPARE, rev])?;
                 db.execute(
                     "INSERT INTO profile_mappings VALUES(?1,CAST(?2 AS BLOB),?3,0)",
                     rusqlite::params![SPARE, SPARE_UUID, rev],

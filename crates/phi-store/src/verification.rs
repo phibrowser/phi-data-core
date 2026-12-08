@@ -150,14 +150,42 @@ pub fn scan(
     control: &Control,
     progress: impl FnMut(Progress),
 ) -> Result<StoreSnapshot, Error> {
-    let manifest = schema::data_manifest()?;
+    scan_as(path, &Layout::current()?, control, progress)
+}
+
+/// The schema that a scan checks a data file against: this build's, or the
+/// one older version that the mount migrates in place (`migration_v13`).
+pub(crate) struct Layout {
+    pub(crate) manifest: snapshot::Manifest,
+    pub(crate) version: u32,
+    pub(crate) definition_digest: [u8; 32],
+    pub(crate) verify: fn(&Transaction<'_>) -> Result<(), schema::Error>,
+}
+impl Layout {
+    fn current() -> Result<Self, Error> {
+        Ok(Self {
+            manifest: schema::data_manifest()?,
+            version: schema::DATA_VERSION,
+            definition_digest: schema::definition_digest(),
+            verify: |tx| schema::verify_data(tx),
+        })
+    }
+}
+
+/// [`scan`] against a given layout.
+pub(crate) fn scan_as(
+    path: &Path,
+    layout: &Layout,
+    control: &Control,
+    progress: impl FnMut(Progress),
+) -> Result<StoreSnapshot, Error> {
     let (digest, mut snapshot) = snapshot::scan_observed(
         path,
-        &manifest,
+        &layout.manifest,
         control,
         progress,
         |tx| {
-            schema::verify_data(tx).map_err(|error| match error {
+            (layout.verify)(tx).map_err(|error| match error {
                 schema::Error::Sqlite(error) => Error::from(error),
                 _ => Error::SchemaMismatch {
                     table: None,
@@ -225,8 +253,8 @@ pub fn scan(
                 .prepare("SELECT version,definition_digest,applied_sequence FROM schema_history")?;
             let mut history_rows = history.query([])?;
             let history_row = history_rows.next()?.ok_or_else(|| invalid(2, None))?;
-            if history_row.get::<_, i64>(0)? != i64::from(schema::DATA_VERSION)
-                || history_row.get::<_, Vec<u8>>(1)? != schema::definition_digest()
+            if history_row.get::<_, i64>(0)? != i64::from(layout.version)
+                || history_row.get::<_, Vec<u8>>(1)? != layout.definition_digest
                 || history_row.get::<_, i64>(2)? > header.storage_commit_sequence
                 || history_rows.next()?.is_some()
             {

@@ -203,7 +203,7 @@ pub(super) fn add_profile(store: &mut Store<'_, '_>, local: &str, remote: &str) 
     store
         .commit_lifecycle(|db| {
             db.execute(
-                "INSERT INTO profiles VALUES(?,?,?,NULL,NULL,0,0)",
+                "INSERT INTO profiles VALUES(?,?,?,NULL,NULL,0,0,0)",
                 params![local, format!("guid-{local}"), local],
             )?;
             db.execute(
@@ -235,6 +235,7 @@ pub(super) fn begin_inventory(
                     .map(|(id, name)| NativeProfile {
                         id: LocalProfileId::new(id).unwrap(),
                         name,
+                        device_only: false,
                     })
                     .collect(),
             ),

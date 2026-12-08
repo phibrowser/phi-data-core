@@ -12,6 +12,7 @@ fn natives() -> Vec<NativeProfile> {
     vec![NativeProfile {
         id: LocalProfileId::new("Default".into()).unwrap(),
         name: "Local".into(),
+        device_only: false,
     }]
 }
 pub(super) fn preview_registry(
@@ -392,7 +393,7 @@ fn each_child_preparation_boundary_rolls_back_the_whole_batch_or_reopens_to_all_
             store
                 .db
                 .execute(
-                    "INSERT INTO profiles VALUES('work','work-guid','Work',NULL,NULL,0,0)",
+                    "INSERT INTO profiles VALUES('work','work-guid','Work',NULL,NULL,0,0,0)",
                     [],
                 )
                 .unwrap();
@@ -400,6 +401,7 @@ fn each_child_preparation_boundary_rolls_back_the_whole_batch_or_reopens_to_all_
             native.push(NativeProfile {
                 id: LocalProfileId::new("work".into()).unwrap(),
                 name: "Work".into(),
+                device_only: false,
             });
             if existing_intent {
                 let c = confirm_registry(
@@ -569,7 +571,7 @@ fn child_default_roles_follow_all_three_reviewed_profile_decisions() {
     store
         .db
         .execute(
-            "INSERT INTO profiles VALUES('work','work-guid','Work',NULL,NULL,0,0)",
+            "INSERT INTO profiles VALUES('work','work-guid','Work',NULL,NULL,0,0,0)",
             [],
         )
         .unwrap();
@@ -577,6 +579,7 @@ fn child_default_roles_follow_all_three_reviewed_profile_decisions() {
     native.push(NativeProfile {
         id: LocalProfileId::new("work".into()).unwrap(),
         name: "Work".into(),
+        device_only: false,
     });
     let rows: Vec<_> = [("default", true), ("other", false)]
         .into_iter()
@@ -899,7 +902,7 @@ fn a_real_sqlite_abort_after_one_child_cancellation_rolls_back_the_entire_parent
     store
         .db
         .execute(
-            "INSERT INTO profiles VALUES('work','work-guid','Work',NULL,NULL,0,0)",
+            "INSERT INTO profiles VALUES('work','work-guid','Work',NULL,NULL,0,0,0)",
             [],
         )
         .unwrap();
@@ -907,6 +910,7 @@ fn a_real_sqlite_abort_after_one_child_cancellation_rolls_back_the_entire_parent
     native.push(NativeProfile {
         id: LocalProfileId::new("work".into()).unwrap(),
         name: "Work".into(),
+        device_only: false,
     });
     let c = confirm_registry(
         &mut store,

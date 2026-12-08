@@ -22,7 +22,7 @@ pub(super) fn copy_to_other(db: &Connection, ids: &[&str]) {
 }
 pub(super) fn add_other_profile(db: &Connection) {
     db.execute(
-        "INSERT INTO profiles VALUES('Other','other-guid',NULL,NULL,NULL,0,0)",
+        "INSERT INTO profiles VALUES('Other','other-guid',NULL,NULL,NULL,0,0,0)",
         [],
     )
     .unwrap();

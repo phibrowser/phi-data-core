@@ -1702,3 +1702,129 @@ fn the_stamps_are_the_legacy_first_publication_stamps() {
     }
     assert_eq!(checked, 158);
 }
+
+/// The agents' Profiles of a legacy store (`crate::legacy_agent_profiles`,
+/// the rule recorded from Mac `3d5863f2`) are planned device-only: by the
+/// reserved name, by the device's `PhiAgentOnlyProfileIds` and by its
+/// `PhiAgentFallbackProfileId`, read as the Mac reads them (an array that is
+/// not all strings marks nothing). `Default` is never device-only, and a
+/// Profile without a mark is ordinary.
+#[test]
+fn the_agents_profiles_of_a_legacy_store_are_planned_device_only() {
+    use crate::legacy_agent_profiles::{AGENT_ONLY_IDS_KEY, FALLBACK_ID_KEY, RESERVED_NAME};
+    // The export carries both marks in the device's domain only.
+    for key in [AGENT_ONLY_IDS_KEY, FALLBACK_ID_KEY] {
+        assert!(crate::legacy_export::default_listed(
+            DefaultsDomain::Device,
+            key
+        ));
+        assert!(!crate::legacy_export::default_listed(
+            DefaultsDomain::Account,
+            key
+        ));
+    }
+    let string = |s: &str| -> Vec<u8> {
+        let mut o = vec![0x50 | s.len() as u8];
+        o.extend_from_slice(s.as_bytes());
+        o
+    };
+    let ids = |items: &[&[u8]]| -> Vec<u8> {
+        let mut array = vec![0xA0 | items.len() as u8];
+        array.extend((1..=items.len()).map(|n| n as u8));
+        let mut objects: Vec<&[u8]> = vec![&array];
+        objects.extend_from_slice(items);
+        assemble(&objects, 0)
+    };
+    let device = |key: &str, value: Vec<u8>| Record {
+        handle: default_handle(DefaultsDomain::Device, key),
+        body: Body::Default(DefaultValue {
+            domain: DefaultsDomain::Device,
+            key: key.into(),
+            value,
+        }),
+        extensions: Vec::new(),
+    };
+    let base = fixture_records(14);
+    let default_handle_bytes = base
+        .iter()
+        .find_map(|r| match &r.body {
+            Body::MacProfile(p) if p.profile_id == "Default" => Some(r.handle.clone()),
+            _ => None,
+        })
+        .unwrap();
+    let with_agent = |name: &str, defaults: Vec<Record>| -> Vec<Record> {
+        let mut records = base.clone();
+        let mut copy = records
+            .iter()
+            .find(|r| r.handle == default_handle_bytes)
+            .unwrap()
+            .clone();
+        copy.handle = b"agent-profile".to_vec();
+        if let Body::MacProfile(p) = &mut copy.body {
+            p.profile_id = "Profile 7".into();
+            p.guid = "agent-guid".into();
+            p.display_name = Some(name.into());
+            p.sync_id = None;
+            p.tabs = Vec::new();
+            p.bookmark_root = None;
+        }
+        records.push(copy);
+        records.extend(defaults);
+        relink(&mut records);
+        records
+    };
+    let marked = |records: &[Record]| -> Vec<(String, bool)> {
+        planned(records)
+            .profiles
+            .iter()
+            .map(|p| (p.local_id.clone(), p.device_only))
+            .collect()
+    };
+    let agent = |device_only: bool| {
+        vec![
+            ("Default".to_owned(), false),
+            ("No Space".to_owned(), false),
+            ("Profile 7".to_owned(), device_only),
+        ]
+    };
+    let id = string("Profile 7");
+    let default = string("Default");
+    for (label, records, expected) in [
+        (
+            "reserved name",
+            with_agent(RESERVED_NAME, vec![]),
+            agent(true),
+        ),
+        ("another name", with_agent("Agents", vec![]), agent(false)),
+        (
+            "reserved name in another case",
+            with_agent(&RESERVED_NAME.to_uppercase(), vec![]),
+            agent(false),
+        ),
+        (
+            "marked ID",
+            with_agent("Agents", vec![device(AGENT_ONLY_IDS_KEY, ids(&[&id]))]),
+            agent(true),
+        ),
+        (
+            "fallback ID",
+            with_agent("Agents", vec![device(FALLBACK_ID_KEY, assemble(&[&id], 0))]),
+            agent(true),
+        ),
+        (
+            "an array that is not all strings",
+            with_agent(
+                "Agents",
+                vec![device(AGENT_ONLY_IDS_KEY, ids(&[&id, &[0x09]]))],
+            ),
+            agent(false),
+        ),
+        (
+            "Default marked",
+            with_agent("Agents", vec![device(AGENT_ONLY_IDS_KEY, ids(&[&default]))]),
+            agent(false),
+        ),
+    ] {
+        assert_eq!(marked(&records), expected, "{label}");
+    }
+}

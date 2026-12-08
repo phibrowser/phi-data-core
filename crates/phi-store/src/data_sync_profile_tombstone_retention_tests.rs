@@ -369,10 +369,12 @@ fn retention_does_not_discard_an_uncertain_initial_create_even_after_the_peer_to
             NativeProfile {
                 id: LocalProfileId::new("Default".into()).unwrap(),
                 name: "Local".into(),
+                device_only: false,
             },
             NativeProfile {
                 id: local(),
                 name: "Work".into(),
+                device_only: false,
             },
         ])
     };

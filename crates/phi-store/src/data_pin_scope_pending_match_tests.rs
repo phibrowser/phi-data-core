@@ -986,6 +986,7 @@ fn enroll_profiles(
         native.push(pairing_review::NativeProfile {
             id: id.clone(),
             name: (*local).into(),
+            device_only: false,
         });
         choices.profiles.insert(id, Choice::Remote(global));
     }
@@ -1089,6 +1090,7 @@ fn pending_scope_p4_covers_all_fan_in_directions_with_exact_owner_bindings() {
                         .map(|name| crate::data::pairing_review::NativeProfile {
                             id: LocalProfileId::new(name.into()).unwrap(),
                             name: name.into(),
+                            device_only: false,
                         })
                         .collect(),
                 ),

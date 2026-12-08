@@ -448,7 +448,7 @@ impl Store<'_, '_> {
             // point 21). A round or a pass in progress holds it; the list is
             // then checked as it was.
             self.reconcile_profiles(&native)?;
-            self.profile_locals(&native)?
+            self.profile_locals(&self.account_natives(&native)?)?
                 .validate()
                 .map_err(Error::SyncProfiles)?;
             self.sync_session

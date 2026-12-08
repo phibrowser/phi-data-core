@@ -3,10 +3,10 @@ use rusqlite::Connection;
 use std::collections::BTreeSet;
 
 #[test]
-fn schema_twelve_definition_and_registry_ids_are_frozen() {
+fn schema_thirteen_definition_and_registry_ids_are_frozen() {
     // Independent Python struct/SHA-256 serialization of the reviewed schema
     // contract; not a client oracle. Changes require an explicit schema review.
-    let expected = "251796e17912996f794344a31a57d5c12e4b6591cd9d98aa6c54702e111aa3bf";
+    let expected = "e6046362c67806e7a45f4e71b32a27465e03274591ee02319680d0db3de0604b";
     let actual: String = definition_digest()
         .iter()
         .map(|b| format!("{b:02x}"))
@@ -82,7 +82,7 @@ fn data_schema_covers_every_designed_table_and_uses_no_implicit_allocator() {
             .iter()
             .map(|table| table.columns.len())
             .sum::<usize>(),
-        353
+        354
     );
     let acceptance = tables
         .iter()
@@ -176,7 +176,8 @@ fn altered_constraints_indexes_defaults_and_extra_objects_are_refused() {
         "PRAGMA user_version=9",
         "PRAGMA user_version=10",
         "PRAGMA user_version=11",
-        "PRAGMA user_version=13",
+        "PRAGMA user_version=12",
+        "PRAGMA user_version=14",
         "PRAGMA application_id=0",
         "CREATE TABLE extra(id INTEGER PRIMARY KEY) STRICT",
         "CREATE INDEX extra_index ON profiles(local_id)",
@@ -189,6 +190,7 @@ fn altered_constraints_indexes_defaults_and_extra_objects_are_refused() {
         "PRAGMA writable_schema=ON; UPDATE sqlite_schema SET sql=replace(sql,'REFERENCES profiles(local_id)','REFERENCES profiles(guid)') WHERE name='spaces'; PRAGMA writable_schema=OFF",
         "PRAGMA writable_schema=ON; UPDATE sqlite_schema SET sql=replace(sql,'name TEXT NOT NULL','name TEXT NOT NULL DEFAULT 0') WHERE name='spaces'; PRAGMA writable_schema=OFF",
         "PRAGMA writable_schema=ON; UPDATE sqlite_schema SET sql=replace(sql,'CHECK(inbound_acceptance_version>=0)','CHECK(inbound_acceptance_version>=-1)') WHERE name='sync_state'; PRAGMA writable_schema=OFF",
+        "PRAGMA writable_schema=ON; UPDATE sqlite_schema SET sql=replace(sql,'CHECK(scope IN (0,1))','CHECK(scope IN (0,1,2))') WHERE name='profiles'; PRAGMA writable_schema=OFF",
     ] {
         let mut db = Connection::open_in_memory().unwrap();
         create_data(&mut db).unwrap();
@@ -316,7 +318,7 @@ fn legacy_v13_property_names_have_explicit_common_storage_dispositions() {
 
 fn local_rows(db: &Connection) {
     db.execute_batch("PRAGMA foreign_keys=ON;
-        INSERT INTO profiles VALUES('Default','guid',NULL,NULL,NULL,0,0);
+        INSERT INTO profiles VALUES('Default','guid',NULL,NULL,NULL,0,0,0);
         INSERT INTO spaces VALUES('space','Default','Name','#000','icon',0,0,x'01010000000000000000',x'01010000000000000000',0,0);").unwrap();
 }
 
@@ -392,7 +394,7 @@ fn typed_nullable_settings_and_metadata_constraints_reject_invalid_states() {
     let mut db = Connection::open_in_memory().unwrap();
     create_data(&mut db).unwrap();
     for sql in [
-        "INSERT INTO store_meta VALUES(2,zeroblob(16),'backend','account',12,12,NULL,0,0,NULL,1,0,0)",
+        "INSERT INTO store_meta VALUES(2,zeroblob(16),'backend','account',13,13,NULL,0,0,NULL,1,0,0)",
         "INSERT INTO command_receipts VALUES(zeroblob(16),zeroblob(32),1,1,x'',0,0)",
         "INSERT INTO live_rejections VALUES(1,x'01',0,zeroblob(32),4,NULL,0)",
         "INSERT INTO entity_cursors(kind,identity,server_version,comparison_version,pending_tombstone,pending_delete,delete_rejections,rekey_rejections,hidden,refused,purged,defer_count,deleted_before_publish) VALUES(1,x'01',1,1,0,0,0,0,0,0,0,0,0)",
@@ -456,14 +458,30 @@ fn version_ten_schema_is_refused_by_verification() {
 
 /// The independently serialized version-11 schema (`core-schema-v11.sql`,
 /// from `2e4b164`) is refused by verification as written and with its user
-/// version forged to 12: version 12 has no in-place upgrade of version 11.
+/// version forged to the current one: there is no in-place upgrade of
+/// version 11.
 #[test]
 fn version_eleven_schema_is_refused_by_verification() {
     let v11 = include_str!("../../../compatibility/store/core-schema-v11.sql");
     let db = Connection::open_in_memory().unwrap();
     db.execute_batch(v11).unwrap();
     assert!(matches!(verify_data(&db), Err(Error::SchemaMismatch)));
-    db.execute_batch("PRAGMA user_version=12").unwrap();
+    db.execute_batch(&format!("PRAGMA user_version={DATA_VERSION}"))
+        .unwrap();
+    assert!(matches!(verify_data(&db), Err(Error::SchemaMismatch)));
+}
+
+/// The independently serialized version-12 schema (`core-schema-v12.sql`,
+/// from `a2c912a`) is refused by verification as written and with its user
+/// version forged to 13: only the mount's in-place migration
+/// (`migration_v13`) turns a version-12 store into a version-13 one.
+#[test]
+fn version_twelve_schema_is_refused_by_verification() {
+    let v12 = include_str!("../../../compatibility/store/core-schema-v12.sql");
+    let db = Connection::open_in_memory().unwrap();
+    db.execute_batch(v12).unwrap();
+    assert!(matches!(verify_data(&db), Err(Error::SchemaMismatch)));
+    db.execute_batch("PRAGMA user_version=13").unwrap();
     assert!(matches!(verify_data(&db), Err(Error::SchemaMismatch)));
 }
 
@@ -475,13 +493,17 @@ fn version_eleven_schema_is_refused_by_verification() {
 /// images move to version 10. Version 12 appends only
 /// `sync_state.inbound_acceptance_version` and its CHECK (no image describes
 /// `sync_state`) and the `store_meta` version CHECK, so images stay version 10.
+/// Version 13 appends only `profiles.scope` and its CHECK (no image describes
+/// `profiles`) and the `store_meta` version CHECK, so images stay version 10.
 /// Every other table must still match the independently serialized version-9
 /// DDL exactly; `tab_rows` must equal it plus exactly the appended columns and
-/// constraints, and `sync_state` and `store_meta` must equal the independently
-/// serialized version-11 DDL plus exactly the version-12 delta.
+/// constraints, `sync_state` must equal the independently serialized
+/// version-11 DDL plus exactly the version-12 delta, and `profiles` and
+/// `store_meta` the independently serialized version-12 DDL plus exactly the
+/// version-13 delta.
 #[test]
 fn row_image_version_names_the_table_layout() {
-    assert_eq!((DATA_VERSION, ROW_IMAGE_VERSION), (12, 10));
+    assert_eq!((DATA_VERSION, ROW_IMAGE_VERSION), (13, 10));
     let v9 = Connection::open_in_memory().unwrap();
     v9.execute_batch(include_str!(
         "../../../compatibility/store/core-schema-v9.sql"
@@ -492,19 +514,25 @@ fn row_image_version_names_the_table_layout() {
         "../../../compatibility/store/core-schema-v11.sql"
     ))
     .unwrap();
+    let v12 = Connection::open_in_memory().unwrap();
+    v12.execute_batch(include_str!(
+        "../../../compatibility/store/core-schema-v12.sql"
+    ))
+    .unwrap();
     let mut current = Connection::open_in_memory().unwrap();
     create_data(&mut current).unwrap();
     let tables = |db: &Connection| -> Vec<(String, String)> {
-        db.prepare("SELECT name,sql FROM sqlite_schema WHERE type='table' AND name NOT IN ('store_meta','tab_rows','sync_state') ORDER BY name")
+        db.prepare("SELECT name,sql FROM sqlite_schema WHERE type='table' AND name NOT IN ('store_meta','tab_rows','sync_state','profiles') ORDER BY name")
             .unwrap()
             .query_map([], |r| Ok((r.get(0)?, r.get(1)?)))
             .unwrap()
             .collect::<Result<_, _>>()
             .unwrap()
     };
-    assert_eq!(tables(&v9).len(), 31);
+    assert_eq!(tables(&v9).len(), 30);
     assert_eq!(tables(&v9), tables(&current));
     assert_eq!(tables(&v11), tables(&current));
+    assert_eq!(tables(&v12), tables(&current));
     let table = |db: &Connection, name: &str| -> String {
         db.query_row(
             "SELECT sql FROM sqlite_schema WHERE type='table' AND name=?",
@@ -544,11 +572,33 @@ fn row_image_version_names_the_table_layout() {
                 "settings_heal_rounds>=0), CHECK(inbound_acceptance_version>=0)) STRICT",
             )
     );
+    assert_eq!(table(&v12, "sync_state"), table(&current, "sync_state"));
+    assert_eq!(table(&v12, "tab_rows"), table(&current, "tab_rows"));
+    assert_eq!(table(&v9, "profiles"), table(&v12, "profiles"));
     assert_eq!(
-        table(&current, "store_meta"),
+        table(&current, "profiles"),
+        table(&v12, "profiles")
+            .replace(
+                "revision INTEGER NOT NULL, PRIMARY KEY(local_id)",
+                "revision INTEGER NOT NULL, scope INTEGER NOT NULL, PRIMARY KEY(local_id)",
+            )
+            .replace(
+                "CHECK(revision>=0)) STRICT",
+                "CHECK(revision>=0), CHECK(scope IN (0,1))) STRICT",
+            )
+    );
+    assert_eq!(
+        table(&v12, "store_meta"),
         table(&v11, "store_meta").replace(
             "CHECK(schema_version=11 AND minimum_reader=11)",
             "CHECK(schema_version=12 AND minimum_reader=12)",
+        )
+    );
+    assert_eq!(
+        table(&current, "store_meta"),
+        table(&v12, "store_meta").replace(
+            "CHECK(schema_version=12 AND minimum_reader=12)",
+            "CHECK(schema_version=13 AND minimum_reader=13)",
         )
     );
     let indexes = |db: &Connection| -> BTreeSet<(String, Option<String>)> {
@@ -560,6 +610,7 @@ fn row_image_version_names_the_table_layout() {
             .unwrap()
     };
     assert_eq!(indexes(&v11), indexes(&current));
+    assert_eq!(indexes(&v12), indexes(&current));
     let mut added: BTreeSet<String> = indexes(&current)
         .into_iter()
         .filter(|(_, sql)| sql.is_some())

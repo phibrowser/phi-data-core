@@ -165,6 +165,7 @@ impl Store<'_, '_> {
         let pairing_review::InventoryResult::Observed(rows) = result else {
             return Err(Error::SyncGate(round::Gate::AwaitingProfiles));
         };
+        let rows = self.account_natives(&rows)?;
         active.locals = Some(self.profile_locals(&rows)?);
         self.sync_session
             .mapping_evidence

@@ -29,6 +29,7 @@ fn list(ids: &[&str]) -> Vec<NativeProfile> {
         .map(|id| NativeProfile {
             id: profile(id),
             name: format!("{id} name"),
+            device_only: false,
         })
         .collect()
 }

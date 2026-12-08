@@ -3717,6 +3717,11 @@ public nonisolated enum Phi_Host_V1_JoinRequestDecisionOutcome: SwiftProtobuf.En
   /// Nothing is known of the decision: send it again.
   case unavailable // = 9
   case busy // = 10
+
+  /// The request to start sync over is declined, as this device's answer
+  /// (ABI 1.61): somebody else may have signed in to the account, and the
+  /// host tells the user so.
+  case declinedStartOver // = 11
   case UNRECOGNIZED(Int)
 
   public init() {
@@ -3736,6 +3741,7 @@ public nonisolated enum Phi_Host_V1_JoinRequestDecisionOutcome: SwiftProtobuf.En
     case 8: self = .notSignedIn
     case 9: self = .unavailable
     case 10: self = .busy
+    case 11: self = .declinedStartOver
     default: self = .UNRECOGNIZED(rawValue)
     }
   }
@@ -3753,6 +3759,7 @@ public nonisolated enum Phi_Host_V1_JoinRequestDecisionOutcome: SwiftProtobuf.En
     case .notSignedIn: return 8
     case .unavailable: return 9
     case .busy: return 10
+    case .declinedStartOver: return 11
     case .UNRECOGNIZED(let i): return i
     }
   }
@@ -3770,6 +3777,7 @@ public nonisolated enum Phi_Host_V1_JoinRequestDecisionOutcome: SwiftProtobuf.En
     .notSignedIn,
     .unavailable,
     .busy,
+    .declinedStartOver,
   ]
 
 }
@@ -5344,6 +5352,13 @@ public nonisolated struct Phi_Host_V1_OpenRequest: Sendable {
   /// takes the account lock, opens no store, sends MigrationSession and then
   /// takes only MigrationRequest until close. Never with no_legacy_source.
   public var migration: Bool = false
+
+  /// The host's sync service has the routes of a request to start sync over
+  /// (/keys/v1/reset-requests), and the host answers such a request (ABI
+  /// 1.61). Set it only for a service that has them: without it the core sends
+  /// none of their requests, and the account's join requests are listed,
+  /// approved and denied as before.
+  public var startOverRequests: Bool = false
 
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
@@ -7563,6 +7578,19 @@ public nonisolated struct Phi_Host_V1_NativeProfile: Sendable {
 
   /// Native display name; it may be empty.
   public var name: String = String()
+
+  /// ABI 1.63: the host keeps this Profile on this device only (on the Mac, a
+  /// Profile that belongs to the device's agents). Neither it nor anything it
+  /// owns enters the account: it is never registered, mapped or published,
+  /// takes no part in a pairing and never pauses sync. The host computes it
+  /// from its own rule and sets it on every list it gives (`observe_profiles`,
+  /// `InitializeAccount`, the answers of `check_profile_names` and
+  /// `compare_profile_names`). The store follows it as it follows presence: a
+  /// Profile without it becomes ordinary again and enters the account. It is
+  /// refused, and the Profile stays in the account, on a Profile that is
+  /// already in the account and on "Default". A host without such Profiles
+  /// leaves it false.
+  public var deviceOnly: Bool = false
 
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
@@ -10298,6 +10326,21 @@ public nonisolated struct Phi_Host_V1_Event: Sendable {
     set {kind = .migrationSession(newValue)}
   }
 
+  /// Only where OpenRequest.start_over_requests is set (ABI 1.62): the
+  /// invalidation stream told that a request to start sync over was made or
+  /// ended, or it connected anew (the service keeps no log of such events,
+  /// so one may have been missed). It is replaceable like the notice of the
+  /// Chromium passphrases and can come when nothing changed. The host sends
+  /// ListJoinRequests again when it shows the join requests or asks the user
+  /// about a request to start over (the Mac asks "Was that you?").
+  public var startOverNotice: Phi_Host_V1_Empty {
+    get {
+      if case .startOverNotice(let v)? = kind {return v}
+      return Phi_Host_V1_Empty()
+    }
+    set {kind = .startOverNotice(newValue)}
+  }
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public nonisolated enum OneOf_Kind: Equatable, Sendable {
@@ -10325,6 +10368,14 @@ public nonisolated struct Phi_Host_V1_Event: Sendable {
     case syncReport(Phi_Host_V1_SyncReport)
     /// A migration session began (ABI 1.53): the account's migration status.
     case migrationSession(Phi_Host_V1_MigrationStatus)
+    /// Only where OpenRequest.start_over_requests is set (ABI 1.62): the
+    /// invalidation stream told that a request to start sync over was made or
+    /// ended, or it connected anew (the service keeps no log of such events,
+    /// so one may have been missed). It is replaceable like the notice of the
+    /// Chromium passphrases and can come when nothing changed. The host sends
+    /// ListJoinRequests again when it shows the join requests or asks the user
+    /// about a request to start over (the Mac asks "Was that you?").
+    case startOverNotice(Phi_Host_V1_Empty)
 
   }
 
@@ -15058,6 +15109,61 @@ public nonisolated struct Phi_Host_V1_JoinRequests: Sendable {
   /// With LISTED: the waiting requests in the service's order.
   public var requests: [Phi_Host_V1_PendingJoinRequest] = []
 
+  /// With LISTED, only where OpenRequest.start_over_requests is set (ABI
+  /// 1.61): the account's pending request to start sync over. A device that
+  /// is not set up asked the service to delete the account's synced data. Its
+  /// join request is not among `requests`. The host asks the user whether it
+  /// was them: approve its join request (ApproveJoinRequest with
+  /// `join_request_id` and the code that the asking device shows) to let that
+  /// device join instead, with nothing deleted, or decline it
+  /// (DenyJoinRequest with `join_request_id`).
+  public var startOver: Phi_Host_V1_StartOverRequest {
+    get {_startOver ?? Phi_Host_V1_StartOverRequest()}
+    set {_startOver = newValue}
+  }
+  /// Returns true if `startOver` has been explicitly set.
+  public var hasStartOver: Bool {self._startOver != nil}
+  /// Clears the value of `startOver`. Subsequent reads from it will return its default value.
+  public mutating func clearStartOver() {self._startOver = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _startOver: Phi_Host_V1_StartOverRequest? = nil
+}
+
+/// A pending request to start sync over (ABI 1.61).
+public nonisolated struct Phi_Host_V1_StartOverRequest: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  /// The request's join request, which ApproveJoinRequest and DenyJoinRequest
+  /// name.
+  public var joinRequestID: String = String()
+
+  /// The name and the platform that the asking device sent.
+  public var name: String = String()
+
+  public var platform: String = String()
+
+  /// XXXX-XXXX, from the asking device's full public key, which the asking
+  /// device shows; empty when the key is no device key.
+  public var verificationCode: String = String()
+
+  /// When the request was made, and from when the asking device may have the
+  /// account's synced data deleted, as the service said, in milliseconds since
+  /// 1970. Nothing is deleted at that time by itself.
+  public var createdMs: Int64 = 0
+
+  public var executeAfterMs: Int64 = 0
+
+  /// Whether it can still be approved: its join request waits, its key is
+  /// another device's, and its date has not come by this device's clock.
+  /// Otherwise offer only the decline.
+  public var approvable: Bool = false
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
@@ -16498,6 +16604,12 @@ public nonisolated struct Phi_Host_V1_ProfileRow: Sendable {
   /// False while the Profile is being deleted or is absent natively.
   public var available: Bool = false
 
+  /// ABI 1.63: the store keeps this Profile on this device only, as the
+  /// host's `NativeProfile.device_only` asked and the store followed it. A
+  /// host can hide such a Profile from the user's lists without its own
+  /// record.
+  public var deviceOnly: Bool = false
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
@@ -17287,7 +17399,7 @@ nonisolated extension Phi_Host_V1_JoinRequestsOutcome: SwiftProtobuf._ProtoNameP
 }
 
 nonisolated extension Phi_Host_V1_JoinRequestDecisionOutcome: SwiftProtobuf._ProtoNameProviding {
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0JOIN_REQUEST_DECISION_OUTCOME_UNSPECIFIED\0\u{1}JOIN_REQUEST_DECISION_OUTCOME_APPROVED\0\u{1}JOIN_REQUEST_DECISION_OUTCOME_DENIED\0\u{1}JOIN_REQUEST_DECISION_OUTCOME_ALREADY_RESOLVED\0\u{1}JOIN_REQUEST_DECISION_OUTCOME_EXPIRED\0\u{1}JOIN_REQUEST_DECISION_OUTCOME_CHANGED\0\u{1}JOIN_REQUEST_DECISION_OUTCOME_NOT_READY\0\u{1}JOIN_REQUEST_DECISION_OUTCOME_NOT_ENROLLED\0\u{1}JOIN_REQUEST_DECISION_OUTCOME_NOT_SIGNED_IN\0\u{1}JOIN_REQUEST_DECISION_OUTCOME_UNAVAILABLE\0\u{1}JOIN_REQUEST_DECISION_OUTCOME_BUSY\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0JOIN_REQUEST_DECISION_OUTCOME_UNSPECIFIED\0\u{1}JOIN_REQUEST_DECISION_OUTCOME_APPROVED\0\u{1}JOIN_REQUEST_DECISION_OUTCOME_DENIED\0\u{1}JOIN_REQUEST_DECISION_OUTCOME_ALREADY_RESOLVED\0\u{1}JOIN_REQUEST_DECISION_OUTCOME_EXPIRED\0\u{1}JOIN_REQUEST_DECISION_OUTCOME_CHANGED\0\u{1}JOIN_REQUEST_DECISION_OUTCOME_NOT_READY\0\u{1}JOIN_REQUEST_DECISION_OUTCOME_NOT_ENROLLED\0\u{1}JOIN_REQUEST_DECISION_OUTCOME_NOT_SIGNED_IN\0\u{1}JOIN_REQUEST_DECISION_OUTCOME_UNAVAILABLE\0\u{1}JOIN_REQUEST_DECISION_OUTCOME_BUSY\0\u{1}JOIN_REQUEST_DECISION_OUTCOME_DECLINED_START_OVER\0")
 }
 
 nonisolated extension Phi_Host_V1_JoinCancellationOutcome: SwiftProtobuf._ProtoNameProviding {
@@ -17423,7 +17535,7 @@ nonisolated extension Phi_Host_V1_CoreInfo: SwiftProtobuf.Message, SwiftProtobuf
 
 nonisolated extension Phi_Host_V1_OpenRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".OpenRequest"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}backend_identity\0\u{3}account_storage_id\0\u{3}control_directory\0\u{3}data_file\0\u{3}no_legacy_source\0\u{1}migration\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}backend_identity\0\u{3}account_storage_id\0\u{3}control_directory\0\u{3}data_file\0\u{3}no_legacy_source\0\u{1}migration\0\u{3}start_over_requests\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -17437,6 +17549,7 @@ nonisolated extension Phi_Host_V1_OpenRequest: SwiftProtobuf.Message, SwiftProto
       case 4: try { try decoder.decodeSingularStringField(value: &self.dataFile) }()
       case 5: try { try decoder.decodeSingularBoolField(value: &self.noLegacySource) }()
       case 6: try { try decoder.decodeSingularBoolField(value: &self.migration) }()
+      case 7: try { try decoder.decodeSingularBoolField(value: &self.startOverRequests) }()
       default: break
       }
     }
@@ -17461,6 +17574,9 @@ nonisolated extension Phi_Host_V1_OpenRequest: SwiftProtobuf.Message, SwiftProto
     if self.migration != false {
       try visitor.visitSingularBoolField(value: self.migration, fieldNumber: 6)
     }
+    if self.startOverRequests != false {
+      try visitor.visitSingularBoolField(value: self.startOverRequests, fieldNumber: 7)
+    }
     try unknownFields.traverse(visitor: &visitor)
   }
 
@@ -17471,6 +17587,7 @@ nonisolated extension Phi_Host_V1_OpenRequest: SwiftProtobuf.Message, SwiftProto
     if lhs.dataFile != rhs.dataFile {return false}
     if lhs.noLegacySource != rhs.noLegacySource {return false}
     if lhs.migration != rhs.migration {return false}
+    if lhs.startOverRequests != rhs.startOverRequests {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }
@@ -21100,7 +21217,7 @@ nonisolated extension Phi_Host_V1_InitializeAccount: SwiftProtobuf.Message, Swif
 
 nonisolated extension Phi_Host_V1_NativeProfile: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".NativeProfile"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}id\0\u{1}name\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}id\0\u{1}name\0\u{3}device_only\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -21110,6 +21227,7 @@ nonisolated extension Phi_Host_V1_NativeProfile: SwiftProtobuf.Message, SwiftPro
       switch fieldNumber {
       case 1: try { try decoder.decodeSingularStringField(value: &self.id) }()
       case 2: try { try decoder.decodeSingularStringField(value: &self.name) }()
+      case 3: try { try decoder.decodeSingularBoolField(value: &self.deviceOnly) }()
       default: break
       }
     }
@@ -21122,12 +21240,16 @@ nonisolated extension Phi_Host_V1_NativeProfile: SwiftProtobuf.Message, SwiftPro
     if !self.name.isEmpty {
       try visitor.visitSingularStringField(value: self.name, fieldNumber: 2)
     }
+    if self.deviceOnly != false {
+      try visitor.visitSingularBoolField(value: self.deviceOnly, fieldNumber: 3)
+    }
     try unknownFields.traverse(visitor: &visitor)
   }
 
   public static func ==(lhs: Phi_Host_V1_NativeProfile, rhs: Phi_Host_V1_NativeProfile) -> Bool {
     if lhs.id != rhs.id {return false}
     if lhs.name != rhs.name {return false}
+    if lhs.deviceOnly != rhs.deviceOnly {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }
@@ -24736,7 +24858,7 @@ nonisolated extension Phi_Host_V1_ApplyPinRepair: SwiftProtobuf.Message, SwiftPr
 
 nonisolated extension Phi_Host_V1_Event: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".Event"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}mount_ready\0\u{3}mount_retrying\0\u{3}mount_unavailable\0\u{1}verification\0\u{1}completed\0\u{1}closing\0\u{1}closed\0\u{1}changed\0\u{1}effect\0\u{1}sync\0\u{3}stream_closed\0\u{3}chromium_invalidation\0\u{3}pin_scope_applied\0\u{3}chromium_keys_changed\0\u{3}sync_report\0\u{3}migration_session\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}mount_ready\0\u{3}mount_retrying\0\u{3}mount_unavailable\0\u{1}verification\0\u{1}completed\0\u{1}closing\0\u{1}closed\0\u{1}changed\0\u{1}effect\0\u{1}sync\0\u{3}stream_closed\0\u{3}chromium_invalidation\0\u{3}pin_scope_applied\0\u{3}chromium_keys_changed\0\u{3}sync_report\0\u{3}migration_session\0\u{3}start_over_notice\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -24952,6 +25074,19 @@ nonisolated extension Phi_Host_V1_Event: SwiftProtobuf.Message, SwiftProtobuf._M
           self.kind = .migrationSession(v)
         }
       }()
+      case 17: try {
+        var v: Phi_Host_V1_Empty?
+        var hadOneofValue = false
+        if let current = self.kind {
+          hadOneofValue = true
+          if case .startOverNotice(let m) = current {v = m}
+        }
+        try decoder.decodeSingularMessageField(value: &v)
+        if let v = v {
+          if hadOneofValue {try decoder.handleConflictingOneOf()}
+          self.kind = .startOverNotice(v)
+        }
+      }()
       default: break
       }
     }
@@ -25026,6 +25161,10 @@ nonisolated extension Phi_Host_V1_Event: SwiftProtobuf.Message, SwiftProtobuf._M
     case .migrationSession?: try {
       guard case .migrationSession(let v)? = self.kind else { preconditionFailure() }
       try visitor.visitSingularMessageField(value: v, fieldNumber: 16)
+    }()
+    case .startOverNotice?: try {
+      guard case .startOverNotice(let v)? = self.kind else { preconditionFailure() }
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 17)
     }()
     case nil: break
     }
@@ -33167,7 +33306,7 @@ nonisolated extension Phi_Host_V1_JoinApproval: SwiftProtobuf.Message, SwiftProt
 
 nonisolated extension Phi_Host_V1_JoinRequests: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".JoinRequests"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}outcome\0\u{1}requests\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}outcome\0\u{1}requests\0\u{3}start_over\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -33177,24 +33316,93 @@ nonisolated extension Phi_Host_V1_JoinRequests: SwiftProtobuf.Message, SwiftProt
       switch fieldNumber {
       case 1: try { try decoder.decodeSingularEnumField(value: &self.outcome) }()
       case 2: try { try decoder.decodeRepeatedMessageField(value: &self.requests) }()
+      case 3: try { try decoder.decodeSingularMessageField(value: &self._startOver) }()
       default: break
       }
     }
   }
 
   public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
     if self.outcome != .unspecified {
       try visitor.visitSingularEnumField(value: self.outcome, fieldNumber: 1)
     }
     if !self.requests.isEmpty {
       try visitor.visitRepeatedMessageField(value: self.requests, fieldNumber: 2)
     }
+    try { if let v = self._startOver {
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 3)
+    } }()
     try unknownFields.traverse(visitor: &visitor)
   }
 
   public static func ==(lhs: Phi_Host_V1_JoinRequests, rhs: Phi_Host_V1_JoinRequests) -> Bool {
     if lhs.outcome != rhs.outcome {return false}
     if lhs.requests != rhs.requests {return false}
+    if lhs._startOver != rhs._startOver {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Phi_Host_V1_StartOverRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".StartOverRequest"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}join_request_id\0\u{1}name\0\u{1}platform\0\u{3}verification_code\0\u{3}created_ms\0\u{3}execute_after_ms\0\u{1}approvable\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularStringField(value: &self.joinRequestID) }()
+      case 2: try { try decoder.decodeSingularStringField(value: &self.name) }()
+      case 3: try { try decoder.decodeSingularStringField(value: &self.platform) }()
+      case 4: try { try decoder.decodeSingularStringField(value: &self.verificationCode) }()
+      case 5: try { try decoder.decodeSingularInt64Field(value: &self.createdMs) }()
+      case 6: try { try decoder.decodeSingularInt64Field(value: &self.executeAfterMs) }()
+      case 7: try { try decoder.decodeSingularBoolField(value: &self.approvable) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    if !self.joinRequestID.isEmpty {
+      try visitor.visitSingularStringField(value: self.joinRequestID, fieldNumber: 1)
+    }
+    if !self.name.isEmpty {
+      try visitor.visitSingularStringField(value: self.name, fieldNumber: 2)
+    }
+    if !self.platform.isEmpty {
+      try visitor.visitSingularStringField(value: self.platform, fieldNumber: 3)
+    }
+    if !self.verificationCode.isEmpty {
+      try visitor.visitSingularStringField(value: self.verificationCode, fieldNumber: 4)
+    }
+    if self.createdMs != 0 {
+      try visitor.visitSingularInt64Field(value: self.createdMs, fieldNumber: 5)
+    }
+    if self.executeAfterMs != 0 {
+      try visitor.visitSingularInt64Field(value: self.executeAfterMs, fieldNumber: 6)
+    }
+    if self.approvable != false {
+      try visitor.visitSingularBoolField(value: self.approvable, fieldNumber: 7)
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Phi_Host_V1_StartOverRequest, rhs: Phi_Host_V1_StartOverRequest) -> Bool {
+    if lhs.joinRequestID != rhs.joinRequestID {return false}
+    if lhs.name != rhs.name {return false}
+    if lhs.platform != rhs.platform {return false}
+    if lhs.verificationCode != rhs.verificationCode {return false}
+    if lhs.createdMs != rhs.createdMs {return false}
+    if lhs.executeAfterMs != rhs.executeAfterMs {return false}
+    if lhs.approvable != rhs.approvable {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }
@@ -35480,7 +35688,7 @@ nonisolated extension Phi_Host_V1_ProfilesSnapshot: SwiftProtobuf.Message, Swift
 
 nonisolated extension Phi_Host_V1_ProfileRow: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".ProfileRow"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}id\0\u{3}display_name\0\u{1}available\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}id\0\u{3}display_name\0\u{1}available\0\u{3}device_only\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -35491,6 +35699,7 @@ nonisolated extension Phi_Host_V1_ProfileRow: SwiftProtobuf.Message, SwiftProtob
       case 1: try { try decoder.decodeSingularStringField(value: &self.id) }()
       case 2: try { try decoder.decodeSingularStringField(value: &self._displayName) }()
       case 3: try { try decoder.decodeSingularBoolField(value: &self.available) }()
+      case 4: try { try decoder.decodeSingularBoolField(value: &self.deviceOnly) }()
       default: break
       }
     }
@@ -35510,6 +35719,9 @@ nonisolated extension Phi_Host_V1_ProfileRow: SwiftProtobuf.Message, SwiftProtob
     if self.available != false {
       try visitor.visitSingularBoolField(value: self.available, fieldNumber: 3)
     }
+    if self.deviceOnly != false {
+      try visitor.visitSingularBoolField(value: self.deviceOnly, fieldNumber: 4)
+    }
     try unknownFields.traverse(visitor: &visitor)
   }
 
@@ -35517,6 +35729,7 @@ nonisolated extension Phi_Host_V1_ProfileRow: SwiftProtobuf.Message, SwiftProtob
     if lhs.id != rhs.id {return false}
     if lhs._displayName != rhs._displayName {return false}
     if lhs.available != rhs.available {return false}
+    if lhs.deviceOnly != rhs.deviceOnly {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }

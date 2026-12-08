@@ -16,7 +16,7 @@ struct Binding {
     mapping: Option<(ProfileUuid, i64, i64)>,
 }
 fn bindings(db: &Connection) -> Result<BTreeMap<LocalProfileId, Binding>, Error> {
-    let mut q=db.prepare("SELECT p.local_id,p.guid,m.global_uuid,m.mapping_revision,m.provenance FROM profiles p LEFT JOIN profile_mappings m ON m.local_id=p.local_id WHERE p.availability=0 ORDER BY p.local_id")?;
+    let mut q=db.prepare("SELECT p.local_id,p.guid,m.global_uuid,m.mapping_revision,m.provenance FROM profiles p LEFT JOIN profile_mappings m ON m.local_id=p.local_id WHERE p.availability=0 AND p.scope=0 ORDER BY p.local_id")?;
     let mut rows = q.query([])?;
     let mut out = BTreeMap::new();
     while let Some(r) = rows.next()? {
@@ -230,7 +230,7 @@ impl Store<'_, '_> {
     }
     pub(super) fn known_missing_mapping(&self) -> Result<bool, Error> {
         for (id, expected) in &self.sync_session.mapping_evidence.known_bindings {
-            let actual=self.db.query_row("SELECT p.guid,m.global_uuid,m.mapping_revision,m.provenance FROM profiles p LEFT JOIN profile_mappings m ON m.local_id=p.local_id WHERE p.local_id=? AND p.availability=0",[id.as_str()],|r| Ok((r.get::<_,String>(0)?,r.get::<_,Option<Vec<u8>>>(1)?,r.get::<_,Option<i64>>(2)?,r.get::<_,Option<i64>>(3)?))).optional()?;
+            let actual=self.db.query_row("SELECT p.guid,m.global_uuid,m.mapping_revision,m.provenance FROM profiles p LEFT JOIN profile_mappings m ON m.local_id=p.local_id WHERE p.local_id=? AND p.availability=0 AND p.scope=0",[id.as_str()],|r| Ok((r.get::<_,String>(0)?,r.get::<_,Option<Vec<u8>>>(1)?,r.get::<_,Option<i64>>(2)?,r.get::<_,Option<i64>>(3)?))).optional()?;
             if let Some((guid, remote, revision, provenance)) = actual {
                 let mapping = remote
                     .map(|b| {

@@ -53,6 +53,7 @@ fn natives() -> Vec<NativeProfile> {
     vec![NativeProfile {
         id: LocalProfileId::new(NATIVE_PROFILE.0.into()).unwrap(),
         name: NATIVE_PROFILE.1.into(),
+        device_only: false,
     }]
 }
 

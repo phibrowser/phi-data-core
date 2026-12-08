@@ -81,12 +81,12 @@ fn data(directory: &Directory) -> (PathBuf, Connection) {
     let mut db = Connection::open(&path).unwrap();
     crate::schema::create_data(&mut db).unwrap();
     db.execute(
-        "INSERT INTO store_meta VALUES(1,?,'backend','account',12,12,NULL,0,1,NULL,1,7,1)",
+        "INSERT INTO store_meta VALUES(1,?,'backend','account',13,13,NULL,0,1,NULL,1,7,1)",
         [&[2_u8; 16][..]],
     )
     .unwrap();
     db.execute(
-        "INSERT INTO schema_history VALUES(12,?,0)",
+        "INSERT INTO schema_history VALUES(13,?,0)",
         [&crate::schema::definition_digest()[..]],
     )
     .unwrap();
@@ -109,7 +109,7 @@ fn checkpoint_requires_core_authority_and_preserves_complete_previous_tuple_on_f
     assert!(control.checkpoint().unwrap().is_none());
     // Test-only authority fixture. No public activation API exists yet; this is
     // not migration evidence or permission to skip the M6 activation journal.
-    control.db.execute("UPDATE control_meta SET authority_kind=1,store_uuid=?,data_schema=12,activation_sequence=7",[&[2_u8;16][..]]).unwrap();
+    control.db.execute("UPDATE control_meta SET authority_kind=1,store_uuid=?,data_schema=13,activation_sequence=7",[&[2_u8;16][..]]).unwrap();
     control.save_checkpoint(&first).unwrap();
     assert_eq!(
         control.checkpoint().unwrap(),

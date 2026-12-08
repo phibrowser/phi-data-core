@@ -9,7 +9,7 @@ fn tables() -> Connection {
     db.execute_batch(
         "CREATE TABLE space_mappings(local_ref_kind,local_ref_id,global_uuid);
          CREATE TABLE spaces(local_id,profile_id,visibility);
-         CREATE TABLE profiles(local_id,availability);
+         CREATE TABLE profiles(local_id,availability,scope);
          CREATE TABLE entity_cursors(kind,identity,hidden,purged);",
     )
     .unwrap();
@@ -22,7 +22,7 @@ fn the_default_alias_follows_the_default_space_and_yields_to_a_mapping_row() {
     // No default Space on this device: the alias takes no sync.
     assert_eq!(default_alias(&db).unwrap(), Some(false));
     db.execute_batch(
-        "INSERT INTO profiles VALUES('Default',0);
+        "INSERT INTO profiles VALUES('Default',0,0);
          INSERT INTO spaces VALUES('default-space','Default',0);
          INSERT INTO spaces VALUES('other','Default',0);",
     )

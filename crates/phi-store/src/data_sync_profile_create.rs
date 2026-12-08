@@ -666,7 +666,7 @@ impl Store<'_, '_> {
         self.take_profile_native_nonce(attempt.handle.mount, attempt.effect, &attempt.nonce)?;
         let (mut active, parent) =
             self.take_profile_claim_owner(&attempt.handle, attempt.operation, private, now)?;
-        if names.native != parent.native
+        if self.account_natives(&names.native)? != parent.native
             || attempt.reserved != reserved_names(&self.db, attempt.effect)?
         {
             return Err(Error::StaleSession);

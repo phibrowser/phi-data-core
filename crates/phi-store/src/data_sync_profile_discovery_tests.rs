@@ -11,6 +11,7 @@ fn inventory() -> InventoryResult {
     InventoryResult::Observed(vec![NativeProfile {
         id: LocalProfileId::new("Default".into()).unwrap(),
         name: "Local".into(),
+        device_only: false,
     }])
 }
 fn drain(
@@ -323,6 +324,7 @@ fn malformed_current_evidence_and_changed_native_comparisons_cannot_produce_clai
                 InventoryResult::Observed(vec![NativeProfile {
                     id: LocalProfileId::new("Default".into()).unwrap(),
                     name: "Changed externally".into(),
+                    device_only: false,
                 }]),
             )
         } else {

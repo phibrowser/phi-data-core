@@ -215,6 +215,7 @@ fn round(
         InventoryResult::Observed(vec![NativeProfile {
             id: LocalProfileId::new("Default".into()).unwrap(),
             name: "Local".into(),
+            device_only: false,
         }]),
     )?;
     Ok(handle)

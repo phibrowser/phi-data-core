@@ -135,6 +135,7 @@ fn natives() -> Vec<NativeProfileName> {
     vec![NativeProfileName {
         id: LocalProfileId::new(NATIVE_PROFILE.0.into()).unwrap(),
         name: NATIVE_PROFILE.1.into(),
+        device_only: false,
     }]
 }
 
@@ -234,6 +235,7 @@ impl Host {
         let clock = Arc::new(AtomicU64::new(0));
         let mut config = account.config();
         config.probe.clock = Some(clock.clone());
+        config.policy.start_over_requests = OFFERS_START_OVER.with(std::cell::Cell::get);
         let wall = Arc::new(AtomicI64::new(WALL_MS));
         config.probe.wall = Some(wall.clone());
         let handle = runtime.open(config).unwrap();
@@ -1706,5 +1708,102 @@ fn the_startup_tells_the_revision_that_each_of_its_steps_leaves() {
         .unwrap();
     host.reaches(SyncStatus::DeviceKeyMissing);
     assert!(host.knows_the_revision());
+    host.close();
+}
+
+/// With the key state of this device's envelope, a `phi` key that the
+/// service does not have is created only on the conditional route bound to
+/// it, as the Mac client at `3d5863f2` does; a 404 (an instance without the
+/// route) and `key_state_changed` write nothing, nothing falls back to the
+/// unconditional create, and the pass waits for its retry. Without a key
+/// state the create is unconditional, and the read after this startup's
+/// own create is no evidence: nothing is named from it.
+#[test]
+fn a_domain_key_is_created_bound_to_the_key_state_of_this_device() {
+    const STATE: &str = "0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40";
+    let answered = |status: u16, body: &[u8]| HttpAnswer::Response {
+        status,
+        body: body.to_vec(),
+        date: Vec::new(),
+        retry_after: Vec::new(),
+    };
+    // The startup's create: its path, and the envelope that it carries.
+    let created = |host: &mut Host| -> (EffectToken, String, Vec<u8>) {
+        match host.event() {
+            Event::Effect {
+                token,
+                effect: Effect::Http(request),
+            } => {
+                assert_eq!(request.method, Method::Put);
+                let Some(http::Body::Json(body)) = request.body else {
+                    panic!("{:?}", request.body)
+                };
+                let body: serde_json::Value = serde_json::from_slice(&body).unwrap();
+                assert_eq!(body.as_object().unwrap().len(), 1);
+                let envelope = base64::engine::general_purpose::STANDARD
+                    .decode(body["domain_key_envelope"].as_str().unwrap())
+                    .unwrap();
+                (token, request.path, envelope)
+            }
+            other => panic!("{other:?}"),
+        }
+    };
+    let key_body = |envelope: &[u8], key: &str| {
+        let mut body: serde_json::Value =
+            serde_json::from_slice(&Joined::domain_key_body(envelope)).unwrap();
+        body["key_state_id"] = key.into();
+        body["account_key_state_id"] = STATE.into();
+        ok(serde_json::to_vec(&body).unwrap())
+    };
+    let bound = format!("/keys/v1/key-states/{STATE}/domains/phi");
+
+    for (status, body) in [
+        (201, &b""[..]),
+        (404, &br#"{"message":"Not Found"}"#[..]),
+        (409, &br#"{"code":"key_state_changed","message":"no"}"#[..]),
+    ] {
+        let mut host = Host::joined();
+        host.unlock_with_key();
+        let list = host.request(&http::list_devices());
+        host.answer(list, host.enrolled.devices("active"));
+        let envelope = host.request(&host.enrolled.envelope_request());
+        let mut named: serde_json::Value = match host.enrolled.device_envelope() {
+            HttpAnswer::Response { body, .. } => serde_json::from_slice(&body).unwrap(),
+            other => panic!("{other:?}"),
+        };
+        named["key_state_id"] = STATE.into();
+        host.answer(envelope, ok(serde_json::to_vec(&named).unwrap()));
+        let read = host.request(&http::domain_key());
+        host.answer(read, answered(404, b""));
+        let (put, path, envelope) = created(&mut host);
+        assert_eq!(path, bound);
+        host.answer(put, answered(status, body));
+        if status == 201 {
+            let read = host.request(&http::domain_key());
+            host.answer(read, key_body(&envelope, STATE));
+            host.resolve();
+            host.first_round();
+        } else {
+            host.reaches(SyncStatus::Waiting);
+        }
+        host.quiet();
+        host.close();
+    }
+
+    // No key state: the unconditional create, and the read after it names
+    // nothing although it carries the account's key state.
+    let mut host = Host::joined();
+    host.unlock_with_key();
+    host.unlock_device();
+    let read = host.request(&http::domain_key());
+    host.answer(read, answered(404, b""));
+    let (put, path, envelope) = created(&mut host);
+    assert_eq!(path, "/keys/v1/domains/phi");
+    host.answer(put, answered(201, b""));
+    let read = host.request(&http::domain_key());
+    host.answer(read, key_body(&envelope, ""));
+    host.resolve();
+    host.first_round();
+    host.quiet();
     host.close();
 }

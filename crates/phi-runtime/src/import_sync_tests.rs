@@ -618,6 +618,7 @@ fn import(records: Vec<Record>) -> Imported {
     let natives = vec![NativeProfileName {
         id: LocalProfileId::new("Default".into()).unwrap(),
         name: "Me".into(),
+        device_only: false,
     }];
     Imported::Mounted(Box::new(Host::mounted(
         account, runtime, handle, store, natives,
@@ -1400,7 +1401,7 @@ fn the_inactive_import_is_reset_and_its_first_setup_publishes_the_kept_data_once
     b.remount();
     let code = b.code();
     let ticket = b.confirm_with_key(&code);
-    assert_eq!(b.serve(), "PUT /keys/v1/account");
+    b.serves_create();
     assert_eq!(b.recovery(ticket), Recovery::Confirmed);
     b.check_device();
     b.reviews_nothing();
@@ -1885,7 +1886,7 @@ impl Host {
         self.remount();
         let code = self.code();
         let ticket = self.confirm_with_key(&code);
-        assert_eq!(self.serve(), "PUT /keys/v1/account");
+        self.serves_create();
         assert_eq!(self.recovery(ticket), Recovery::Confirmed);
         self.check_device();
         self.reviews_nothing();
@@ -2055,7 +2056,7 @@ fn a_missing_key_on_the_only_device_is_reset_and_set_up_again() {
     b.remount();
     let code = b.code();
     let ticket = b.confirm_with_key(&code);
-    assert_eq!(b.serve(), "PUT /keys/v1/account");
+    b.serves_create();
     assert_eq!(b.recovery(ticket), Recovery::Confirmed);
     b.check_device();
     b.reviews_nothing();
@@ -2439,3 +2440,104 @@ fn hex_of(bytes: &[u8]) -> String {
 
 #[path = "import_settings_tests.rs"]
 mod settings;
+
+/// Agent-only Profiles, A3: a synced legacy device that keeps a Profile of its
+/// agents (named as the legacy client's dedicated agents' Profile, with a
+/// Space, a bookmark and a Pin of its own) is imported with that Profile
+/// device-only, and its first sync sends exactly what the same device sends
+/// without that Profile: nothing of it reaches the account. Its rows stay on
+/// the device. The host lists it with its mark, as the Mac host does.
+#[test]
+fn the_first_sync_after_an_import_publishes_nothing_of_the_agents_profile() {
+    use phi_core::legacy_agent_profiles::RESERVED_NAME;
+    let run = |agent: bool, listed: bool| {
+        let (service, sync, _) = legacy_account();
+        let state = synced_state(&sync);
+        let legacy = Legacy {
+            agent: agent.then_some(RESERVED_NAME),
+            ..Legacy::default()
+        };
+        let mut b = imported_in(service, sync, synced_records(&legacy, &state));
+        if listed {
+            b.natives.as_mut().unwrap().push(NativeProfileName {
+                id: LocalProfileId::new("Profile 7".into()).unwrap(),
+                name: RESERVED_NAME.into(),
+                device_only: true,
+            });
+        }
+        let (start, asked) = b.unlocks_with(Some(LEGACY_KEY));
+        assert_eq!(start, UnlockStart::Started);
+        assert_eq!(b.statuses.last(), Some(&SyncStatus::Ready), "{asked:?}");
+        b.syncs();
+        (
+            committed(&b.sync),
+            b.sync.rows.len(),
+            account_titles(&b.sync),
+            b,
+        )
+    };
+    let (plain, plain_rows, plain_titles, _) = run(false, false);
+    // Also when the host does not list it: the import's mark stands, and the
+    // Profile is only absent.
+    let (unlisted, unlisted_rows, unlisted_titles, mut c) = run(true, false);
+    assert_eq!(unlisted, plain);
+    assert_eq!(unlisted_rows, plain_rows);
+    assert_eq!(unlisted_titles, plain_titles);
+    assert_eq!(profile_seven(&mut c), Some((true, false)));
+    let (sent, rows, titles, mut b) = run(true, true);
+    assert_eq!(sent, plain);
+    assert_eq!(rows, plain_rows);
+    assert_eq!(titles, plain_titles);
+    assert_eq!(profile_seven(&mut b), Some((true, true)));
+    // On the device: the Profile, device-only, with its Space and bookmark.
+    assert!(b.leaf_titles().contains(&"AgentBookmark".to_owned()));
+    assert!(b.space_names().contains(&"AgentWork".to_owned()));
+}
+
+/// Whether `Profile 7` is device-only and available, as the snapshot shows it.
+fn profile_seven(b: &mut Host) -> Option<(bool, bool)> {
+    let ticket = b
+        .runtime
+        .submit(b.handle, Work::Read(Family::Profiles))
+        .unwrap();
+    let profiles = loop {
+        match next(&b.runtime, b.handle) {
+            Event::Completed {
+                ticket: answered,
+                completion: Completion::Snapshot(snapshot),
+            } if answered == ticket => break snapshot.content,
+            Event::Changed { .. } | Event::Sync(_) => {}
+            Event::Effect { token, effect } => {
+                b.does(token, effect);
+            }
+            other => panic!("{other:?}"),
+        }
+    };
+    let phi_store::data::read::Content::Profiles(rows) = profiles else {
+        panic!()
+    };
+    rows.iter()
+        .find(|p| p.id.as_str() == "Profile 7")
+        .map(|p| (p.device_only, p.available))
+}
+
+/// Agent-only Profiles, A3: a Profile of the agents that the legacy client
+/// had mapped (which its mapping pass never does, so only a damaged or
+/// hand-made store has one) is imported in the account: its mark is refused,
+/// as the store refuses a host's mark on a mapped Profile.
+#[test]
+fn an_imported_agents_profile_that_was_mapped_keeps_no_mark() {
+    use phi_core::legacy_agent_profiles::RESERVED_NAME;
+    let (service, sync, _) = legacy_account();
+    let mut state = synced_state(&sync);
+    state.profile_mappings["Profile 7"] = "agent-account-profile".into();
+    let legacy = Legacy {
+        agent: Some(RESERVED_NAME),
+        ..Legacy::default()
+    };
+    let mut b = imported_in(service, sync, synced_records(&legacy, &state));
+    assert_eq!(
+        profile_seven(&mut b).map(|(device_only, _)| device_only),
+        Some(false)
+    );
+}

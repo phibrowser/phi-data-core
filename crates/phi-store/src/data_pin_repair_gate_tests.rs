@@ -171,7 +171,7 @@ fn space_rebind_respects_future_pin_owner_reservations_without_touching_the_case
     let f = fixture(0);
     let mut db = f.connection();
     db.execute(
-        "INSERT INTO profiles VALUES('Other','other-guid','Other',NULL,NULL,0,0)",
+        "INSERT INTO profiles VALUES('Other','other-guid','Other',NULL,NULL,0,0,0)",
         [],
     )
     .unwrap();
@@ -231,7 +231,7 @@ fn profile_pin_cascade_repair_staging_cannot_acquire_a_reserved_destination() {
         let f = fixture(0);
         let mut db = f.connection();
         db.execute(
-            "INSERT INTO profiles VALUES('Ordinary','ordinary-guid',NULL,NULL,NULL,?,0)",
+            "INSERT INTO profiles VALUES('Ordinary','ordinary-guid',NULL,NULL,NULL,?,0,0)",
             [availability],
         )
         .unwrap();
@@ -721,7 +721,7 @@ fn cross_owner_transfer_respects_reserved_target_key_and_physical_id() {
     for physical in [false, true] {
         let f = fixture(1);
         let mut db = f.connection();
-        db.execute_batch("INSERT INTO profiles VALUES('Other','other',NULL,NULL,NULL,0,0),('Target','target',NULL,NULL,NULL,0,0);
+        db.execute_batch("INSERT INTO profiles VALUES('Other','other',NULL,NULL,NULL,0,0,0),('Target','target',NULL,NULL,NULL,0,0,0);
             INSERT INTO profile_mappings VALUES('Default',CAST('default-owner' AS BLOB),0,0),('Other',CAST('other-owner' AS BLOB),0,0),('Target',CAST('target-owner' AS BLOB),0,0);
             INSERT INTO tab_rows(local_id,row_kind,source_type,title,url,local_index,created_at,updated_at,source,icon,is_opened,created_by_chromium,needs_metadata,profile_id,pin_lineage,pin_dormant,pin_owner_kind,pin_owner_id,revision)
             SELECT 'pin-b',3,1,'other','https://other.test/',0,created_at,updated_at,0,'',0,0,0,'Other',CAST('other-lineage' AS BLOB),0,1,'Other',0 FROM tab_rows WHERE local_id='pin-a';").unwrap();

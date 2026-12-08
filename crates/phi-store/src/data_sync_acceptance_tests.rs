@@ -356,6 +356,7 @@ fn a_failed_acceptance_latch_rolls_back_and_the_next_round_replays() {
             InventoryResult::Observed(vec![NativeProfile {
                 id: LocalProfileId::new("Default".into()).unwrap(),
                 name: "Local".into(),
+                device_only: false
             }]),
         ),
         Err(Error::Storage(None))

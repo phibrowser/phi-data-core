@@ -29,6 +29,7 @@ pub(super) fn start_round(
     let mut profiles = vec![NativeProfile {
         id: LocalProfileId::new("Default".into()).unwrap(),
         name: "Local".into(),
+        device_only: false,
     }];
     if store
         .db
@@ -42,6 +43,7 @@ pub(super) fn start_round(
         profiles.push(NativeProfile {
             id: local(),
             name: "Work".into(),
+            device_only: false,
         });
     }
     store

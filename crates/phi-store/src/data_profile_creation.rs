@@ -913,7 +913,7 @@ impl Store<'_, '_> {
         r.completion = Some((rev, s.checked_add(1).ok_or(Error::Exhausted)?));
         r.operation.stage = Stage::Completed;
         r.operation.actual_name = Some(name.clone());
-        self.commit_lifecycle_checked(|db|{db.execute("INSERT INTO profiles(local_id,guid,display_name,sync_uuid,created_at,availability,revision) VALUES(?,?,?,NULL,?,0,?)",params![observation.local.as_str(),r.operation.request.guid,name,TimestampValue(r.operation.request.created_at),rev])?;r.write(db)},|db|{validate_local_subset(db)?;profile_deletion::validate(db,check.token.security)?;Ok(())})?;
+        self.commit_lifecycle_checked(|db|{db.execute("INSERT INTO profiles(local_id,guid,display_name,sync_uuid,created_at,availability,revision,scope) VALUES(?,?,?,NULL,?,0,?,0)",params![observation.local.as_str(),r.operation.request.guid,name,TimestampValue(r.operation.request.created_at),rev])?;r.write(db)},|db|{validate_local_subset(db)?;profile_deletion::validate(db,check.token.security)?;Ok(())})?;
         Ok(r.operation)
     }
 }

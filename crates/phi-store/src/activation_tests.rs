@@ -236,7 +236,7 @@ fn a_legacy_source_or_unexplained_artifacts_are_refused_without_changes() {
 #[test]
 fn a_target_that_is_not_this_accounts_untouched_build_is_never_activated() {
     for change in [
-        "INSERT INTO profiles VALUES('Default','guid',NULL,NULL,NULL,0,0)",
+        "INSERT INTO profiles VALUES('Default','guid',NULL,NULL,NULL,0,0,0)",
         "UPDATE store_meta SET state=1",
         "UPDATE store_meta SET state=2",
         "UPDATE store_meta SET account_storage_id='other'",
@@ -302,7 +302,7 @@ fn the_first_mount_needs_core_authority_and_the_checkpointed_prepared_snapshot()
     // never marked active.
     for change in [
         "UPDATE store_meta SET storage_commit_sequence=5",
-        "INSERT INTO profiles VALUES('Default','guid',NULL,NULL,NULL,0,0)",
+        "INSERT INTO profiles VALUES('Default','guid',NULL,NULL,NULL,0,0,0)",
         "UPDATE store_meta SET activation_sequence=3",
     ] {
         let directory = Directory::new();

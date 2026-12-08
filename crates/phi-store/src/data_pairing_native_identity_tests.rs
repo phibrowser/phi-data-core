@@ -215,7 +215,7 @@ fn pairing_native_basename_reuse_requires_a_later_distinct_identity_and_preserve
         let mut control = ControlStore::open(&mut lock, &f.identity).unwrap();
         let mut store = Store::open(&mut control, &f.path).unwrap();
         let (private, _, proof, ark) = setup(&mut store);
-        store.db.execute("INSERT INTO profiles(local_id,guid,availability,revision) VALUES('created','old-guid',0,0)",[]).unwrap();
+        store.db.execute("INSERT INTO profiles(local_id,guid,availability,revision,scope) VALUES('created','old-guid',0,0,0)",[]).unwrap();
         let id = LocalProfileId::new("created".into()).unwrap();
         let delete_op = OperationId::from_bytes([159; 16]);
         let Start::Review(a) = store
@@ -261,10 +261,12 @@ fn pairing_native_basename_reuse_requires_a_later_distinct_identity_and_preserve
             NativeProfile {
                 id: id.clone(),
                 name: effect.display_name.clone(),
+                device_only: false,
             },
             NativeProfile {
                 id: LocalProfileId::new("Default".into()).unwrap(),
                 name: "Local".into(),
+                device_only: false,
             },
         ];
         let mut choices = Choices::default();

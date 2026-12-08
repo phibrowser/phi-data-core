@@ -136,10 +136,10 @@ pub(super) fn gate(db: &Connection, active: &Active) -> Result<(), Error> {
         return Err(Error::SyncRound(round::Error::WrongPhase));
     }
     let current: BTreeSet<String> = db
-        .prepare("SELECT local_id FROM profiles WHERE availability=0")?
+        .prepare("SELECT local_id FROM profiles WHERE availability=0 AND scope=0")?
         .query_map([], |r| r.get(0))?
         .collect::<Result<_, _>>()?;
-    if current!=active.inventory || db.query_row("SELECT EXISTS(SELECT 1 FROM profiles p WHERE availability=0 AND NOT EXISTS(SELECT 1 FROM profile_mappings m WHERE m.local_id=p.local_id))",[],|r|r.get::<_,bool>(0))? {
+    if current!=active.inventory || db.query_row("SELECT EXISTS(SELECT 1 FROM profiles p WHERE availability=0 AND scope=0 AND NOT EXISTS(SELECT 1 FROM profile_mappings m WHERE m.local_id=p.local_id))",[],|r|r.get::<_,bool>(0))? {
         return Err(Error::SyncGate(round::Gate::MappingPaused));
     }
     Ok(())

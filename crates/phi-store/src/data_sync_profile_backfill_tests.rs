@@ -13,6 +13,7 @@ fn inventory(two: bool) -> InventoryResult {
         .map(|id| NativeProfile {
             id: LocalProfileId::new(id.into()).unwrap(),
             name: if id == "Default" { "Local" } else { id }.into(),
+            device_only: false,
         })
         .collect(),
     )
@@ -66,7 +67,7 @@ fn envelope(
     .unwrap()
 }
 fn ordinary(store: &Store<'_, '_>) {
-    store.db.execute("INSERT INTO profiles(local_id,guid,availability,revision) VALUES('Ordinary','ordinary-guid',0,0)", []).unwrap();
+    store.db.execute("INSERT INTO profiles(local_id,guid,availability,revision,scope) VALUES('Ordinary','ordinary-guid',0,0,0)", []).unwrap();
     store
         .db
         .execute(

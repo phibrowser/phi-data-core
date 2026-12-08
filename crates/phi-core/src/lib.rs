@@ -6,6 +6,7 @@ pub mod clock;
 pub mod commands;
 pub mod ids;
 pub mod keys;
+pub mod legacy_agent_profiles;
 pub mod legacy_export;
 pub mod legacy_import;
 pub mod legacy_metadata;

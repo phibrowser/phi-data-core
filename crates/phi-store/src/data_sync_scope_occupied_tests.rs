@@ -399,7 +399,7 @@ fn populated_scope_never_ignores_missing_input_identity_aliases_or_split_referen
             store
                 .commit_lifecycle(|db| {
                     db.execute(
-                        "INSERT INTO profiles VALUES('Other','other-guid',NULL,NULL,NULL,0,0)",
+                        "INSERT INTO profiles VALUES('Other','other-guid',NULL,NULL,NULL,0,0,0)",
                         [],
                     )?;
                     Ok(())

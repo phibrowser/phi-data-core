@@ -313,7 +313,8 @@ fn decoder_change_replay_is_atomic_and_an_unreadable_retry_does_not_loop() {
                     a,
                     InventoryResult::Observed(vec![NativeProfile {
                         id: LocalProfileId::new("Default".into()).unwrap(),
-                        name: "Local".into()
+                        name: "Local".into(),
+                        device_only: false
                     }])
                 )
                 .is_err()

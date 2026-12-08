@@ -40,6 +40,12 @@ message OpenRequest {
   // takes the account lock, opens no store, sends MigrationSession and then
   // takes only MigrationRequest until close. Never with no_legacy_source.
   bool migration = 6;
+  // The host's sync service has the routes of a request to start sync over
+  // (/keys/v1/reset-requests), and the host answers such a request (ABI
+  // 1.61). Set it only for a service that has them: without it the core sends
+  // none of their requests, and the account's join requests are listed,
+  // approved and denied as before.
+  bool start_over_requests = 7;
 }
 
 message Submission {
@@ -913,6 +919,18 @@ message NativeProfile {
   string id = 1;
   // Native display name; it may be empty.
   string name = 2;
+  // ABI 1.63: the host keeps this Profile on this device only (on the Mac, a
+  // Profile that belongs to the device's agents). Neither it nor anything it
+  // owns enters the account: it is never registered, mapped or published,
+  // takes no part in a pairing and never pauses sync. The host computes it
+  // from its own rule and sets it on every list it gives (`observe_profiles`,
+  // `InitializeAccount`, the answers of `check_profile_names` and
+  // `compare_profile_names`). The store follows it as it follows presence: a
+  // Profile without it becomes ordinary again and enters the account. It is
+  // refused, and the Profile stays in the account, on a Profile that is
+  // already in the account and on "Default". A host without such Profiles
+  // leaves it false.
+  bool device_only = 3;
 }
 
 // Edits the content of one Space. An absent member keeps its value. A present
@@ -1724,6 +1742,14 @@ message Event {
     SyncReport sync_report = 15;
     // A migration session began (ABI 1.53): the account's migration status.
     MigrationStatus migration_session = 16;
+    // Only where OpenRequest.start_over_requests is set (ABI 1.62): the
+    // invalidation stream told that a request to start sync over was made or
+    // ended, or it connected anew (the service keeps no log of such events,
+    // so one may have been missed). It is replaceable like the notice of the
+    // Chromium passphrases and can come when nothing changed. The host sends
+    // ListJoinRequests again when it shows the join requests or asks the user
+    // about a request to start over (the Mac asks "Was that you?").
+    Empty start_over_notice = 17;
   }
 }
 
@@ -4257,6 +4283,37 @@ message JoinRequests {
   JoinRequestsOutcome outcome = 1;
   // With LISTED: the waiting requests in the service's order.
   repeated PendingJoinRequest requests = 2;
+  // With LISTED, only where OpenRequest.start_over_requests is set (ABI
+  // 1.61): the account's pending request to start sync over. A device that
+  // is not set up asked the service to delete the account's synced data. Its
+  // join request is not among `requests`. The host asks the user whether it
+  // was them: approve its join request (ApproveJoinRequest with
+  // `join_request_id` and the code that the asking device shows) to let that
+  // device join instead, with nothing deleted, or decline it
+  // (DenyJoinRequest with `join_request_id`).
+  StartOverRequest start_over = 3;
+}
+
+// A pending request to start sync over (ABI 1.61).
+message StartOverRequest {
+  // The request's join request, which ApproveJoinRequest and DenyJoinRequest
+  // name.
+  string join_request_id = 1;
+  // The name and the platform that the asking device sent.
+  string name = 2;
+  string platform = 3;
+  // XXXX-XXXX, from the asking device's full public key, which the asking
+  // device shows; empty when the key is no device key.
+  string verification_code = 4;
+  // When the request was made, and from when the asking device may have the
+  // account's synced data deleted, as the service said, in milliseconds since
+  // 1970. Nothing is deleted at that time by itself.
+  int64 created_ms = 5;
+  int64 execute_after_ms = 6;
+  // Whether it can still be approved: its join request waits, its key is
+  // another device's, and its date has not come by this device's clock.
+  // Otherwise offer only the decline.
+  bool approvable = 7;
 }
 
 // A request of another device that waits for an approval.
@@ -4312,6 +4369,10 @@ enum JoinRequestDecisionOutcome {
   // Nothing is known of the decision: send it again.
   JOIN_REQUEST_DECISION_OUTCOME_UNAVAILABLE = 9;
   JOIN_REQUEST_DECISION_OUTCOME_BUSY = 10;
+  // The request to start sync over is declined, as this device's answer
+  // (ABI 1.61): somebody else may have signed in to the account, and the
+  // host tells the user so.
+  JOIN_REQUEST_DECISION_OUTCOME_DECLINED_START_OVER = 11;
 }
 
 // The answer to CancelJoin.
@@ -5105,6 +5166,11 @@ message ProfileRow {
   optional string display_name = 2;
   // False while the Profile is being deleted or is absent natively.
   bool available = 3;
+  // ABI 1.63: the store keeps this Profile on this device only, as the
+  // host's `NativeProfile.device_only` asked and the store followed it. A
+  // host can hide such a Profile from the user's lists without its own
+  // record.
+  bool device_only = 4;
 }
 
 // The visible strip of persistent Spaces in its order, without hidden and

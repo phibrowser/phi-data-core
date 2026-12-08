@@ -68,6 +68,32 @@ struct Service {
     reset_operations: Vec<String>,
     /// The join requests of the account, legacy and operation-bound.
     joins: join_service::Joins,
+    /// The service has the key state (sync-service `b93d1a2`). Without it
+    /// the model is an instance from before it: it ignores a name and
+    /// reports none.
+    key_states: bool,
+    /// The account's current key state, and how many it ever had.
+    key_state: Option<String>,
+    key_state_count: u32,
+    /// The key state that the recovery envelope was stored with.
+    recovery_key_state: Option<String>,
+    /// The body of every request that it answered, in order.
+    seen: Vec<String>,
+    /// The method and path of every request that it answered, in order.
+    requests: Vec<String>,
+    /// The create answers 204 even with the key state, so that only the
+    /// read after it reports the key state (the case for which the Mac
+    /// client reads the account back).
+    quiet_create: bool,
+    /// The key state that the `phi` key is bound to (`keys_domains.go`).
+    domain_bound: Option<String>,
+    /// The account was reset: its key state is no longer reported with the
+    /// `phi` key (`account_reset_marks`).
+    reset_marked: bool,
+    /// Answers given in place of the model's, in order, each to the next
+    /// request whose method and path start with its prefix. Nothing is
+    /// applied for them.
+    scripted: std::collections::VecDeque<(&'static str, u16, &'static [u8])>,
 }
 impl Service {
     fn device_list(&self) -> HttpAnswer {
@@ -102,6 +128,19 @@ impl Service {
     /// device with the reason that the service names.
     fn register(&mut self, body: &[u8]) -> HttpAnswer {
         let mut device: serde_json::Value = serde_json::from_slice(body).unwrap();
+        // A named write with an envelope is checked first (`keys_devices.go`,
+        // `UpsertAccountDevice`); the binding follows the envelope.
+        let named = device
+            .as_object_mut()
+            .unwrap()
+            .remove("key_state_id")
+            .and_then(|name| name.as_str().map(str::to_owned));
+        if self.key_states && device.get("ark_envelope").is_some() {
+            if named.is_some() && named != self.key_state {
+                return response(409, br#"{"code":"key_state_changed","message":"no"}"#);
+            }
+            device["bound"] = named.map_or(serde_json::Value::Null, Into::into);
+        }
         let known = self
             .devices
             .iter_mut()
@@ -114,7 +153,10 @@ impl Service {
                 response(409, br#"{"code":"public_key_mismatch","message":"no"}"#)
             }
             Some(held) => {
-                held["ark_envelope"] = device["ark_envelope"].clone();
+                if device.get("ark_envelope").is_some() {
+                    held["ark_envelope"] = device["ark_envelope"].clone();
+                    held["bound"] = device["bound"].clone();
+                }
                 response(204, b"")
             }
             None => {
@@ -125,35 +167,103 @@ impl Service {
         }
     }
     fn device_envelope(&self, id: &str) -> HttpAnswer {
-        let held = self
+        let device = self
             .devices
             .iter()
-            .find(|device| device["device_key_id"] == id)
-            .and_then(|device| device["ark_envelope"].as_str());
+            .find(|device| device["device_key_id"] == id);
+        let held = device.and_then(|device| device["ark_envelope"].as_str());
         match held {
-            Some(envelope) => response(
-                200,
-                &serde_json::to_vec(&serde_json::json!({"ark_envelope": envelope})).unwrap(),
-            ),
+            Some(envelope) => {
+                let mut answer = serde_json::json!({"ark_envelope": envelope});
+                if self.key_states {
+                    answer["key_state_id"] = device
+                        .and_then(|device| device["bound"].as_str())
+                        .unwrap_or_default()
+                        .into();
+                }
+                response(200, &serde_json::to_vec(&answer).unwrap())
+            }
             None => response(404, br#"{"code":"not_found"}"#),
         }
     }
     fn domain_key(&self) -> HttpAnswer {
         match &self.domain {
-            Some(envelope) => response(
-                200,
-                &serde_json::to_vec(&serde_json::json!({"domain_key_envelope": envelope})).unwrap(),
-            ),
+            Some(envelope) => {
+                let mut answer = serde_json::json!({"domain_key_envelope": envelope});
+                if self.key_states {
+                    // The key's binding, and the account's key state while
+                    // no reset is recorded (`GetDomainKey`).
+                    answer["key_state_id"] = self.domain_bound.clone().unwrap_or_default().into();
+                    answer["account_key_state_id"] = if self.reset_marked {
+                        String::new()
+                    } else {
+                        self.key_state.clone().unwrap_or_default()
+                    }
+                    .into();
+                }
+                response(200, &serde_json::to_vec(&answer).unwrap())
+            }
             None => response(404, br#"{"code":"not_found"}"#),
         }
     }
     fn create_domain_key(&mut self, body: &[u8]) -> HttpAnswer {
+        // The unnamed create needs a key state (`unnamed_create_needs_a_key_state`).
+        if self.key_states && self.key_state.is_none() {
+            return response(404, br#"{"code":"not_initialized","message":"no"}"#);
+        }
         if self.domain.is_some() {
             return response(409, br#"{"code":"already_exists"}"#);
         }
         let body: serde_json::Value = serde_json::from_slice(body).unwrap();
         self.domain = Some(body["domain_key_envelope"].as_str().unwrap().to_owned());
         response(201, b"")
+    }
+    /// `PUT /keys/v1/key-states/{id}/domains/phi`: the conditional create,
+    /// and the vouch for the same bytes (`keys_domains.go`).
+    fn bound_domain_key(&mut self, id: &str, body: &[u8]) -> HttpAnswer {
+        if !self.key_states {
+            return response(404, br#"{"message":"Not Found"}"#);
+        }
+        if self.key_state.as_deref() != Some(id) {
+            return response(409, br#"{"code":"key_state_changed","message":"no"}"#);
+        }
+        let body: serde_json::Value = serde_json::from_slice(body).unwrap();
+        let envelope = body["domain_key_envelope"].as_str().unwrap().to_owned();
+        match &self.domain {
+            None => {
+                self.domain = Some(envelope);
+                self.domain_bound = Some(id.to_owned());
+                response(201, b"")
+            }
+            Some(held) if *held == envelope => {
+                self.domain_bound.get_or_insert_with(|| id.to_owned());
+                response(200, b"")
+            }
+            Some(_) => response(409, br#"{"code":"already_exists","message":"no"}"#),
+        }
+    }
+    /// `PUT /keys/v1/devices/{id}/envelope`: named after the check, unnamed
+    /// without it (`SetDeviceEnvelope`).
+    fn set_device_envelope(&mut self, id: &str, body: &[u8]) -> HttpAnswer {
+        let body: serde_json::Value = serde_json::from_slice(body).unwrap();
+        let named = body["key_state_id"].as_str().map(str::to_owned);
+        if self.key_states && named.is_some() && named != self.key_state {
+            return response(409, br#"{"code":"key_state_changed","message":"no"}"#);
+        }
+        let key_states = self.key_states;
+        let Some(device) = self
+            .devices
+            .iter_mut()
+            .find(|device| device["device_key_id"] == id && device["status"] == "active")
+        else {
+            return response(404, br#"{"code":"device_not_found","message":"no"}"#);
+        };
+        device["ark_envelope"] = body["ark_envelope"].clone();
+        device["bound"] = match named {
+            Some(named) if key_states => named.into(),
+            _ => serde_json::Value::Null,
+        };
+        response(204, b"")
     }
     fn profile_list(&self) -> HttpAnswer {
         let list: Vec<_> = self
@@ -279,6 +389,9 @@ impl Service {
         *self = Self {
             resets: self.resets + 1,
             reset_operations,
+            key_states: self.key_states,
+            key_state_count: self.key_state_count,
+            reset_marked: true,
             ..Self::default()
         };
         response(
@@ -298,6 +411,14 @@ impl Service {
             Some(Body::Octets(_)) => panic!("{request:?}"),
             None => &[],
         };
+        self.seen.push(String::from_utf8_lossy(body).into_owned());
+        self.requests.push(Host::named(request));
+        if let Some(&(prefix, status, body)) = self.scripted.front()
+            && Host::named(request).starts_with(prefix)
+        {
+            self.scripted.pop_front();
+            return response(status, body);
+        }
         match (request.method, request.path.as_str()) {
             (Method::Get, "/keys/v1/account") => self.read(),
             (Method::Put, "/keys/v1/account") => self.create(body),
@@ -306,6 +427,19 @@ impl Service {
             (Method::Get, "/keys/v1/domains/phi") => self.domain_key(),
             (Method::Put, "/keys/v1/domains/phi") => self.create_domain_key(body),
             (Method::Get, "/keys/v1/profiles") => self.profile_list(),
+            (Method::Put, path)
+                if path.starts_with("/keys/v1/key-states/") && path.ends_with("/domains/phi") =>
+            {
+                let id = &path["/keys/v1/key-states/".len()..path.len() - "/domains/phi".len()];
+                self.bound_domain_key(id, body)
+            }
+            (Method::Put, path) if path.starts_with("/keys/v1/devices/") => {
+                let id = path
+                    .strip_prefix("/keys/v1/devices/")
+                    .and_then(|rest| rest.strip_suffix("/envelope"))
+                    .unwrap_or_else(|| panic!("{request:?}"));
+                self.set_device_envelope(id, body)
+            }
             (Method::Put, path) if path.starts_with("/keys/v1/revoke-operations/") => {
                 self.revoke_operation(&path["/keys/v1/revoke-operations/".len()..], body)
             }
@@ -317,7 +451,20 @@ impl Service {
             (Method::Put, path) if path.starts_with("/keys/v1/join-operations/") => self
                 .joins
                 .operation(&path["/keys/v1/join-operations/".len()..], body),
+            (method, path) if path.starts_with("/keys/v1/reset-requests/") => {
+                let rest = &path["/keys/v1/reset-requests/".len()..];
+                let devices = &self.devices;
+                let enrolled = |id: &str| {
+                    devices.iter().any(|device| {
+                        device["device_key_id"] == id
+                            && device["status"] == "active"
+                            && device.get("ark_envelope").is_some_and(|e| !e.is_null())
+                    })
+                };
+                self.joins.reset_route(method, rest, body, enrolled)
+            }
             (method, path) if path.starts_with("/keys/v1/join-requests/") => {
+                self.joins.key_state = self.key_states.then(|| self.key_state.clone());
                 let rest = &path["/keys/v1/join-requests/".len()..];
                 let devices = &self.devices;
                 let active = |id: &str| {
@@ -366,6 +513,10 @@ impl Service {
             Some(account) => {
                 let mut held = account.clone();
                 held["ark_generation"] = 1.into();
+                if self.key_states {
+                    held["key_state_id"] =
+                        self.recovery_key_state.clone().unwrap_or_default().into();
+                }
                 response(200, &serde_json::to_vec(&held).unwrap())
             }
             None => response(404, br#"{"code":"not_found"}"#),
@@ -376,7 +527,47 @@ impl Service {
             return response(409, br#"{"code":"already_exists"}"#);
         }
         self.account = Some(serde_json::from_slice(body).unwrap());
-        response(204, b"")
+        if !self.key_states {
+            return response(204, b"");
+        }
+        self.key_state_count += 1;
+        let id = format!("0e5c8a52-4b1d-4c7e-9a3f-{:012x}", self.key_state_count);
+        self.key_state = Some(id.clone());
+        self.recovery_key_state = Some(id.clone());
+        if self.quiet_create {
+            return response(204, b"");
+        }
+        response(
+            200,
+            serde_json::json!({ "key_state_id": id })
+                .to_string()
+                .as_bytes(),
+        )
+    }
+    /// The service gains the key state, and an account from before it gets
+    /// its first one (the migration `20261202120000_key_state_id.sql`); no
+    /// device and no key is bound to it.
+    fn adopt_key_states(&mut self) {
+        self.key_states = true;
+        self.key_state_count += 1;
+        self.key_state = Some(format!(
+            "0e5c8a52-4b1d-4c7e-9a3f-{:012x}",
+            self.key_state_count
+        ));
+        self.recovery_key_state = self.key_state.clone();
+    }
+    /// The account is reset and set up again by another device: a new key
+    /// state, and a recovery envelope that is not this test's.
+    fn replace_key_state(&mut self) {
+        self.key_state_count += 1;
+        self.key_state = Some(format!(
+            "0e5c8a52-4b1d-4c7e-9a3f-{:012x}",
+            self.key_state_count
+        ));
+        // The model keeps the recovery envelope's bytes (a test reuses its
+        // code); its binding is the new key state's.
+        self.recovery_key_state = self.key_state.clone();
+        self.reset_marked = true;
     }
     /// Keys that another device created.
     fn foreign() -> Self {
@@ -616,6 +807,7 @@ impl Host {
             .map(|(id, name)| NativeProfileName {
                 id: LocalProfileId::new((*id).into()).unwrap(),
                 name: (*name).into(),
+                device_only: false,
             })
             .collect();
         let Command::InitializeAccount(mut rows) = first_rows() else {
@@ -938,6 +1130,7 @@ impl Host {
         natives.push(NativeProfileName {
             id: id.clone(),
             name: name.into(),
+            device_only: false,
         });
         let previous = self.made.insert(creation, (id, [ordinal as u8; 32]));
         assert!(previous.is_none(), "a creation made two Profiles");
@@ -1111,6 +1304,14 @@ impl Host {
     }
 
     /// The next ordered event is the read of the account's keys.
+    /// Answers the read of the account after a create that answered 204,
+    /// through the service model.
+    fn reads_back(&mut self) {
+        let read = self.read_effect();
+        let answer = self.service.read();
+        self.answer(read, answer);
+    }
+
     fn read_effect(&mut self) -> EffectToken {
         match self.event() {
             Event::Effect {
@@ -1173,6 +1374,16 @@ impl Host {
 
     /// Answers the next request as the service does, and names it by its
     /// method and its path.
+    /// Serves a create of the account's keys that the service takes and,
+    /// where it answers 204 as an instance before the key state does, the
+    /// read of the account after it.
+    fn serves_create(&mut self) {
+        assert_eq!(self.serve(), "PUT /keys/v1/account");
+        if !self.service.key_states || self.service.quiet_create {
+            assert_eq!(self.serve(), "GET /keys/v1/account");
+        }
+    }
+
     fn serve(&mut self) -> String {
         let (token, request) = self.request();
         let answer = self.service.answer(&request);
@@ -1612,6 +1823,7 @@ fn the_keys_of_a_new_account_are_created_when_the_user_typed_the_code_again() {
     assert!(!opens(foreign_code().expose(), &body));
     let answer = host.service.create(&body);
     host.answer(create, answer);
+    host.reads_back();
     assert_eq!(host.recovery(ticket), Recovery::Confirmed);
     assert_eq!(host.revisions.len(), 4);
     assert_eq!(host.stage(), SetupStage::KeysConfirmed);
@@ -1708,6 +1920,7 @@ fn a_code_that_does_not_open_the_keys_sends_and_writes_nothing() {
     assert!(opens(&code, &body));
     let answer = host.service.create(&body);
     host.answer(create, answer);
+    host.reads_back();
     assert_eq!(host.recovery(ticket), Recovery::Confirmed);
 }
 
@@ -1793,6 +2006,7 @@ fn a_create_without_an_answer_is_settled_with_the_service() {
     assert_eq!(first, third);
     let answer = host.service.create(&third);
     host.answer(create, answer);
+    host.reads_back();
     assert_eq!(host.recovery(ticket), Recovery::Confirmed);
     assert!(host.revision_is_current());
     host.quiet();
@@ -1828,6 +2042,7 @@ fn a_create_without_an_answer_is_settled_with_the_service() {
     assert_eq!(first, third);
     let answer = host.service.create(&third);
     host.answer(create, answer);
+    host.reads_back();
     assert_eq!(host.recovery(ticket), Recovery::Confirmed);
     host.quiet();
 }
@@ -1905,6 +2120,7 @@ fn a_creation_that_the_end_of_the_mount_interrupted_continues_with_the_typed_cod
             assert_eq!(first, second);
             let answer = host.service.create(&second);
             host.answer(create, answer);
+            host.reads_back();
         }
         assert_eq!(host.recovery(ticket), Recovery::Confirmed, "{landed}");
         assert!(opens(&code, &first));
@@ -1956,6 +2172,7 @@ fn keys_are_confirmed_only_with_the_device_key_that_they_were_made_for() {
     assert_eq!(body, again);
     let answer = host.service.create(&again);
     host.answer(create, answer);
+    host.reads_back();
     assert_eq!(host.recovery(ticket), Recovery::Confirmed);
 }
 

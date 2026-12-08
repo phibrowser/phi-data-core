@@ -97,7 +97,7 @@ fn a_legacy_device_asks_and_a_device_on_the_core_approves() {
     first.service.joins.now_ms = crate::wall_ms();
     let request = first.legacy_asks(LEGACY_KEY);
     // The list shows it with the code that the legacy device shows.
-    let JoinRequests::Listed(list) = first.lists_requests() else {
+    let JoinRequests::Listed { requests: list, .. } = first.lists_requests() else {
         panic!()
     };
     assert_eq!(list.len(), 1);
@@ -131,7 +131,13 @@ fn a_legacy_device_asks_and_a_device_on_the_core_approves() {
     .unwrap();
     assert_eq!(opened.expose(), ark.expose());
     // It is no longer listed; a second approve finds it resolved.
-    assert_eq!(first.lists_requests(), JoinRequests::Listed(Vec::new()));
+    assert_eq!(
+        first.lists_requests(),
+        JoinRequests::Listed {
+            requests: Vec::new(),
+            start_over: None
+        }
+    );
     let (asked, answer) = first.decides(&request, Some(&list[0].verification_code));
     assert_eq!(asked.len(), 1);
     assert_eq!(answer, JoinRequestDecision::AlreadyResolved);
@@ -171,7 +177,7 @@ fn an_approve_seals_nothing_for_a_request_that_is_not_the_one_compared() {
         first.service.joins.post(short),
         HttpAnswer::Response { status: 200, .. }
     ));
-    let JoinRequests::Listed(list) = first.lists_requests() else {
+    let JoinRequests::Listed { requests: list, .. } = first.lists_requests() else {
         panic!()
     };
     assert_eq!(list.len(), 1);
@@ -307,7 +313,7 @@ fn a_device_on_the_core_asks_and_another_on_the_core_approves() {
     // and approves it.
     first.service = std::mem::take(&mut second.service);
     first.sync = std::mem::take(&mut second.sync);
-    let JoinRequests::Listed(list) = first.lists_requests() else {
+    let JoinRequests::Listed { requests: list, .. } = first.lists_requests() else {
         panic!()
     };
     assert_eq!(list.len(), 1);
@@ -323,3 +329,9 @@ fn a_device_on_the_core_asks_and_another_on_the_core_approves() {
     assert_eq!(outcome, DeviceRegistration::Registered);
     assert_eq!(second.service.devices.len(), 2);
 }
+
+#[path = "setup_key_state_tests.rs"]
+mod key_state;
+
+#[path = "setup_start_over_tests.rs"]
+mod start_over;

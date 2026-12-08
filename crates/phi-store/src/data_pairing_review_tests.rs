@@ -13,6 +13,7 @@ pub(super) fn inventory() -> InventoryResult {
     InventoryResult::Observed(vec![NativeProfile {
         id: LocalProfileId::new("Default".into()).unwrap(),
         name: "Local".into(),
+        device_only: false,
     }])
 }
 pub(super) fn complete_preview(
@@ -313,7 +314,7 @@ fn stored_rows_and_native_enumeration_match_frozen_native_pairing_inputs() {
     for c in fixture["cases"].as_array().unwrap() {
         let f = Fixture::new();
         let db = f.connection();
-        db.execute_batch("INSERT INTO profiles VALUES('Other','other-guid',NULL,NULL,NULL,0,0);UPDATE store_meta SET storage_commit_sequence=2").unwrap();
+        db.execute_batch("INSERT INTO profiles VALUES('Other','other-guid',NULL,NULL,NULL,0,0,0);UPDATE store_meta SET storage_commit_sequence=2").unwrap();
         for (i, r) in c["locals"].as_array().unwrap().iter().enumerate() {
             let id = r["id"].as_str().unwrap();
             let date = TimestampValue(
@@ -378,6 +379,7 @@ fn stored_rows_and_native_enumeration_match_frozen_native_pairing_inputs() {
             .map(|p| NativeProfile {
                 id: LocalProfileId::new(p["id"].as_str().unwrap().into()).unwrap(),
                 name: p["name"].as_str().unwrap().into(),
+                device_only: false,
             })
             .collect();
         let h = store
@@ -433,6 +435,7 @@ fn failed_partial_or_changed_native_enumeration_never_becomes_empty_success() {
         let p = NativeProfile {
             id: LocalProfileId::new("Default".into()).unwrap(),
             name: "Local".into(),
+            device_only: false,
         };
         let result = match outcome {
             0 => InventoryResult::Unavailable,
@@ -441,6 +444,7 @@ fn failed_partial_or_changed_native_enumeration_never_becomes_empty_success() {
             3 => InventoryResult::Observed(vec![NativeProfile {
                 id: LocalProfileId::new("unknown".into()).unwrap(),
                 name: "Name".into(),
+                device_only: false,
             }]),
             _ => {
                 f.connection()
@@ -549,6 +553,7 @@ fn native_confirmation_requires_the_same_complete_ordered_inventory_and_a_live_p
             2 => InventoryResult::Observed(vec![NativeProfile {
                 id: LocalProfileId::new("Default".into()).unwrap(),
                 name: "Renamed".into(),
+                device_only: false,
             }]),
             _ => {
                 store.cancel_pairing_preview(store.token(), &fresh).unwrap();
@@ -766,7 +771,7 @@ fn inventory_deadlines_and_preview_age_are_checked_at_issue_response_and_use() {
 fn native_order_and_byte_exact_names_are_reviewed_even_when_display_would_match() {
     for change in 0..2 {
         let f = Fixture::new();
-        f.connection().execute_batch("INSERT INTO profiles VALUES('Other','other-guid',NULL,NULL,NULL,0,0);UPDATE store_meta SET storage_commit_sequence=2").unwrap();
+        f.connection().execute_batch("INSERT INTO profiles VALUES('Other','other-guid',NULL,NULL,NULL,0,0,0);UPDATE store_meta SET storage_commit_sequence=2").unwrap();
         let mut lock = locking::AccountLock::acquire(&f.dir).unwrap();
         let mut control = ControlStore::open(&mut lock, &f.identity).unwrap();
         let mut store = Store::open(&mut control, &f.path).unwrap();
@@ -776,10 +781,12 @@ fn native_order_and_byte_exact_names_are_reviewed_even_when_display_would_match(
             NativeProfile {
                 id: LocalProfileId::new("Default".into()).unwrap(),
                 name: "Café".into(),
+                device_only: false,
             },
             NativeProfile {
                 id: LocalProfileId::new("Other".into()).unwrap(),
                 name: "Other".into(),
+                device_only: false,
             },
         ];
         let a = store.issue_pairing_review(store.token(), &scan, 1).unwrap();
@@ -1012,7 +1019,8 @@ fn oversized_local_or_native_review_input_fails_without_changing_storage() {
                     a,
                     InventoryResult::Observed(vec![NativeProfile {
                         id: LocalProfileId::new("Default".into()).unwrap(),
-                        name: huge
+                        name: huge,
+                        device_only: false
                     }]),
                     2
                 ),

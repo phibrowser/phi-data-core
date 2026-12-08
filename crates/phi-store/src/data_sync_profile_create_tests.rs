@@ -169,7 +169,7 @@ fn a_created_receipt_cannot_borrow_an_unavailable_local_through_a_unicode_alias(
     let (private, proof) = paired(&mut store);
     drain(&mut store, &private, &proof, &["a"]);
     store.commit_lifecycle(|db| {
-        db.execute("INSERT INTO profiles(local_id,guid,availability,revision) VALUES(?,'old-guid',1,?)",params!["caf\u{e9}",header(db)?.0+1])?;
+        db.execute("INSERT INTO profiles(local_id,guid,availability,revision,scope) VALUES(?,'old-guid',1,?,0)",params!["caf\u{e9}",header(db)?.0+1])?;
         Ok(())
     }).unwrap();
     let h = reserve(&mut store, &private, &proof);
@@ -538,6 +538,7 @@ fn local_profile_creation_and_runtime_created_receipts_can_both_materialize_with
     rows.push(NativeProfile {
         id: runtime.clone(),
         name: "Entity a".into(),
+        device_only: false,
     });
     let local_create::Start::Check(q) = store
         .begin_profile_creation(store.token(), local_op, "Local work".into())
@@ -583,6 +584,7 @@ fn local_profile_creation_and_runtime_created_receipts_can_both_materialize_with
     rows.push(NativeProfile {
         id: local.clone(),
         name: "Local work".into(),
+        device_only: false,
     });
     let a = store
         .observe_profile_creation(store.token(), local_op)

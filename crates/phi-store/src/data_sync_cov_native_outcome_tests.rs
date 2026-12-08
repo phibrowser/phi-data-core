@@ -283,7 +283,7 @@ fn seed_ordinary(store: &mut Store<'_, '_>) {
     store
         .commit_lifecycle(|db| {
             let rev = header(db)?.0 + 1;
-            db.execute("INSERT INTO profiles(local_id,guid,display_name,availability,revision) VALUES(?1,'ordinary-guid','Work',0,?2)", rusqlite::params![ORDINARY, rev])?;
+            db.execute("INSERT INTO profiles(local_id,guid,display_name,availability,revision,scope) VALUES(?1,'ordinary-guid','Work',0,?2,0)", rusqlite::params![ORDINARY, rev])?;
             db.execute(
                 "INSERT INTO profile_mappings VALUES(?1,CAST(?2 AS BLOB),?3,0)",
                 rusqlite::params![ORDINARY, ORDINARY_UUID, rev],
@@ -524,7 +524,7 @@ fn native(store: &Store<'_, '_>) -> Vec<NativeProfile> {
         .query_map([], |r| {
             Ok(NativeProfile {
                 id: LocalProfileId::new(r.get(0)?).unwrap(),
-                name: r.get(1)?,
+                name: r.get(1)?, device_only: false
             })
         })
         .unwrap()
@@ -653,6 +653,7 @@ fn rediscover(store: &mut Store<'_, '_>, private: &DevicePrivateKey, ops: &mut O
     inventory.push(NativeProfile {
         id: local,
         name: "Work".into(),
+        device_only: false,
     });
     inventory.sort_by(|a, b| a.id.as_str().cmp(b.id.as_str()));
     let completion::Work::Observe(a) = store

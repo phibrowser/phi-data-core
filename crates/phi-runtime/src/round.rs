@@ -160,6 +160,11 @@ impl Session<'_, '_, '_> {
     /// that the startup holds: what the approval of another device's join
     /// opens the account key with (ABI 1.60). `None` while the sync of this
     /// mount is not ready.
+    /// The key state of this device's envelope, as the startup read it.
+    pub(crate) fn ready_key_state(&self) -> Option<phi_core::keys::key_state::KeyStateId> {
+        self.unlock.active.as_ref()?.key_state.clone()
+    }
+
     pub(crate) fn ready_device_key(
         &self,
     ) -> Option<(&registration::DeviceAuthorization, &DevicePrivateKey)> {

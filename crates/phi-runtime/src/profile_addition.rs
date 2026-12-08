@@ -68,6 +68,7 @@ fn natives(list: Vec<NativeProfileName>) -> Vec<pairing_review::NativeProfile> {
         .map(|profile| pairing_review::NativeProfile {
             id: profile.id,
             name: profile.name,
+            device_only: profile.device_only,
         })
         .collect()
 }

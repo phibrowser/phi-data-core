@@ -163,7 +163,8 @@ void RefusedMountProbe() {
 
 void ArgumentProbe() {
   const Bytes request = OpenRequest("/accounts/a", true);
-  const Bytes unknown_field = {0x38, 0x01};
+  // Field 2047, which no message of the host schema has.
+  const Bytes unknown_field = {0xF8, 0x7F, 0x01};
   uint64_t handle = 0, ticket = 0;
   uint32_t cancelled = 0;
   PhiBuffer out = {};
@@ -253,7 +254,7 @@ void ArgumentProbe() {
   assert(phi_core_info_v1(&info) == PHI_CORE_INVALID_ARGUMENT && info.data == owned);
   // CoreInfo starts with abi_major = 1 and the current abi_minor.
   const Bytes bytes = Take(info);
-  assert(bytes.size() > 4 && bytes[0] == 0x08 && bytes[1] == 1 && bytes[2] == 0x10 && bytes[3] == 60);
+  assert(bytes.size() > 4 && bytes[0] == 0x08 && bytes[1] == 1 && bytes[2] == 0x10 && bytes[3] == 63);
 }
 
 }  // namespace

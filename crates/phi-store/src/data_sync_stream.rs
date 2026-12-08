@@ -174,7 +174,15 @@ impl Store<'_, '_> {
         for event in events {
             match event {
                 sse::Event::Heartbeat => continue,
-                sse::Event::Ready => self.sync_session.invalidations.catch_up(),
+                // A notice about the account, apart from the data: no round.
+                sse::Event::Account(_) => {
+                    self.sync_session.account_notice = true;
+                    continue;
+                }
+                sse::Event::Ready => {
+                    self.sync_session.account_notice = true;
+                    self.sync_session.invalidations.catch_up();
+                }
                 sse::Event::Invalidate(hint) => self.sync_session.invalidations.insert(hint),
             }
             self.sync_session

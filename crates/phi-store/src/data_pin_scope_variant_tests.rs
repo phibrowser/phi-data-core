@@ -13,7 +13,7 @@ fn variant_fixture() -> Fixture {
 fn variant_fixture_in(f: Fixture) -> Fixture {
     let db = f.connection();
     db.execute(
-        "INSERT INTO profiles VALUES('Other','other-guid',NULL,NULL,NULL,0,0)",
+        "INSERT INTO profiles VALUES('Other','other-guid',NULL,NULL,NULL,0,0,0)",
         [],
     )
     .unwrap();

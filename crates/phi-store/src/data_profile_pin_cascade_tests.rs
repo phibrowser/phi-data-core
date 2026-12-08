@@ -422,6 +422,7 @@ fn absent_ordinary(store: &mut Store<'_, '_>) {
     let listed = [NativeProfile {
         id: LocalProfileId::new("Default".into()).unwrap(),
         name: "Person 1".into(),
+        device_only: false,
     }];
     let followed = store
         .reconcile_native_profiles(store.token(), &listed)

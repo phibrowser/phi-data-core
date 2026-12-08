@@ -8,11 +8,12 @@ fn local() -> LocalProfileId {
     LocalProfileId::new("Created locally".into()).unwrap()
 }
 fn inventory(store: &Store<'_, '_>, extra: bool) -> Vec<pairing_review::NativeProfile> {
-    let mut rows:Vec<_>=store.db.prepare("SELECT local_id,coalesce(display_name,'Local') FROM profiles WHERE availability=0 ORDER BY local_id").unwrap().query_map([],|r|Ok(pairing_review::NativeProfile{id:LocalProfileId::new(r.get(0)?).unwrap(),name:r.get(1)?})).unwrap().map(Result::unwrap).collect();
+    let mut rows:Vec<_>=store.db.prepare("SELECT local_id,coalesce(display_name,'Local') FROM profiles WHERE availability=0 ORDER BY local_id").unwrap().query_map([],|r|Ok(pairing_review::NativeProfile{id:LocalProfileId::new(r.get(0)?).unwrap(),name:r.get(1)?,device_only:false})).unwrap().map(Result::unwrap).collect();
     if extra {
         rows.push(pairing_review::NativeProfile {
             id: local(),
             name: "Actual native name".into(),
+            device_only: false,
         })
     }
     rows
@@ -502,6 +503,7 @@ fn local_profile_creation_identity_aliases_wrong_receipts_and_partial_inventory_
     native.push(NativeProfile {
         id: LocalProfileId::new("Unknown directory".into()).unwrap(),
         name: "Other".into(),
+        device_only: false,
     });
     store
         .complete_profile_creation(
@@ -527,7 +529,7 @@ fn local_profile_creation_identity_aliases_wrong_receipts_and_partial_inventory_
     assert_eq!(availability("Unknown directory"), 0);
     assert_eq!(availability(local().as_str()), 0);
     // A canonical alias of an existing unavailable model is still occupied.
-    store.commit_lifecycle(|db|{db.execute("INSERT INTO profiles(local_id,guid,availability,revision) VALUES('café','unavailable-guid',1,?)",[header(db)?.0+1])?;Ok(())}).unwrap();
+    store.commit_lifecycle(|db|{db.execute("INSERT INTO profiles(local_id,guid,availability,revision,scope) VALUES('café','unavailable-guid',1,?,0)",[header(db)?.0+1])?;Ok(())}).unwrap();
     prepare(&mut store, 217);
     let a = store
         .issue_profile_creation(store.token(), op(217))

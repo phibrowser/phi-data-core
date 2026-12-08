@@ -38,7 +38,7 @@ struct Row {
 }
 fn rows(db: &Connection) -> Result<Vec<Row>, Error> {
     let (store, epoch) = context(db)?;
-    let mut q=db.prepare("SELECT s.local_id,s.name,s.color_hex,s.icon_name,m.global_uuid FROM spaces s JOIN profiles p ON p.local_id=s.profile_id LEFT JOIN space_mappings m ON m.local_ref_kind=1 AND m.local_ref_id=s.local_id WHERE s.visibility=0 AND p.availability=0 ORDER BY s.display_order,s.local_id LIMIT 200001")?;
+    let mut q=db.prepare("SELECT s.local_id,s.name,s.color_hex,s.icon_name,m.global_uuid FROM spaces s JOIN profiles p ON p.local_id=s.profile_id LEFT JOIN space_mappings m ON m.local_ref_kind=1 AND m.local_ref_id=s.local_id WHERE s.visibility=0 AND p.availability=0 AND p.scope=0 ORDER BY s.display_order,s.local_id LIMIT 200001")?;
     let mut found = vec![];
     let mut keys = BTreeSet::new();
     for (index, r) in q

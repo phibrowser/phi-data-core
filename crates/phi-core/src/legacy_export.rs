@@ -201,6 +201,16 @@ pub const MAC_DEVICE_DEFAULTS: &[(&str, &str)] = &[
         "phi.sync.wallClockOffsetMs",
         "Sources/Sync/Phi/PhiSyncEngine.swift",
     ),
+    // The Profiles that the device keeps for its agents (Mac `3d5863f2`;
+    // `crate::legacy_agent_profiles`): the import keeps them on the device.
+    (
+        crate::legacy_agent_profiles::AGENT_ONLY_IDS_KEY,
+        "Sources/UserInterface/Preferences/PhiPreferences.swift",
+    ),
+    (
+        crate::legacy_agent_profiles::FALLBACK_ID_KEY,
+        "Sources/UserInterface/Preferences/PhiPreferences.swift",
+    ),
 ];
 
 /// The sidecars of a synced setting in the device's defaults

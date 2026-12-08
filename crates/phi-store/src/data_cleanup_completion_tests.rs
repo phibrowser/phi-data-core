@@ -235,10 +235,7 @@ pub(in crate::data::tests) fn begin_pair(
         ProfileUuid::new("account-default".into()).unwrap(),
         body.clone(),
     )];
-    let native = vec![pairing_review::NativeProfile {
-        id: LocalProfileId::new("Default".into()).unwrap(),
-        name: "Local".into(),
-    }];
+    let native = native_list(&store.db);
     let h = pairing_key_tests::preview_registry_for_domain(store, proof, private, &rows, 0, domain);
     let a = store.issue_pairing_review(store.token(), &h, 0).unwrap();
     let h = store

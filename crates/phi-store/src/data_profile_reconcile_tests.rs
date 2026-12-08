@@ -24,6 +24,7 @@ fn listed(rows: &[(&str, &str)]) -> Vec<NativeProfile> {
         .map(|(id, name)| NativeProfile {
             id: profile(id),
             name: (*name).into(),
+            device_only: false,
         })
         .collect()
 }
@@ -333,6 +334,9 @@ fn reconcile_writes_one_transaction_that_takes_in_marks_absent_and_returns() {
             absent: ids(&["Third"]),
             returned: ids(&[WORK.0]),
             released: Vec::new(),
+            marked: Vec::new(),
+            unmarked: Vec::new(),
+            refused: 0,
         }
     );
     assert_eq!(r.get(), v + 1);

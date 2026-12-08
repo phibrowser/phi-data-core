@@ -45,11 +45,17 @@
 //! failure only, and the Store needs to tell a refusal of the request, of the
 //! key and of a revoked device apart from an answer that proves nothing.
 //!
+//! The account key state (review of Mac `3d5863f2` and sync-service
+//! `b93d1a2`, slice K1): the named writes and the readers of the key state
+//! members, against `compatibility/key-state-http.json`
+//! ([`super::key_state`]).
+//!
 //! This module builds and reads bytes. It grants no key use: the Store
 //! decides what an answer means.
 use super::{
     bootstrap::{AccountEnvelope, KDF_VERSION},
     devices::Device,
+    key_state::{self, KeyStateId},
     reset::valid_device_id,
 };
 use crate::{ids::ProfileUuid, pairing::registry};
@@ -135,7 +141,10 @@ pub fn domain_key() -> Request {
     }
 }
 
-/// `PUT /keys/v1/domains/phi`: create the domain key. The first writer wins.
+/// `PUT /keys/v1/domains/phi`: create the domain key without naming a key
+/// state. The first writer wins. Only a writer that knows no key state uses
+/// it; one that knows the key state of its account key creates the key with
+/// `put_bound_domain_key` alone, and nothing falls back to this route.
 pub fn put_domain_key(envelope: &[u8]) -> Request {
     let encoded = base64::engine::general_purpose::STANDARD.encode(envelope);
     Request {
@@ -146,6 +155,52 @@ pub fn put_domain_key(envelope: &[u8]) -> Request {
             format!("{{\"domain_key_envelope\":\"{encoded}\"}}").into_bytes(),
         )),
     }
+}
+
+/// `PUT /keys/v1/key-states/{id}/domains/phi`: create the domain key bound to
+/// the key state `key_state`, or bind an existing byte-identical key that has
+/// no binding (a vouch). `None` for an id that is no canonical lowercase UUID:
+/// the service refuses it, and it would not fit a path.
+pub fn put_bound_domain_key(key_state: &KeyStateId, envelope: &[u8]) -> Option<Request> {
+    let id = key_state.as_str();
+    let canonical = id.len() == 36
+        && id.bytes().enumerate().all(|(index, byte)| match index {
+            8 | 13 | 18 | 23 => byte == b'-',
+            _ => byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte),
+        });
+    let encoded = base64::engine::general_purpose::STANDARD.encode(envelope);
+    canonical.then(|| Request {
+        method: Method::Put,
+        path: format!("/keys/v1/key-states/{id}/domains/{PHI_DOMAIN}"),
+        // Standard base64 has no character that JSON escapes.
+        body: Some(Body::Json(
+            format!("{{\"domain_key_envelope\":\"{encoded}\"}}").into_bytes(),
+        )),
+    })
+}
+
+/// `PUT /keys/v1/devices/{id}/envelope`: replace this device's envelope of the
+/// account key, named with `key_state` when it is known. `None` for an ID that
+/// the service refuses as malformed.
+pub fn put_device_envelope(
+    device: &str,
+    envelope: &[u8],
+    key_state: Option<&KeyStateId>,
+) -> Option<Request> {
+    if !valid_device_id(device) {
+        return None;
+    }
+    let mut body = serde_json::json!({
+        "ark_envelope": base64::engine::general_purpose::STANDARD.encode(envelope),
+    });
+    if let Some(key_state) = key_state {
+        body["key_state_id"] = key_state.as_str().into();
+    }
+    Some(Request {
+        method: Method::Put,
+        path: format!("/keys/v1/devices/{device}/envelope"),
+        body: Some(Body::Json(body.to_string().into_bytes())),
+    })
 }
 
 /// `GET /keys/v1/profiles/{uuid}`.
@@ -218,14 +273,16 @@ pub fn put_account(salt: &[u8], recovery_envelope: &[u8]) -> Request {
 }
 
 /// `POST /keys/v1/devices`: register this device, with the envelope of the
-/// account key for it when the device has one. `None` for an ID that the
-/// service refuses as malformed.
+/// account key for it when the device has one, named with the key state of
+/// that account key when it is known (never without an envelope). `None` for
+/// an ID that the service refuses as malformed.
 pub fn register_device(
     device: &str,
     public_key: &[u8],
     name: &str,
     platform: &str,
     envelope: Option<&[u8]>,
+    key_state: Option<&KeyStateId>,
 ) -> Option<Request> {
     if !valid_device_id(device) {
         return None;
@@ -239,6 +296,9 @@ pub fn register_device(
     });
     if let Some(envelope) = envelope {
         body["ark_envelope"] = standard.encode(envelope).into();
+        if let Some(key_state) = key_state {
+            body["key_state_id"] = key_state.as_str().into();
+        }
     }
     Some(Request {
         method: Method::Post,
@@ -280,6 +340,9 @@ pub enum Registered {
     PublicKeyMismatch,
     /// The service holds this device as revoked.
     Revoked,
+    /// `409 key_state_changed`: the key state that the request named is no
+    /// longer the account's (it was reset since); nothing was written.
+    KeyStateChanged,
     Unauthorized,
     /// Nothing is known: another status, no answer, or an answer that names
     /// no reason.
@@ -300,6 +363,42 @@ pub enum Envelope {
     Missing,
     Unauthorized,
     Unavailable,
+}
+
+/// How a write of this device's envelope ended
+/// (`PUT /keys/v1/devices/{id}/envelope`).
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum EnvelopeWritten {
+    Applied,
+    /// `409 key_state_changed`: nothing was written.
+    KeyStateChanged,
+    Unauthorized,
+    Unavailable,
+}
+
+/// How the conditional create of the domain key ended.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum BoundWritten {
+    /// 200, 201 or 204: created bound, or an existing byte-identical key now
+    /// carries the binding.
+    Written,
+    /// 404: an instance without the route. Nothing was written.
+    RouteMissing,
+    /// `409 key_state_changed`: nothing was written.
+    KeyStateChanged,
+    /// Any other 409: another key exists. Read it again.
+    Conflict,
+    Unauthorized,
+    Unavailable,
+}
+
+/// What `GET /keys/v1/domains/phi` reports about key states: the key's own
+/// binding and the account's current key state (`""` from the service for an
+/// account with a recorded reset; not a binding).
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct DomainKeyStates {
+    pub key: Option<KeyStateId>,
+    pub account: Option<KeyStateId>,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -487,26 +586,89 @@ pub fn read_account_devices(answer: Answer<'_>) -> AccountDevices {
     }
 }
 
-fn read_envelope(answer: Answer<'_>, member: &str) -> Envelope {
+/// An envelope answer with the key state members `states` read beside it; a
+/// member that is not a string makes the answer unreadable.
+fn read_envelope<const N: usize>(
+    answer: Answer<'_>,
+    member: &str,
+    states: [&str; N],
+) -> (Envelope, [Option<KeyStateId>; N]) {
+    let none = || std::array::from_fn(|_| None);
     match answer {
         Answer::Response { status: 200, body } => serde_json::from_slice::<serde_json::Value>(body)
             .ok()
-            .and_then(|value| bytes(value.as_object()?.get(member)?))
-            .map_or(Envelope::Unavailable, Envelope::Found),
-        Answer::Response { status: 404, .. } => Envelope::Missing,
-        Answer::Response { status: 401, .. } => Envelope::Unauthorized,
-        _ => Envelope::Unavailable,
+            .and_then(|value| {
+                let object = value.as_object()?;
+                let envelope = bytes(object.get(member)?)?;
+                let mut read: [Option<KeyStateId>; N] = none();
+                for (slot, name) in read.iter_mut().zip(states) {
+                    *slot = key_state::member(object, name).ok()?;
+                }
+                Some((Envelope::Found(envelope), read))
+            })
+            .unwrap_or_else(|| (Envelope::Unavailable, none())),
+        Answer::Response { status: 404, .. } => (Envelope::Missing, none()),
+        Answer::Response { status: 401, .. } => (Envelope::Unauthorized, none()),
+        _ => (Envelope::Unavailable, none()),
     }
 }
 
 /// Reads the answer to `device_envelope`.
 pub fn read_device_envelope(answer: Answer<'_>) -> Envelope {
-    read_envelope(answer, "ark_envelope")
+    read_device_envelope_named(answer).0
+}
+
+/// Reads the answer to `device_envelope` with the key state that the
+/// envelope's writer named (`key_state_id`).
+pub fn read_device_envelope_named(answer: Answer<'_>) -> (Envelope, Option<KeyStateId>) {
+    let (envelope, [state]) = read_envelope(answer, "ark_envelope", ["key_state_id"]);
+    (envelope, state)
 }
 
 /// Reads the answer to `domain_key`.
 pub fn read_domain_key(answer: Answer<'_>) -> Envelope {
-    read_envelope(answer, "domain_key_envelope")
+    read_domain_key_named(answer).0
+}
+
+/// Reads the answer to `domain_key` with what it reports about key states.
+pub fn read_domain_key_named(answer: Answer<'_>) -> (Envelope, DomainKeyStates) {
+    let (envelope, [key, account]) = read_envelope(
+        answer,
+        "domain_key_envelope",
+        ["key_state_id", "account_key_state_id"],
+    );
+    (envelope, DomainKeyStates { key, account })
+}
+
+/// Reads the answer to `put_bound_domain_key`.
+pub fn read_put_bound_domain_key(answer: Answer<'_>) -> BoundWritten {
+    match answer {
+        Answer::Response {
+            status: 200 | 201 | 204,
+            ..
+        } => BoundWritten::Written,
+        Answer::Response { status: 404, .. } => BoundWritten::RouteMissing,
+        Answer::Response { status: 409, body } if key_state::changed(409, body) => {
+            BoundWritten::KeyStateChanged
+        }
+        Answer::Response { status: 409, .. } => BoundWritten::Conflict,
+        Answer::Response { status: 401, .. } => BoundWritten::Unauthorized,
+        _ => BoundWritten::Unavailable,
+    }
+}
+
+/// Reads the answer to `put_device_envelope`.
+pub fn read_put_device_envelope(answer: Answer<'_>) -> EnvelopeWritten {
+    match answer {
+        Answer::Response {
+            status: 200 | 204, ..
+        } => EnvelopeWritten::Applied,
+        Answer::Response { status: 409, body } if key_state::changed(409, body) => {
+            EnvelopeWritten::KeyStateChanged
+        }
+        Answer::Response { status: 401, .. } => EnvelopeWritten::Unauthorized,
+        _ => EnvelopeWritten::Unavailable,
+    }
 }
 
 /// Reads the answer to `put_domain_key`.
@@ -524,22 +686,47 @@ pub fn read_put_domain_key(answer: Answer<'_>) -> Written {
 
 /// Reads the answer to `account`.
 pub fn read_account(answer: Answer<'_>) -> Account {
+    read_account_named(answer).0
+}
+
+/// Reads the answer to `account` with the key state of its recovery envelope
+/// (`key_state_id`): the key state of the account key that the envelope holds,
+/// when the service stored it with a check.
+pub fn read_account_named(answer: Answer<'_>) -> (Account, Option<KeyStateId>) {
     let found = |body: &[u8]| {
         let value: serde_json::Value = serde_json::from_slice(body).ok()?;
         let item = value.as_object()?;
-        Some(AccountEnvelope {
-            kdf_version: item.get("kdf_version")?.as_str()?.to_owned(),
-            salt: bytes(item.get("recovery_salt")?)?,
-            recovery_envelope: bytes(item.get("recovery_ark_envelope")?)?,
-        })
+        let state = key_state::member(item, "key_state_id").ok()?;
+        Some((
+            AccountEnvelope {
+                kdf_version: item.get("kdf_version")?.as_str()?.to_owned(),
+                salt: bytes(item.get("recovery_salt")?)?,
+                recovery_envelope: bytes(item.get("recovery_ark_envelope")?)?,
+            },
+            state,
+        ))
     };
     match answer {
+        Answer::Response { status: 200, body } => found(body)
+            .map_or((Account::Unavailable, None), |(account, state)| {
+                (Account::Found(account), state)
+            }),
+        Answer::Response { status: 404, .. } => (Account::Missing, None),
+        Answer::Response { status: 401, .. } => (Account::Unauthorized, None),
+        _ => (Account::Unavailable, None),
+    }
+}
+
+/// The key state that a create of the account's keys reports
+/// (`200 {"key_state_id"}`); `None` for a 204, an instance without key states.
+/// As in the Mac client, a body that does not read names nothing.
+pub fn read_put_account_key_state(answer: Answer<'_>) -> Option<KeyStateId> {
+    match answer {
         Answer::Response { status: 200, body } => {
-            found(body).map_or(Account::Unavailable, Account::Found)
+            let value: serde_json::Value = serde_json::from_slice(body).ok()?;
+            key_state::member(value.as_object()?, "key_state_id").ok()?
         }
-        Answer::Response { status: 404, .. } => Account::Missing,
-        Answer::Response { status: 401, .. } => Account::Unauthorized,
-        _ => Account::Unavailable,
+        _ => None,
     }
 }
 
@@ -579,6 +766,7 @@ pub fn read_register_device(answer: Answer<'_>) -> Registered {
         Answer::Response { status: 409, body } => match error_code(body).as_deref() {
             Some("public_key_mismatch") => Registered::PublicKeyMismatch,
             Some("device_revoked") => Registered::Revoked,
+            Some("key_state_changed") => Registered::KeyStateChanged,
             _ => Registered::Unknown,
         },
         _ => Registered::Unknown,
@@ -1088,6 +1276,7 @@ mod tests {
                     argument("label"),
                     argument("platform"),
                     arguments["envelope"].as_str().map(standard).as_deref(),
+                    None,
                 )
                 .unwrap(),
                 other => panic!("{other}"),
@@ -1194,7 +1383,10 @@ mod tests {
         assert_eq!(differences, listed);
         assert_eq!(refusals.len(), NAMED_REFUSALS.len());
         // A device ID that the service refuses makes no registration.
-        assert_eq!(register_device("a/b", &[1; 32], "Mac", "macos", None), None);
+        assert_eq!(
+            register_device("a/b", &[1; 32], "Mac", "macos", None, None),
+            None
+        );
         // The create carries the one KDF that a bootstrap draft uses.
         let create = put_account(&[0; 16], &[1; 61]);
         let Some(Body::Json(body)) = &create.body else {

@@ -263,6 +263,16 @@ impl Session<'_, '_, '_> {
             // The Store could not read them and ended the stream.
             self.close_stream_on_host();
         }
+        // An account event, or a new connection: the host looks for a
+        // request to start over, where it offers the feature.
+        if self
+            .store
+            .take_sync_account_notice(self.token)
+            .unwrap_or(false)
+            && self.start_over
+        {
+            self.mount.start_over_notice();
+        }
         // A hint raised demand, or the stream's health changed the poll: the
         // round starts in the Store's window. The hints for Chromium are
         // taken after the same window.

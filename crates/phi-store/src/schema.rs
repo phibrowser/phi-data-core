@@ -8,7 +8,7 @@ use rusqlite::{Connection, TransactionBehavior};
 use sha2::{Digest, Sha256};
 use std::fmt;
 
-pub const DATA_VERSION: u32 = 12;
+pub const DATA_VERSION: u32 = 13;
 /// Schema version recorded in embedded row images (Pin evidence, repair
 /// records and cursors, retained cursor rows, Profile cascade evidence). It
 /// names the registered table/column layout those images describe, so it
@@ -17,8 +17,11 @@ pub const DATA_VERSION: u32 = 12;
 /// columns 38–43 of the wider splits, so images move to version 10. Version
 /// 12 appends only `sync_state.inbound_acceptance_version` (table 20, which no
 /// image describes) and the `store_meta` version CHECK, so images stay at
+/// version 10. Version 13 appends only `profiles.scope` (table 4, which no
+/// image describes) and the `store_meta` version CHECK, so images stay at
 /// version 10. No decoder reads an older image version: a store of an older
-/// schema is refused at mount.
+/// schema is refused at mount, except a version-12 store, which the mount
+/// migrates in place (`migration_v13`).
 pub const ROW_IMAGE_VERSION: u32 = 10;
 pub const DATA_APPLICATION_ID: i32 = 0x50484944;
 
@@ -81,12 +84,12 @@ macro_rules! t {
 fn definitions() -> Vec<Definition> {
     vec![
         t!(1,store_meta,[1],[1 singleton I r,2 store_uuid B r,3 backend_identity T r,4 account_storage_id T r,5 schema_version I r,6 minimum_reader I r,7 migration_uuid B n,8 view_revision I r,9 storage_commit_sequence I r,10 imported_manifest_digest B n,11 hash_format I r,12 activation_sequence I r,13 state I r],
-            "CHECK(singleton=1), CHECK(length(store_uuid)=16), CHECK(schema_version=12 AND minimum_reader=12), CHECK(migration_uuid IS NULL OR length(migration_uuid)=16), CHECK(view_revision>=0 AND storage_commit_sequence>=0 AND activation_sequence>=0), CHECK(imported_manifest_digest IS NULL OR length(imported_manifest_digest)=32), CHECK(hash_format=1), CHECK(state IN (0,1,2))"),
+            "CHECK(singleton=1), CHECK(length(store_uuid)=16), CHECK(schema_version=13 AND minimum_reader=13), CHECK(migration_uuid IS NULL OR length(migration_uuid)=16), CHECK(view_revision>=0 AND storage_commit_sequence>=0 AND activation_sequence>=0), CHECK(imported_manifest_digest IS NULL OR length(imported_manifest_digest)=32), CHECK(hash_format=1), CHECK(state IN (0,1,2))"),
         t!(2,schema_history,[1],[1 version I r,2 definition_digest B r,3 applied_sequence I r],
             "CHECK(version>0 AND applied_sequence>=0), CHECK(length(definition_digest)=32)"),
         t!(3,allocator_state,[1],[1 name T r,2 next_value I r],"CHECK(next_value>=0)"),
-        t!(4,profiles,[1],[1 local_id T r,2 guid T r,3 display_name T n,4 sync_uuid B n,5 created_at B n,6 availability I r,7 revision I r],
-            "CHECK(sync_uuid IS NULL OR length(sync_uuid)>0), CHECK(availability IN (0,1,2)), CHECK(revision>=0)"),
+        t!(4,profiles,[1],[1 local_id T r,2 guid T r,3 display_name T n,4 sync_uuid B n,5 created_at B n,6 availability I r,7 revision I r,8 scope I r],
+            "CHECK(sync_uuid IS NULL OR length(sync_uuid)>0), CHECK(availability IN (0,1,2)), CHECK(revision>=0), CHECK(scope IN (0,1))"),
         t!(5,spaces,[1],[1 local_id T r,2 profile_id T r,3 name T r,4 color_hex T r,5 icon_name T r,6 sort_order I r,7 display_order I r,8 created_at B r,9 updated_at B r,10 visibility I r,11 revision I r],
             "FOREIGN KEY(profile_id) REFERENCES profiles(local_id) DEFERRABLE INITIALLY DEFERRED, CHECK(visibility IN (0,1,2,3)), CHECK(revision>=0)"),
         t!(6,tab_rows,[1],[1 local_id T r,2 row_kind I r,3 source_type I r,4 title T r,5 url T r,6 override_title T n,7 local_index I r,8 created_at B r,9 updated_at B r,10 source I r,11 icon T r,12 is_opened I r,13 created_by_chromium I r,14 needs_metadata I r,15 profile_id T n,16 space_ref_kind I n,17 space_id T n,18 secondary_url T n,19 secondary_title T n,20 layout T n,21 split_partner T n,22 last_seen B n,23 pin_lineage B n,24 pin_dormant I r,25 sync_uuid B n,26 content_edited_at B n,27 location_edited_at B n,28 content_stamp I n,29 location_stamp I n,30 parent_id T n,31 rank B n,32 pin_owner_kind I n,33 pin_owner_id T n,34 revision I r,35 content_intent B n,36 pin_projection_seed B n,37 bookmark_adoption_manifest B n,38 split_anchor T n,39 split_slot I n,40 pane3_url T n,41 pane3_title T n,42 pane4_url T n,43 pane4_title T n],
@@ -285,10 +288,29 @@ fn objects(db: &Connection) -> Result<Vec<Object>, Error> {
 /// this build's schema. Also check FK integrity. Call within the store's coherent
 /// read transaction. This is not semantic value validation or mount admission.
 pub fn verify_data(db: &Connection) -> Result<(), Error> {
+    verify_layout(db, DATA_VERSION, &[])
+}
+
+/// The DDL of one table of this build's schema.
+pub(crate) fn table_ddl(name: &str) -> Option<String> {
+    definitions()
+        .iter()
+        .find(|definition| definition.table.name == name)
+        .map(ddl)
+}
+
+/// [`verify_data`] for a schema whose objects are this build's with the
+/// given tables' DDL in place of theirs, at the given user version: the one
+/// older version that the mount migrates in place (`migration_v13`).
+pub(crate) fn verify_layout(
+    db: &Connection,
+    data_version: u32,
+    tables: &[(&str, &str)],
+) -> Result<(), Error> {
     let version: i64 = db.pragma_query_value(None, "user_version", |r| r.get(0))?;
     let app_id: i64 = db.pragma_query_value(None, "application_id", |r| r.get(0))?;
     let encoding: String = db.pragma_query_value(None, "encoding", |r| r.get(0))?;
-    if version != i64::from(DATA_VERSION)
+    if version != i64::from(data_version)
         || app_id != i64::from(DATA_APPLICATION_ID)
         || encoding != "UTF-8"
     {
@@ -296,7 +318,15 @@ pub fn verify_data(db: &Connection) -> Result<(), Error> {
     }
     let mut expected = Connection::open_in_memory()?;
     create_data(&mut expected)?;
-    if objects(db)? != objects(&expected)? {
+    let mut expected = objects(&expected)?;
+    for (name, sql) in tables {
+        let object = expected
+            .iter_mut()
+            .find(|(kind, object, _, _)| kind == "table" && object == name)
+            .ok_or(Error::SchemaMismatch)?;
+        object.3 = Some((*sql).to_owned());
+    }
+    if objects(db)? != expected {
         return Err(Error::SchemaMismatch);
     }
     if db

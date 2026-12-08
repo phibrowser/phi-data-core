@@ -98,6 +98,7 @@ pub(super) fn native(id: &str, name: &str) -> NativeProfileName {
     NativeProfileName {
         id: LocalProfileId::new(id.into()).unwrap(),
         name: name.into(),
+        device_only: false,
     }
 }
 /// A complete capture: the UI default of each of the eleven ordinary settings (the eleventh, `newTabsAtTop`, since slice 6).
@@ -751,7 +752,7 @@ fn first_rows_admission_reads_every_origin_of_rows() {
     for (origin, sql) in [
         (
             "Profile",
-            "INSERT INTO profiles VALUES('Default','guid',NULL,NULL,NULL,0,0)",
+            "INSERT INTO profiles VALUES('Default','guid',NULL,NULL,NULL,0,0,0)",
         ),
         (
             "Space",

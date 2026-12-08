@@ -410,6 +410,7 @@ impl Session<'_, '_, '_> {
             .map(|profile| pairing_review::NativeProfile {
                 id: profile.id,
                 name: profile.name,
+                device_only: profile.device_only,
             })
             .collect();
         let now = self.now();

@@ -18,6 +18,7 @@ fn rows() -> InventoryResult {
     rows.push(NativeProfile {
         id: local(),
         name: "Replacement".into(),
+        device_only: false,
     });
     InventoryResult::Observed(rows)
 }
@@ -29,7 +30,7 @@ fn reserve_new(
     op: OperationId,
 ) -> Handle {
     let native = store.db.prepare("SELECT local_id,CASE WHEN local_id='Default' THEN 'Local' ELSE COALESCE(display_name,'') END FROM profiles WHERE availability=0 ORDER BY local_id").unwrap()
-        .query_map([], |r| Ok(NativeProfile { id: LocalProfileId::new(r.get(0)?).unwrap(), name: r.get(1)? })).unwrap()
+        .query_map([], |r| Ok(NativeProfile { id: LocalProfileId::new(r.get(0)?).unwrap(), name: r.get(1)?, device_only: false })).unwrap()
         .collect::<Result<Vec<_>, _>>().unwrap();
     let a = store
         .begin_profile_discovery(store.token(), domain(), proof, private, 0)

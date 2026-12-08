@@ -47,6 +47,8 @@ mod cov_p4_conflict;
 mod cov_profiles;
 #[path = "data_sync_cov_rank_retry_tests.rs"]
 mod cov_rank_retry;
+#[path = "data_device_only_pairing_tests.rs"]
+mod device_only_pairing;
 #[path = "data_sync_profile_discovery_tests.rs"]
 mod discovery_tests;
 #[path = "data_sync_folder_bookmarks_replica_tests.rs"]
@@ -189,6 +191,7 @@ pub(super) fn begin(
             InventoryResult::Observed(vec![NativeProfile {
                 id: LocalProfileId::new("Default".into()).unwrap(),
                 name: "Local".into(),
+                device_only: false,
             }]),
         )
         .unwrap();

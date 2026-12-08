@@ -14,6 +14,7 @@ fn native(id: &str, name: &str) -> NativeProfileName {
     NativeProfileName {
         id: LocalProfileId::new(id.into()).unwrap(),
         name: name.into(),
+        device_only: false,
     }
 }
 
@@ -481,4 +482,50 @@ fn a_round_that_followed_the_native_list_asks_for_no_catch_up_of_chromium() {
         profiles(&host.snapshot(Family::Profiles)),
         rows(&[(NATIVE_PROFILE.0, true), ("Profile 3", true)])
     );
+}
+
+/// ABI 1.63: the host's device-only mark on its native list reaches the
+/// store, which follows it at the mount, and the Profiles snapshot shows it;
+/// a list without the mark makes the Profile ordinary again.
+#[test]
+fn a_device_only_mark_on_the_native_list_is_followed_and_shown() {
+    let (account, runtime) = guest();
+    let marked = |device_only: bool| {
+        EffectResult::Profiles(Some(vec![
+            native("Default", "Person 1"),
+            native("Profile 2", "Work"),
+            NativeProfileName {
+                device_only,
+                ..native("Profile 7", "Phi Agent (reserved)")
+            },
+        ]))
+    };
+    let shown = |snapshot: &Snapshot| -> Vec<(String, bool)> {
+        match &snapshot.content {
+            Content::Profiles(rows) => rows
+                .iter()
+                .map(|row| (row.id.as_str().to_owned(), row.device_only))
+                .collect(),
+            other => panic!("{other:?}"),
+        }
+    };
+    for device_only in [true, false] {
+        let (handle, list) = mounts(&runtime, account.config());
+        runtime
+            .complete_effect(handle, list, marked(device_only))
+            .unwrap();
+        match soon(&runtime, handle) {
+            Event::Changed { families, .. } => assert_eq!(families, FOLLOWED),
+            other => panic!("{other:?}"),
+        }
+        assert_eq!(
+            shown(&read_now(&runtime, handle, Family::Profiles)),
+            rows(&[
+                ("Default", false),
+                ("Profile 2", false),
+                ("Profile 7", device_only)
+            ])
+        );
+        assert_eq!(close(&runtime, handle).report, CloseReport::Clean);
+    }
 }

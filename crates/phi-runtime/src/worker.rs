@@ -208,6 +208,14 @@ impl Mount {
         self.poller.notify_all();
     }
 
+    /// Tells the host that the account may hold a request to start over
+    /// that is new or that ended. A notice that no poll has taken stands for
+    /// this one too.
+    fn start_over_notice(&self) {
+        self.guard().start_over_notice = true;
+        self.poller.notify_all();
+    }
+
     /// Hands an effect of the unlock to the host. No ticket waits for it.
     fn request(&self, effect: Effect) -> u64 {
         let mut shared = self.guard();
@@ -543,6 +551,9 @@ struct Session<'a, 'owner, 'lock> {
     natives: natives::Natives,
     /// The user's deletions of Profiles (ABI 1.45).
     deletions: deleting::Deletions,
+    /// The host offers what the routes of a request to start over serve
+    /// (`Policy::start_over_requests`).
+    start_over: bool,
 }
 
 impl Session<'_, '_, '_> {
@@ -1211,6 +1222,7 @@ fn session(mount: &Mount, store: Store<'_, '_>, policy: &Policy, probe: &Probe) 
         setup: setup::State::default(),
         natives: natives::Natives::default(),
         deletions: deleting::Deletions::default(),
+        start_over: policy.start_over_requests,
     };
     // The store follows the device's native Profiles: the first effect of
     // the mount asks for the list, and the mount does not wait for it.

@@ -1,0 +1,2008 @@
+{
+ "cases": [
+  {
+   "arguments": {
+    "recovery": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ow==",
+    "salt": "AAECAwQFBgcICQoLDA0ODw=="
+   },
+   "body": "{\"key_state_id\":\"0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40\"}",
+   "call": "putAccount",
+   "name": "put_account_200_named",
+   "request": {
+    "body": {
+     "kdf_params": {},
+     "kdf_version": "hkdf-sha256-v1",
+     "recovery_ark_envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ow==",
+     "recovery_salt": "AAECAwQFBgcICQoLDA0ODw=="
+    },
+    "content_type": "application/json",
+    "method": "PUT",
+    "path": "/keys/v1/account"
+   },
+   "result": {
+    "kind": "value",
+    "value": {
+     "created": true,
+     "key_state_id": "0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40"
+    }
+   },
+   "status": 200
+  },
+  {
+   "arguments": {
+    "recovery": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ow==",
+    "salt": "AAECAwQFBgcICQoLDA0ODw=="
+   },
+   "body": "{\"key_state_id\":\"\"}",
+   "call": "putAccount",
+   "name": "put_account_200_empty",
+   "request": {
+    "body": {
+     "kdf_params": {},
+     "kdf_version": "hkdf-sha256-v1",
+     "recovery_ark_envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ow==",
+     "recovery_salt": "AAECAwQFBgcICQoLDA0ODw=="
+    },
+    "content_type": "application/json",
+    "method": "PUT",
+    "path": "/keys/v1/account"
+   },
+   "result": {
+    "kind": "value",
+    "value": {
+     "created": true,
+     "key_state_id": null
+    }
+   },
+   "status": 200
+  },
+  {
+   "arguments": {
+    "recovery": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ow==",
+    "salt": "AAECAwQFBgcICQoLDA0ODw=="
+   },
+   "body": "{\"key_state_id\":null}",
+   "call": "putAccount",
+   "name": "put_account_200_null",
+   "request": {
+    "body": {
+     "kdf_params": {},
+     "kdf_version": "hkdf-sha256-v1",
+     "recovery_ark_envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ow==",
+     "recovery_salt": "AAECAwQFBgcICQoLDA0ODw=="
+    },
+    "content_type": "application/json",
+    "method": "PUT",
+    "path": "/keys/v1/account"
+   },
+   "result": {
+    "kind": "value",
+    "value": {
+     "created": true,
+     "key_state_id": null
+    }
+   },
+   "status": 200
+  },
+  {
+   "arguments": {
+    "recovery": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ow==",
+    "salt": "AAECAwQFBgcICQoLDA0ODw=="
+   },
+   "body": "{}",
+   "call": "putAccount",
+   "name": "put_account_200_absent",
+   "request": {
+    "body": {
+     "kdf_params": {},
+     "kdf_version": "hkdf-sha256-v1",
+     "recovery_ark_envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ow==",
+     "recovery_salt": "AAECAwQFBgcICQoLDA0ODw=="
+    },
+    "content_type": "application/json",
+    "method": "PUT",
+    "path": "/keys/v1/account"
+   },
+   "result": {
+    "kind": "value",
+    "value": {
+     "created": true,
+     "key_state_id": null
+    }
+   },
+   "status": 200
+  },
+  {
+   "arguments": {
+    "recovery": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ow==",
+    "salt": "AAECAwQFBgcICQoLDA0ODw=="
+   },
+   "body": "{\"key_state_id\":7}",
+   "call": "putAccount",
+   "name": "put_account_200_number",
+   "request": {
+    "body": {
+     "kdf_params": {},
+     "kdf_version": "hkdf-sha256-v1",
+     "recovery_ark_envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ow==",
+     "recovery_salt": "AAECAwQFBgcICQoLDA0ODw=="
+    },
+    "content_type": "application/json",
+    "method": "PUT",
+    "path": "/keys/v1/account"
+   },
+   "result": {
+    "kind": "value",
+    "value": {
+     "created": true,
+     "key_state_id": null
+    }
+   },
+   "status": 200
+  },
+  {
+   "arguments": {
+    "recovery": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ow==",
+    "salt": "AAECAwQFBgcICQoLDA0ODw=="
+   },
+   "body": "",
+   "call": "putAccount",
+   "name": "put_account_200_empty_body",
+   "request": {
+    "body": {
+     "kdf_params": {},
+     "kdf_version": "hkdf-sha256-v1",
+     "recovery_ark_envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ow==",
+     "recovery_salt": "AAECAwQFBgcICQoLDA0ODw=="
+    },
+    "content_type": "application/json",
+    "method": "PUT",
+    "path": "/keys/v1/account"
+   },
+   "result": {
+    "kind": "value",
+    "value": {
+     "created": true,
+     "key_state_id": null
+    }
+   },
+   "status": 200
+  },
+  {
+   "arguments": {
+    "recovery": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ow==",
+    "salt": "AAECAwQFBgcICQoLDA0ODw=="
+   },
+   "body": "<html>",
+   "call": "putAccount",
+   "name": "put_account_200_not_json",
+   "request": {
+    "body": {
+     "kdf_params": {},
+     "kdf_version": "hkdf-sha256-v1",
+     "recovery_ark_envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ow==",
+     "recovery_salt": "AAECAwQFBgcICQoLDA0ODw=="
+    },
+    "content_type": "application/json",
+    "method": "PUT",
+    "path": "/keys/v1/account"
+   },
+   "result": {
+    "kind": "value",
+    "value": {
+     "created": true,
+     "key_state_id": null
+    }
+   },
+   "status": 200
+  },
+  {
+   "arguments": {
+    "recovery": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ow==",
+    "salt": "AAECAwQFBgcICQoLDA0ODw=="
+   },
+   "body": "",
+   "call": "putAccount",
+   "name": "put_account_204",
+   "request": {
+    "body": {
+     "kdf_params": {},
+     "kdf_version": "hkdf-sha256-v1",
+     "recovery_ark_envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ow==",
+     "recovery_salt": "AAECAwQFBgcICQoLDA0ODw=="
+    },
+    "content_type": "application/json",
+    "method": "PUT",
+    "path": "/keys/v1/account"
+   },
+   "result": {
+    "kind": "value",
+    "value": {
+     "created": true,
+     "key_state_id": null
+    }
+   },
+   "status": 204
+  },
+  {
+   "arguments": {
+    "recovery": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ow==",
+    "salt": "AAECAwQFBgcICQoLDA0ODw=="
+   },
+   "body": "{\"code\":\"already_initialized\",\"message\":\"no\"}",
+   "call": "putAccount",
+   "name": "put_account_409",
+   "request": {
+    "body": {
+     "kdf_params": {},
+     "kdf_version": "hkdf-sha256-v1",
+     "recovery_ark_envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ow==",
+     "recovery_salt": "AAECAwQFBgcICQoLDA0ODw=="
+    },
+    "content_type": "application/json",
+    "method": "PUT",
+    "path": "/keys/v1/account"
+   },
+   "result": {
+    "kind": "value",
+    "value": {
+     "created": false
+    }
+   },
+   "status": 409
+  },
+  {
+   "arguments": {
+    "recovery": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ow==",
+    "salt": "AAECAwQFBgcICQoLDA0ODw=="
+   },
+   "body": "{\"code\":\"key_state_changed\",\"message\":\"account key state changed; read the device envelope again\",\"httpStatus\":409,\"requestId\":\"r\"}",
+   "call": "putAccount",
+   "name": "put_account_409_key_state_changed",
+   "request": {
+    "body": {
+     "kdf_params": {},
+     "kdf_version": "hkdf-sha256-v1",
+     "recovery_ark_envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ow==",
+     "recovery_salt": "AAECAwQFBgcICQoLDA0ODw=="
+    },
+    "content_type": "application/json",
+    "method": "PUT",
+    "path": "/keys/v1/account"
+   },
+   "result": {
+    "kind": "value",
+    "value": {
+     "created": false
+    }
+   },
+   "status": 409
+  },
+  {
+   "arguments": {
+    "recovery": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ow==",
+    "salt": "AAECAwQFBgcICQoLDA0ODw=="
+   },
+   "body": "{\"code\":\"internal\",\"message\":\"no\"}",
+   "call": "putAccount",
+   "name": "put_account_500",
+   "request": {
+    "body": {
+     "kdf_params": {},
+     "kdf_version": "hkdf-sha256-v1",
+     "recovery_ark_envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ow==",
+     "recovery_salt": "AAECAwQFBgcICQoLDA0ODw=="
+    },
+    "content_type": "application/json",
+    "method": "PUT",
+    "path": "/keys/v1/account"
+   },
+   "result": {
+    "kind": "http",
+    "status": 500
+   },
+   "status": 500
+  },
+  {
+   "arguments": {},
+   "body": "{\"recovery_salt\":\"AAECAwQFBgcICQoLDA0ODw==\",\"kdf_version\":\"hkdf-sha256-v1\",\"kdf_params\":{},\"recovery_ark_envelope\":\"AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ow==\",\"ark_generation\":1073741825,\"key_state_id\":\"0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40\"}",
+   "call": "getAccount",
+   "name": "get_account_named",
+   "request": {
+    "body": null,
+    "content_type": null,
+    "method": "GET",
+    "path": "/keys/v1/account"
+   },
+   "result": {
+    "kind": "value",
+    "value": {
+     "key_state_id": "0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40",
+     "recovery": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ow=="
+    }
+   },
+   "status": 200
+  },
+  {
+   "arguments": {},
+   "body": "{\"recovery_salt\":\"AAECAwQFBgcICQoLDA0ODw==\",\"kdf_version\":\"hkdf-sha256-v1\",\"kdf_params\":{},\"recovery_ark_envelope\":\"AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ow==\",\"ark_generation\":1073741825,\"key_state_id\":\"\"}",
+   "call": "getAccount",
+   "name": "get_account_empty",
+   "request": {
+    "body": null,
+    "content_type": null,
+    "method": "GET",
+    "path": "/keys/v1/account"
+   },
+   "result": {
+    "kind": "value",
+    "value": {
+     "key_state_id": null,
+     "recovery": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ow=="
+    }
+   },
+   "status": 200
+  },
+  {
+   "arguments": {},
+   "body": "{\"recovery_salt\":\"AAECAwQFBgcICQoLDA0ODw==\",\"kdf_version\":\"hkdf-sha256-v1\",\"kdf_params\":{},\"recovery_ark_envelope\":\"AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ow==\",\"ark_generation\":1073741825,\"key_state_id\":null}",
+   "call": "getAccount",
+   "name": "get_account_null",
+   "request": {
+    "body": null,
+    "content_type": null,
+    "method": "GET",
+    "path": "/keys/v1/account"
+   },
+   "result": {
+    "kind": "value",
+    "value": {
+     "key_state_id": null,
+     "recovery": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ow=="
+    }
+   },
+   "status": 200
+  },
+  {
+   "arguments": {},
+   "body": "{\"recovery_salt\":\"AAECAwQFBgcICQoLDA0ODw==\",\"kdf_version\":\"hkdf-sha256-v1\",\"kdf_params\":{},\"recovery_ark_envelope\":\"AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ow==\",\"ark_generation\":1073741825}",
+   "call": "getAccount",
+   "name": "get_account_absent",
+   "request": {
+    "body": null,
+    "content_type": null,
+    "method": "GET",
+    "path": "/keys/v1/account"
+   },
+   "result": {
+    "kind": "value",
+    "value": {
+     "key_state_id": null,
+     "recovery": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ow=="
+    }
+   },
+   "status": 200
+  },
+  {
+   "arguments": {},
+   "body": "{\"recovery_salt\":\"AAECAwQFBgcICQoLDA0ODw==\",\"kdf_version\":\"hkdf-sha256-v1\",\"kdf_params\":{},\"recovery_ark_envelope\":\"AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ow==\",\"ark_generation\":1073741825,\"key_state_id\":7}",
+   "call": "getAccount",
+   "name": "get_account_number",
+   "request": {
+    "body": null,
+    "content_type": null,
+    "method": "GET",
+    "path": "/keys/v1/account"
+   },
+   "result": {
+    "kind": "decode"
+   },
+   "status": 200
+  },
+  {
+   "arguments": {},
+   "body": "{\"code\":\"not_initialized\",\"message\":\"no\"}",
+   "call": "getAccount",
+   "name": "get_account_404",
+   "request": {
+    "body": null,
+    "content_type": null,
+    "method": "GET",
+    "path": "/keys/v1/account"
+   },
+   "result": {
+    "kind": "value",
+    "value": null
+   },
+   "status": 404
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Mac",
+    "platform": "macos",
+    "state": "0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40"
+   },
+   "body": "",
+   "call": "postDevice",
+   "name": "post_device_named",
+   "request": {
+    "body": {
+     "ark_envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx",
+     "key_state_id": "0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40",
+     "name": "Mac",
+     "platform": "macos",
+     "public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    },
+    "content_type": "application/json",
+    "method": "POST",
+    "path": "/keys/v1/devices"
+   },
+   "result": {
+    "kind": "value",
+    "value": true
+   },
+   "status": 204
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Mac",
+    "platform": "macos"
+   },
+   "body": "",
+   "call": "postDevice",
+   "name": "post_device_unnamed",
+   "request": {
+    "body": {
+     "ark_envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx",
+     "name": "Mac",
+     "platform": "macos",
+     "public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    },
+    "content_type": "application/json",
+    "method": "POST",
+    "path": "/keys/v1/devices"
+   },
+   "result": {
+    "kind": "value",
+    "value": true
+   },
+   "status": 204
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Mac",
+    "platform": "macos",
+    "state": "0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40"
+   },
+   "body": "",
+   "call": "postDevice",
+   "name": "post_device_name_without_envelope",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx",
+     "name": "Mac",
+     "platform": "macos",
+     "public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    },
+    "content_type": "application/json",
+    "method": "POST",
+    "path": "/keys/v1/devices"
+   },
+   "result": {
+    "kind": "value",
+    "value": true
+   },
+   "status": 204
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Mac",
+    "platform": "macos",
+    "state": "0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40"
+   },
+   "body": "",
+   "call": "postDevice",
+   "name": "post_device_named_200",
+   "request": {
+    "body": {
+     "ark_envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx",
+     "key_state_id": "0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40",
+     "name": "Mac",
+     "platform": "macos",
+     "public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    },
+    "content_type": "application/json",
+    "method": "POST",
+    "path": "/keys/v1/devices"
+   },
+   "result": {
+    "kind": "value",
+    "value": true
+   },
+   "status": 200
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Mac",
+    "platform": "macos",
+    "state": "0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40"
+   },
+   "body": "{\"code\":\"key_state_changed\",\"message\":\"account key state changed; read the device envelope again\",\"httpStatus\":409,\"requestId\":\"r\"}",
+   "call": "postDevice",
+   "name": "post_device_key_state_changed",
+   "request": {
+    "body": {
+     "ark_envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx",
+     "key_state_id": "0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40",
+     "name": "Mac",
+     "platform": "macos",
+     "public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    },
+    "content_type": "application/json",
+    "method": "POST",
+    "path": "/keys/v1/devices"
+   },
+   "result": {
+    "kind": "key_state_changed"
+   },
+   "status": 409
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Mac",
+    "platform": "macos",
+    "state": "0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40"
+   },
+   "body": "{\"code\":\"public_key_mismatch\",\"message\":\"no\"}",
+   "call": "postDevice",
+   "name": "post_device_public_key_mismatch",
+   "request": {
+    "body": {
+     "ark_envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx",
+     "key_state_id": "0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40",
+     "name": "Mac",
+     "platform": "macos",
+     "public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    },
+    "content_type": "application/json",
+    "method": "POST",
+    "path": "/keys/v1/devices"
+   },
+   "result": {
+    "kind": "http",
+    "status": 409
+   },
+   "status": 409
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Mac",
+    "platform": "macos",
+    "state": "0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40"
+   },
+   "body": "",
+   "call": "postDevice",
+   "name": "post_device_409_without_code",
+   "request": {
+    "body": {
+     "ark_envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx",
+     "key_state_id": "0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40",
+     "name": "Mac",
+     "platform": "macos",
+     "public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    },
+    "content_type": "application/json",
+    "method": "POST",
+    "path": "/keys/v1/devices"
+   },
+   "result": {
+    "kind": "http",
+    "status": 409
+   },
+   "status": 409
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Mac",
+    "platform": "macos",
+    "state": "NOT-A-UUID"
+   },
+   "body": "{\"code\":\"invalid_request\",\"message\":\"no\"}",
+   "call": "postDevice",
+   "name": "post_device_400",
+   "request": {
+    "body": {
+     "ark_envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx",
+     "key_state_id": "NOT-A-UUID",
+     "name": "Mac",
+     "platform": "macos",
+     "public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    },
+    "content_type": "application/json",
+    "method": "POST",
+    "path": "/keys/v1/devices"
+   },
+   "result": {
+    "kind": "http",
+    "status": 400
+   },
+   "status": 400
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx"
+   },
+   "body": "{\"ark_envelope\":\"AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P\",\"key_state_id\":\"0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40\"}",
+   "call": "getDeviceEnvelope",
+   "name": "get_envelope_named",
+   "request": {
+    "body": null,
+    "content_type": null,
+    "method": "GET",
+    "path": "/keys/v1/devices/dGVzdC1kZXZpY2UtaWQx/envelope"
+   },
+   "result": {
+    "kind": "value",
+    "value": {
+     "envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+     "key_state_id": "0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40"
+    }
+   },
+   "status": 200
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx"
+   },
+   "body": "{\"ark_envelope\":\"AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P\",\"key_state_id\":\"\"}",
+   "call": "getDeviceEnvelope",
+   "name": "get_envelope_empty",
+   "request": {
+    "body": null,
+    "content_type": null,
+    "method": "GET",
+    "path": "/keys/v1/devices/dGVzdC1kZXZpY2UtaWQx/envelope"
+   },
+   "result": {
+    "kind": "value",
+    "value": {
+     "envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+     "key_state_id": null
+    }
+   },
+   "status": 200
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx"
+   },
+   "body": "{\"ark_envelope\":\"AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P\",\"key_state_id\":null}",
+   "call": "getDeviceEnvelope",
+   "name": "get_envelope_null",
+   "request": {
+    "body": null,
+    "content_type": null,
+    "method": "GET",
+    "path": "/keys/v1/devices/dGVzdC1kZXZpY2UtaWQx/envelope"
+   },
+   "result": {
+    "kind": "value",
+    "value": {
+     "envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+     "key_state_id": null
+    }
+   },
+   "status": 200
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx"
+   },
+   "body": "{\"ark_envelope\":\"AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P\"}",
+   "call": "getDeviceEnvelope",
+   "name": "get_envelope_absent",
+   "request": {
+    "body": null,
+    "content_type": null,
+    "method": "GET",
+    "path": "/keys/v1/devices/dGVzdC1kZXZpY2UtaWQx/envelope"
+   },
+   "result": {
+    "kind": "value",
+    "value": {
+     "envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+     "key_state_id": null
+    }
+   },
+   "status": 200
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx"
+   },
+   "body": "{\"ark_envelope\":\"AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P\",\"key_state_id\":7}",
+   "call": "getDeviceEnvelope",
+   "name": "get_envelope_number",
+   "request": {
+    "body": null,
+    "content_type": null,
+    "method": "GET",
+    "path": "/keys/v1/devices/dGVzdC1kZXZpY2UtaWQx/envelope"
+   },
+   "result": {
+    "kind": "decode"
+   },
+   "status": 200
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx"
+   },
+   "body": "{\"code\":\"not_found\",\"message\":\"no\"}",
+   "call": "getDeviceEnvelope",
+   "name": "get_envelope_404",
+   "request": {
+    "body": null,
+    "content_type": null,
+    "method": "GET",
+    "path": "/keys/v1/devices/dGVzdC1kZXZpY2UtaWQx/envelope"
+   },
+   "result": {
+    "kind": "value",
+    "value": null
+   },
+   "status": 404
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+    "state": "0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40"
+   },
+   "body": "",
+   "call": "putDeviceEnvelope",
+   "name": "put_envelope_named_204",
+   "request": {
+    "body": {
+     "ark_envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+     "key_state_id": "0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40"
+    },
+    "content_type": "application/json",
+    "method": "PUT",
+    "path": "/keys/v1/devices/dGVzdC1kZXZpY2UtaWQx/envelope"
+   },
+   "result": {
+    "kind": "value",
+    "value": true
+   },
+   "status": 204
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P"
+   },
+   "body": "",
+   "call": "putDeviceEnvelope",
+   "name": "put_envelope_unnamed_204",
+   "request": {
+    "body": {
+     "ark_envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P"
+    },
+    "content_type": "application/json",
+    "method": "PUT",
+    "path": "/keys/v1/devices/dGVzdC1kZXZpY2UtaWQx/envelope"
+   },
+   "result": {
+    "kind": "value",
+    "value": true
+   },
+   "status": 204
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+    "state": "0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40"
+   },
+   "body": "",
+   "call": "putDeviceEnvelope",
+   "name": "put_envelope_named_200",
+   "request": {
+    "body": {
+     "ark_envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+     "key_state_id": "0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40"
+    },
+    "content_type": "application/json",
+    "method": "PUT",
+    "path": "/keys/v1/devices/dGVzdC1kZXZpY2UtaWQx/envelope"
+   },
+   "result": {
+    "kind": "value",
+    "value": true
+   },
+   "status": 200
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+    "state": "0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40"
+   },
+   "body": "{\"code\":\"key_state_changed\",\"message\":\"account key state changed; read the device envelope again\",\"httpStatus\":409,\"requestId\":\"r\"}",
+   "call": "putDeviceEnvelope",
+   "name": "put_envelope_key_state_changed",
+   "request": {
+    "body": {
+     "ark_envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+     "key_state_id": "0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40"
+    },
+    "content_type": "application/json",
+    "method": "PUT",
+    "path": "/keys/v1/devices/dGVzdC1kZXZpY2UtaWQx/envelope"
+   },
+   "result": {
+    "kind": "key_state_changed"
+   },
+   "status": 409
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+    "state": "0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40"
+   },
+   "body": "{\"code\":\"device_revoked\",\"message\":\"no\"}",
+   "call": "putDeviceEnvelope",
+   "name": "put_envelope_other_409",
+   "request": {
+    "body": {
+     "ark_envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+     "key_state_id": "0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40"
+    },
+    "content_type": "application/json",
+    "method": "PUT",
+    "path": "/keys/v1/devices/dGVzdC1kZXZpY2UtaWQx/envelope"
+   },
+   "result": {
+    "kind": "http",
+    "status": 409
+   },
+   "status": 409
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+    "state": "0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40"
+   },
+   "body": "{\"message\":\"Not Found\"}",
+   "call": "putDeviceEnvelope",
+   "name": "put_envelope_404",
+   "request": {
+    "body": {
+     "ark_envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+     "key_state_id": "0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40"
+    },
+    "content_type": "application/json",
+    "method": "PUT",
+    "path": "/keys/v1/devices/dGVzdC1kZXZpY2UtaWQx/envelope"
+   },
+   "result": {
+    "kind": "http",
+    "status": 404
+   },
+   "status": 404
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+    "state": "0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40"
+   },
+   "body": "{\"code\":\"internal\",\"message\":\"no\"}",
+   "call": "putDeviceEnvelope",
+   "name": "put_envelope_500",
+   "request": {
+    "body": {
+     "ark_envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+     "key_state_id": "0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40"
+    },
+    "content_type": "application/json",
+    "method": "PUT",
+    "path": "/keys/v1/devices/dGVzdC1kZXZpY2UtaWQx/envelope"
+   },
+   "result": {
+    "kind": "http",
+    "status": 500
+   },
+   "status": 500
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+    "state": "0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40"
+   },
+   "body": "",
+   "call": "putDeviceEnvelope",
+   "name": "put_envelope_no_answer",
+   "request": {
+    "body": {
+     "ark_envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+     "key_state_id": "0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40"
+    },
+    "content_type": "application/json",
+    "method": "PUT",
+    "path": "/keys/v1/devices/dGVzdC1kZXZpY2UtaWQx/envelope"
+   },
+   "result": {
+    "kind": "transport"
+   },
+   "status": null
+  },
+  {
+   "arguments": {
+    "id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23"
+   },
+   "body": "{\"request_id\":\"5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23\",\"requesting_public_key\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=\",\"name\":\"Mac\",\"platform\":\"macos\",\"status\":\"approved\",\"created_at\":\"2026-12-04T10:11:12.345678Z\",\"granted_ark_envelope\":\"AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P\",\"resolved_by_device_key_id\":\"dGVzdC1kZXZpY2UtaWQx\",\"operation_cancelled\":false,\"granted_key_state_id\":\"0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40\"}",
+   "call": "getJoinRequest",
+   "name": "get_join_named",
+   "request": {
+    "body": null,
+    "content_type": null,
+    "method": "GET",
+    "path": "/keys/v1/join-requests/5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23"
+   },
+   "result": {
+    "kind": "value",
+    "value": {
+     "envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+     "granted_key_state_id": "0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40"
+    }
+   },
+   "status": 200
+  },
+  {
+   "arguments": {
+    "id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23"
+   },
+   "body": "{\"request_id\":\"5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23\",\"requesting_public_key\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=\",\"name\":\"Mac\",\"platform\":\"macos\",\"status\":\"approved\",\"created_at\":\"2026-12-04T10:11:12.345678Z\",\"granted_ark_envelope\":\"AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P\",\"resolved_by_device_key_id\":\"dGVzdC1kZXZpY2UtaWQx\",\"operation_cancelled\":false,\"granted_key_state_id\":\"\"}",
+   "call": "getJoinRequest",
+   "name": "get_join_empty",
+   "request": {
+    "body": null,
+    "content_type": null,
+    "method": "GET",
+    "path": "/keys/v1/join-requests/5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23"
+   },
+   "result": {
+    "kind": "value",
+    "value": {
+     "envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+     "granted_key_state_id": null
+    }
+   },
+   "status": 200
+  },
+  {
+   "arguments": {
+    "id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23"
+   },
+   "body": "{\"request_id\":\"5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23\",\"requesting_public_key\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=\",\"name\":\"Mac\",\"platform\":\"macos\",\"status\":\"approved\",\"created_at\":\"2026-12-04T10:11:12.345678Z\",\"granted_ark_envelope\":\"AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P\",\"resolved_by_device_key_id\":\"dGVzdC1kZXZpY2UtaWQx\",\"operation_cancelled\":false,\"granted_key_state_id\":null}",
+   "call": "getJoinRequest",
+   "name": "get_join_null",
+   "request": {
+    "body": null,
+    "content_type": null,
+    "method": "GET",
+    "path": "/keys/v1/join-requests/5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23"
+   },
+   "result": {
+    "kind": "value",
+    "value": {
+     "envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+     "granted_key_state_id": null
+    }
+   },
+   "status": 200
+  },
+  {
+   "arguments": {
+    "id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23"
+   },
+   "body": "{\"request_id\":\"5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23\",\"requesting_public_key\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=\",\"name\":\"Mac\",\"platform\":\"macos\",\"status\":\"approved\",\"created_at\":\"2026-12-04T10:11:12.345678Z\",\"granted_ark_envelope\":\"AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P\",\"resolved_by_device_key_id\":\"dGVzdC1kZXZpY2UtaWQx\",\"operation_cancelled\":false}",
+   "call": "getJoinRequest",
+   "name": "get_join_absent",
+   "request": {
+    "body": null,
+    "content_type": null,
+    "method": "GET",
+    "path": "/keys/v1/join-requests/5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23"
+   },
+   "result": {
+    "kind": "value",
+    "value": {
+     "envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+     "granted_key_state_id": null
+    }
+   },
+   "status": 200
+  },
+  {
+   "arguments": {
+    "id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23"
+   },
+   "body": "{\"request_id\":\"5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23\",\"requesting_public_key\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=\",\"name\":\"Mac\",\"platform\":\"macos\",\"status\":\"approved\",\"created_at\":\"2026-12-04T10:11:12.345678Z\",\"granted_ark_envelope\":\"AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P\",\"resolved_by_device_key_id\":\"dGVzdC1kZXZpY2UtaWQx\",\"operation_cancelled\":false,\"granted_key_state_id\":7}",
+   "call": "getJoinRequest",
+   "name": "get_join_number",
+   "request": {
+    "body": null,
+    "content_type": null,
+    "method": "GET",
+    "path": "/keys/v1/join-requests/5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23"
+   },
+   "result": {
+    "kind": "decode"
+   },
+   "status": 200
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+    "id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23",
+    "state": "0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40"
+   },
+   "body": "",
+   "call": "approveJoinRequest",
+   "name": "approve_named_204",
+   "request": {
+    "body": {
+     "granted_ark_envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+     "key_state_id": "0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40",
+     "resolved_by_device_key_id": "dGVzdC1kZXZpY2UtaWQx"
+    },
+    "content_type": "application/json",
+    "method": "POST",
+    "path": "/keys/v1/join-requests/5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23/approve"
+   },
+   "result": {
+    "kind": "value",
+    "value": true
+   },
+   "status": 204
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+    "id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23"
+   },
+   "body": "",
+   "call": "approveJoinRequest",
+   "name": "approve_unnamed_204",
+   "request": {
+    "body": {
+     "granted_ark_envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+     "resolved_by_device_key_id": "dGVzdC1kZXZpY2UtaWQx"
+    },
+    "content_type": "application/json",
+    "method": "POST",
+    "path": "/keys/v1/join-requests/5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23/approve"
+   },
+   "result": {
+    "kind": "value",
+    "value": true
+   },
+   "status": 204
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+    "id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23",
+    "state": "0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40"
+   },
+   "body": "{\"code\":\"key_state_changed\",\"message\":\"account key state changed; read the device envelope again\",\"httpStatus\":409,\"requestId\":\"r\"}",
+   "call": "approveJoinRequest",
+   "name": "approve_key_state_changed",
+   "request": {
+    "body": {
+     "granted_ark_envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+     "key_state_id": "0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40",
+     "resolved_by_device_key_id": "dGVzdC1kZXZpY2UtaWQx"
+    },
+    "content_type": "application/json",
+    "method": "POST",
+    "path": "/keys/v1/join-requests/5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23/approve"
+   },
+   "result": {
+    "kind": "key_state_changed"
+   },
+   "status": 409
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+    "id": "5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23",
+    "state": "0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40"
+   },
+   "body": "{\"code\":\"join_not_pending\",\"message\":\"no\"}",
+   "call": "approveJoinRequest",
+   "name": "approve_not_pending",
+   "request": {
+    "body": {
+     "granted_ark_envelope": "AQABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj9AQUJDREVGR0hJSktMTU5P",
+     "key_state_id": "0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40",
+     "resolved_by_device_key_id": "dGVzdC1kZXZpY2UtaWQx"
+    },
+    "content_type": "application/json",
+    "method": "POST",
+    "path": "/keys/v1/join-requests/5b0c7e1e-3f9a-4c1d-8e2b-6a7d9c0f1e23/approve"
+   },
+   "result": {
+    "error": "notPending",
+    "kind": "join"
+   },
+   "status": 409
+  },
+  {
+   "arguments": {},
+   "body": "{\"domain_key_envelope\":\"AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJic=\",\"key_state_id\":\"0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40\",\"account_key_state_id\":\"0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40\"}",
+   "call": "getDomainKey",
+   "name": "get_domain_named_account_named",
+   "request": {
+    "body": null,
+    "content_type": null,
+    "method": "GET",
+    "path": "/keys/v1/domains/phi"
+   },
+   "result": {
+    "kind": "value",
+    "value": {
+     "account_key_state_id": "0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40",
+     "envelope": "AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJic=",
+     "key_state_id": "0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40"
+    }
+   },
+   "status": 200
+  },
+  {
+   "arguments": {},
+   "body": "{\"domain_key_envelope\":\"AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJic=\",\"key_state_id\":\"0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40\",\"account_key_state_id\":\"\"}",
+   "call": "getDomainKey",
+   "name": "get_domain_named_account_empty",
+   "request": {
+    "body": null,
+    "content_type": null,
+    "method": "GET",
+    "path": "/keys/v1/domains/phi"
+   },
+   "result": {
+    "kind": "value",
+    "value": {
+     "account_key_state_id": null,
+     "envelope": "AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJic=",
+     "key_state_id": "0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40"
+    }
+   },
+   "status": 200
+  },
+  {
+   "arguments": {},
+   "body": "{\"domain_key_envelope\":\"AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJic=\",\"key_state_id\":\"0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40\",\"account_key_state_id\":null}",
+   "call": "getDomainKey",
+   "name": "get_domain_named_account_null",
+   "request": {
+    "body": null,
+    "content_type": null,
+    "method": "GET",
+    "path": "/keys/v1/domains/phi"
+   },
+   "result": {
+    "kind": "value",
+    "value": {
+     "account_key_state_id": null,
+     "envelope": "AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJic=",
+     "key_state_id": "0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40"
+    }
+   },
+   "status": 200
+  },
+  {
+   "arguments": {},
+   "body": "{\"domain_key_envelope\":\"AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJic=\",\"key_state_id\":\"0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40\"}",
+   "call": "getDomainKey",
+   "name": "get_domain_named_account_absent",
+   "request": {
+    "body": null,
+    "content_type": null,
+    "method": "GET",
+    "path": "/keys/v1/domains/phi"
+   },
+   "result": {
+    "kind": "value",
+    "value": {
+     "account_key_state_id": null,
+     "envelope": "AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJic=",
+     "key_state_id": "0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40"
+    }
+   },
+   "status": 200
+  },
+  {
+   "arguments": {},
+   "body": "{\"domain_key_envelope\":\"AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJic=\",\"key_state_id\":\"0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40\",\"account_key_state_id\":7}",
+   "call": "getDomainKey",
+   "name": "get_domain_named_account_number",
+   "request": {
+    "body": null,
+    "content_type": null,
+    "method": "GET",
+    "path": "/keys/v1/domains/phi"
+   },
+   "result": {
+    "kind": "decode"
+   },
+   "status": 200
+  },
+  {
+   "arguments": {},
+   "body": "{\"domain_key_envelope\":\"AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJic=\",\"key_state_id\":\"\",\"account_key_state_id\":\"0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40\"}",
+   "call": "getDomainKey",
+   "name": "get_domain_empty_account_named",
+   "request": {
+    "body": null,
+    "content_type": null,
+    "method": "GET",
+    "path": "/keys/v1/domains/phi"
+   },
+   "result": {
+    "kind": "value",
+    "value": {
+     "account_key_state_id": "0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40",
+     "envelope": "AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJic=",
+     "key_state_id": null
+    }
+   },
+   "status": 200
+  },
+  {
+   "arguments": {},
+   "body": "{\"domain_key_envelope\":\"AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJic=\",\"key_state_id\":\"\",\"account_key_state_id\":\"\"}",
+   "call": "getDomainKey",
+   "name": "get_domain_empty_account_empty",
+   "request": {
+    "body": null,
+    "content_type": null,
+    "method": "GET",
+    "path": "/keys/v1/domains/phi"
+   },
+   "result": {
+    "kind": "value",
+    "value": {
+     "account_key_state_id": null,
+     "envelope": "AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJic=",
+     "key_state_id": null
+    }
+   },
+   "status": 200
+  },
+  {
+   "arguments": {},
+   "body": "{\"domain_key_envelope\":\"AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJic=\",\"key_state_id\":\"\",\"account_key_state_id\":null}",
+   "call": "getDomainKey",
+   "name": "get_domain_empty_account_null",
+   "request": {
+    "body": null,
+    "content_type": null,
+    "method": "GET",
+    "path": "/keys/v1/domains/phi"
+   },
+   "result": {
+    "kind": "value",
+    "value": {
+     "account_key_state_id": null,
+     "envelope": "AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJic=",
+     "key_state_id": null
+    }
+   },
+   "status": 200
+  },
+  {
+   "arguments": {},
+   "body": "{\"domain_key_envelope\":\"AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJic=\",\"key_state_id\":\"\"}",
+   "call": "getDomainKey",
+   "name": "get_domain_empty_account_absent",
+   "request": {
+    "body": null,
+    "content_type": null,
+    "method": "GET",
+    "path": "/keys/v1/domains/phi"
+   },
+   "result": {
+    "kind": "value",
+    "value": {
+     "account_key_state_id": null,
+     "envelope": "AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJic=",
+     "key_state_id": null
+    }
+   },
+   "status": 200
+  },
+  {
+   "arguments": {},
+   "body": "{\"domain_key_envelope\":\"AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJic=\",\"key_state_id\":\"\",\"account_key_state_id\":7}",
+   "call": "getDomainKey",
+   "name": "get_domain_empty_account_number",
+   "request": {
+    "body": null,
+    "content_type": null,
+    "method": "GET",
+    "path": "/keys/v1/domains/phi"
+   },
+   "result": {
+    "kind": "decode"
+   },
+   "status": 200
+  },
+  {
+   "arguments": {},
+   "body": "{\"domain_key_envelope\":\"AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJic=\",\"key_state_id\":null,\"account_key_state_id\":\"0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40\"}",
+   "call": "getDomainKey",
+   "name": "get_domain_null_account_named",
+   "request": {
+    "body": null,
+    "content_type": null,
+    "method": "GET",
+    "path": "/keys/v1/domains/phi"
+   },
+   "result": {
+    "kind": "value",
+    "value": {
+     "account_key_state_id": "0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40",
+     "envelope": "AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJic=",
+     "key_state_id": null
+    }
+   },
+   "status": 200
+  },
+  {
+   "arguments": {},
+   "body": "{\"domain_key_envelope\":\"AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJic=\",\"key_state_id\":null,\"account_key_state_id\":\"\"}",
+   "call": "getDomainKey",
+   "name": "get_domain_null_account_empty",
+   "request": {
+    "body": null,
+    "content_type": null,
+    "method": "GET",
+    "path": "/keys/v1/domains/phi"
+   },
+   "result": {
+    "kind": "value",
+    "value": {
+     "account_key_state_id": null,
+     "envelope": "AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJic=",
+     "key_state_id": null
+    }
+   },
+   "status": 200
+  },
+  {
+   "arguments": {},
+   "body": "{\"domain_key_envelope\":\"AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJic=\",\"key_state_id\":null,\"account_key_state_id\":null}",
+   "call": "getDomainKey",
+   "name": "get_domain_null_account_null",
+   "request": {
+    "body": null,
+    "content_type": null,
+    "method": "GET",
+    "path": "/keys/v1/domains/phi"
+   },
+   "result": {
+    "kind": "value",
+    "value": {
+     "account_key_state_id": null,
+     "envelope": "AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJic=",
+     "key_state_id": null
+    }
+   },
+   "status": 200
+  },
+  {
+   "arguments": {},
+   "body": "{\"domain_key_envelope\":\"AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJic=\",\"key_state_id\":null}",
+   "call": "getDomainKey",
+   "name": "get_domain_null_account_absent",
+   "request": {
+    "body": null,
+    "content_type": null,
+    "method": "GET",
+    "path": "/keys/v1/domains/phi"
+   },
+   "result": {
+    "kind": "value",
+    "value": {
+     "account_key_state_id": null,
+     "envelope": "AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJic=",
+     "key_state_id": null
+    }
+   },
+   "status": 200
+  },
+  {
+   "arguments": {},
+   "body": "{\"domain_key_envelope\":\"AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJic=\",\"key_state_id\":null,\"account_key_state_id\":7}",
+   "call": "getDomainKey",
+   "name": "get_domain_null_account_number",
+   "request": {
+    "body": null,
+    "content_type": null,
+    "method": "GET",
+    "path": "/keys/v1/domains/phi"
+   },
+   "result": {
+    "kind": "decode"
+   },
+   "status": 200
+  },
+  {
+   "arguments": {},
+   "body": "{\"domain_key_envelope\":\"AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJic=\",\"account_key_state_id\":\"0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40\"}",
+   "call": "getDomainKey",
+   "name": "get_domain_absent_account_named",
+   "request": {
+    "body": null,
+    "content_type": null,
+    "method": "GET",
+    "path": "/keys/v1/domains/phi"
+   },
+   "result": {
+    "kind": "value",
+    "value": {
+     "account_key_state_id": "0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40",
+     "envelope": "AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJic=",
+     "key_state_id": null
+    }
+   },
+   "status": 200
+  },
+  {
+   "arguments": {},
+   "body": "{\"domain_key_envelope\":\"AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJic=\",\"account_key_state_id\":\"\"}",
+   "call": "getDomainKey",
+   "name": "get_domain_absent_account_empty",
+   "request": {
+    "body": null,
+    "content_type": null,
+    "method": "GET",
+    "path": "/keys/v1/domains/phi"
+   },
+   "result": {
+    "kind": "value",
+    "value": {
+     "account_key_state_id": null,
+     "envelope": "AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJic=",
+     "key_state_id": null
+    }
+   },
+   "status": 200
+  },
+  {
+   "arguments": {},
+   "body": "{\"domain_key_envelope\":\"AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJic=\",\"account_key_state_id\":null}",
+   "call": "getDomainKey",
+   "name": "get_domain_absent_account_null",
+   "request": {
+    "body": null,
+    "content_type": null,
+    "method": "GET",
+    "path": "/keys/v1/domains/phi"
+   },
+   "result": {
+    "kind": "value",
+    "value": {
+     "account_key_state_id": null,
+     "envelope": "AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJic=",
+     "key_state_id": null
+    }
+   },
+   "status": 200
+  },
+  {
+   "arguments": {},
+   "body": "{\"domain_key_envelope\":\"AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJic=\"}",
+   "call": "getDomainKey",
+   "name": "get_domain_absent_account_absent",
+   "request": {
+    "body": null,
+    "content_type": null,
+    "method": "GET",
+    "path": "/keys/v1/domains/phi"
+   },
+   "result": {
+    "kind": "value",
+    "value": {
+     "account_key_state_id": null,
+     "envelope": "AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJic=",
+     "key_state_id": null
+    }
+   },
+   "status": 200
+  },
+  {
+   "arguments": {},
+   "body": "{\"domain_key_envelope\":\"AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJic=\",\"account_key_state_id\":7}",
+   "call": "getDomainKey",
+   "name": "get_domain_absent_account_number",
+   "request": {
+    "body": null,
+    "content_type": null,
+    "method": "GET",
+    "path": "/keys/v1/domains/phi"
+   },
+   "result": {
+    "kind": "decode"
+   },
+   "status": 200
+  },
+  {
+   "arguments": {},
+   "body": "{\"domain_key_envelope\":\"AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJic=\",\"key_state_id\":7,\"account_key_state_id\":\"0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40\"}",
+   "call": "getDomainKey",
+   "name": "get_domain_number_account_named",
+   "request": {
+    "body": null,
+    "content_type": null,
+    "method": "GET",
+    "path": "/keys/v1/domains/phi"
+   },
+   "result": {
+    "kind": "decode"
+   },
+   "status": 200
+  },
+  {
+   "arguments": {},
+   "body": "{\"domain_key_envelope\":\"AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJic=\",\"key_state_id\":7,\"account_key_state_id\":\"\"}",
+   "call": "getDomainKey",
+   "name": "get_domain_number_account_empty",
+   "request": {
+    "body": null,
+    "content_type": null,
+    "method": "GET",
+    "path": "/keys/v1/domains/phi"
+   },
+   "result": {
+    "kind": "decode"
+   },
+   "status": 200
+  },
+  {
+   "arguments": {},
+   "body": "{\"domain_key_envelope\":\"AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJic=\",\"key_state_id\":7,\"account_key_state_id\":null}",
+   "call": "getDomainKey",
+   "name": "get_domain_number_account_null",
+   "request": {
+    "body": null,
+    "content_type": null,
+    "method": "GET",
+    "path": "/keys/v1/domains/phi"
+   },
+   "result": {
+    "kind": "decode"
+   },
+   "status": 200
+  },
+  {
+   "arguments": {},
+   "body": "{\"domain_key_envelope\":\"AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJic=\",\"key_state_id\":7}",
+   "call": "getDomainKey",
+   "name": "get_domain_number_account_absent",
+   "request": {
+    "body": null,
+    "content_type": null,
+    "method": "GET",
+    "path": "/keys/v1/domains/phi"
+   },
+   "result": {
+    "kind": "decode"
+   },
+   "status": 200
+  },
+  {
+   "arguments": {},
+   "body": "{\"domain_key_envelope\":\"AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJic=\",\"key_state_id\":7,\"account_key_state_id\":7}",
+   "call": "getDomainKey",
+   "name": "get_domain_number_account_number",
+   "request": {
+    "body": null,
+    "content_type": null,
+    "method": "GET",
+    "path": "/keys/v1/domains/phi"
+   },
+   "result": {
+    "kind": "decode"
+   },
+   "status": 200
+  },
+  {
+   "arguments": {},
+   "body": "{\"code\":\"not_found\",\"message\":\"no\"}",
+   "call": "getDomainKey",
+   "name": "get_domain_404",
+   "request": {
+    "body": null,
+    "content_type": null,
+    "method": "GET",
+    "path": "/keys/v1/domains/phi"
+   },
+   "result": {
+    "kind": "value",
+    "value": null
+   },
+   "status": 404
+  },
+  {
+   "arguments": {
+    "envelope": "AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJic="
+   },
+   "body": "",
+   "call": "putDomainKey",
+   "name": "put_domain_204",
+   "request": {
+    "body": {
+     "domain_key_envelope": "AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJic="
+    },
+    "content_type": "application/json",
+    "method": "PUT",
+    "path": "/keys/v1/domains/phi"
+   },
+   "result": {
+    "kind": "value",
+    "value": true
+   },
+   "status": 204
+  },
+  {
+   "arguments": {
+    "envelope": "AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJic="
+   },
+   "body": "{\"code\":\"already_exists\",\"message\":\"no\"}",
+   "call": "putDomainKey",
+   "name": "put_domain_409",
+   "request": {
+    "body": {
+     "domain_key_envelope": "AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJic="
+    },
+    "content_type": "application/json",
+    "method": "PUT",
+    "path": "/keys/v1/domains/phi"
+   },
+   "result": {
+    "kind": "value",
+    "value": false
+   },
+   "status": 409
+  },
+  {
+   "arguments": {
+    "envelope": "AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJic="
+   },
+   "body": "{\"code\":\"key_state_changed\",\"message\":\"account key state changed; read the device envelope again\",\"httpStatus\":409,\"requestId\":\"r\"}",
+   "call": "putDomainKey",
+   "name": "put_domain_409_key_state_changed",
+   "request": {
+    "body": {
+     "domain_key_envelope": "AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJic="
+    },
+    "content_type": "application/json",
+    "method": "PUT",
+    "path": "/keys/v1/domains/phi"
+   },
+   "result": {
+    "kind": "value",
+    "value": false
+   },
+   "status": 409
+  },
+  {
+   "arguments": {
+    "envelope": "AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJic="
+   },
+   "body": "{\"code\":\"not_initialized\",\"message\":\"no\"}",
+   "call": "putDomainKey",
+   "name": "put_domain_404",
+   "request": {
+    "body": {
+     "domain_key_envelope": "AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJic="
+    },
+    "content_type": "application/json",
+    "method": "PUT",
+    "path": "/keys/v1/domains/phi"
+   },
+   "result": {
+    "kind": "http",
+    "status": 404
+   },
+   "status": 404
+  },
+  {
+   "arguments": {
+    "envelope": "AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJic=",
+    "state": "0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40"
+   },
+   "body": "",
+   "call": "putBoundDomainKey",
+   "name": "put_bound_200",
+   "request": {
+    "body": {
+     "domain_key_envelope": "AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJic="
+    },
+    "content_type": "application/json",
+    "method": "PUT",
+    "path": "/keys/v1/key-states/0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40/domains/phi"
+   },
+   "result": {
+    "kind": "value",
+    "value": "written"
+   },
+   "status": 200
+  },
+  {
+   "arguments": {
+    "envelope": "AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJic=",
+    "state": "0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40"
+   },
+   "body": "",
+   "call": "putBoundDomainKey",
+   "name": "put_bound_201",
+   "request": {
+    "body": {
+     "domain_key_envelope": "AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJic="
+    },
+    "content_type": "application/json",
+    "method": "PUT",
+    "path": "/keys/v1/key-states/0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40/domains/phi"
+   },
+   "result": {
+    "kind": "value",
+    "value": "written"
+   },
+   "status": 201
+  },
+  {
+   "arguments": {
+    "envelope": "AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJic=",
+    "state": "0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40"
+   },
+   "body": "",
+   "call": "putBoundDomainKey",
+   "name": "put_bound_204",
+   "request": {
+    "body": {
+     "domain_key_envelope": "AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJic="
+    },
+    "content_type": "application/json",
+    "method": "PUT",
+    "path": "/keys/v1/key-states/0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40/domains/phi"
+   },
+   "result": {
+    "kind": "value",
+    "value": "written"
+   },
+   "status": 204
+  },
+  {
+   "arguments": {
+    "envelope": "AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJic=",
+    "state": "0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40"
+   },
+   "body": "{\"message\":\"Not Found\"}",
+   "call": "putBoundDomainKey",
+   "name": "put_bound_404_route_missing",
+   "request": {
+    "body": {
+     "domain_key_envelope": "AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJic="
+    },
+    "content_type": "application/json",
+    "method": "PUT",
+    "path": "/keys/v1/key-states/0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40/domains/phi"
+   },
+   "result": {
+    "kind": "value",
+    "value": "route_missing"
+   },
+   "status": 404
+  },
+  {
+   "arguments": {
+    "envelope": "AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJic=",
+    "state": "0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40"
+   },
+   "body": "{\"code\":\"key_state_changed\",\"message\":\"account key state changed; read the device envelope again\",\"httpStatus\":409,\"requestId\":\"r\"}",
+   "call": "putBoundDomainKey",
+   "name": "put_bound_key_state_changed",
+   "request": {
+    "body": {
+     "domain_key_envelope": "AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJic="
+    },
+    "content_type": "application/json",
+    "method": "PUT",
+    "path": "/keys/v1/key-states/0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40/domains/phi"
+   },
+   "result": {
+    "kind": "key_state_changed"
+   },
+   "status": 409
+  },
+  {
+   "arguments": {
+    "envelope": "AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJic=",
+    "state": "0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40"
+   },
+   "body": "{\"code\":\"already_exists\",\"message\":\"no\"}",
+   "call": "putBoundDomainKey",
+   "name": "put_bound_already_exists",
+   "request": {
+    "body": {
+     "domain_key_envelope": "AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJic="
+    },
+    "content_type": "application/json",
+    "method": "PUT",
+    "path": "/keys/v1/key-states/0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40/domains/phi"
+   },
+   "result": {
+    "kind": "value",
+    "value": "conflict"
+   },
+   "status": 409
+  },
+  {
+   "arguments": {
+    "envelope": "AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJic=",
+    "state": "0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40"
+   },
+   "body": "",
+   "call": "putBoundDomainKey",
+   "name": "put_bound_409_without_code",
+   "request": {
+    "body": {
+     "domain_key_envelope": "AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJic="
+    },
+    "content_type": "application/json",
+    "method": "PUT",
+    "path": "/keys/v1/key-states/0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40/domains/phi"
+   },
+   "result": {
+    "kind": "value",
+    "value": "conflict"
+   },
+   "status": 409
+  },
+  {
+   "arguments": {
+    "envelope": "AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJic=",
+    "state": "0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40"
+   },
+   "body": "{\"code\":\"invalid_request\",\"message\":\"no\"}",
+   "call": "putBoundDomainKey",
+   "name": "put_bound_400",
+   "request": {
+    "body": {
+     "domain_key_envelope": "AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJic="
+    },
+    "content_type": "application/json",
+    "method": "PUT",
+    "path": "/keys/v1/key-states/0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40/domains/phi"
+   },
+   "result": {
+    "kind": "http",
+    "status": 400
+   },
+   "status": 400
+  },
+  {
+   "arguments": {
+    "envelope": "AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJic=",
+    "state": "0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40"
+   },
+   "body": "{\"code\":\"internal\",\"message\":\"no\"}",
+   "call": "putBoundDomainKey",
+   "name": "put_bound_500",
+   "request": {
+    "body": {
+     "domain_key_envelope": "AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJic="
+    },
+    "content_type": "application/json",
+    "method": "PUT",
+    "path": "/keys/v1/key-states/0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40/domains/phi"
+   },
+   "result": {
+    "kind": "http",
+    "status": 500
+   },
+   "status": 500
+  },
+  {
+   "arguments": {
+    "envelope": "AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJic=",
+    "state": "0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40"
+   },
+   "body": "",
+   "call": "putBoundDomainKey",
+   "name": "put_bound_no_answer",
+   "request": {
+    "body": {
+     "domain_key_envelope": "AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJic="
+    },
+    "content_type": "application/json",
+    "method": "PUT",
+    "path": "/keys/v1/key-states/0e5c8a52-4b1d-4c7e-9a3f-2d6b8c1e7f40/domains/phi"
+   },
+   "result": {
+    "kind": "transport"
+   },
+   "status": null
+  },
+  {
+   "arguments": {
+    "envelope": "AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJic=",
+    "state": "7d2f1a90-1c3e-4f5a-8b6d-9e0a1b2c3d4e"
+   },
+   "body": "",
+   "call": "putBoundDomainKey",
+   "name": "put_bound_other_state",
+   "request": {
+    "body": {
+     "domain_key_envelope": "AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICEiIyQlJic="
+    },
+    "content_type": "application/json",
+    "method": "PUT",
+    "path": "/keys/v1/key-states/7d2f1a90-1c3e-4f5a-8b6d-9e0a1b2c3d4e/domains/phi"
+   },
+   "result": {
+    "kind": "value",
+    "value": "written"
+   },
+   "status": 204
+  }
+ ],
+ "format": 1,
+ "source_hashes": {
+  "Sources/Sync/Keys/KeyEnvelopeAPIClient.swift": "b5f9766725516f9e3885a6c352f1969a03b300042414142f571e76c5c6455eba"
+ },
+ "source_revision": "3d5863f23dd9568b3db916f50ebe1773bbf9feb6"
+}

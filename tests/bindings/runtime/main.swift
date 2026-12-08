@@ -60,13 +60,13 @@ where text.hasSuffix(".txt") {
     precondition(written == reference, "Swift bytes differ for \(text)")
     checked += 1
 }
-precondition(checked == 514, "expected 514 reference cases, read \(checked)")
+precondition(checked == 521, "expected 521 reference cases, read \(checked)")
 
 // 2. The core information call.
 var infoBuffer = PhiBuffer(data: nil, len: 0)
 precondition(phi_core_info_v1(&infoBuffer) == PHI_CORE_OK)
 let info = try! Phi_Host_V1_CoreInfo(serializedBytes: take(&infoBuffer))
-precondition(info.abiMajor == 1 && info.abiMinor == 60 && info.hostSchema == 1)
+precondition(info.abiMajor == 1 && info.abiMinor == 63 && info.hostSchema == 1)
 precondition(info.maxMessageBytes == 16 * 1024 * 1024)
 
 func temporaryAccount() -> URL {
@@ -959,11 +959,12 @@ try! FileManager.default.removeItem(at: empty)
 
 // 6. Malformed and incomplete messages are refused with distinct statuses.
 var unused: UInt64 = 0
-let unknownField: [UInt8] = [0x38, 0x01]
+// Field 2047, which no message of the host schema has.
+let unknownField: [UInt8] = [0xF8, 0x7F, 0x01]
 precondition(phi_core_open_v1(unknownField, unknownField.count, &unused) == PHI_CORE_INVALID_PAYLOAD)
 precondition(phi_core_open_v1(nil, 0, &unused) == PHI_CORE_INVALID_ARGUMENT)
 precondition(unused == 0)
 
 print(
-    "Swift runtime ABI: 514 reference cases through generated types, mount, ordered work, receipts, clean close, remount, planned IDs equal to the answers, a Space deleted through two effects, the unlock of an account that never joined, a request for a round that is not kept, the refusals of the secret call, a recovery code that confirms nothing, a device that has nothing to register, a pairing that asks for the registration and a join that a host without a device key cannot begin, first rows of an empty account with its setting registers, Space, setting, bookmark, rule, Pin and Pin-scope commands with the follower's applications and their Pin ID changes, the change feed with Profile, Space, Pin, bookmark, rule and setting snapshots, refused mount and argument errors passed"
+    "Swift runtime ABI: 521 reference cases through generated types, mount, ordered work, receipts, clean close, remount, planned IDs equal to the answers, a Space deleted through two effects, the unlock of an account that never joined, a request for a round that is not kept, the refusals of the secret call, a recovery code that confirms nothing, a device that has nothing to register, a pairing that asks for the registration and a join that a host without a device key cannot begin, first rows of an empty account with its setting registers, Space, setting, bookmark, rule, Pin and Pin-scope commands with the follower's applications and their Pin ID changes, the change feed with Profile, Space, Pin, bookmark, rule and setting snapshots, refused mount and argument errors passed"
 )

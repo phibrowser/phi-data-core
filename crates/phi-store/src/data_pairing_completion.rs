@@ -475,7 +475,7 @@ impl Store<'_, '_> {
             lease.guard.validate_in(db)?;
             for (ordinal,p) in writes.iter().enumerate() {
                 if let Some((guid,name)) = &p.metadata {
-                    db.execute("INSERT INTO profiles(local_id,guid,display_name,sync_uuid,created_at,availability,revision) VALUES(?,?,?,NULL,?,0,?)",params![p.local.as_str(),guid,name,TimestampValue(date),revision])?;
+                    db.execute("INSERT INTO profiles(local_id,guid,display_name,sync_uuid,created_at,availability,revision,scope) VALUES(?,?,?,NULL,?,0,?,0)",params![p.local.as_str(),guid,name,TimestampValue(date),revision])?;
                     let effect = lease.guard.creations.iter().find(|e|e.local.as_ref()==Some(&p.local)).ok_or(Error::InvalidData)?.effect;
                     native_profiles::bind_materialization(db,effect,operation,ordinal,revision,guid)?;
                 }

@@ -38,7 +38,7 @@ fn store_fixture(seed: u8, extra: bool) -> Fixture {
     };
     db.execute("INSERT INTO setting_values(key,value_kind,bool_value,stamp,stamped_signature,applicability,adoption_state,revision) VALUES('PhiSelectionTintEnabled',1,0,0,?,0,0,0)", [phi_core::merge::value_signature(&v)]).unwrap();
     if extra {
-        db.execute_batch("INSERT INTO profiles VALUES('Work','work-guid','Work',NULL,NULL,0,0);")
+        db.execute_batch("INSERT INTO profiles VALUES('Work','work-guid','Work',NULL,NULL,0,0,0);")
             .unwrap();
         db.execute("INSERT INTO tab_rows(local_id,row_kind,source_type,title,url,local_index,created_at,updated_at,source,icon,is_opened,created_by_chromium,needs_metadata,profile_id,space_ref_kind,pin_dormant,parent_id,revision) SELECT 'work-root',2,0,title,url,0,created_at,updated_at,0,'',0,0,0,'Work',0,0,NULL,0 FROM tab_rows WHERE local_id='root'", []).unwrap();
         db.execute_batch("INSERT INTO bookmark_roots VALUES('Work',0,'','work-root')")
@@ -424,6 +424,7 @@ fn replace_purges_an_absent_profiles_data_and_keeps_its_row() {
     let listed = [NativeProfile {
         id: LocalProfileId::new("Default".into()).unwrap(),
         name: "Local".into(),
+        device_only: false,
     }];
     assert!(matches!(
         store
@@ -1260,3 +1261,136 @@ mod history;
 mod native;
 #[path = "data_sync_local_replace_seed_tests.rs"]
 mod seed_authority;
+
+/// A device-only Profile (`docs/sync-design.md`, "Device-only Profiles") is
+/// kept by the replace with everything it owns: its Spaces with their
+/// preferences, local states, bookmarks and rules, and its own bookmark root.
+/// It is not counted, and its removal is refused.
+#[test]
+fn replace_keeps_a_device_only_profile_with_everything_it_owns() {
+    use crate::data::{pairing_review::NativeProfile, profile_reconcile::Reconciliation};
+    use phi_core::bookmarks::{
+        creation::{CreateBookmark, UrlInput},
+        movement::{Destination, Owner, Parent},
+    };
+    let fx = store_fixture(207, true);
+    let mut lock = locking::AccountLock::acquire(&fx.dir).unwrap();
+    let mut control = ControlStore::open(&mut lock, &fx.identity).unwrap();
+    let mut store = Store::open(&mut control, &fx.path).unwrap();
+    let mut ops = Operations::default();
+    let listed = [
+        NativeProfile {
+            id: LocalProfileId::new("Default".into()).unwrap(),
+            name: "Local".into(),
+            device_only: false,
+        },
+        NativeProfile {
+            id: work(),
+            name: "Work".into(),
+            device_only: true,
+        },
+    ];
+    assert!(matches!(
+        store.reconcile_native_profiles(store.token(), &listed).unwrap(),
+        Reconciliation::Changed { ref changed, .. } if changed.marked == [work()]
+    ));
+    let counted = store.local_replace_inventory(store.token()).unwrap();
+    populate(&mut store, &mut ops, true);
+    let space: String = store
+        .db
+        .query_row(
+            "SELECT local_id FROM spaces WHERE profile_id='Work'",
+            [],
+            |r| r.get(0),
+        )
+        .unwrap();
+    let space = LocalSpaceId::new(space).unwrap();
+    for (owner, url) in [
+        (SpaceRef::Space(space.clone()), "https://work-space.test/"),
+        (SpaceRef::Default, "https://work-root.test/"),
+    ] {
+        let outcome = command(
+            &mut store,
+            &mut ops,
+            Command::CreateBookmark(CreateBookmark {
+                extra_panes: Vec::new(),
+                url: UrlInput::Serialized(url.into()),
+                title: Some("Work".into()),
+                empty_title: EmptyTitle::Preserve,
+                secondary: None,
+                assets: [None, None],
+                destination: Destination {
+                    owner: Owner {
+                        profile: work(),
+                        space: owner,
+                    },
+                    parent: Parent::UseRoot,
+                },
+                index: None,
+            }),
+        );
+        assert!(matches!(outcome, Outcome::Created { .. }), "{outcome:?}");
+    }
+    command(
+        &mut store,
+        &mut ops,
+        Command::EditRules(phi_core::rules::Request {
+            creates: vec![phi_core::rules::Create {
+                content: phi_core::rules::Content {
+                    host: "work.test".into(),
+                    path: None,
+                    ask: false,
+                },
+                target: phi_core::rules::Target::Space(space.clone()),
+                index: None,
+            }],
+            ..Default::default()
+        }),
+    );
+    let work_rows = |db: &Connection| -> Vec<Vec<Value>> {
+        let mut out = Vec::new();
+        for sql in [
+            "SELECT * FROM profiles WHERE local_id='Work'",
+            "SELECT * FROM spaces WHERE profile_id='Work'",
+            "SELECT * FROM space_preferences WHERE space_id IN (SELECT local_id FROM spaces WHERE profile_id='Work')",
+            "SELECT * FROM space_local_state WHERE local_id IN (SELECT local_id FROM spaces WHERE profile_id='Work')",
+            "SELECT * FROM tab_rows WHERE profile_id='Work' ORDER BY local_id",
+            "SELECT * FROM bookmark_roots WHERE profile_id='Work'",
+            "SELECT * FROM url_rules WHERE space_id IN (SELECT local_id FROM spaces WHERE profile_id='Work')",
+        ] {
+            let mut q = db.prepare(sql).unwrap();
+            let n = q.column_count();
+            out.extend(
+                q.query_map([], |r| (0..n).map(|i| r.get::<_, Value>(i)).collect())
+                    .unwrap()
+                    .collect::<Result<Vec<Vec<Value>>, _>>()
+                    .unwrap(),
+            );
+        }
+        out
+    };
+    let before = work_rows(&store.db);
+    assert!(before.len() >= 7, "Work owns a Space, bookmarks and a rule");
+    // Not counted: what Work owns adds nothing to the counts.
+    let after_fill = store.local_replace_inventory(store.token()).unwrap();
+    assert_eq!(counted.profiles, 1);
+    assert_eq!(after_fill.profiles, 1);
+    assert_eq!(after_fill.spaces, 1, "only Default's new Space");
+    // Its removal is refused, and nothing changes.
+    assert!(matches!(
+        store.replace_local_data(store.token(), replace_op(), &deleting()),
+        Err(Error::LocalReplaceRefused(
+            ReplaceRefusal::ProfileNotDeletable(_)
+        ))
+    ));
+    let receipt = store
+        .replace_local_data(store.token(), replace_op(), &BTreeSet::new())
+        .unwrap();
+    assert_eq!(work_rows(&store.db), before);
+    let p = &receipt.purged;
+    assert!(p.profiles.is_empty());
+    assert!(!p.spaces.contains(&space.as_str().to_owned()));
+    assert_eq!(p.rules.len(), 1, "only the Incognito rule");
+    drop(store);
+    Store::open(&mut control, &fx.path).unwrap();
+}

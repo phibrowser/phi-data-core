@@ -1,5 +1,5 @@
 use phi_core::sync::invalidation::{
-    self as sse, Connection, Demand, Error, Event, Hint, Parser, Pending, Reconnect,
+    self as sse, AccountEvent, Connection, Demand, Error, Event, Hint, Parser, Pending, Reconnect,
 };
 
 #[test]
@@ -217,4 +217,64 @@ fn account_purge_burst_with_empty_source_decodes_and_routes_per_namespace() {
         ]))
     );
     assert_eq!(pending.take(), None);
+}
+
+/// The SSE `account` event, read as the Mac client at `3d5863f2` reads it
+/// (`compatibility/sync-account-events.json`): a known kind is an event, an
+/// unknown one is ignored, and data that is no object with a string `kind`
+/// is malformed.
+#[test]
+fn the_account_event_reads_as_the_reviewed_mac_client_reads_it() {
+    let fixture: serde_json::Value = serde_json::from_str(include_str!(
+        "../../../compatibility/sync-account-events.json"
+    ))
+    .unwrap();
+    let cases = fixture["cases"].as_array().unwrap();
+    assert_eq!(cases.len(), 22);
+    for case in cases {
+        let mut parser = Parser::default();
+        let mut events = Vec::new();
+        let mut error = None;
+        for chunk in case["chunks"].as_array().unwrap() {
+            let bytes: Vec<_> = chunk
+                .as_str()
+                .unwrap()
+                .as_bytes()
+                .chunks_exact(2)
+                .map(|pair| u8::from_str_radix(std::str::from_utf8(pair).unwrap(), 16).unwrap())
+                .collect();
+            match parser.feed(&bytes) {
+                Ok(output) => events.extend(output),
+                Err(Error::MalformedEvent) => {
+                    error = Some("malformedEvent");
+                    break;
+                }
+                Err(other) => panic!("{other:?}"),
+            }
+        }
+        let read: Vec<serde_json::Value> = events
+            .iter()
+            .map(|event| match event {
+                Event::Ready => serde_json::json!({"type": "ready"}),
+                Event::Heartbeat => serde_json::json!({"type": "heartbeat"}),
+                Event::Invalidate(hint) => {
+                    serde_json::json!({"type": "invalidate", "namespace": hint.namespace})
+                }
+                Event::Account(kind) => serde_json::json!({
+                    "type": "account",
+                    "kind": match kind {
+                        AccountEvent::ResetRequested => "reset_requested",
+                        AccountEvent::ResetResolved => "reset_resolved",
+                    },
+                }),
+            })
+            .collect();
+        assert_eq!(error, case["error"].as_str(), "{}", case["case"]);
+        assert_eq!(
+            serde_json::Value::from(read),
+            case["events"],
+            "{}",
+            case["case"]
+        );
+    }
 }

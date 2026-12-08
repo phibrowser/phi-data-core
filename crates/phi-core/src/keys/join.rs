@@ -35,6 +35,7 @@
 //! the Store decide what an answer means.
 use super::{
     http::{Answer, Body, Method, Request, rfc3339_ms},
+    key_state::{self, KeyStateId},
     reset::valid_device_id,
 };
 use crate::ids::OperationId;
@@ -76,15 +77,24 @@ pub fn request(id: &str) -> Option<Request> {
 }
 
 /// `POST /keys/v1/join-requests/{id}/approve`, with the account key sealed
-/// for the asking device and this device's ID.
-pub fn approve(id: &str, envelope: &[u8], device: &str) -> Option<Request> {
+/// for the asking device and this device's ID, named with the key state of
+/// that account key when this device knows it (review of Mac `3d5863f2`).
+pub fn approve(
+    id: &str,
+    envelope: &[u8],
+    device: &str,
+    key_state: Option<&KeyStateId>,
+) -> Option<Request> {
     if !valid_request_id(id) || !valid_device_id(device) || envelope.is_empty() {
         return None;
     }
-    let body = serde_json::json!({
+    let mut body = serde_json::json!({
         "granted_ark_envelope": standard().encode(envelope),
         "resolved_by_device_key_id": device,
     });
+    if let Some(key_state) = key_state {
+        body["key_state_id"] = key_state.as_str().into();
+    }
     Some(Request {
         method: Method::Post,
         path: format!("/keys/v1/join-requests/{id}/approve"),
@@ -154,6 +164,9 @@ pub struct RequestDetail {
     pub resolved_by: Option<String>,
     /// The asking device's cancel latch. `None`: the service did not say.
     pub operation_cancelled: Option<bool>,
+    /// The key state that the approver named with the grant
+    /// (`granted_key_state_id`); `None` when it named none.
+    pub granted_key_state: Option<KeyStateId>,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -165,7 +178,7 @@ pub enum Pending {
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum Requested {
-    Found(RequestDetail),
+    Found(Box<RequestDetail>),
     /// 404: the account has no request of this ID.
     Missing,
     Unauthorized,
@@ -176,6 +189,9 @@ pub enum Requested {
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Resolved {
     Done,
+    /// `409 key_state_changed` on an approve: the key state that the approver
+    /// named is no longer the account's. The request still waits.
+    KeyStateChanged,
     /// 409: the request no longer waits (resolved, withdrawn or expired).
     /// Read it again to know which.
     NotPending,
@@ -285,12 +301,14 @@ pub fn read_request(answer: Answer<'_>) -> Requested {
                     None => None,
                     Some(value) => Some(value.as_bool()?),
                 };
-                Some(Requested::Found(RequestDetail {
+                let granted_key_state = key_state::member(&map, "granted_key_state_id").ok()?;
+                Some(Requested::Found(Box::new(RequestDetail {
                     request: summary(&map)?,
                     envelope,
                     resolved_by,
                     operation_cancelled,
-                }))
+                    granted_key_state,
+                })))
             })
             .unwrap_or(Requested::Unavailable),
         Answer::Response { status: 404, .. } => Requested::Missing,
@@ -305,6 +323,9 @@ pub fn read_resolved(answer: Answer<'_>) -> Resolved {
         Answer::Response {
             status: 200 | 204, ..
         } => Resolved::Done,
+        Answer::Response { status: 409, body } if key_state::changed(409, body) => {
+            Resolved::KeyStateChanged
+        }
         Answer::Response { status: 409, .. } => Resolved::NotPending,
         Answer::Response { status: 404, .. } => Resolved::Missing,
         Answer::Response { status: 400, .. } => Resolved::Invalid,

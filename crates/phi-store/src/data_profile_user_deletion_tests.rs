@@ -248,7 +248,7 @@ fn user_profile_deletion_names_each_refusal_of_the_accepted_checks_and_changes_n
     assert_eq!(
         with(
             &mut store,
-            "INSERT INTO profiles(local_id,guid,display_name,availability,revision) VALUES('Third','third-guid','Third',0,1)",
+            "INSERT INTO profiles(local_id,guid,display_name,availability,revision,scope) VALUES('Third','third-guid','Third',0,1,0)",
             "DELETE FROM profiles WHERE local_id='Third'"
         ),
         None

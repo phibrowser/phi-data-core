@@ -650,7 +650,7 @@ fn scope_repair_preserves_closed_source_claim_and_original_projection_unknowns()
     let f = wire_scope::closed_fixture(1, false);
     let db = f.connection();
     db.execute(
-        "INSERT INTO profiles VALUES('Other','other-guid',NULL,NULL,NULL,0,0)",
+        "INSERT INTO profiles VALUES('Other','other-guid',NULL,NULL,NULL,0,0,0)",
         [],
     )
     .unwrap();

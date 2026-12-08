@@ -452,7 +452,7 @@ fn closed_wire_scope_uses_space_identity_after_an_inactive_backup_profile_rebind
     store
         .commit_lifecycle(|db| {
             db.execute(
-                "INSERT INTO profiles VALUES('Other','other-guid',NULL,NULL,NULL,0,0)",
+                "INSERT INTO profiles VALUES('Other','other-guid',NULL,NULL,NULL,0,0,0)",
                 [],
             )?;
             db.execute(

@@ -387,7 +387,7 @@ impl Session<'_, '_, '_> {
         key: &DevicePrivateKey,
         response: &HttpAnswer,
     ) {
-        let read = http::read_account(response.as_answer());
+        let (read, state) = http::read_account_named(response.as_answer());
         let result = match &read {
             http::Account::Found(account) => AccountResult::Account(account),
             http::Account::Missing => AccountResult::Missing,
@@ -415,8 +415,14 @@ impl Session<'_, '_, '_> {
         self.announce_setup();
         match confirmed {
             // The account key that the code opened is wiped in the Store;
-            // what stays is its envelope for this device.
-            Ok(_) => self.join(ticket, Join::Joined),
+            // what stays is its envelope for this device, and in memory the
+            // key state of the answer that the envelope came from.
+            Ok(_) => {
+                if let Some(state) = state {
+                    self.setup.key_states.insert(operation, state);
+                }
+                self.join(ticket, Join::Joined)
+            }
             Err(data::Error::Key(_)) => self.join(ticket, Join::WrongCode),
             Err(error) => self.setup_failed(ticket, error),
         }

@@ -190,7 +190,7 @@ fn local_space_rebind_replaces_held_remote_binding_and_parks_until_its_profile_i
     store
         .commit_lifecycle(|db| {
             db.execute(
-                "INSERT INTO profiles VALUES('Other','guid-Other','Other',NULL,NULL,0,0)",
+                "INSERT INTO profiles VALUES('Other','guid-Other','Other',NULL,NULL,0,0,0)",
                 [],
             )?;
             Ok(())
@@ -247,7 +247,7 @@ fn local_space_rebind_is_offline_and_rejects_missing_reserved_or_unavailable_own
     let f = Fixture::new();
     let db = f.connection();
     db.execute(
-        "INSERT INTO profiles VALUES('Other','guid-Other','Other',NULL,NULL,0,0)",
+        "INSERT INTO profiles VALUES('Other','guid-Other','Other',NULL,NULL,0,0,0)",
         [],
     )
     .unwrap();

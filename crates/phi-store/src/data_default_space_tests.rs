@@ -582,7 +582,8 @@ fn default_role_seed_transaction_faults_reopen_absent_or_complete_and_retry_at_z
                     inventory,
                     InventoryResult::Observed(vec![NativeProfile {
                         id: LocalProfileId::new("Default".into()).unwrap(),
-                        name: "Local".into()
+                        name: "Local".into(),
+                        device_only: false
                     }])
                 )
                 .is_err()

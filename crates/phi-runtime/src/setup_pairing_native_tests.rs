@@ -32,6 +32,7 @@ fn native(id: &str, name: &str) -> NativeProfileName {
     NativeProfileName {
         id: local(id),
         name: name.into(),
+        device_only: false,
     }
 }
 

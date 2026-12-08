@@ -367,7 +367,7 @@ fn whatever_one_command_would_refuse_refuses_the_whole_batch_and_writes_no_row()
             Rejection::WrongOwner,
             Box::new(|r, db| {
                 db.execute(
-                    "INSERT INTO profiles VALUES('Other','other-guid',NULL,NULL,NULL,0,0)",
+                    "INSERT INTO profiles VALUES('Other','other-guid',NULL,NULL,NULL,0,0,0)",
                     [],
                 )
                 .unwrap();
@@ -382,7 +382,7 @@ fn whatever_one_command_would_refuse_refuses_the_whole_batch_and_writes_no_row()
             Rejection::InvalidParent,
             Box::new(|r, db| {
                 db.execute(
-                    "INSERT INTO profiles VALUES('Other','other-guid',NULL,NULL,NULL,0,0)",
+                    "INSERT INTO profiles VALUES('Other','other-guid',NULL,NULL,NULL,0,0,0)",
                     [],
                 )
                 .unwrap();

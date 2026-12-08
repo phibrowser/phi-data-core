@@ -10,7 +10,7 @@ fn copies() -> Fixture {
     let f = fixture(1);
     let db = f.connection();
     db.execute(
-        "INSERT INTO profiles VALUES('Other','other-guid',NULL,NULL,NULL,0,0)",
+        "INSERT INTO profiles VALUES('Other','other-guid',NULL,NULL,NULL,0,0,0)",
         [],
     )
     .unwrap();

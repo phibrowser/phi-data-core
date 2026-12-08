@@ -40,6 +40,7 @@ impl Account {
             data_file: "data.sqlite".into(),
             no_legacy_source,
             migration: false,
+            start_over_requests: false,
         }
         .encode()
     }
@@ -133,7 +134,7 @@ fn the_abi_mounts_an_account_runs_work_and_closes_it() {
     let info = pb::CoreInfo::decode(&take(out)).unwrap();
     assert_eq!(
         (info.abi_major, info.abi_minor, info.host_schema),
-        (1, 60, 1)
+        (1, 63, 1)
     );
 
     let account = Account::new();
@@ -278,6 +279,7 @@ fn arguments_are_checked_before_anything_is_read_or_written() {
         data_file: "data.sqlite".into(),
         no_legacy_source: true,
         migration: false,
+        start_over_requests: false,
     }
     .encode();
     let submission = receipt_query(1).encode();
@@ -400,7 +402,8 @@ fn arguments_are_checked_before_anything_is_read_or_written() {
             TOO_LARGE
         );
         assert_eq!(
-            phi_core_open_v1([0x38, 0x01].as_ptr(), 2, &mut handle),
+            // Field 2047, which no message of the host schema has.
+            phi_core_open_v1([0xF8, 0x7F, 0x01].as_ptr(), 3, &mut handle),
             INVALID_PAYLOAD
         );
         assert_eq!(
@@ -923,6 +926,7 @@ fn a_joined_account_unlocks_through_the_abi_and_the_key_enters_by_the_secret_cal
                         profiles: vec![pb::NativeProfile {
                             id: NATIVE_PROFILE.0.into(),
                             name: NATIVE_PROFILE.1.into(),
+                            device_only: false,
                         }],
                     },
                 ))),
@@ -1381,6 +1385,11 @@ fn the_keys_of_a_new_account_are_created_through_the_abi_and_the_code_crosses_by
     // The request holds no code and no device key.
     assert!(!body.windows(code.len()).any(|window| window == code));
     assert_eq!(answer(&token, 204, b""), OK);
+    // The create's answer named no key state, so the core reads the account
+    // back before it goes on, and finds the recovery envelope that it sent.
+    let (token, kind) = effect();
+    assert_eq!(kind, read_account);
+    assert_eq!(answer(&token, 200, &body), OK);
     assert_eq!(completed(ticket), recovery(pb::RecoveryOutcome::Confirmed));
     let ticket = submit(handle, &create_keys).unwrap();
     assert_eq!(

@@ -19,6 +19,12 @@
 //! the Profiles that stay, which are never synced, as the legacy client keeps
 //! them. Everything else of every Space goes, the old default Space's content
 //! and metadata included.
+//!
+//! A device-only Profile (`scope=1`; `docs/sync-design.md`, "Device-only
+//! Profiles") is never data of the account: the replace keeps it with
+//! everything it owns (its Spaces, their bookmarks, Pins, rules and open
+//! tabs, its own bookmarks and Pins), refuses to remove it, and counts none of
+//! it.
 use super::*;
 use enrollment::PRE_ENROLLMENT_HISTORY;
 use phi_core::{commands::InitializeAccount, merge, wire::SettingValue};
@@ -606,7 +612,7 @@ fn admission(db: &Connection, profiles: &BTreeSet<LocalProfileId>) -> Result<(),
     for p in profiles {
         if p.as_str() == "Default"
             || !db.query_row(
-                "SELECT EXISTS(SELECT 1 FROM profiles WHERE local_id=? AND availability=0)",
+                "SELECT EXISTS(SELECT 1 FROM profiles WHERE local_id=? AND availability=0 AND scope=0)",
                 [p.as_str()],
                 |r| r.get::<_, bool>(0),
             )?
@@ -615,6 +621,19 @@ fn admission(db: &Connection, profiles: &BTreeSet<LocalProfileId>) -> Result<(),
         }
     }
     Ok(())
+}
+/// The Spaces of device-only Profiles, as SQL.
+const DEVICE_ONLY_SPACES: &str = "(SELECT local_id FROM spaces WHERE profile_id IN (SELECT local_id FROM profiles WHERE scope=1))";
+/// The `tab_rows` that a device-only Profile owns, as an SQL condition: its
+/// bookmarks, folders and open tabs, and the Pins of it or of its Spaces.
+fn device_only_rows() -> String {
+    format!(
+        "((row_kind IN (1,2,4,5) AND profile_id IN (SELECT local_id FROM profiles WHERE scope=1)) OR (row_kind=3 AND ((pin_owner_kind=1 AND pin_owner_id IN (SELECT local_id FROM profiles WHERE scope=1)) OR (pin_owner_kind=2 AND pin_owner_id IN {DEVICE_ONLY_SPACES}))))"
+    )
+}
+/// The URL rules of a device-only Profile's Spaces, as an SQL condition.
+fn device_only_rules() -> String {
+    format!("(target_kind=1 AND space_id IN {DEVICE_ONLY_SPACES})")
 }
 /// Whether a Space row is an agent Space, by the frozen Mac predicate that
 /// every other reader of the Store uses. Incognito rows and `default-space`
@@ -656,9 +675,10 @@ fn kept_agent_spaces(
         .map(|(local, ..)| local)
         .collect())
 }
-/// Agent Space rows, which are never data of the account.
+/// Agent Space rows of the Profiles in the account, which are never data of
+/// the account (a device-only Profile's are not counted at all).
 fn agent_space_count(db: &Connection) -> Result<usize, Error> {
-    let mut q = db.prepare("SELECT local_id,name,color_hex,icon_name FROM spaces")?;
+    let mut q = db.prepare("SELECT s.local_id,s.name,s.color_hex,s.icon_name FROM spaces s WHERE NOT EXISTS(SELECT 1 FROM profiles p WHERE p.local_id=s.profile_id AND p.scope=1)")?;
     let rows = q
         .query_map([], |r| {
             Ok((
@@ -705,6 +725,17 @@ fn purge(
     for space in kept_agent_spaces(db, profiles)? {
         db.execute("INSERT INTO replace_kept_spaces(id) VALUES(?)", [space])?;
     }
+    db.execute(
+        &format!("INSERT OR IGNORE INTO replace_kept_spaces(id) SELECT local_id FROM {DEVICE_ONLY_SPACES}"),
+        [],
+    )?;
+    let kept_rows = device_only_rows();
+    let kept_rules = device_only_rules();
+    // The local cursors of what a device-only Profile keeps (a rule's from its
+    // creation): they never carry the account's state.
+    let kept_cursors = format!(
+        "(local_claim IN (SELECT local_id FROM tab_rows WHERE {kept_rows}) OR (kind=5 AND local_claim IN (SELECT local_id FROM url_rules WHERE {kept_rules})))"
+    );
     // Kept roots: the default (non-Space) root of every kept Profile, and the
     // root of every kept agent Space (emptied, as every root).
     let kept_roots = "SELECT root_id FROM bookmark_roots WHERE (space_ref_kind=0 AND profile_id NOT IN (SELECT id FROM replace_profiles)) OR (space_ref_kind=1 AND space_ref_id IN (SELECT id FROM replace_kept_spaces))";
@@ -717,14 +748,20 @@ fn purge(
             db,
             "SELECT local_id FROM spaces WHERE local_id NOT IN (SELECT id FROM replace_kept_spaces)",
         )?,
-        pins: ids(db, "SELECT local_id FROM tab_rows WHERE row_kind=3")?,
+        pins: ids(
+            db,
+            &format!("SELECT local_id FROM tab_rows WHERE row_kind=3 AND NOT {kept_rows}"),
+        )?,
         bookmarks: ids(
             db,
             &format!(
-                "SELECT local_id FROM tab_rows WHERE row_kind IN (1,2) AND local_id NOT IN ({kept_roots})"
+                "SELECT local_id FROM tab_rows WHERE row_kind IN (1,2) AND local_id NOT IN ({kept_roots}) AND NOT {kept_rows}"
             ),
         )?,
-        rules: ids(db, "SELECT local_id FROM url_rules")?,
+        rules: ids(
+            db,
+            &format!("SELECT local_id FROM url_rules WHERE NOT {kept_rules}"),
+        )?,
         tabs: ids(
             db,
             &format!("SELECT local_id FROM tab_rows WHERE row_kind IN (4,5) AND {gone_owner}"),
@@ -736,14 +773,14 @@ fn purge(
     };
     db.execute_batch(&format!(
         "CREATE TEMP TABLE IF NOT EXISTS replace_rows(id TEXT PRIMARY KEY); DELETE FROM replace_rows;
-         INSERT OR IGNORE INTO replace_rows SELECT local_id FROM tab_rows WHERE row_kind=3;
-         INSERT OR IGNORE INTO replace_rows SELECT local_id FROM tab_rows WHERE row_kind IN (1,2) AND local_id NOT IN ({kept_roots});
+         INSERT OR IGNORE INTO replace_rows SELECT local_id FROM tab_rows WHERE row_kind=3 AND NOT {kept_rows};
+         INSERT OR IGNORE INTO replace_rows SELECT local_id FROM tab_rows WHERE row_kind IN (1,2) AND local_id NOT IN ({kept_roots}) AND NOT {kept_rows};
          INSERT OR IGNORE INTO replace_rows SELECT local_id FROM tab_rows WHERE row_kind IN (4,5) AND {gone_owner};
          DELETE FROM tab_assets WHERE tab_id IN (SELECT id FROM replace_rows);
          DELETE FROM tab_rows WHERE local_id IN (SELECT id FROM replace_rows);
          DELETE FROM bookmark_roots WHERE (space_ref_kind=1 AND space_ref_id NOT IN (SELECT id FROM replace_kept_spaces)) OR profile_id IN (SELECT id FROM replace_profiles);
-         DELETE FROM url_rules;
-         DELETE FROM entity_cursors;
+         DELETE FROM url_rules WHERE NOT {kept_rules};
+         DELETE FROM entity_cursors WHERE NOT {kept_cursors};
          DELETE FROM space_preferences WHERE space_id NOT IN (SELECT id FROM replace_kept_spaces);
          DELETE FROM space_local_state WHERE local_id NOT IN (SELECT id FROM replace_kept_spaces);
          DELETE FROM spaces WHERE local_id NOT IN (SELECT id FROM replace_kept_spaces);
@@ -762,10 +799,13 @@ fn purge(
         [revision],
     )?;
     // What is left: the roots, the kept agent Spaces with their roots and open
-    // tabs, and the fresh default Space.
+    // tabs, the device-only Profiles with everything they own, and the fresh
+    // default Space.
     if exists(
         db,
-        "SELECT EXISTS(SELECT 1 FROM tab_rows WHERE row_kind IN (1,2,3) AND local_id NOT IN (SELECT root_id FROM bookmark_roots)) OR EXISTS(SELECT 1 FROM tab_rows WHERE space_ref_kind=1 AND (space_id IS NULL OR space_id NOT IN (SELECT id FROM replace_kept_spaces))) OR EXISTS(SELECT 1 FROM tab_rows t WHERE t.profile_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM profiles p WHERE p.local_id=t.profile_id)) OR EXISTS(SELECT 1 FROM url_rules) OR EXISTS(SELECT 1 FROM spaces WHERE local_id<>'default-space' AND local_id NOT IN (SELECT id FROM replace_kept_spaces)) OR NOT EXISTS(SELECT 1 FROM spaces WHERE local_id='default-space' AND profile_id='Default') OR EXISTS(SELECT 1 FROM entity_cursors)",
+        &format!(
+            "SELECT EXISTS(SELECT 1 FROM tab_rows WHERE row_kind IN (1,2,3) AND local_id NOT IN (SELECT root_id FROM bookmark_roots) AND NOT {kept_rows}) OR EXISTS(SELECT 1 FROM tab_rows WHERE space_ref_kind=1 AND (space_id IS NULL OR space_id NOT IN (SELECT id FROM replace_kept_spaces))) OR EXISTS(SELECT 1 FROM tab_rows t WHERE t.profile_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM profiles p WHERE p.local_id=t.profile_id)) OR EXISTS(SELECT 1 FROM url_rules WHERE NOT {kept_rules}) OR EXISTS(SELECT 1 FROM spaces WHERE local_id<>'default-space' AND local_id NOT IN (SELECT id FROM replace_kept_spaces)) OR NOT EXISTS(SELECT 1 FROM spaces WHERE local_id='default-space' AND profile_id='Default') OR EXISTS(SELECT 1 FROM entity_cursors WHERE NOT {kept_cursors})"
+        ),
     )? {
         return Err(Error::InvalidData);
     }
@@ -778,23 +818,46 @@ fn inventory(db: &Connection) -> Result<Inventory, Error> {
         usize::try_from(db.query_row(sql, [], |r| r.get::<_, i64>(0))?)
             .map_err(|_| Error::InvalidData)
     };
-    // An agent Space is never `default-space`, so it counts against both.
+    // An agent Space is never `default-space`, so it counts against both. A
+    // device-only Profile and what it owns are never counted; its agent
+    // Spaces are among its Spaces.
     let agents = agent_space_count(db)?;
     let pairable = |count: usize| count.checked_sub(agents).ok_or(Error::InvalidData);
+    let rows = device_only_rows();
+    let rules = device_only_rules();
+    let device_pins: BTreeSet<String> = ids(
+        db,
+        &format!("SELECT local_id FROM tab_rows WHERE row_kind=3 AND {rows}"),
+    )?
+    .into_iter()
+    .collect();
     Ok(Inventory {
-        profiles: n("SELECT count(*) FROM profiles")?,
-        spaces: pairable(n("SELECT count(*) FROM spaces")?)?,
-        non_default_spaces: pairable(n(
-            "SELECT count(*) FROM spaces WHERE local_id<>'default-space'",
+        profiles: n("SELECT count(*) FROM profiles WHERE scope=0")?,
+        spaces: pairable(n(
+            "SELECT count(*) FROM spaces s WHERE NOT EXISTS(SELECT 1 FROM profiles p WHERE p.local_id=s.profile_id AND p.scope=1)",
         )?)?,
-        bookmarks: n("SELECT count(*) FROM tab_rows WHERE row_kind=1")?,
-        folders: n(
-            "SELECT count(*) FROM tab_rows WHERE row_kind=2 AND local_id NOT IN (SELECT root_id FROM bookmark_roots)",
-        )?,
-        pins: n("SELECT count(*) FROM tab_rows WHERE row_kind=3")?,
-        visible_pins: crate::data::read::visible_pin_count(db)?,
-        rules: n("SELECT count(*) FROM url_rules WHERE deleted_at IS NULL")?,
-        deleted_rules: n("SELECT count(*) FROM url_rules WHERE deleted_at IS NOT NULL")?,
+        non_default_spaces: pairable(n(
+            "SELECT count(*) FROM spaces s WHERE local_id<>'default-space' AND NOT EXISTS(SELECT 1 FROM profiles p WHERE p.local_id=s.profile_id AND p.scope=1)",
+        )?)?,
+        bookmarks: n(&format!(
+            "SELECT count(*) FROM tab_rows WHERE row_kind=1 AND NOT {rows}"
+        ))?,
+        folders: n(&format!(
+            "SELECT count(*) FROM tab_rows WHERE row_kind=2 AND local_id NOT IN (SELECT root_id FROM bookmark_roots) AND NOT {rows}",
+        ))?,
+        pins: n(&format!(
+            "SELECT count(*) FROM tab_rows WHERE row_kind=3 AND NOT {rows}"
+        ))?,
+        visible_pins: crate::data::read::visible_pin_ids(db)?
+            .iter()
+            .filter(|id| !device_pins.contains(id.as_str()))
+            .count(),
+        rules: n(&format!(
+            "SELECT count(*) FROM url_rules WHERE deleted_at IS NULL AND NOT {rules}"
+        ))?,
+        deleted_rules: n(&format!(
+            "SELECT count(*) FROM url_rules WHERE deleted_at IS NOT NULL AND NOT {rules}"
+        ))?,
     })
 }
 

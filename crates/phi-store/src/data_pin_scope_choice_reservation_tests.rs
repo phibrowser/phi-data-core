@@ -17,6 +17,7 @@ fn native() -> crate::data::pairing_review::InventoryResult {
             .map(|id| crate::data::pairing_review::NativeProfile {
                 id: LocalProfileId::new(id.into()).unwrap(),
                 name: id.into(),
+                device_only: false,
             })
             .collect(),
     )
@@ -109,6 +110,7 @@ fn fresh_round(
                     .map(|id| crate::data::pairing_review::NativeProfile {
                         id: LocalProfileId::new(id.into()).unwrap(),
                         name: id.into(),
+                        device_only: false,
                     })
                     .collect(),
             ),

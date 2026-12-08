@@ -394,7 +394,7 @@ fn profile_absence_corrupted_terminal_proof_refuses_mount_without_rewriting_evid
         "UPDATE lifecycle_journals SET evidence=substr(evidence,1,length(evidence)-1) WHERE kind=13",
         "DELETE FROM entity_cursors WHERE kind=6 AND identity=CAST('ordinary' AS BLOB)",
         "DELETE FROM host_effects WHERE kind=4",
-        "INSERT INTO profiles(local_id,guid,availability,revision) SELECT 'Ordinary','replacement-guid',0,view_revision FROM store_meta",
+        "INSERT INTO profiles(local_id,guid,availability,revision,scope) SELECT 'Ordinary','replacement-guid',0,view_revision,0 FROM store_meta",
     ] {
         let f = Fixture::new();
         let mut lock = locking::AccountLock::acquire(&f.dir).unwrap();
@@ -422,7 +422,7 @@ fn profile_absence_initial_unmapped_and_changed_model_review_keep_identity_bound
         let mut control = ControlStore::open(&mut lock, &f.identity).unwrap();
         let mut store = Store::open(&mut control, &f.path).unwrap();
         store.commit_lifecycle(|db| {
-            db.execute("INSERT INTO profiles(local_id,guid,display_name,availability,revision) VALUES('Ordinary','ordinary-guid','Work',0,?)",[header(db)?.0+1])?;Ok(())
+            db.execute("INSERT INTO profiles(local_id,guid,display_name,availability,revision,scope) VALUES('Ordinary','ordinary-guid','Work',0,?,0)",[header(db)?.0+1])?;Ok(())
         }).unwrap();
         let a = initial(&mut store);
         if changed {

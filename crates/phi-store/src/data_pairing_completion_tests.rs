@@ -49,10 +49,7 @@ pub(super) fn prepare_joined(
         ProfileUuid::new("account-default".into()).unwrap(),
         body.clone(),
     )];
-    let native = vec![pairing_review::NativeProfile {
-        id: LocalProfileId::new("Default".into()).unwrap(),
-        name: "Local".into(),
-    }];
+    let native = native_list(&store.db);
     let c = confirm_registry(store, &proof, &private, &rows, 0, &native, choices);
     let parent = store
         .begin_pairing_keys(store.token(), operation(), &c, &private, 2)
@@ -80,6 +77,7 @@ fn registered_profile_requires_post_effect_review_before_final_mapping_and_retai
     let native = vec![pairing_review::NativeProfile {
         id: LocalProfileId::new("Default".into()).unwrap(),
         name: "Local".into(),
+        device_only: false,
     }];
     let c = confirm_registry(
         &mut store,
@@ -513,7 +511,7 @@ fn final_profile_bindings_preserve_exact_existing_claims_and_refuse_conflicts_or
             store
                 .db
                 .execute(
-                    "INSERT INTO profiles VALUES('Other','other-guid',NULL,NULL,NULL,1,0)",
+                    "INSERT INTO profiles VALUES('Other','other-guid',NULL,NULL,NULL,1,0,0)",
                     [],
                 )
                 .unwrap();

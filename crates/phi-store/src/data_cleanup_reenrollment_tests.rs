@@ -470,3 +470,100 @@ fn reenrollment_forged_epochs_refuse_mount_without_erasing_history() {
         }
     }
 }
+
+/// A device-only Profile (`docs/sync-design.md`, "Device-only Profiles")
+/// stays out of the account through a reset and through a removal of this
+/// device, and through the new pairing after either: only `Default` is mapped,
+/// and its rows, its Space and its mark are untouched.
+#[test]
+fn a_device_only_profile_stays_out_through_a_reset_or_a_removal_and_a_new_pairing() {
+    use crate::data::profile_reconcile::Reconciliation;
+    for removal in [true, false] {
+        let f = Fixture::new();
+        let mut lock = locking::AccountLock::acquire(&f.dir).unwrap();
+        let mut control = ControlStore::open(&mut lock, &f.identity).unwrap();
+        let mut store = Store::open(&mut control, &f.path).unwrap();
+        let agent = LocalProfileId::new("Profile 7".into()).unwrap();
+        let mut list = native_list(&store.db);
+        list.push(pairing_review::NativeProfile {
+            id: agent.clone(),
+            name: "Phi Agent (reserved)".into(),
+            device_only: true,
+        });
+        assert!(matches!(
+            store
+                .reconcile_native_profiles(store.token(), &list)
+                .unwrap(),
+            Reconciliation::Changed { .. }
+        ));
+        let request = Request {
+            store: store.token.store,
+            operation: op(40),
+            expected_revision: None,
+            command: Command::CreateSpace(phi_core::commands::CreateSpace {
+                profile: agent.clone(),
+                name: "Agent work".into(),
+                color_hex: "#123456".into(),
+                icon_name: "phi:work".into(),
+                root_title: "Bookmarks".into(),
+                after: None,
+            }),
+        };
+        assert!(matches!(
+            store.execute_at(store.token(), &request, date()).unwrap(),
+            Outcome::SpaceCreated { .. }
+        ));
+        let agent_rows = |db: &Connection| -> Vec<(String, i64, i64)> {
+            db.prepare("SELECT s.local_id,p.scope,p.availability FROM profiles p LEFT JOIN spaces s ON s.profile_id=p.local_id WHERE p.local_id='Profile 7'")
+                .unwrap()
+                .query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))
+                .unwrap()
+                .map(Result::unwrap)
+                .collect()
+        };
+        let mapped = |db: &Connection| -> Vec<String> {
+            db.prepare("SELECT local_id FROM profile_mappings ORDER BY local_id")
+                .unwrap()
+                .query_map([], |r| r.get(0))
+                .unwrap()
+                .map(Result::unwrap)
+                .collect()
+        };
+        let before = agent_rows(&store.db);
+        let old = pairing_completion_tests::prepared(&mut store);
+        store
+            .complete_pairing(store.token(), OperationId::from_bytes([229; 16]), &old)
+            .unwrap();
+        assert_eq!(mapped(&store.db), ["Default"], "{removal}");
+        let key = if removal {
+            store
+                .stage_sync_cleanup(store.token(), op(1), registration(), Mode::RemoveDevice)
+                .unwrap();
+            let a = store.issue_cleanup_revoke(store.token(), op(1)).unwrap();
+            store
+                .finish_test_cleanup_revoke(a, RevokeResult::Acknowledged)
+                .unwrap();
+            finish_ready_cleanup_keyed(&mut store, op(1)).1.unwrap()
+        } else {
+            reset(&mut store, op(1), registration()).0
+        };
+        assert!(mapped(&store.db).is_empty(), "{removal}");
+        assert_eq!(agent_rows(&store.db), before, "{removal}");
+        let (draft, code) = Draft::generate(key.public_key().unwrap()).unwrap();
+        bootstrap_again(&mut store, &draft);
+        enroll_again(&mut store, &key, &draft, code.expose());
+        assert_eq!(mapped(&store.db), ["Default"], "{removal}");
+        assert_eq!(agent_rows(&store.db), before, "{removal}");
+        assert_eq!(
+            store
+                .db
+                .query_row(
+                    "SELECT count(*) FROM space_mappings WHERE local_ref_id IN (SELECT local_id FROM spaces WHERE profile_id='Profile 7')",
+                    [],
+                    |r| r.get::<_, i64>(0),
+                )
+                .unwrap(),
+            0
+        );
+    }
+}

@@ -218,11 +218,18 @@ pub(in crate::data) fn locals(
         return Err(Error::InvalidData);
     }
     let mut expected = BTreeSet::new();
-    let mut q = db.prepare("SELECT local_id FROM profiles WHERE availability=0")?;
+    // A device-only row is expected only where the list names it: the steps
+    // of sync and pairing pass the account's view without it, and a local step
+    // (a rename, a creation) passes the host's whole list.
+    let listed: BTreeSet<&str> = native.iter().map(|p| p.id.as_str()).collect();
+    let mut q = db.prepare("SELECT local_id,scope FROM profiles WHERE availability=0")?;
     let mut rows = q.query([])?;
     let mut bytes = 0usize;
     while let Some(row) = rows.next()? {
         let id: String = row.get(0)?;
+        if row.get::<_, i64>(1)? == 1 && !listed.contains(id.as_str()) {
+            continue;
+        }
         bytes = bytes.saturating_add(id.len()).saturating_add(8);
         if expected.len() == registry::MAX_PROFILES || bytes > wire::MAX_MESSAGE_BYTES {
             return Err(Error::InvalidData);
@@ -355,6 +362,17 @@ impl Store<'_, '_> {
         if let Some(handle) = handle {
             self.profile_repair_failure(&handle, failure);
         }
+    }
+    /// The native Profiles of a host's list that take part in the account
+    /// (`profile_reconcile::account_view`). A list whose marks the rows do
+    /// not follow yet pauses, as a list that names another Profile set does:
+    /// the next reconciliation follows it.
+    pub(in crate::data::sync) fn account_natives(
+        &self,
+        native: &[pairing_review::NativeProfile],
+    ) -> Result<Vec<pairing_review::NativeProfile>, Error> {
+        crate::data::profile_reconcile::account_view(&self.db, native)?
+            .ok_or(Error::SyncGate(round::Gate::MappingPaused))
     }
     pub(in crate::data::sync) fn profile_locals(
         &self,
@@ -532,6 +550,7 @@ impl Store<'_, '_> {
             self.profile_repair_failure(&attempt.handle, RepairFailure::Unavailable);
             return Err(Error::SyncGate(round::Gate::AwaitingProfiles));
         };
+        let rows = self.account_natives(&rows)?;
         self.profile_locals(&rows)?;
         if active.inventory.is_some() || active.listed {
             return Err(Error::StaleSession);

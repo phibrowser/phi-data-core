@@ -472,7 +472,7 @@ fn oversized_scope_input_and_asset_fanout_reject_without_applying_or_reserving_a
         .unwrap();
         for i in 0..4 {
             db.execute(
-                "INSERT INTO profiles VALUES(?,?,NULL,NULL,NULL,0,0)",
+                "INSERT INTO profiles VALUES(?,?,NULL,NULL,NULL,0,0,0)",
                 params![format!("P{i}"), format!("profile-guid-{i}")],
             )
             .unwrap();

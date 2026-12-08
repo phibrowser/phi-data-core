@@ -22,7 +22,7 @@ fn observation(identity: u8) -> Observation {
 }
 fn ordinary(store: &mut Store<'_, '_>) {
     store.commit_lifecycle(|db| {
-        db.execute("INSERT INTO profiles(local_id,guid,display_name,availability,revision) VALUES('Ordinary','ordinary-guid','Work',0,?)",[header(db)?.0+1])?;
+        db.execute("INSERT INTO profiles(local_id,guid,display_name,availability,revision,scope) VALUES('Ordinary','ordinary-guid','Work',0,?,0)",[header(db)?.0+1])?;
         Ok(())
     }).unwrap();
 }
@@ -861,10 +861,12 @@ fn local_profile_rename_unknown_blocks_deletion_and_completed_intent_is_bound_an
                     pairing_review::NativeProfile {
                         id: LocalProfileId::new("Default".into()).unwrap(),
                         name: "Local".into(),
+                        device_only: false,
                     },
                     pairing_review::NativeProfile {
                         id: local(),
                         name: "Work".into(),
+                        device_only: false,
                     },
                 ],
                 unavailable: false,

@@ -512,6 +512,7 @@ fn initial_space_waits_for_profile_receipt_and_keeps_command_time_rank() {
             InventoryResult::Observed(vec![NativeProfile {
                 id: LocalProfileId::new("Default".into()).unwrap(),
                 name: "Local".into(),
+                device_only: false,
             }]),
         )
         .unwrap();

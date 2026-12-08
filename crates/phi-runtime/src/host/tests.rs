@@ -80,10 +80,10 @@ fn every_reference_case_decodes_and_encodes_to_the_reference_bytes() {
         "core_info",
         CoreInfo {
             abi_major: 1,
-            abi_minor: 60,
-            core_version: "0.1.0".into(),
+            abi_minor: 63,
+            core_version: "0.2.0".into(),
             host_schema: 1,
-            data_schema: 12,
+            data_schema: 13,
             max_message_bytes: 16_777_216,
         },
     );
@@ -96,6 +96,7 @@ fn every_reference_case_decodes_and_encodes_to_the_reference_bytes() {
             data_file: "data.sqlite".into(),
             no_legacy_source: true,
             migration: false,
+            start_over_requests: false,
         },
     );
     cases.check(
@@ -107,6 +108,20 @@ fn every_reference_case_decodes_and_encodes_to_the_reference_bytes() {
             data_file: "data.sqlite".into(),
             no_legacy_source: false,
             migration: false,
+            start_over_requests: false,
+        },
+    );
+    // ABI 1.61: the host's service has the routes of a request to start over.
+    cases.check(
+        "open_request_start_over",
+        OpenRequest {
+            backend_identity: "backend".into(),
+            account_storage_id: "account".into(),
+            control_directory: "/accounts/a".into(),
+            data_file: "data.sqlite".into(),
+            no_legacy_source: false,
+            migration: false,
+            start_over_requests: true,
         },
     );
     // An explicit zero revision is present on the wire; an absent one is not.
@@ -133,10 +148,44 @@ fn every_reference_case_decodes_and_encodes_to_the_reference_bytes() {
                                 NativeProfile {
                                     id: "Default".into(),
                                     name: "Person 1".into(),
+                                    device_only: false,
                                 },
                                 NativeProfile {
                                     id: "Profile 1".into(),
                                     name: String::new(),
+                                    device_only: false,
+                                },
+                            ],
+                            owner: "Default".into(),
+                            root_title: "\u{4e66}\u{7b7e}".into(),
+                            preferences: vec![],
+                        },
+                    ))),
+                }),
+            }))),
+        },
+    );
+    // ABI 1.63: a Profile that the host keeps on this device only.
+    cases.check(
+        "submission_initialize_account_device_only",
+        Submission {
+            work: Some(SubmissionWork::Execute(Box::new(ExecuteCommand {
+                operation: id(3),
+                store: id(2),
+                expected_revision: None,
+                command: Some(Command {
+                    kind: Some(CommandKind::InitializeAccount(Box::new(
+                        InitializeAccount {
+                            profiles: vec![
+                                NativeProfile {
+                                    id: "Default".into(),
+                                    name: "Person 1".into(),
+                                    device_only: false,
+                                },
+                                NativeProfile {
+                                    id: "Profile 7".into(),
+                                    name: "Phi Agent (reserved)".into(),
+                                    device_only: true,
                                 },
                             ],
                             owner: "Default".into(),
@@ -167,10 +216,12 @@ fn every_reference_case_decodes_and_encodes_to_the_reference_bytes() {
                                 NativeProfile {
                                     id: "Default".into(),
                                     name: "Person 1".into(),
+                                    device_only: false,
                                 },
                                 NativeProfile {
                                     id: "Profile 1".into(),
                                     name: String::new(),
+                                    device_only: false,
                                 },
                             ],
                             owner: "Default".into(),
@@ -1376,11 +1427,37 @@ fn every_reference_case_decodes_and_encodes_to_the_reference_bytes() {
                         id: "Default".into(),
                         display_name: Some("Person 1".into()),
                         available: true,
+                        device_only: false,
                     },
                     ProfileRow {
                         id: "Profile 1".into(),
                         display_name: None,
                         available: false,
+                        device_only: false,
+                    },
+                ],
+            })),
+        ),
+    );
+    // ABI 1.63: a device-only Profile.
+    cases.check(
+        "event_completed_snapshot_profiles_device_only",
+        snapshot(
+            11,
+            3,
+            SnapshotContent::Profiles(Box::new(ProfilesSnapshot {
+                profiles: vec![
+                    ProfileRow {
+                        id: "Default".into(),
+                        display_name: Some("Person 1".into()),
+                        available: true,
+                        device_only: false,
+                    },
+                    ProfileRow {
+                        id: "Profile 7".into(),
+                        display_name: None,
+                        available: true,
+                        device_only: true,
                     },
                 ],
             })),
@@ -3801,6 +3878,27 @@ fn every_reference_case_decodes_and_encodes_to_the_reference_bytes() {
                         expires_ms: 1_796_551_872_000,
                     },
                 ],
+                start_over: None,
+            })),
+        ),
+    );
+    // ABI 1.61: the account's pending request to start over.
+    cases.check(
+        "event_completed_join_requests_listed_start_over",
+        completed(
+            164,
+            CompletedResult::JoinRequests(Box::new(JoinRequests {
+                outcome: JoinRequestsOutcome::Listed,
+                requests: Vec::new(),
+                start_over: Some(StartOverRequest {
+                    join_request_id: "8f1e2d3c-4b5a-4968-8776-655443322110".into(),
+                    name: "Büro Mac".into(),
+                    platform: "macos".into(),
+                    verification_code: "K7QP-3M2A".into(),
+                    created_ms: 1_796_379_072_345,
+                    execute_after_ms: 1_796_551_872_345,
+                    approvable: true,
+                }),
             })),
         ),
     );
@@ -3817,6 +3915,7 @@ fn every_reference_case_decodes_and_encodes_to_the_reference_bytes() {
                 CompletedResult::JoinRequests(Box::new(JoinRequests {
                     outcome,
                     requests: Vec::new(),
+                    start_over: None,
                 })),
             ),
         );
@@ -3824,6 +3923,10 @@ fn every_reference_case_decodes_and_encodes_to_the_reference_bytes() {
     for (name, outcome) in [
         ("approved", JoinRequestDecisionOutcome::Approved),
         ("denied", JoinRequestDecisionOutcome::Denied),
+        (
+            "declined_start_over",
+            JoinRequestDecisionOutcome::DeclinedStartOver,
+        ),
         (
             "already_resolved",
             JoinRequestDecisionOutcome::AlreadyResolved,
@@ -4120,6 +4223,7 @@ fn every_reference_case_decodes_and_encodes_to_the_reference_bytes() {
     let person = || NativeProfile {
         id: "Default".into(),
         name: "Person 1".into(),
+        device_only: false,
     };
     for (name, kind) in [
         (
@@ -4534,10 +4638,29 @@ fn every_reference_case_decodes_and_encodes_to_the_reference_bytes() {
                 NativeProfile {
                     id: "Default".into(),
                     name: "Person 1".into(),
+                    device_only: false,
                 },
                 NativeProfile {
                     id: "Profile 1".into(),
                     name: String::new(),
+                    device_only: false,
+                },
+            ],
+        }))),
+    );
+    cases.check(
+        "effect_completion_profiles_device_only",
+        listed(NativeProfileListKind::Observed(Box::new(NativeProfiles {
+            profiles: vec![
+                NativeProfile {
+                    id: "Default".into(),
+                    name: "Person 1".into(),
+                    device_only: false,
+                },
+                NativeProfile {
+                    id: "Profile 7".into(),
+                    name: "Phi Agent (reserved)".into(),
+                    device_only: true,
                 },
             ],
         }))),
@@ -5070,6 +5193,11 @@ fn every_reference_case_decodes_and_encodes_to_the_reference_bytes() {
         "event_chromium_keys_changed",
         event(EventKind::ChromiumKeysChanged(Box::default())),
     );
+    // ABI 1.62: a request to start over may be new or have ended.
+    cases.check(
+        "event_start_over_notice",
+        event(EventKind::StartOverNotice(Box::default())),
+    );
     // ABI 1.40: the reduced status, with a problem and without one.
     cases.check(
         "event_sync_report",
@@ -5459,6 +5587,7 @@ fn every_reference_case_decodes_and_encodes_to_the_reference_bytes() {
             data_file: "data.sqlite".into(),
             no_legacy_source: false,
             migration: true,
+            start_over_requests: false,
         },
     );
     let source = MigrationSource {

@@ -6,6 +6,7 @@ fn inventory() -> InventoryResult {
     InventoryResult::Observed(vec![NativeProfile {
         id: LocalProfileId::new("Default".into()).unwrap(),
         name: "Local".into(),
+        device_only: false,
     }])
 }
 fn domain_bytes(store: &Store<'_, '_>) -> Vec<u8> {
@@ -147,6 +148,7 @@ fn cold_start_uses_fresh_device_domain_inventory_and_mapping_evidence_before_rea
             InventoryResult::Observed(vec![NativeProfile {
                 id: LocalProfileId::new("Default".into()).unwrap(),
                 name: "Local".into(),
+                device_only: false,
             }]),
             0,
         )
@@ -173,6 +175,7 @@ fn cold_start_uses_fresh_device_domain_inventory_and_mapping_evidence_before_rea
             InventoryResult::Observed(vec![NativeProfile {
                 id: LocalProfileId::new("Default".into()).unwrap(),
                 name: "Local".into(),
+                device_only: false,
             }]),
             0,
         )

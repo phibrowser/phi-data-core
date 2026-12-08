@@ -440,6 +440,7 @@ fn read(db: &Connection, operation: OperationId) -> Result<Option<Record>, Error
         native.push(pairing_review::NativeProfile {
             id: LocalProfileId::new(string(&mut input)?).map_err(|_| Error::InvalidData)?,
             name: string(&mut input)?,
+            device_only: false,
         });
     }
     let (key_operation, native_effect) = children(store, operation, &target);

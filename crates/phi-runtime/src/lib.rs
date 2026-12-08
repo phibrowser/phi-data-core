@@ -120,6 +120,11 @@ pub struct Policy {
     /// Accepted submissions whose completion `poll` has not taken yet. A host
     /// that stops polling is refused new work instead of growing a queue.
     pub mailbox: usize,
+    /// The host's service has the routes of a request to start sync over
+    /// (ABI 1.61), and the host offers what they serve. Without it the core
+    /// sends none of their requests, and the account's join requests are
+    /// listed, approved and denied as before.
+    pub start_over_requests: bool,
 }
 impl Default for Policy {
     fn default() -> Self {
@@ -128,6 +133,7 @@ impl Default for Policy {
             retry_delays: [Duration::from_secs(1), Duration::from_secs(5)],
             close_deadline: Duration::from_secs(120),
             mailbox: 256,
+            start_over_requests: false,
         }
     }
 }
@@ -177,6 +183,9 @@ pub(crate) struct Probe {
     /// call.
     #[cfg(test)]
     pub(crate) wall: Option<Arc<std::sync::atomic::AtomicI64>>,
+    /// Counts the namings of this device's key state.
+    #[cfg(test)]
+    pub(crate) key_state_named: Option<Arc<std::sync::atomic::AtomicU32>>,
 }
 impl Probe {
     /// Runs on the worker thread just before accepted work starts.
@@ -198,6 +207,17 @@ impl Probe {
             }
         }
         None
+    }
+
+    /// This device's key state was named: the notice on which the shared
+    /// device item will write itself again. A test counts it.
+    pub(crate) fn key_state_named(&self) {
+        #[cfg(test)]
+        {
+            if let Some(named) = &self.key_state_named {
+                named.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+            }
+        }
     }
 
     /// The wall-clock time of the test, if a test set one.
@@ -1873,10 +1893,39 @@ pub struct PendingJoinRequest {
     pub expires_ms: i64,
 }
 
+/// The account's pending request to start sync over (ABI 1.61): a device
+/// that is not set up asked the service to delete the account's synced data.
+/// Its join request is not among the ordinary ones.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct StartOverRequest {
+    /// The request's join request: approving it lets the asking device join
+    /// instead, and nothing is deleted; denying it declines the request.
+    pub join_request_id: String,
+    /// The name and the platform that the asking device sent.
+    pub name: String,
+    pub platform: String,
+    /// From the asking device's full public key, as for a join request;
+    /// empty when the key is no device key.
+    pub verification_code: String,
+    /// When it was made, and from when the asking device may have the data
+    /// deleted, as the service said, in milliseconds since 1970.
+    pub created_ms: i64,
+    pub execute_after_ms: i64,
+    /// Whether it can still be approved: its join request waits, its key is
+    /// another device's, and its date has not come by this device's clock.
+    /// Otherwise it can only be declined.
+    pub approvable: bool,
+}
+
 /// The answer to [`Work::ListJoinRequests`] (ABI 1.60).
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum JoinRequests {
-    Listed(Vec<PendingJoinRequest>),
+    Listed {
+        requests: Vec<PendingJoinRequest>,
+        /// The account's pending request to start over (ABI 1.61), only
+        /// where the host offers the feature.
+        start_over: Option<StartOverRequest>,
+    },
     NotSignedIn,
     Unavailable,
     Busy,
@@ -1888,6 +1937,9 @@ pub enum JoinRequests {
 pub enum JoinRequestDecision {
     Approved,
     Denied,
+    /// The request to start over is declined, as this device's answer
+    /// (ABI 1.61): somebody else may have signed in to the account.
+    DeclinedStartOver,
     /// Another device approved or denied it, or it was withdrawn.
     AlreadyResolved,
     Expired,
@@ -2562,6 +2614,14 @@ pub enum Event {
     /// changed. It is delivered when no ordered event is queued, after the
     /// status of the unlock.
     ChromiumKeysChanged,
+    /// Replaceable (ABI 1.62), only where the host offers starting over
+    /// (`Policy::start_over_requests`): the invalidation stream told that a
+    /// request to start sync over was made or ended, or it connected anew
+    /// (the service keeps no log of such events). The host lists the join
+    /// requests again ([`Work::ListJoinRequests`]) when it shows them or
+    /// asks the user about such a request. It is delivered when no ordered
+    /// event is queued, after the notice of the Chromium passphrases.
+    StartOverNotice,
     /// Replaceable (ABI 1.40): the reduced status of the account's sync
     /// changed. Only the latest one that no poll took is kept; it is
     /// delivered after the status of the unlock.
@@ -2809,6 +2869,9 @@ struct Shared {
     /// The Chromium passphrases that the host may hold changed, and no poll
     /// has taken the notice yet.
     keys_changed: bool,
+    /// A request to start over may be new or have ended, and no poll has
+    /// taken the notice yet (ABI 1.62).
+    start_over_notice: bool,
     /// The families that `Changed` events named since the witness of the
     /// worker's step last looked (tests only).
     #[cfg(test)]
@@ -2905,6 +2968,7 @@ impl Runtime {
                 secrets: VecDeque::new(),
                 chromium_taken: false,
                 keys_changed: false,
+                start_over_notice: false,
                 #[cfg(test)]
                 told: phi_store::data::read::Families::NONE,
             }),
@@ -3109,6 +3173,9 @@ impl Runtime {
             }
             if std::mem::take(&mut shared.keys_changed) {
                 return Ok(Some(Event::ChromiumKeysChanged));
+            }
+            if std::mem::take(&mut shared.start_over_notice) {
+                return Ok(Some(Event::StartOverNotice));
             }
             if let Some(progress) = shared.progress.take() {
                 return Ok(Some(progress));

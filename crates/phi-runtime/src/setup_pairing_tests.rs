@@ -124,7 +124,7 @@ impl Host {
         let mut host = Host::with_profiles(profiles);
         let code = host.code();
         let ticket = host.confirm_with_key(&code);
-        assert_eq!(host.serve(), "PUT /keys/v1/account");
+        host.serves_create();
         assert_eq!(host.recovery(ticket), Recovery::Confirmed);
         host.check_device();
         (host, code)
@@ -703,7 +703,7 @@ fn a_pairing_needs_a_check_of_the_device_and_a_review_of_this_mount() {
     let mut host = Host::new();
     let code = host.code();
     let ticket = host.confirm_with_key(&code);
-    assert_eq!(host.serve(), "PUT /keys/v1/account");
+    host.serves_create();
     assert_eq!(host.recovery(ticket), Recovery::Confirmed);
     for confirm in [false, true] {
         let ticket = if confirm {
@@ -1141,6 +1141,7 @@ fn answers_that_settle_nothing_end_a_review_or_a_pairing() {
     host.natives = Some(vec![NativeProfileName {
         id: LocalProfileId::new("Default".into()).unwrap(),
         name: "Person 1".into(),
+        device_only: false,
     }]);
     let ticket = host.review();
     let key = host.key_effect(false);
@@ -1191,6 +1192,7 @@ fn answers_that_settle_nothing_end_a_review_or_a_pairing() {
     host.natives = Some(vec![NativeProfileName {
         id: LocalProfileId::new("Default".into()).unwrap(),
         name: "Person 1".into(),
+        device_only: false,
     }]);
     host.reviews_nothing();
     let ticket = host.confirm_pairing();

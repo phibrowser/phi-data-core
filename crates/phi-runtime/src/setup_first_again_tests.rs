@@ -97,7 +97,11 @@ impl Host {
             matches!(answer, Completion::Recovery(Recovery::Confirmed)),
             "{asked:?}"
         );
-        assert_eq!(key_requests(&asked), ["PUT /keys/v1/account"]);
+        // The create answered 204, and the account is read back.
+        assert_eq!(
+            key_requests(&asked),
+            ["PUT /keys/v1/account", "GET /keys/v1/account"]
+        );
         assert_eq!(self.registers_device().1, DeviceRegistration::Registered);
         self.reviews_nothing();
         assert_eq!(self.pairs(None).1, Pairing::Paired);
@@ -235,7 +239,11 @@ fn a_device_that_the_account_lost_sets_up_the_reset_account() {
             matches!(answer, Completion::Recovery(Recovery::Confirmed)),
             "{asked:?}"
         );
-        assert_eq!(key_requests(&asked), ["PUT /keys/v1/account"]);
+        // The create answered 204, and the account is read back.
+        assert_eq!(
+            key_requests(&asked),
+            ["PUT /keys/v1/account", "GET /keys/v1/account"]
+        );
         assert_eq!(victim.registers_device().1, DeviceRegistration::Registered);
         victim.reviews_nothing();
         assert_eq!(victim.pairs(None).1, Pairing::Paired);

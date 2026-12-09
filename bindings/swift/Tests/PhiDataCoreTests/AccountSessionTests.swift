@@ -171,7 +171,7 @@ final class AccountSessionTests: XCTestCase {
     func testTheLibraryReportsTheVersionsOfThisBinding() throws {
         let info = try CoreClient.info()
         XCTAssertEqual(info.abiMajor, 1)
-        XCTAssertEqual(info.abiMinor, 63)
+        XCTAssertEqual(info.abiMinor, 64)
         XCTAssertEqual(info.hostSchema, 1)
         XCTAssertEqual(info.dataSchema, 13)
         XCTAssertEqual(info.maxMessageBytes, 16 * 1024 * 1024)
@@ -456,6 +456,22 @@ final class AccountSessionTests: XCTestCase {
         let reconfigured = try await session.reconfigureSync()
         XCTAssertEqual(reconfigured.outcome, .notRegistered)
         XCTAssertTrue(statuses.all.isEmpty)
+        // ABI 1.64: this mount does not offer starting sync over, so asking
+        // sends nothing, no request is held, and the app is asked nothing.
+        let noticed = Effects()
+        session.onStartOverNotice { noticed.add(Phi_Host_V1_Effect()) }
+        let asked = try await session.startOver(name: "Mac", platform: "macos")
+        XCTAssertEqual(asked.outcome, .notOffered)
+        XCTAssertEqual(asked.executeAfterMs, 0)
+        XCTAssertEqual(asked.verificationCode, "")
+        let read = try await session.readStartOver()
+        XCTAssertEqual(read.outcome, .none)
+        let withdrawn = try await session.cancelStartOver()
+        XCTAssertEqual(withdrawn.outcome, .none)
+        let finished = try await session.finishStartOver()
+        XCTAssertEqual(finished.outcome, .none)
+        XCTAssertTrue(statuses.all.isEmpty)
+        XCTAssertTrue(noticed.all.isEmpty)
         // The answers to the cleanup's effects: the allowlist only, and a
         // key that is taken once.
         var artifacts = Phi_Host_V1_Effect()

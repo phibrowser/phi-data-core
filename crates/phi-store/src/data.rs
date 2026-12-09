@@ -131,6 +131,8 @@ mod space_order;
 mod space_presentation;
 #[path = "data_space_theme.rs"]
 mod space_theme;
+#[path = "data_start_over.rs"]
+pub mod start_over;
 #[path = "data_sync.rs"]
 pub mod sync;
 
@@ -2126,6 +2128,7 @@ fn validate_lifecycle(db: &Connection, security: i64) -> Result<(), Error> {
     space_deletion::validate(db, security)?;
     account_deletion::validate(db, security)?;
     local_replace::validate(db, security)?;
+    start_over::validate(db, security)?;
     Ok(())
 }
 pub(crate) fn validate_local_subset(db: &Connection) -> Result<i64, Error> {

@@ -829,3 +829,72 @@ fn two_devices(lineage: &'static str) -> Vec<String> {
 
 #[path = "import_sync_tests.rs"]
 mod synced;
+
+/// A request to start sync over after an import (B3 S4): the import
+/// does not carry the legacy client's record of its request to start over
+/// (`sync.resetRequest` is not exported), yet a store that the import made
+/// finds that request: the pending read shows it with the device key that
+/// the host keeps for this device, which the legacy client used, and the
+/// store takes it in and follows it by its operation; nothing is sent again.
+#[test]
+fn an_imported_store_finds_its_own_request_to_start_over() {
+    use crate::StartOverState;
+    let (mut a, _) = Host::paired_with(&[("Default", "Me")]);
+    let mut b = Host::imported(records_of(&Legacy::default()));
+    a.hands_over(&mut b);
+    b.key = [91; 32];
+    let key = DevicePrivateKey::from_bytes(&b.key)
+        .unwrap()
+        .public_key()
+        .unwrap();
+    let joins = &mut b.service.joins;
+    joins.now_ms = crate::wall_ms();
+    joins.main = true;
+    joins.reset_routes = true;
+    let (operation, _) = joins.start_over(&key.id(), key.as_bytes().to_vec(), "Old Mac");
+    let after = joins.resets[0].execute_after_ms;
+    // The host offers the feature.
+    let closed = close(&b.runtime, b.handle);
+    assert_eq!(closed.report, CloseReport::Clean);
+    let mut config = b.account.config();
+    config.policy.start_over_requests = true;
+    b.handle = b.runtime.open(config).unwrap();
+    b.store = match next(&b.runtime, b.handle) {
+        Event::Mount(MountStatus::Ready { store, .. }) => store,
+        other => panic!("{other:?}"),
+    };
+    b.revisions.clear();
+    let over = |b: &mut Host, work: Work| {
+        let ticket = b.runtime.submit(b.handle, work).unwrap();
+        match b.runs(ticket) {
+            (asked, Completion::StartOver(answer)) => (asked, answer),
+            (_, other) => panic!("{other:?}"),
+        }
+    };
+    let store = b.store;
+    let (asked, answer) = over(&mut b, Work::ReadStartOver { store });
+    assert_eq!(asked, ["device key", "GET /keys/v1/reset-requests/pending"]);
+    assert_eq!(
+        answer,
+        StartOverState::Pending {
+            execute_after_ms: after,
+            code: key.verification_code(),
+        }
+    );
+    let (asked, answer) = over(&mut b, Work::ReadStartOver { store });
+    assert_eq!(asked, [format!("GET /keys/v1/reset-requests/{operation}")]);
+    assert!(
+        matches!(answer, StartOverState::Pending { .. }),
+        "{answer:?}"
+    );
+    assert_eq!(b.service.joins.resets.len(), 1);
+    assert!(
+        b.service
+            .requests
+            .iter()
+            .all(|name| !name.starts_with("PUT /keys/v1/reset-requests/"))
+    );
+    let (_, answer) = over(&mut b, Work::CancelStartOver { store });
+    assert_eq!(answer, StartOverState::None);
+    assert_eq!(b.service.joins.resets[0].status, "cancelled");
+}

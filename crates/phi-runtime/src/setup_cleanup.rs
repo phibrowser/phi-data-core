@@ -153,22 +153,18 @@ impl Session<'_, '_, '_> {
         // cleanup completed; any other outcome answers the join, and the
         // code is wiped (the coordinator's ruling of 2026-12-03).
         if let Some(after) = self.setup.join_after.take() {
-            let by_approval = after.by_approval();
+            let way = after.way();
             return match outcome {
                 CleanupOutcome::Reconfigured | CleanupOutcome::DeviceRemoved => {
                     self.join_after_cleanup(ticket, after);
                 }
-                CleanupOutcome::Busy => self.join_refused(ticket, by_approval, Join::Busy),
-                CleanupOutcome::NotSignedIn => {
-                    self.join_refused(ticket, by_approval, Join::NotSignedIn)
-                }
-                CleanupOutcome::Pending => {
-                    self.join_refused(ticket, by_approval, Join::Unavailable)
-                }
+                CleanupOutcome::Busy => self.join_refused(ticket, way, Join::Busy),
+                CleanupOutcome::NotSignedIn => self.join_refused(ticket, way, Join::NotSignedIn),
+                CleanupOutcome::Pending => self.join_refused(ticket, way, Join::Unavailable),
                 // The service refused the removal (the device turned out
                 // active, or unknown) or nothing was left to clean up:
                 // nothing more is removed and the join is refused.
-                _ => self.join_refused(ticket, by_approval, Join::NotJoinable),
+                _ => self.join_refused(ticket, way, Join::NotJoinable),
             };
         }
         self.mount.completed(

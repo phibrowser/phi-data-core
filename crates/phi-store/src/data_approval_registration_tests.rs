@@ -943,3 +943,131 @@ fn an_approval_child_that_never_reached_the_service_still_needs_the_grant_permit
         assert_eq!(state(&store).stage, Stage::NeedsEnvelope);
     }
 }
+
+/// A join by approval that began as this device's request to start sync
+/// over (kind 3, format 3): the request waits, another device approves, the
+/// approval is handed over and read as approved. Returns the grant.
+fn approved_instead_of_starting_over(store: &mut Store<'_, '_>) -> Vec<u8> {
+    let device = private().public_key().unwrap();
+    let asked = OperationId::from_bytes([212; 16]);
+    store
+        .stage_start_over(store.token(), asked, &device, "device", "mac")
+        .unwrap();
+    store.issue_start_over_put(store.token(), asked).unwrap();
+    store
+        .record_start_over_pending(store.token(), asked, 5_000, "exact-request")
+        .unwrap();
+    let approval = store
+        .approve_start_over(store.token(), asked, approval_op())
+        .unwrap();
+    assert_eq!(approval.protocol, approval::Protocol::StartOver);
+    let grant = seal_device(&[83; 32], &device).unwrap();
+    let poll = store
+        .issue_approval_poll(store.token(), approval_op())
+        .unwrap();
+    store
+        .finish_approval_poll(
+            poll,
+            PollResult::Operation {
+                request: &request_row(),
+                status: RequestStatus::Approved(&grant),
+                cancelled: false,
+            },
+        )
+        .unwrap();
+    grant
+}
+
+/// Found on a device on 2026-12-08: the removal of a device that joined
+/// through an approved request to start over was refused as damaged after
+/// the service had revoked the device, because the retired history did not
+/// know the approval's format 3. The cleanup's local retirement retires
+/// that approval as it retires an ordinary one. A store that an earlier
+/// build left in that state (the removal quiesced, nothing retired; here
+/// made by a failed retirement commit) mounts, and the same removal resumes
+/// at the next mount and finishes.
+#[test]
+fn a_removal_after_a_join_instead_of_starting_over_retires_and_resumes() {
+    for fails in [false, true] {
+        let f = Fixture::new();
+        let mut lock = locking::AccountLock::acquire(&f.dir).unwrap();
+        let mut control = ControlStore::open(&mut lock, &f.identity).unwrap();
+        let mut store = Store::open(&mut control, &f.path).unwrap();
+        let grant = approved_instead_of_starting_over(&mut store);
+        stage(&mut store);
+        status(&mut store, &[device("active")]);
+        let get = store
+            .issue_device_envelope(store.token(), registration_op())
+            .unwrap();
+        store
+            .finish_device_envelope(get, EnvelopeResult::Envelope(&grant), &private())
+            .unwrap()
+            .unwrap();
+        assert!(state(&store).was_registered);
+        let op = OperationId::from_bytes([233; 16]);
+        let staged = store
+            .stage_sync_cleanup(
+                store.token(),
+                op,
+                registration_op(),
+                cleanup::Mode::RemoveDevice,
+            )
+            .unwrap();
+        let a = store.issue_cleanup_revoke(store.token(), op).unwrap();
+        let ready = store
+            .finish_cleanup_revoke_receipt(
+                a,
+                op,
+                &staged.device.id(),
+                cleanup::RevokeOutcome::Revoked,
+            )
+            .unwrap();
+        assert_eq!(ready.phase, cleanup::Phase::Ready);
+        cleanup_tests::quiesce(&mut store, op);
+        if fails {
+            // The state of the device: the service revoked it, the cleanup
+            // is quiesced, and nothing was retired.
+            store.failure = Some(Failure::CleanupStage(2));
+            assert!(store.retire_local_sync_metadata(store.token(), op).is_err());
+            store.failure = None;
+            let live: Vec<(i64, i64, i64)> = store
+                .db
+                .prepare("SELECT kind,format_version,stage FROM lifecycle_journals WHERE kind IN (3,10) ORDER BY kind")
+                .unwrap()
+                .query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))
+                .unwrap()
+                .collect::<Result<_, _>>()
+                .unwrap();
+            assert_eq!(
+                live,
+                [
+                    (3, 3, approval::Phase::Granted as i64),
+                    (10, live[1].1, cleanup::Phase::Quiesced as i64)
+                ]
+            );
+            drop(store);
+            store = Store::open(&mut control, &f.path).unwrap();
+            assert_eq!(
+                store
+                    .inspect_sync_cleanup(store.token(), op)
+                    .unwrap()
+                    .unwrap()
+                    .phase,
+                cleanup::Phase::Quiesced
+            );
+            cleanup_tests::quiesce(&mut store, op);
+        }
+        let retired = store.retire_local_sync_metadata(store.token(), op).unwrap();
+        assert_eq!(retired.phase, cleanup::Phase::LocallyRetired, "{fails}");
+        drop(store);
+        let store = Store::open(&mut control, &f.path).unwrap();
+        let history = retirement::read(&store.db, approval_op()).unwrap().unwrap();
+        assert_eq!((history.kind, history.original_format), (3, 3));
+        assert_eq!(history.original_stage, approval::Phase::Granted as i64);
+        assert!(
+            retirement::read(&store.db, registration_op())
+                .unwrap()
+                .is_some()
+        );
+    }
+}

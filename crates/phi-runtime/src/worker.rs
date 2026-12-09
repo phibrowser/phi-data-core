@@ -1443,6 +1443,26 @@ fn session(mount: &Mount, store: Store<'_, '_>, policy: &Policy, probe: &Probe) 
                 session.decide_join_request(ticket, store, request_id, None);
                 continue;
             }
+            Work::StartOver {
+                store,
+                name,
+                platform,
+            } => {
+                session.start_over(ticket, store, name, platform);
+                continue;
+            }
+            Work::ReadStartOver { store } => {
+                session.read_start_over(ticket, store);
+                continue;
+            }
+            Work::CancelStartOver { store } => {
+                session.cancel_start_over(ticket, store);
+                continue;
+            }
+            Work::FinishStartOver { store } => {
+                session.finish_start_over(ticket, store);
+                continue;
+            }
             Work::AddProfile {
                 operation,
                 store,

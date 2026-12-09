@@ -9,6 +9,9 @@
 //! routes, sees everything as before.
 use super::*;
 
+#[path = "setup_asking_start_over_tests.rs"]
+mod asking;
+
 impl Host {
     /// Mounts the store again with a host that offers the feature.
     fn offers_start_over(&mut self) {

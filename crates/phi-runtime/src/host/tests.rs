@@ -80,8 +80,8 @@ fn every_reference_case_decodes_and_encodes_to_the_reference_bytes() {
         "core_info",
         CoreInfo {
             abi_major: 1,
-            abi_minor: 63,
-            core_version: "0.2.0".into(),
+            abi_minor: 64,
+            core_version: "0.3.0".into(),
             host_schema: 1,
             data_schema: 13,
             max_message_bytes: 16_777_216,
@@ -4028,6 +4028,147 @@ fn every_reference_case_decodes_and_encodes_to_the_reference_bytes() {
             CompletedResult::JoinCancellation(Box::new(JoinCancellation {
                 outcome: JoinCancellationOutcome::Unavailable,
                 device_registered: false,
+            })),
+        ),
+    );
+    // Asking to start sync over (ABI 1.64).
+    cases.check(
+        "submission_start_over",
+        Submission {
+            work: Some(SubmissionWork::StartOver(Box::new(StartOver {
+                store: id(2),
+                name: "Büro Mac".into(),
+                platform: "macos".into(),
+            }))),
+        },
+    );
+    cases.check(
+        "submission_read_start_over",
+        Submission {
+            work: Some(SubmissionWork::ReadStartOver(Box::new(ReadStartOver {
+                store: id(2),
+            }))),
+        },
+    );
+    cases.check(
+        "submission_cancel_start_over",
+        Submission {
+            work: Some(SubmissionWork::CancelStartOver(Box::new(CancelStartOver {
+                store: id(2),
+            }))),
+        },
+    );
+    cases.check(
+        "submission_finish_start_over",
+        Submission {
+            work: Some(SubmissionWork::FinishStartOver(Box::new(FinishStartOver {
+                store: id(2),
+            }))),
+        },
+    );
+    let start_over = |ticket, state: StartOverState| {
+        completed(ticket, CompletedResult::StartOver(Box::new(state)))
+    };
+    let dated = |outcome, execute_after_ms, code: &str| StartOverState {
+        outcome,
+        execute_after_ms,
+        verification_code: code.into(),
+        ..StartOverState::default()
+    };
+    cases.check(
+        "event_completed_start_over_pending",
+        start_over(
+            171,
+            dated(StartOverOutcome::Pending, 1_796_551_872_345, "K7QP-3M2A"),
+        ),
+    );
+    cases.check(
+        "event_completed_start_over_ready",
+        start_over(
+            172,
+            dated(StartOverOutcome::Ready, 1_796_551_872_345, "K7QP-3M2A"),
+        ),
+    );
+    cases.check(
+        "event_completed_start_over_devices_active",
+        start_over(
+            173,
+            StartOverState {
+                outcome: StartOverOutcome::DevicesActive,
+                last_active_ms: 1_795_162_150_123,
+                device_name: "Office Mac".into(),
+                ..StartOverState::default()
+            },
+        ),
+    );
+    cases.check(
+        "event_completed_start_over_blocked",
+        start_over(
+            174,
+            StartOverState {
+                outcome: StartOverOutcome::Blocked,
+                last_active_ms: 1_795_162_150_123,
+                ..StartOverState::default()
+            },
+        ),
+    );
+    cases.check(
+        "event_completed_start_over_request_exists",
+        start_over(
+            175,
+            dated(StartOverOutcome::RequestExists, 1_796_551_872_345, ""),
+        ),
+    );
+    cases.check(
+        "event_completed_start_over_too_early",
+        start_over(
+            176,
+            dated(StartOverOutcome::TooEarly, 1_796_551_872_345, ""),
+        ),
+    );
+    for (name, outcome) in [
+        ("approved", StartOverOutcome::Approved),
+        ("denied", StartOverOutcome::Denied),
+        ("expired", StartOverOutcome::Expired),
+        ("executed", StartOverOutcome::Executed),
+        ("none", StartOverOutcome::None),
+        (
+            "stale_authentication",
+            StartOverOutcome::StaleAuthentication,
+        ),
+        ("account_empty", StartOverOutcome::AccountEmpty),
+        ("device_known", StartOverOutcome::DeviceKnown),
+        ("conflict", StartOverOutcome::Conflict),
+        ("not_offered", StartOverOutcome::NotOffered),
+        ("not_joinable", StartOverOutcome::NotJoinable),
+        ("not_signed_in", StartOverOutcome::NotSignedIn),
+        ("unavailable", StartOverOutcome::Unavailable),
+        ("device_key_missing", StartOverOutcome::DeviceKeyMissing),
+        ("busy", StartOverOutcome::Busy),
+    ] {
+        cases.check(
+            &format!("event_completed_start_over_{name}"),
+            start_over(177, dated(outcome, 0, "")),
+        );
+    }
+    cases.check(
+        "event_completed_account_keys_start_over_pending",
+        completed(
+            178,
+            CompletedResult::AccountKeys(Box::new(AccountKeys {
+                state: AccountKeysState::StartOverPending,
+            })),
+        ),
+    );
+    cases.check(
+        "event_completed_setup_state_start_over_pending",
+        completed(
+            179,
+            CompletedResult::SetupState(Box::new(SetupState {
+                stage: SetupStage::StartOverPending,
+                busy: false,
+                review_waits: false,
+                verification_code: String::new(),
             })),
         ),
     );

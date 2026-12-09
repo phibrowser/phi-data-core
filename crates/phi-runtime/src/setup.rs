@@ -57,6 +57,8 @@ mod devices;
 mod join;
 #[path = "setup_pairing.rs"]
 mod pairing;
+#[path = "setup_start_over.rs"]
+mod start_over;
 
 /// The creates that one confirmation sends at most. The second one is the
 /// exact retry that the Store permits after the service said that the
@@ -83,6 +85,9 @@ pub(super) struct State {
     /// reconfiguration that it runs first, for an account that has no keys
     /// (open point 63, the coordinator's rulings of 2026-12-03).
     keys_after: bool,
+    /// A request to start over that waits for the withdrawal of a join by
+    /// approval that it runs first: its name and platform (ABI 1.64).
+    start_over_after: Option<(String, String)>,
     /// The key state of the account key that a flow of this mount obtained,
     /// by the operation that holds that key: a bootstrap, a join's
     /// registration, or a join by approval (until its registration is
@@ -153,6 +158,14 @@ enum Step {
     AccountDeletion(Box<account_deletion::Step>),
     /// `ReplaceLocalData`: the removal of its native Profiles.
     Replace(Box<pairing::ReplaceStep>),
+    /// `StartOver`, `ReadStartOver`, `CancelStartOver` or
+    /// `FinishStartOver`: one of their steps.
+    StartOver(Box<start_over::Step>),
+}
+impl From<start_over::Step> for Step {
+    fn from(step: start_over::Step) -> Self {
+        Self::StartOver(Box::new(step))
+    }
 }
 impl From<account_deletion::Step> for Step {
     fn from(step: account_deletion::Step) -> Self {
@@ -234,6 +247,13 @@ impl Session<'_, '_, '_> {
         if self.setup.flow.is_some() {
             return self.account_keys(ticket, AccountKeys::Busy);
         }
+        // A request of this device to start over goes on (ABI 1.64): no keys
+        // are made while the account's data may still be deleted for it.
+        match self.start_over_held() {
+            Ok(true) => return self.account_keys(ticket, AccountKeys::StartOverPending),
+            Ok(false) => {}
+            Err(error) => return self.setup_failed(ticket, error),
+        }
         // An enrollment that ended (the device must join again, or the
         // service revoked it), native or imported, and a reconfiguration
         // that such a setup left pending: the account is asked first. One
@@ -266,13 +286,17 @@ impl Session<'_, '_, '_> {
             Some((_, Phase::RecoveryConfirmed)) => {
                 self.account_keys(ticket, AccountKeys::Confirmed)
             }
-            Some((_, Phase::JoinRequired)) => self.account_keys(ticket, AccountKeys::JoinRequired),
             // The record exists because the user typed the code once.
             Some((_, Phase::Prepared | Phase::ExactRetryReady | Phase::RecoveryRequired)) => {
                 self.account_keys(ticket, AccountKeys::ConfirmRecovery)
             }
-            // A create has no answer: the service says what became of it.
-            Some((operation, Phase::CreationUncertain)) => {
+            // A create has no answer: the service says what became of it. So
+            // it does for keys of this device that met another device's (B3,
+            // the implementer's design): that account can have been emptied
+            // since (a request to start over, a reset), and then these keys,
+            // whose code the user typed, are created as a create without an
+            // answer is; while it has keys the join stays the way.
+            Some((operation, Phase::CreationUncertain | Phase::JoinRequired)) => {
                 match self.store.issue_bootstrap_lookup(self.token, operation) {
                     Ok(attempt) => {
                         self.announce_setup();
@@ -423,6 +447,10 @@ impl Session<'_, '_, '_> {
                 Some(approval.device.verification_code()),
             ));
         }
+        // A request to start over admits no other way in while it goes on.
+        if self.start_over_held()? {
+            return Ok((SetupStage::StartOverPending, None));
+        }
         Ok((self.held_stage()?, None))
     }
 
@@ -552,6 +580,7 @@ impl Session<'_, '_, '_> {
                 self.account_deletion_answer(ticket, *step, answer);
             }
             (Step::Replace(step), answer) => self.replace_answer(ticket, *step, answer),
+            (Step::StartOver(step), answer) => self.start_over_answer(ticket, *step, answer),
             (Step::Devices, Answer::Result(EffectResult::Http(response))) => {
                 self.devices_listed(ticket, &response);
             }
@@ -871,6 +900,7 @@ impl Session<'_, '_, '_> {
         self.setup.pending = None;
         self.setup.enrolled = None;
         self.setup.reviewed = None;
+        self.setup.start_over_after = None;
         let joining = self.setup.join_after.take().is_some();
         // A first setup whose reconfiguration was interrupted wrote nothing
         // of its own either; the next setup resumes the journal.
@@ -909,6 +939,9 @@ impl Session<'_, '_, '_> {
             // The Store keeps each step of the removal; the same work
             // resumes it.
             Step::Replace(step) => step.closing(),
+            // The Store journaled the request before it went out; the next
+            // work asks the service about it before anything is sent again.
+            Step::StartOver(_) => Completion::StartOver(crate::StartOverState::Unavailable),
         };
         self.mount.completed(flow.ticket, completion);
     }

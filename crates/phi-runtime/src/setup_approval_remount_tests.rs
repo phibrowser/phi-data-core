@@ -56,7 +56,7 @@ impl Host {
     /// Reviews the pairing and confirms it, each Space of the device
     /// standing for the account's Space of its name (a device that a cleanup
     /// left with its Spaces merges them).
-    fn pairs_merging(&mut self) {
+    pub(super) fn pairs_merging(&mut self) {
         let view = self.views();
         let spaces = view
             .spaces
@@ -79,7 +79,7 @@ impl Host {
 
     /// An edit of `first` arrives here, and an edit of this device reaches
     /// `first`, each by a round.
-    fn exchanges_edits(&mut self, first: &mut Host, tag: &str) {
+    pub(super) fn exchanges_edits(&mut self, first: &mut Host, tag: &str) {
         self.hands_over(first);
         let from_first = format!("First {tag}");
         first.makes_space(&from_first);

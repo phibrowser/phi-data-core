@@ -65,6 +65,7 @@ public final class AccountSession: @unchecked Sendable {
     private var chromiumInvalidator: (@Sendable (Phi_Host_V1_ChromiumInvalidation) -> Void)?
     private var scopeApplied: (@Sendable (Phi_Host_V1_PinScopeApplied) -> Void)?
     private var keysChanged: (@Sendable () -> Void)?
+    private var startOverNoticed: (@Sendable () -> Void)?
     private var reportObserver: (@Sendable (Phi_Host_V1_SyncReport) -> Void)?
     private var latestSync: Phi_Host_V1_SyncStatus?
     private var latestReport: Phi_Host_V1_SyncReport?
@@ -235,6 +236,16 @@ public final class AccountSession: @unchecked Sendable {
     /// refused.
     public func onChromiumKeysChanged(_ handler: @escaping @Sendable () -> Void) {
         lock.withLock { keysChanged = handler }
+    }
+
+    /// Called on the event thread when the service told this device that a
+    /// request to start sync over was made or ended in the account (ABI
+    /// 1.62; only where `OpenRequest.start_over_requests` is set). The call
+    /// names nothing and can come when nothing changed for this device: a
+    /// device that is set up reads `listJoinRequests()` again, and a device
+    /// that asked reads `readStartOver()` again.
+    public func onStartOverNotice(_ handler: @escaping @Sendable () -> Void) {
+        lock.withLock { startOverNoticed = handler }
     }
 
     /// Called once when the session's event loop has ended, after every work
@@ -1116,6 +1127,66 @@ public final class AccountSession: @unchecked Sendable {
         return approval
     }
 
+    /// Asks the service to delete the account's synced data and set sync up
+    /// anew from this device, which is not set up (ABI 1.64; only where
+    /// `OpenRequest.start_over_requests` is set, otherwise `.notOffered`).
+    /// Have the user sign in again interactively before it. Nothing is
+    /// deleted before the answer's `executeAfterMs`, and then only by
+    /// `finishStartOver()`. With `.pending` show that date and the
+    /// `verificationCode`, and send `readStartOver()` while the page waits.
+    /// After `.staleAuthentication` have the user sign in again and send it
+    /// once more, never in a loop.
+    public func startOver(name: String, platform: String) async throws
+        -> Phi_Host_V1_StartOverState
+    {
+        var submission = Phi_Host_V1_Submission()
+        submission.startOver.store = mounted.store
+        submission.startOver.name = name
+        submission.startOver.platform = platform
+        guard case .startOver(let state)? = try await complete(submission).result else {
+            throw AccountSessionError.unexpectedAnswer
+        }
+        return state
+    }
+
+    /// Reads where the request of `startOver` stands (ABI 1.64). It never
+    /// deletes anything: `.ready` once the date has come (offer Continue),
+    /// `.approved` when another device let this one join instead
+    /// (`checkJoinApproval()` follows), `.denied`, `.expired`, `.blocked`, or
+    /// `.none`.
+    public func readStartOver() async throws -> Phi_Host_V1_StartOverState {
+        var submission = Phi_Host_V1_Submission()
+        submission.readStartOver.store = mounted.store
+        guard case .startOver(let state)? = try await complete(submission).result else {
+            throw AccountSessionError.unexpectedAnswer
+        }
+        return state
+    }
+
+    /// Withdraws the request of `startOver` (ABI 1.64). Nothing is deleted.
+    public func cancelStartOver() async throws -> Phi_Host_V1_StartOverState {
+        var submission = Phi_Host_V1_Submission()
+        submission.cancelStartOver.store = mounted.store
+        guard case .startOver(let state)? = try await complete(submission).result else {
+            throw AccountSessionError.unexpectedAnswer
+        }
+        return state
+    }
+
+    /// Deletes the account's synced data once the request's date has come
+    /// (ABI 1.64). Send it only on the user's Continue, once for each press,
+    /// and never again after any answer or a thrown error: `readStartOver()`
+    /// says what became of it. After `.executed`, `createAccountKeys()` makes
+    /// the account's new keys on this device.
+    public func finishStartOver() async throws -> Phi_Host_V1_StartOverState {
+        var submission = Phi_Host_V1_Submission()
+        submission.finishStartOver.store = mounted.store
+        guard case .startOver(let state)? = try await complete(submission).result else {
+            throw AccountSessionError.unexpectedAnswer
+        }
+        return state
+    }
+
     /// The requests of other devices that wait for an approval (ABI 1.60),
     /// each with the verification code that the user compares. Send it every
     /// 3 seconds while the sync settings are open.
@@ -1869,6 +1940,10 @@ public final class AccountSession: @unchecked Sendable {
             }
         case .chromiumKeysChanged:
             if let handler = lock.withLock({ keysChanged }) {
+                handler()
+            }
+        case .startOverNotice:
+            if let handler = lock.withLock({ startOverNoticed }) {
                 handler()
             }
         case .syncReport(let report):

@@ -1,0 +1,241 @@
+{
+  "format": 1,
+  "source_revision": "b93d1a21e9441ade5bc46783abd505e1876722de",
+  "source_hashes": {
+    "internal/migrations/20260812093000_init_schema.sql": "3064109de3dab51e8e0d1fc4b314f6eed4864232bbb4112b26bb1fe83803493a",
+    "internal/migrations/20260825120000_key_envelopes.sql": "c268197494e5af0b7343a7b41988cb6b64bbae030daeb602d203d50d6bb7c739",
+    "internal/migrations/20260906120000_domain_keys.sql": "04d5c708ca9711d1781dad7d5a0a42ff70874ddbd328c76865af69354665c70e",
+    "internal/migrations/20260906130000_fix_entities_namespace_comment.sql": "0ecc43fd0323b5dc1c32ef65de8fd4e5331854d90f60749973241bc5af78cabf",
+    "internal/migrations/20261022120000_join_operations.sql": "bf41017c0759db2e06e9e007d3cf7d6551ec1e4cd7a028c26f621ab6efd989ae",
+    "internal/migrations/20261023120000_revoke_operations.sql": "6ef07eda374cbe663c60e85bab037e5ac14ca49521e5520ddedea11779854b25",
+    "internal/migrations/20261112120000_reset_requests.sql": "07e84f57e4aaebc3a3251b412ebc9e9e01546ee4c9bc42826249f9730882a384",
+    "internal/migrations/20261202120000_key_state_id.sql": "87b8b063816fd45d4129608730c1ff48269842ea13a40b8cab6030c2ea36d7f0",
+    "internal/migrations/20261207120000_account_reset_marks.sql": "8782145e362cb2a90b76f551e5baa4ceccc83fd76563c5baa4991f36e07a9a2f",
+    "internal/data/keys_reset_requests.go": "4f41e253439e9052033736e79c02b65925b0bee17227e99169376e152ba1142b",
+    "internal/data/keys_purge.go": "145ab1c59b881aede637a528a845d63896335add786d331672bc9bd1eeda31de"
+  },
+  "cases": [
+    {
+      "case": "an_account_without_keys",
+      "put": {
+        "outcome": "account_not_found"
+      }
+    },
+    {
+      "case": "a_device_known_to_the_account_even_revoked",
+      "put": {
+        "outcome": "device_known"
+      }
+    },
+    {
+      "case": "a_device_seen_within_the_threshold",
+      "put": {
+        "outcome": "devices_active",
+        "device_name": "Office Mac"
+      },
+      "pending": null
+    },
+    {
+      "case": "a_device_enrolled_within_the_threshold",
+      "put": {
+        "outcome": "devices_active",
+        "device_name": ""
+      }
+    },
+    {
+      "case": "created",
+      "put": {
+        "outcome": "created",
+        "status": "pending",
+        "waits_seconds": 172800,
+        "join_row_expires_at_the_date": true
+      },
+      "pending": "00000000-0000-4000-8000-000000000003",
+      "status": "pending",
+      "join_row": {
+        "status": "pending",
+        "resolved_by": "<null>"
+      },
+      "active": false
+    },
+    {
+      "case": "replayed",
+      "put": {
+        "outcome": "replayed",
+        "status": "pending"
+      },
+      "pending": "00000000-0000-4000-8000-000000000003"
+    },
+    {
+      "case": "replayed_with_another_name",
+      "put": {
+        "outcome": "conflict"
+      }
+    },
+    {
+      "case": "replayed_with_another_key",
+      "put": {
+        "outcome": "conflict"
+      }
+    },
+    {
+      "case": "replayed_by_another_device",
+      "put": {
+        "outcome": "conflict"
+      }
+    },
+    {
+      "case": "a_second_request",
+      "put": {
+        "outcome": "reset_request_exists",
+        "execute_after_is_the_pending_ones": true
+      }
+    },
+    {
+      "case": "executed_before_its_date",
+      "execute": {
+        "outcome": "too_early",
+        "execute_after_is_the_requests": true
+      },
+      "status": "pending"
+    },
+    {
+      "case": "executed_by_another_device",
+      "execute": {
+        "outcome": "not_requester"
+      }
+    },
+    {
+      "case": "cancelled_by_another_device",
+      "cancel": {
+        "outcome": "not_requester"
+      },
+      "status": "pending"
+    },
+    {
+      "case": "cancelled",
+      "cancel": {
+        "outcome": "cancelled",
+        "changed": 1
+      },
+      "status": "cancelled",
+      "pending": null,
+      "join_row": {
+        "status": "denied",
+        "resolved_by": ""
+      },
+      "active": false
+    },
+    {
+      "case": "cancelled_again",
+      "cancel": {
+        "outcome": "not_pending",
+        "status": "cancelled"
+      }
+    },
+    {
+      "case": "replayed_after_its_cancellation",
+      "put": {
+        "outcome": "replayed",
+        "status": "cancelled"
+      }
+    },
+    {
+      "case": "executed_after_its_cancellation",
+      "execute": {
+        "outcome": "not_pending",
+        "status": "cancelled"
+      }
+    },
+    {
+      "case": "asked_again_after_a_cancellation",
+      "put": {
+        "outcome": "created",
+        "status": "pending",
+        "waits_seconds": 172800,
+        "join_row_expires_at_the_date": true
+      },
+      "pending": "00000000-0000-4000-8000-000000000005"
+    },
+    {
+      "case": "a_device_seen_since_the_request",
+      "execute": {
+        "outcome": "devices_active",
+        "blocked": true
+      },
+      "status": "blocked",
+      "join_row": {
+        "status": "denied",
+        "resolved_by": ""
+      },
+      "pending": null,
+      "active": true
+    },
+    {
+      "case": "executed_after_its_block",
+      "execute": {
+        "outcome": "not_pending",
+        "status": "blocked"
+      }
+    },
+    {
+      "case": "replayed_after_its_block",
+      "put": {
+        "outcome": "replayed",
+        "status": "blocked"
+      }
+    },
+    {
+      "case": "executed",
+      "rows_before": 7,
+      "execute": {
+        "outcome": "executed"
+      },
+      "rows_after": 1,
+      "status": null,
+      "pending": null,
+      "reset_marked": true
+    },
+    {
+      "case": "executed_again",
+      "execute": {
+        "outcome": "reset_request_not_found"
+      }
+    },
+    {
+      "case": "cancelled_after_its_execution",
+      "cancel": {
+        "outcome": "reset_request_not_found"
+      }
+    },
+    {
+      "case": "asked_again_after_its_execution",
+      "put": {
+        "outcome": "account_not_found"
+      }
+    },
+    {
+      "case": "run_out",
+      "status": "expired",
+      "pending": null,
+      "execute": {
+        "outcome": "not_pending",
+        "status": "expired"
+      }
+    },
+    {
+      "case": "asked_again_after_it_ran_out",
+      "put": {
+        "outcome": "created",
+        "status": "pending",
+        "waits_seconds": 172800,
+        "join_row_expires_at_the_date": true
+      },
+      "status": "expired",
+      "join_row": {
+        "status": "denied",
+        "resolved_by": ""
+      }
+    }
+  ]
+}

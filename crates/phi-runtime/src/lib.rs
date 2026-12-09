@@ -470,6 +470,32 @@ pub enum Work {
         store: StoreId,
         request_id: String,
     },
+    /// Ask the service to delete the account's synced data so that this
+    /// device can start sync over (ABI 1.64), where the host offers it; a
+    /// request that the store holds goes on. The answer is
+    /// [`StartOverState`].
+    StartOver {
+        store: StoreId,
+        name: String,
+        platform: String,
+    },
+    /// Read where the request of [`Work::StartOver`] stands, or find this
+    /// device's own pending request (ABI 1.64). The answer is
+    /// [`StartOverState`].
+    ReadStartOver {
+        store: StoreId,
+    },
+    /// Withdraw the request of [`Work::StartOver`] (ABI 1.64). The answer is
+    /// [`StartOverState`].
+    CancelStartOver {
+        store: StoreId,
+    },
+    /// The user's Continue: read the request, and have the data deleted
+    /// only when it waits and its date has come (ABI 1.64). Never sent by
+    /// the host by itself. The answer is [`StartOverState`].
+    FinishStartOver {
+        store: StoreId,
+    },
     /// Make a new Profile of this device: the host makes a native Profile,
     /// and the store gets its row. It is not a command: the host says
     /// whether its creation takes the name, makes the Profile and lists its
@@ -826,6 +852,9 @@ pub enum AccountKeys {
     DeviceKeyMissing,
     /// Another step of the setup waits for the host. This one did nothing.
     Busy,
+    /// The store holds this device's request to start sync over (ABI
+    /// 1.64): [`Work::ReadStartOver`] says where it stands.
+    StartOverPending,
 }
 
 /// Which flow a [`Work::SyncCleanup`] runs.
@@ -1819,6 +1848,10 @@ pub enum SetupStage {
     /// [`Work::CheckJoinApproval`] reads it; [`Work::CancelJoin`] withdraws
     /// it.
     AwaitingApproval,
+    /// This device's request to start sync over goes on (ABI 1.64).
+    /// [`Work::ReadStartOver`] says where it stands; [`Work::CancelStartOver`]
+    /// withdraws it.
+    StartOverPending,
 }
 
 /// How the cancellation of a join ended: the answer to
@@ -1953,6 +1986,71 @@ pub enum JoinRequestDecision {
     NotSignedIn,
     /// Nothing is known of the decision: send it again.
     Unavailable,
+    Busy,
+}
+
+/// Where this device's request to start sync over stands: the answer to
+/// [`Work::StartOver`], [`Work::ReadStartOver`], [`Work::CancelStartOver`]
+/// and [`Work::FinishStartOver`] (ABI 1.64). Dates are the service's, in
+/// milliseconds since 1970.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum StartOverState {
+    /// The request waits for its date, with this device's verification
+    /// code.
+    Pending {
+        execute_after_ms: i64,
+        code: String,
+    },
+    /// The request waits and its date has come by this device's clock: the
+    /// user may continue ([`Work::FinishStartOver`]).
+    Ready {
+        execute_after_ms: i64,
+        code: String,
+    },
+    /// Another device let this one join instead: the store holds a join by
+    /// approval of the request's join request ([`Work::CheckJoinApproval`]).
+    Approved,
+    /// A device of the account declined it.
+    Denied,
+    /// The service refused the deletion for activity since the request.
+    Blocked {
+        last_active_ms: Option<i64>,
+        device_name: Option<String>,
+    },
+    /// It ran out unanswered.
+    Expired,
+    /// The account's synced data was deleted: [`Work::CreateAccountKeys`].
+    Executed,
+    /// The store holds no request.
+    None,
+    /// The service refused the request for recent activity.
+    DevicesActive {
+        last_active_ms: Option<i64>,
+        device_name: Option<String>,
+    },
+    /// Another request of the account waits.
+    RequestExists {
+        execute_after_ms: Option<i64>,
+    },
+    /// The service takes the request only after a recent sign-in.
+    StaleAuthentication,
+    /// The account has no keys.
+    AccountEmpty,
+    /// The account knows this device's key.
+    DeviceKnown,
+    /// The service holds the operation with other input.
+    Conflict,
+    /// [`Work::FinishStartOver`] before the date.
+    TooEarly {
+        execute_after_ms: Option<i64>,
+    },
+    /// The host does not offer the feature, or the service has no routes.
+    NotOffered,
+    /// The store cannot ask now.
+    NotJoinable,
+    NotSignedIn,
+    Unavailable,
+    DeviceKeyMissing,
     Busy,
 }
 
@@ -2713,6 +2811,8 @@ pub enum Completion {
     JoinApproval(JoinApproval),
     JoinRequests(JoinRequests),
     JoinRequestDecision(JoinRequestDecision),
+    /// The answer to the works of a request to start over (ABI 1.64).
+    StartOver(StartOverState),
     ProfileAddition(ProfileAddition),
     PendingProfileAdditions(PendingProfileAdditions),
     LocalProfileRename(LocalProfileRename),

@@ -149,6 +149,14 @@ impl Session<'_, '_, '_> {
         if self.setup.flow.is_some() {
             return self.approval(ticket, JoinApproval::Busy);
         }
+        // A request of this device to start over goes on (ABI 1.64): it is
+        // withdrawn first (CancelStartOver); its approval is followed by
+        // CheckJoinApproval.
+        match self.start_over_held() {
+            Ok(true) => return self.approval(ticket, JoinApproval::NotJoinable),
+            Ok(false) => {}
+            Err(error) => return self.setup_failed(ticket, error),
+        }
         // A request that goes on, a cancelled one whose withdrawal is
         // unfinished included, is continued with the key that it was made
         // for; no cleanup runs before it.
@@ -406,19 +414,24 @@ impl Session<'_, '_, '_> {
         };
         match answer {
             Ok(answer) => self.approval(ticket, answer),
-            Err(cancellation) => self
-                .mount
-                .completed(ticket, Completion::JoinCancellation(cancellation)),
+            Err(cancellation) => self.cancellation_ended(ticket, cancellation),
         }
+    }
+
+    /// A withdrawal ended: the answer to `CancelJoin`, or the next step of a
+    /// request to start over that ran it first (ABI 1.64).
+    fn cancellation_ended(&mut self, ticket: Ticket, cancellation: JoinCancellation) {
+        if self.start_over_withdrawn(ticket, &cancellation) {
+            return;
+        }
+        self.mount
+            .completed(ticket, Completion::JoinCancellation(cancellation));
     }
 
     /// Answers a pass that a request without a readable answer ended.
     fn approval_unanswered(&mut self, ticket: Ticket, asking: &Asking, answer: JoinApproval) {
         if asking.cancelling {
-            return self.mount.completed(
-                ticket,
-                Completion::JoinCancellation(JoinCancellation::Unavailable),
-            );
+            return self.cancellation_ended(ticket, JoinCancellation::Unavailable);
         }
         self.approval(ticket, answer);
     }

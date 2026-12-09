@@ -469,6 +469,7 @@ const ISSUERS: &[(&str, Call)] = issuers! {
     issue_cleanup_quiescence => |s, i| s.issue_cleanup_quiescence(i.token, i.operation);
     issue_bootstrap_create => |s, i| s.issue_bootstrap_create(i.token, i.operation);
     issue_bootstrap_lookup => |s, i| s.issue_bootstrap_lookup(i.token, i.operation);
+    issue_start_over_put => |s, i| s.issue_start_over_put(i.token, i.operation);
     issue_key_read => |s, i| s.issue_key_read(i.token, i.operation, &i.proof);
     issue_key_write => |s, i| s.issue_key_write(i.token, i.operation, &i.proof);
     retry_cancelled_key_create => |s, i| s.retry_cancelled_key_create(i.token, i.operation, &i.proof);

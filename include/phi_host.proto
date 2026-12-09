@@ -100,6 +100,10 @@ message Submission {
     ListJoinRequests list_join_requests = 48;
     ApproveJoinRequest approve_join_request = 49;
     DenyJoinRequest deny_join_request = 50;
+    StartOver start_over = 51;
+    ReadStartOver read_start_over = 52;
+    CancelStartOver cancel_start_over = 53;
+    FinishStartOver finish_start_over = 54;
   }
 }
 
@@ -362,6 +366,67 @@ message ApproveJoinRequest {
 message DenyJoinRequest {
   bytes store = 1;
   string request_id = 2;
+}
+
+// Asks the service to delete the account's synced data so that this device,
+// which is not set up, can start sync over (ABI 1.64): the way in when the
+// account has keys (CreateAccountKeys answered JOIN_REQUIRED) and neither the
+// recovery code nor another device can let this device join. Only where
+// OpenRequest.start_over_requests is set and the service has the routes;
+// otherwise NOT_OFFERED and nothing is sent. The service takes the request
+// only after a recent interactive sign-in, and only when no device of the
+// account was active for a long time; it deletes nothing before the date that
+// it answers, and then only on FinishStartOver. Until then any device of the
+// account can let this one join instead (its approval of the request's join
+// request) or decline it. A join by approval that goes on is withdrawn first
+// (as CancelJoin), and an enrollment that ended is cleaned up first (as
+// JoinWithRecovery). The core asks for the device key and has the host create
+// one when there is none (create_device_key). It first reads the account's
+// pending request: this device's own is taken in; another device's is
+// REQUEST_EXISTS. The request is journaled before it goes out
+// (PUT /keys/v1/reset-requests/{operation_uuid}); a request that the store
+// holds goes on under its own operation and input, also after a restart, and
+// one whose answer was lost is asked about before it is sent again. The answer
+// is StartOverState.
+message StartOver {
+  bytes store = 1;
+  // What the service shows the other devices and keeps for this device's
+  // join request, under the rules of RegisterDevice. A request that the store
+  // holds keeps its own.
+  string name = 2;
+  string platform = 3;
+}
+
+// Reads where the request of StartOver stands (ABI 1.64): GET
+// /keys/v1/reset-requests/{operation_uuid}. Where the host offers the feature
+// and the store holds no request, this device's own pending request is looked
+// for and taken in (a request whose record was lost, or a legacy client's of
+// the same device key). A request whose answer was lost and that the service
+// does not know is sent again under its operation and input. It never asks
+// for the deletion. The host sends it while its page waits. The answer is
+// StartOverState.
+message ReadStartOver {
+  bytes store = 1;
+}
+
+// Withdraws the request of StartOver (ABI 1.64): POST
+// /keys/v1/reset-requests/{operation_uuid}/cancel with this device's ID.
+// Nothing is deleted, and the device can ask again at once. The answer is
+// StartOverState: NONE once it is withdrawn, or how it ended before.
+message CancelStartOver {
+  bytes store = 1;
+}
+
+// The user's Continue after the date (ABI 1.64): the core reads the request,
+// and only when it still waits and its date has come by this device's clock
+// asks the service to delete the account's synced data (POST
+// /keys/v1/reset-requests/{operation_uuid}/execute). Send it only on the
+// user's press, never by itself, and never again by itself after any answer:
+// the service refuses the deletion when a device of the account was active
+// since the request (BLOCKED). After EXECUTED, CreateAccountKeys makes the
+// account's new keys on this device. The answer is StartOverState.
+message FinishStartOver {
+  bytes store = 1;
 }
 
 // Cancels the join of this device that JoinWithRecovery staged and that has
@@ -3334,6 +3399,7 @@ message Completed {
     JoinApproval join_approval = 49;
     JoinRequests join_requests = 50;
     JoinRequestDecision join_request_decision = 51;
+    StartOverState start_over = 52;
   }
 }
 
@@ -4225,6 +4291,9 @@ enum SetupStage {
   // asked for, or its answer is not known yet. CheckJoinApproval reads it;
   // CancelJoin withdraws it.
   SETUP_STAGE_AWAITING_APPROVAL = 10;
+  // This device's request to start sync over goes on (ABI 1.64):
+  // ReadStartOver says where it stands; CancelStartOver withdraws it.
+  SETUP_STAGE_START_OVER_PENDING = 11;
 }
 
 // The answer to JoinByApproval and CheckJoinApproval (ABI 1.59).
@@ -4292,6 +4361,81 @@ message JoinRequests {
   // device join instead, with nothing deleted, or decline it
   // (DenyJoinRequest with `join_request_id`).
   StartOverRequest start_over = 3;
+}
+
+// Where this device's request to start sync over stands: the answer to
+// StartOver, ReadStartOver, CancelStartOver and FinishStartOver (ABI 1.64).
+// The dates are the service's, in milliseconds since 1970; the core keeps no
+// waiting period of its own.
+message StartOverState {
+  StartOverOutcome outcome = 1;
+  // With PENDING and READY: from when the data may be deleted. With
+  // REQUEST_EXISTS and TOO_EARLY: the date that the service named; 0 when it
+  // named none.
+  int64 execute_after_ms = 2;
+  // With PENDING and READY: XXXX-XXXX, from this device's full public key,
+  // which the user compares on the device that approves or declines. It is
+  // no secret.
+  string verification_code = 3;
+  // With DEVICES_ACTIVE and BLOCKED: when a device of the account was last
+  // active, and its name when the service knows it; 0 and empty otherwise.
+  int64 last_active_ms = 4;
+  string device_name = 5;
+}
+
+enum StartOverOutcome {
+  START_OVER_OUTCOME_UNSPECIFIED = 0;
+  // The request waits for its date. Nothing is deleted. Send ReadStartOver
+  // while the page waits; CancelStartOver withdraws it.
+  START_OVER_OUTCOME_PENDING = 1;
+  // The request waits and its date has come by this device's clock: offer
+  // the user's Continue (FinishStartOver).
+  START_OVER_OUTCOME_READY = 2;
+  // Another device let this one join instead, and nothing is deleted. The
+  // store holds a join by approval of the request's join request:
+  // CheckJoinApproval opens it, then RegisterDevice and the pairing follow.
+  START_OVER_OUTCOME_APPROVED = 3;
+  // A device of the account declined the request. Nothing is deleted.
+  START_OVER_OUTCOME_DENIED = 4;
+  // The service refused the deletion: a device of the account was active
+  // since the request. Nothing is deleted, and the request is over.
+  START_OVER_OUTCOME_BLOCKED = 5;
+  // The request ran out unanswered. Nothing is deleted.
+  START_OVER_OUTCOME_EXPIRED = 6;
+  // The account's synced data was deleted. CreateAccountKeys makes the
+  // account's new keys on this device.
+  START_OVER_OUTCOME_EXECUTED = 7;
+  // The store holds no request (any longer).
+  START_OVER_OUTCOME_NONE = 8;
+  // The service refused the request: a device of the account was active
+  // recently. Nothing is journaled.
+  START_OVER_OUTCOME_DEVICES_ACTIVE = 9;
+  // Another request of the account waits, until its date.
+  START_OVER_OUTCOME_REQUEST_EXISTS = 10;
+  // The service takes the request only after a recent interactive sign-in.
+  // Have the user sign in again, then send StartOver once more.
+  START_OVER_OUTCOME_STALE_AUTHENTICATION = 11;
+  // The account has no keys: CreateAccountKeys makes them.
+  START_OVER_OUTCOME_ACCOUNT_EMPTY = 12;
+  // The account knows this device's key: the device joins it instead.
+  START_OVER_OUTCOME_DEVICE_KNOWN = 13;
+  // The service holds the request's operation with other input.
+  START_OVER_OUTCOME_CONFLICT = 14;
+  // FinishStartOver before the date. Nothing is deleted.
+  START_OVER_OUTCOME_TOO_EARLY = 15;
+  // The host does not offer the feature, or the service has no such routes.
+  // Nothing was sent.
+  START_OVER_OUTCOME_NOT_OFFERED = 16;
+  // The store is paired, or holds another way into the account that has not
+  // ended, or a cleanup of its sync setup waits for its own work.
+  START_OVER_OUTCOME_NOT_JOINABLE = 17;
+  START_OVER_OUTCOME_NOT_SIGNED_IN = 18;
+  // The service did not answer, or not readably. Nothing changed that the
+  // same work does not continue.
+  START_OVER_OUTCOME_UNAVAILABLE = 19;
+  // The host holds no device key and created none.
+  START_OVER_OUTCOME_DEVICE_KEY_MISSING = 20;
+  START_OVER_OUTCOME_BUSY = 21;
 }
 
 // A pending request to start sync over (ABI 1.61).
@@ -4902,6 +5046,9 @@ enum AccountKeysState {
   ACCOUNT_KEYS_STATE_DEVICE_KEY_MISSING = 7;
   // Another step of the setup waits for the host. This one did nothing.
   ACCOUNT_KEYS_STATE_BUSY = 8;
+  // The store holds this device's request to start sync over (ABI 1.64):
+  // ReadStartOver says where it stands. Nothing was asked.
+  ACCOUNT_KEYS_STATE_START_OVER_PENDING = 9;
 }
 
 // The answer to ConfirmRecovery.

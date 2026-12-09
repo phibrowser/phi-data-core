@@ -1555,6 +1555,7 @@ pub enum SetupStage {
     PairingStaged = 8,
     Paired = 9,
     AwaitingApproval = 10,
+    StartOverPending = 11,
 }
 impl Enumeration for SetupStage {
     fn number(self) -> u64 {
@@ -1573,6 +1574,7 @@ impl Enumeration for SetupStage {
             8 => Some(Self::PairingStaged),
             9 => Some(Self::Paired),
             10 => Some(Self::AwaitingApproval),
+            11 => Some(Self::StartOverPending),
             _ => None,
         }
     }
@@ -1618,6 +1620,65 @@ impl Enumeration for JoinApprovalOutcome {
             12 => Some(Self::Busy),
             13 => Some(Self::NothingStaged),
             14 => Some(Self::Refused),
+            _ => None,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum StartOverOutcome {
+    #[default]
+    Unspecified = 0,
+    Pending = 1,
+    Ready = 2,
+    Approved = 3,
+    Denied = 4,
+    Blocked = 5,
+    Expired = 6,
+    Executed = 7,
+    None = 8,
+    DevicesActive = 9,
+    RequestExists = 10,
+    StaleAuthentication = 11,
+    AccountEmpty = 12,
+    DeviceKnown = 13,
+    Conflict = 14,
+    TooEarly = 15,
+    NotOffered = 16,
+    NotJoinable = 17,
+    NotSignedIn = 18,
+    Unavailable = 19,
+    DeviceKeyMissing = 20,
+    Busy = 21,
+}
+impl Enumeration for StartOverOutcome {
+    fn number(self) -> u64 {
+        self as u64
+    }
+    fn from_number(number: u64) -> Option<Self> {
+        match number {
+            0 => Some(Self::Unspecified),
+            1 => Some(Self::Pending),
+            2 => Some(Self::Ready),
+            3 => Some(Self::Approved),
+            4 => Some(Self::Denied),
+            5 => Some(Self::Blocked),
+            6 => Some(Self::Expired),
+            7 => Some(Self::Executed),
+            8 => Some(Self::None),
+            9 => Some(Self::DevicesActive),
+            10 => Some(Self::RequestExists),
+            11 => Some(Self::StaleAuthentication),
+            12 => Some(Self::AccountEmpty),
+            13 => Some(Self::DeviceKnown),
+            14 => Some(Self::Conflict),
+            15 => Some(Self::TooEarly),
+            16 => Some(Self::NotOffered),
+            17 => Some(Self::NotJoinable),
+            18 => Some(Self::NotSignedIn),
+            19 => Some(Self::Unavailable),
+            20 => Some(Self::DeviceKeyMissing),
+            21 => Some(Self::Busy),
             _ => None,
         }
     }
@@ -1996,6 +2057,7 @@ pub enum AccountKeysState {
     Unavailable = 6,
     DeviceKeyMissing = 7,
     Busy = 8,
+    StartOverPending = 9,
 }
 impl Enumeration for AccountKeysState {
     fn number(self) -> u64 {
@@ -2012,6 +2074,7 @@ impl Enumeration for AccountKeysState {
             6 => Some(Self::Unavailable),
             7 => Some(Self::DeviceKeyMissing),
             8 => Some(Self::Busy),
+            9 => Some(Self::StartOverPending),
             _ => None,
         }
     }
@@ -2453,6 +2516,10 @@ pub enum SubmissionWork {
     ListJoinRequests(Box<ListJoinRequests>),
     ApproveJoinRequest(Box<ApproveJoinRequest>),
     DenyJoinRequest(Box<DenyJoinRequest>),
+    StartOver(Box<StartOver>),
+    ReadStartOver(Box<ReadStartOver>),
+    CancelStartOver(Box<CancelStartOver>),
+    FinishStartOver(Box<FinishStartOver>),
 }
 
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
@@ -2610,6 +2677,18 @@ impl Message for Submission {
         }
         if let Some(SubmissionWork::DenyJoinRequest(value)) = &self.work {
             wire::put_message(out, 50, value);
+        }
+        if let Some(SubmissionWork::StartOver(value)) = &self.work {
+            wire::put_message(out, 51, value);
+        }
+        if let Some(SubmissionWork::ReadStartOver(value)) = &self.work {
+            wire::put_message(out, 52, value);
+        }
+        if let Some(SubmissionWork::CancelStartOver(value)) = &self.work {
+            wire::put_message(out, 53, value);
+        }
+        if let Some(SubmissionWork::FinishStartOver(value)) = &self.work {
+            wire::put_message(out, 54, value);
         }
     }
     fn merge_field(&mut self, field: Field<'_>, depth: usize) -> Result<(), DecodeError> {
@@ -2810,6 +2889,22 @@ impl Message for Submission {
             }
             50 => {
                 self.work = Some(SubmissionWork::DenyJoinRequest(Box::new(
+                    field.message(depth)?,
+                )))
+            }
+            51 => self.work = Some(SubmissionWork::StartOver(Box::new(field.message(depth)?))),
+            52 => {
+                self.work = Some(SubmissionWork::ReadStartOver(Box::new(
+                    field.message(depth)?,
+                )))
+            }
+            53 => {
+                self.work = Some(SubmissionWork::CancelStartOver(Box::new(
+                    field.message(depth)?,
+                )))
+            }
+            54 => {
+                self.work = Some(SubmissionWork::FinishStartOver(Box::new(
                     field.message(depth)?,
                 )))
             }
@@ -3210,6 +3305,84 @@ impl Message for DenyJoinRequest {
         match field.number() {
             1 => self.store = field.bytes()?,
             2 => self.request_id = field.string()?,
+            _ => return Err(DecodeError::UnknownField),
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct StartOver {
+    pub store: Vec<u8>,
+    pub name: String,
+    pub platform: String,
+}
+impl Message for StartOver {
+    fn encode_into(&self, out: &mut Vec<u8>) {
+        wire::put_bytes(out, 1, &self.store);
+        wire::put_string(out, 2, &self.name);
+        wire::put_string(out, 3, &self.platform);
+    }
+    fn merge_field(&mut self, field: Field<'_>, depth: usize) -> Result<(), DecodeError> {
+        let _ = depth;
+        match field.number() {
+            1 => self.store = field.bytes()?,
+            2 => self.name = field.string()?,
+            3 => self.platform = field.string()?,
+            _ => return Err(DecodeError::UnknownField),
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct ReadStartOver {
+    pub store: Vec<u8>,
+}
+impl Message for ReadStartOver {
+    fn encode_into(&self, out: &mut Vec<u8>) {
+        wire::put_bytes(out, 1, &self.store);
+    }
+    fn merge_field(&mut self, field: Field<'_>, depth: usize) -> Result<(), DecodeError> {
+        let _ = depth;
+        match field.number() {
+            1 => self.store = field.bytes()?,
+            _ => return Err(DecodeError::UnknownField),
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct CancelStartOver {
+    pub store: Vec<u8>,
+}
+impl Message for CancelStartOver {
+    fn encode_into(&self, out: &mut Vec<u8>) {
+        wire::put_bytes(out, 1, &self.store);
+    }
+    fn merge_field(&mut self, field: Field<'_>, depth: usize) -> Result<(), DecodeError> {
+        let _ = depth;
+        match field.number() {
+            1 => self.store = field.bytes()?,
+            _ => return Err(DecodeError::UnknownField),
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct FinishStartOver {
+    pub store: Vec<u8>,
+}
+impl Message for FinishStartOver {
+    fn encode_into(&self, out: &mut Vec<u8>) {
+        wire::put_bytes(out, 1, &self.store);
+    }
+    fn merge_field(&mut self, field: Field<'_>, depth: usize) -> Result<(), DecodeError> {
+        let _ = depth;
+        match field.number() {
+            1 => self.store = field.bytes()?,
             _ => return Err(DecodeError::UnknownField),
         }
         Ok(())
@@ -9676,6 +9849,7 @@ pub enum CompletedResult {
     JoinApproval(Box<JoinApproval>),
     JoinRequests(Box<JoinRequests>),
     JoinRequestDecision(Box<JoinRequestDecision>),
+    StartOver(Box<StartOverState>),
 }
 
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
@@ -9835,6 +10009,9 @@ impl Message for Completed {
         }
         if let Some(CompletedResult::JoinRequestDecision(value)) = &self.result {
             wire::put_message(out, 51, value);
+        }
+        if let Some(CompletedResult::StartOver(value)) = &self.result {
+            wire::put_message(out, 52, value);
         }
     }
     fn merge_field(&mut self, field: Field<'_>, depth: usize) -> Result<(), DecodeError> {
@@ -10023,6 +10200,7 @@ impl Message for Completed {
                     field.message(depth)?,
                 )))
             }
+            52 => self.result = Some(CompletedResult::StartOver(Box::new(field.message(depth)?))),
             _ => return Err(DecodeError::UnknownField),
         }
         Ok(())
@@ -11249,6 +11427,36 @@ impl Message for JoinRequests {
             1 => self.outcome = field.enumeration()?,
             2 => self.requests.push(field.message(depth)?),
             3 => self.start_over = Some(field.message(depth)?),
+            _ => return Err(DecodeError::UnknownField),
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct StartOverState {
+    pub outcome: StartOverOutcome,
+    pub execute_after_ms: i64,
+    pub verification_code: String,
+    pub last_active_ms: i64,
+    pub device_name: String,
+}
+impl Message for StartOverState {
+    fn encode_into(&self, out: &mut Vec<u8>) {
+        wire::put_enum(out, 1, &self.outcome);
+        wire::put_i64(out, 2, &self.execute_after_ms);
+        wire::put_string(out, 3, &self.verification_code);
+        wire::put_i64(out, 4, &self.last_active_ms);
+        wire::put_string(out, 5, &self.device_name);
+    }
+    fn merge_field(&mut self, field: Field<'_>, depth: usize) -> Result<(), DecodeError> {
+        let _ = depth;
+        match field.number() {
+            1 => self.outcome = field.enumeration()?,
+            2 => self.execute_after_ms = field.i64()?,
+            3 => self.verification_code = field.string()?,
+            4 => self.last_active_ms = field.i64()?,
+            5 => self.device_name = field.string()?,
             _ => return Err(DecodeError::UnknownField),
         }
         Ok(())

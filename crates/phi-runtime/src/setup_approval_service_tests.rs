@@ -24,9 +24,20 @@
 //! device, which records that device on both. The join routes move the
 //! linked request (`keys_join.go`, `resolveJoinRequest`): an approval
 //! approves it with the approving device, a deny denies it with none. The
-//! request's own gates (fresh sign-in, account activity) and the account
-//! activity are not modelled; `compatibility/reset-request-service.json`
-//! checks the rest.
+//! asking side (`CreateResetRequest`, `CancelResetRequest`,
+//! `ExecuteResetRequest`): the request with its gates in the source's order
+//! (a sign-in that is not recent, an account without keys, a device that
+//! the account knows, another pending request, activity within 30 days),
+//! the replay of the same input and the conflict of other input, the
+//! withdrawal by the requester, which is no activity, and the execution
+//! after the date, which activity since the gate blocks (committed) and
+//! which otherwise empties the account (the key service model drops its
+//! account then). The account activity is the newest of what a test sets
+//! (a device seen or enrolled, `activity`) and the resolutions that the
+//! service counts. `compatibility/reset-request-service.json` and
+//! `compatibility/reset-request-requester-service.json` check the model;
+//! a device that comes back during the deletes (the purge's own check) is
+//! not modelled.
 use super::response;
 use crate::HttpAnswer;
 use base64::Engine;
@@ -38,6 +49,9 @@ const MAX_PENDING: usize = 3;
 pub(super) const COOLING_OFF_MS: i64 = 48 * 60 * 60 * 1000;
 /// A pending request runs out this long after its date (`PendingExpiry`).
 const PENDING_EXPIRY_MS: i64 = 7 * 24 * 60 * 60 * 1000;
+/// The account is active while its newest activity is younger than this
+/// (`InactivityThreshold`).
+pub(super) const INACTIVITY_MS: i64 = 30 * 24 * 60 * 60 * 1000;
 
 #[derive(Clone, Debug)]
 pub(super) struct Row {
@@ -57,6 +71,8 @@ pub(super) struct Row {
     /// The explicit expiry of a request to start over's join row; the fixed
     /// TTL from its creation otherwise.
     pub(super) expires_ms: Option<i64>,
+    /// When it was resolved.
+    pub(super) resolved_ms: Option<i64>,
 }
 
 /// A request to start sync over (`account_reset_requests`).
@@ -67,12 +83,15 @@ pub(super) struct Reset {
     pub(super) key: Vec<u8>,
     pub(super) name: String,
     pub(super) platform: String,
-    /// `pending`, `approved`, `denied`; `expired` is computed on read.
+    /// `pending`, `approved`, `denied`, `cancelled`, `blocked` or
+    /// `expired`; a pending one past its expiry reads as `expired`.
     pub(super) status: String,
     pub(super) created_ms: i64,
     pub(super) execute_after_ms: i64,
     pub(super) join: String,
     pub(super) resolved_by: Option<String>,
+    /// When it was resolved.
+    pub(super) resolved_ms: Option<i64>,
 }
 
 #[derive(Default)]
@@ -92,6 +111,22 @@ pub(super) struct Joins {
     pub(super) reset_routes: bool,
     /// The account's requests to start over.
     pub(super) resets: Vec<Reset>,
+    /// The sign-in is older than a request to start over takes (the token's
+    /// `auth_time`).
+    pub(super) stale_sign_in: bool,
+    /// The account has keys; the key service model sets it before each
+    /// request of these routes.
+    pub(super) has_keys: bool,
+    /// Every device ID that the account knows, revoked ones included; set
+    /// like `has_keys`.
+    pub(super) known_devices: Vec<String>,
+    /// The newest activity of a device of the account apart from the
+    /// resolutions (a device seen by its rounds, or one enrolled), with the
+    /// name of a device seen; a test sets it.
+    pub(super) activity: Option<(i64, String)>,
+    /// An execution emptied the account; the key service model takes it and
+    /// drops the account.
+    pub(super) executed: bool,
 }
 
 fn standard() -> base64::engine::GeneralPurpose {
@@ -103,6 +138,20 @@ fn error(status: u16, code: &str) -> HttpAnswer {
         status,
         format!(r#"{{"code":"{code}","message":"no"}}"#).as_bytes(),
     )
+}
+
+/// An error with its details.
+fn coded(status: u16, code: &str, details: serde_json::Value) -> HttpAnswer {
+    response(
+        status,
+        serde_json::json!({"code": code, "message": "no", "details": details})
+            .to_string()
+            .as_bytes(),
+    )
+}
+
+fn not_pending(status: &str) -> HttpAnswer {
+    coded(409, "not_pending", serde_json::json!({"status": status}))
 }
 
 /// RFC 3339 in UTC with microseconds, as Go's `time.Time` marshals a
@@ -161,6 +210,7 @@ impl Joins {
             cancelled: false,
             granted_key_state: None,
             expires_ms: None,
+            resolved_ms: None,
         });
         request_id
     }
@@ -376,7 +426,9 @@ impl Joins {
         else {
             return error(409, "join_not_pending");
         };
+        let now = self.now_ms;
         let row = &mut self.rows[index];
+        row.resolved_ms = Some(now);
         let linked = match grant {
             Some((envelope, by, named)) => {
                 row.status = "approved".into();
@@ -399,6 +451,7 @@ impl Joins {
         {
             reset.status = linked.0.into();
             reset.resolved_by = Some(linked.1);
+            reset.resolved_ms = Some(now);
         }
         response(204, b"")
     }
@@ -430,6 +483,7 @@ impl Joins {
             execute_after_ms,
             join: join.clone(),
             resolved_by: None,
+            resolved_ms: None,
         });
         (operation, join)
     }
@@ -454,8 +508,237 @@ impl Joins {
             "pending" => "pending",
             "approved" => "approved",
             "denied" => "denied",
+            "cancelled" => "cancelled",
+            "blocked" => "blocked",
+            "expired" => "expired",
             other => panic!("{other}"),
         }
+    }
+
+    /// The account activity (`accountActivity`): the newest of what a test
+    /// set and the resolutions that count (a join row resolved by a device,
+    /// a request blocked, or approved or declined by a device), with the
+    /// name of a device seen when that is the newest.
+    pub(super) fn last_activity(&self) -> Option<(i64, String)> {
+        let resolutions = self
+            .rows
+            .iter()
+            .filter(|row| row.resolved_by.as_ref().is_some_and(|by| !by.is_empty()))
+            .filter_map(|row| row.resolved_ms)
+            .chain(
+                self.resets
+                    .iter()
+                    .filter(|reset| {
+                        reset.status == "blocked"
+                            || (matches!(reset.status.as_str(), "approved" | "denied")
+                                && reset.resolved_by.as_ref().is_some_and(|by| !by.is_empty()))
+                    })
+                    .filter_map(|reset| reset.resolved_ms),
+            )
+            .max();
+        match (&self.activity, resolutions) {
+            (Some((at, name)), Some(resolved)) if *at >= resolved => Some((*at, name.clone())),
+            (_, Some(resolved)) => Some((resolved, String::new())),
+            (activity, None) => activity.clone(),
+        }
+    }
+
+    /// The lazy expiry of a write (`expireStaleResetRequests`).
+    fn expire_stale(&mut self) {
+        let now = self.now_ms;
+        let mut joins = Vec::new();
+        for reset in &mut self.resets {
+            if reset.status == "pending" && reset.execute_after_ms + PENDING_EXPIRY_MS < now {
+                reset.status = "expired".into();
+                reset.resolved_ms = Some(now);
+                joins.push(reset.join.clone());
+            }
+        }
+        self.deny_join_rows(&joins, "");
+    }
+
+    /// Denies the waiting join rows of these IDs, recording `by`.
+    fn deny_join_rows(&mut self, ids: &[String], by: &str) {
+        let now = self.now_ms;
+        for row in &mut self.rows {
+            if ids.contains(&row.request_id) && row.status == "pending" {
+                row.status = "denied".into();
+                row.resolved_by = Some(by.into());
+                row.resolved_ms = Some(now);
+            }
+        }
+    }
+
+    /// Closes a pending request (`closeResetRequest`): its status and
+    /// resolver, and its join row denied with `join_by`.
+    fn close(&mut self, index: usize, status: &str, by: &str, join_by: &str) {
+        let now = self.now_ms;
+        let reset = &mut self.resets[index];
+        reset.status = status.into();
+        reset.resolved_by = Some(by.into());
+        reset.resolved_ms = Some(now);
+        let join = reset.join.clone();
+        self.deny_join_rows(&[join], join_by);
+    }
+
+    /// `PUT /keys/v1/reset-requests/{operation}` (`CreateResetRequest`).
+    fn put_reset(&mut self, operation: &str, body: &[u8]) -> HttpAnswer {
+        let canonical = phi_core::ids::OperationId::parse(operation)
+            .is_ok_and(|id| id.to_lowercase() == operation);
+        let Ok(body) = serde_json::from_slice::<serde_json::Value>(body) else {
+            return error(400, "invalid_request");
+        };
+        let key = body["requesting_public_key"]
+            .as_str()
+            .and_then(|text| standard().decode(text).ok());
+        let (Some(device), Some(key), Some(name), Some(platform)) = (
+            body["device_key_id"].as_str(),
+            key,
+            body["name"].as_str(),
+            body["platform"].as_str(),
+        ) else {
+            return error(400, "invalid_request");
+        };
+        if !canonical || device.is_empty() || key.is_empty() {
+            return error(400, "invalid_request");
+        }
+        // The sign-in is checked before the operation is looked up.
+        if self.stale_sign_in {
+            return error(403, "stale_authentication");
+        }
+        self.expire_stale();
+        if let Some(reset) = self
+            .resets
+            .iter()
+            .find(|reset| reset.operation == operation)
+        {
+            if reset.device_key_id != device
+                || reset.key != key
+                || reset.name != name
+                || reset.platform != platform
+            {
+                return error(409, "reset_request_conflict");
+            }
+            return response(200, self.reset_item(reset).to_string().as_bytes());
+        }
+        if !self.has_keys {
+            return error(404, "account_not_found");
+        }
+        if self.known_devices.iter().any(|known| known == device) {
+            return error(400, "device_known");
+        }
+        if let Some(reset) = self.resets.iter().find(|reset| reset.status == "pending") {
+            return coded(
+                409,
+                "reset_request_exists",
+                serde_json::json!({"execute_after": rfc3339(reset.execute_after_ms)}),
+            );
+        }
+        if let Some((at, name)) = self.last_activity()
+            && self.now_ms - at < INACTIVITY_MS
+        {
+            let mut details = serde_json::json!({"last_active_at": rfc3339(at)});
+            if !name.is_empty() {
+                details["device_name"] = name.into();
+            }
+            return coded(409, "devices_active", details);
+        }
+        let join = self.create(None, key.clone(), name, platform);
+        let execute_after_ms = self.now_ms + COOLING_OFF_MS;
+        if let Some(row) = self.rows.iter_mut().find(|row| row.request_id == join) {
+            row.expires_ms = Some(execute_after_ms);
+        }
+        self.resets.push(Reset {
+            operation: operation.into(),
+            device_key_id: device.into(),
+            key,
+            name: name.into(),
+            platform: platform.into(),
+            status: "pending".into(),
+            created_ms: self.now_ms,
+            execute_after_ms,
+            join,
+            resolved_by: None,
+            resolved_ms: None,
+        });
+        let item = self.reset_item(self.resets.last().unwrap());
+        response(200, item.to_string().as_bytes())
+    }
+
+    /// `POST …/cancel` (`CancelResetRequest`): the requester withdraws it.
+    fn cancel_reset(&mut self, operation: &str, device: &str) -> HttpAnswer {
+        self.expire_stale();
+        let Some(index) = self
+            .resets
+            .iter()
+            .position(|reset| reset.operation == operation)
+        else {
+            return error(404, "reset_request_not_found");
+        };
+        if self.resets[index].device_key_id != device {
+            return error(403, "not_requester");
+        }
+        let status = self.reset_status(&self.resets[index]);
+        if status != "pending" {
+            return not_pending(status);
+        }
+        self.close(index, "cancelled", device, "");
+        response(
+            200,
+            serde_json::json!({"operation_id": operation, "status": "cancelled"})
+                .to_string()
+                .as_bytes(),
+        )
+    }
+
+    /// `POST …/execute` (`ExecuteResetRequest`): after the date, activity
+    /// since the gate blocks it; otherwise the account is emptied.
+    fn execute_reset(&mut self, operation: &str, device: &str) -> HttpAnswer {
+        self.expire_stale();
+        let Some(index) = self
+            .resets
+            .iter()
+            .position(|reset| reset.operation == operation)
+        else {
+            return error(404, "reset_request_not_found");
+        };
+        let reset = &self.resets[index];
+        if reset.device_key_id != device {
+            return error(403, "not_requester");
+        }
+        let status = self.reset_status(reset);
+        if status != "pending" {
+            return not_pending(status);
+        }
+        if self.now_ms < reset.execute_after_ms {
+            return coded(
+                409,
+                "too_early",
+                serde_json::json!({"execute_after": rfc3339(reset.execute_after_ms)}),
+            );
+        }
+        let gate = (self.now_ms - INACTIVITY_MS).min(reset.created_ms);
+        if let Some((at, _)) = self.last_activity()
+            && at > gate
+        {
+            self.close(index, "blocked", "", "");
+            return coded(
+                409,
+                "devices_active",
+                serde_json::json!({"last_active_at": rfc3339(at)}),
+            );
+        }
+        self.rows.clear();
+        self.resets.clear();
+        self.activity = None;
+        self.executed = true;
+        response(
+            200,
+            serde_json::json!({"operation_id": operation, "device_key_id": device,
+                               "status": "executed", "outcome": "reset"})
+            .to_string()
+            .as_bytes(),
+        )
     }
 
     fn reset_item(&self, reset: &Reset) -> serde_json::Value {
@@ -504,6 +787,20 @@ impl Joins {
                 Some(reset) => response(200, self.reset_item(reset).to_string().as_bytes()),
                 None => error(404, "reset_request_not_found"),
             },
+            (Method::Put, None) => self.put_reset(rest, body),
+            (Method::Post, Some((operation, action @ ("cancel" | "execute")))) => {
+                let device = serde_json::from_slice::<serde_json::Value>(body)
+                    .ok()
+                    .and_then(|body| body["device_key_id"].as_str().map(str::to_owned));
+                let Some(device) = device else {
+                    return error(400, "invalid_request");
+                };
+                if action == "cancel" {
+                    self.cancel_reset(operation, &device)
+                } else {
+                    self.execute_reset(operation, &device)
+                }
+            }
             (Method::Post, Some((operation, "deny"))) => {
                 let Ok(body) = serde_json::from_slice::<serde_json::Value>(body) else {
                     return error(400, "invalid_request");
@@ -523,25 +820,9 @@ impl Joins {
                 }
                 let status = self.reset_status(&self.resets[index]);
                 if status != "pending" {
-                    return response(
-                        409,
-                        serde_json::json!({"code": "not_pending", "message": "no", "details": {"status": status}})
-                            .to_string()
-                            .as_bytes(),
-                    );
+                    return not_pending(status);
                 }
-                let reset = &mut self.resets[index];
-                reset.status = "denied".into();
-                reset.resolved_by = Some(device.into());
-                let join = reset.join.clone();
-                if let Some(row) = self
-                    .rows
-                    .iter_mut()
-                    .find(|row| row.request_id == join && row.status == "pending")
-                {
-                    row.status = "denied".into();
-                    row.resolved_by = Some(device.into());
-                }
+                self.close(index, "denied", device, device);
                 response(
                     200,
                     serde_json::json!({"operation_id": operation, "status": "denied"})
@@ -884,6 +1165,258 @@ fn the_requests_to_start_over_follow_the_recorded_service_rules() {
         .map(|case| {
             let mut case = case.clone();
             case.as_object_mut().unwrap().remove("active");
+            case
+        })
+        .collect();
+    assert_eq!(Value::from(seen), Value::from(compared));
+}
+
+/// The asking side of the model against the service's SQL
+/// (`compatibility/reset-request-requester-service.json`, recorded from
+/// sync-service `b93d1a2` in a disposable PostgreSQL cluster): each recorded
+/// scenario is played on the model through its routes, and what the model
+/// answers is compared with the recorded observation. The rows that the
+/// account holds before and after an execution and its reset mark are the
+/// key service model's (`Service::start_over_executed`), not the join
+/// model's; those members are left out, and the account's keys are dropped
+/// here as that model drops them.
+#[test]
+fn the_asking_side_follows_the_recorded_service_rules() {
+    use serde_json::{Value, json};
+    let reference: Value = serde_json::from_str(include_str!(
+        "../../../compatibility/reset-request-requester-service.json"
+    ))
+    .unwrap();
+    let recorded = reference["cases"].as_array().unwrap();
+    const DAY: i64 = 24 * 60 * 60 * 1000;
+    let now = 1_796_379_072_345;
+    let model = |keys: bool| Joins {
+        main: true,
+        reset_routes: true,
+        now_ms: now,
+        has_keys: keys,
+        ..Joins::default()
+    };
+    let read = |answer: HttpAnswer| match answer {
+        HttpAnswer::Response { status, body, .. } => (
+            status,
+            serde_json::from_slice::<Value>(&body).unwrap_or(Value::Null),
+        ),
+        other => panic!("{other:?}"),
+    };
+    let operation = |letter: char| {
+        format!(
+            "00000000-0000-4000-8000-00000000000{}",
+            " abcdefghi".find(letter).unwrap()
+        )
+    };
+    let put = |joins: &mut Joins, letter: char, device: &str, name: &str, key: u8| {
+        let before = joins.resets.len();
+        let body =
+            json!({"device_key_id": device, "requesting_public_key": standard().encode([key; 8]),
+                          "name": name, "platform": "macos"})
+            .to_string();
+        let (status, item) =
+            read(joins.reset_route(Method::Put, &operation(letter), body.as_bytes(), |_| false));
+        let code = item["code"].as_str().unwrap_or_default().to_owned();
+        match (status, code.as_str()) {
+            (200, _) if joins.resets.len() > before => {
+                let reset = joins.resets.last().unwrap();
+                let row = joins
+                    .rows
+                    .iter()
+                    .find(|row| row.request_id == reset.join)
+                    .unwrap();
+                json!({"outcome": "created", "status": item["status"],
+                       "waits_seconds": (reset.execute_after_ms - reset.created_ms) / 1000,
+                       "join_row_expires_at_the_date": row.expires_ms == Some(reset.execute_after_ms)})
+            }
+            (200, _) => json!({"outcome": "replayed", "status": item["status"]}),
+            (409, "reset_request_exists") => {
+                let pending = joins
+                    .resets
+                    .iter()
+                    .find(|reset| reset.status == "pending")
+                    .unwrap();
+                json!({"outcome": "reset_request_exists", "execute_after_is_the_pending_ones":
+                       item["details"]["execute_after"] == rfc3339(pending.execute_after_ms).as_str()})
+            }
+            (409, "devices_active") => json!({"outcome": "devices_active",
+                "device_name": item["details"]["device_name"].as_str().unwrap_or_default()}),
+            (409, "reset_request_conflict") => json!({"outcome": "conflict"}),
+            (_, code) => json!({ "outcome": code }),
+        }
+    };
+    let resolve = |joins: &mut Joins, letter: char, device: &str, action: &str| {
+        let body = json!({ "device_key_id": device }).to_string();
+        let path = format!("{}/{action}", operation(letter));
+        let (status, item) =
+            read(joins.reset_route(Method::Post, &path, body.as_bytes(), |_| false));
+        let code = item["code"].as_str().unwrap_or_default().to_owned();
+        match (status, code.as_str(), action) {
+            (200, _, "cancel") => json!({"outcome": "cancelled", "changed": 1}),
+            (200, _, _) => json!({"outcome": "executed"}),
+            (409, "not_pending", _) => {
+                json!({"outcome": "not_pending", "status": item["details"]["status"]})
+            }
+            (409, "too_early", _) => {
+                let reset = joins
+                    .resets
+                    .iter()
+                    .find(|reset| reset.operation == operation(letter))
+                    .unwrap();
+                json!({"outcome": "too_early", "execute_after_is_the_requests":
+                       item["details"]["execute_after"] == rfc3339(reset.execute_after_ms).as_str()})
+            }
+            (409, "devices_active", _) => json!({"outcome": "devices_active", "blocked": joins
+                .resets
+                .iter()
+                .any(|reset| reset.operation == operation(letter) && reset.status == "blocked")}),
+            (_, code, _) => json!({ "outcome": code }),
+        }
+    };
+    let status = |joins: &mut Joins, letter: char| {
+        let (code, item) = read(joins.reset_route(Method::Get, &operation(letter), b"", |_| false));
+        if code == 200 {
+            item["status"].clone()
+        } else {
+            Value::Null
+        }
+    };
+    let pending = |joins: &mut Joins| {
+        let (_, item) = read(joins.reset_route(Method::Get, "pending", b"", |_| false));
+        item["operation_id"].clone()
+    };
+    let join_row = |joins: &Joins, letter: char| {
+        let Some(reset) = joins
+            .resets
+            .iter()
+            .find(|reset| reset.operation == operation(letter))
+        else {
+            return Value::Null;
+        };
+        let row = joins
+            .rows
+            .iter()
+            .find(|row| row.request_id == reset.join)
+            .unwrap();
+        json!({"status": row.status, "resolved_by": row.resolved_by.clone().unwrap_or("<null>".into())})
+    };
+    let active = |joins: &Joins| {
+        joins
+            .last_activity()
+            .is_some_and(|(at, _)| joins.now_ms - at < INACTIVITY_MS)
+    };
+    let date = |joins: &mut Joins, letter: char, created: i64, after: i64| {
+        let now = joins.now_ms;
+        let reset = joins
+            .resets
+            .iter_mut()
+            .find(|reset| reset.operation == operation(letter))
+            .unwrap();
+        reset.created_ms = now - created * DAY;
+        reset.execute_after_ms = now - after * DAY;
+    };
+    let mut seen = Vec::new();
+
+    let mut a = model(false);
+    seen.push(
+        json!({"case": "an_account_without_keys", "put": put(&mut a, 'a', "asker", "Mac", 7)}),
+    );
+    a.has_keys = true;
+    a.known_devices = vec!["asker".into()];
+    seen.push(json!({"case": "a_device_known_to_the_account_even_revoked",
+                     "put": put(&mut a, 'a', "asker", "Mac", 7)}));
+    let mut b = model(true);
+    b.activity = Some((now - DAY / 20, "Office Mac".into()));
+    seen.push(json!({"case": "a_device_seen_within_the_threshold", "put": put(&mut b, 'b', "asker", "Mac", 7),
+                     "pending": pending(&mut b)}));
+    let mut d = model(true);
+    d.activity = Some((now - 5 * DAY, String::new()));
+    seen.push(json!({"case": "a_device_enrolled_within_the_threshold",
+                     "put": put(&mut d, 'a', "asker", "Mac", 7)}));
+
+    let mut c = model(true);
+    c.activity = Some((now - 40 * DAY, "Office Mac".into()));
+    let created = put(&mut c, 'c', "asker", "Mac", 7);
+    seen.push(json!({"case": "created", "put": created, "pending": pending(&mut c), "status": status(&mut c, 'c'),
+                     "join_row": join_row(&c, 'c'), "active": active(&c)}));
+    seen.push(json!({"case": "replayed", "put": put(&mut c, 'c', "asker", "Mac", 7), "pending": pending(&mut c)}));
+    seen.push(
+        json!({"case": "replayed_with_another_name", "put": put(&mut c, 'c', "asker", "Other", 7)}),
+    );
+    seen.push(
+        json!({"case": "replayed_with_another_key", "put": put(&mut c, 'c', "asker", "Mac", 8)}),
+    );
+    seen.push(
+        json!({"case": "replayed_by_another_device", "put": put(&mut c, 'c', "other", "Mac", 7)}),
+    );
+    seen.push(json!({"case": "a_second_request", "put": put(&mut c, 'd', "asker", "Mac", 7)}));
+    let early = resolve(&mut c, 'c', "asker", "execute");
+    seen.push(json!({"case": "executed_before_its_date", "execute": early, "status": status(&mut c, 'c')}));
+    seen.push(json!({"case": "executed_by_another_device", "execute": resolve(&mut c, 'c', "other", "execute")}));
+    let other = resolve(&mut c, 'c', "other", "cancel");
+    seen.push(json!({"case": "cancelled_by_another_device", "cancel": other, "status": status(&mut c, 'c')}));
+    let cancelled = resolve(&mut c, 'c', "asker", "cancel");
+    seen.push(json!({"case": "cancelled", "cancel": cancelled, "status": status(&mut c, 'c'),
+                     "pending": pending(&mut c), "join_row": join_row(&c, 'c'), "active": active(&c)}));
+    seen.push(
+        json!({"case": "cancelled_again", "cancel": resolve(&mut c, 'c', "asker", "cancel")}),
+    );
+    seen.push(json!({"case": "replayed_after_its_cancellation", "put": put(&mut c, 'c', "asker", "Mac", 7)}));
+    seen.push(json!({"case": "executed_after_its_cancellation",
+                     "execute": resolve(&mut c, 'c', "asker", "execute")}));
+    let again = put(&mut c, 'e', "asker", "Mac", 7);
+    seen.push(json!({"case": "asked_again_after_a_cancellation", "put": again, "pending": pending(&mut c)}));
+    date(&mut c, 'e', 3, 1);
+    c.activity = Some((now - 2 * DAY, "Office Mac".into()));
+    let blocked = resolve(&mut c, 'e', "asker", "execute");
+    seen.push(json!({"case": "a_device_seen_since_the_request", "execute": blocked, "status": status(&mut c, 'e'),
+                     "join_row": join_row(&c, 'e'), "pending": pending(&mut c), "active": active(&c)}));
+    seen.push(json!({"case": "executed_after_its_block", "execute": resolve(&mut c, 'e', "asker", "execute")}));
+    seen.push(
+        json!({"case": "replayed_after_its_block", "put": put(&mut c, 'e', "asker", "Mac", 7)}),
+    );
+
+    let mut f = model(true);
+    f.activity = Some((now - 40 * DAY, "Office Mac".into()));
+    put(&mut f, 'f', "asker", "Mac", 7);
+    date(&mut f, 'f', 3, 1);
+    let executed = resolve(&mut f, 'f', "asker", "execute");
+    assert!(std::mem::take(&mut f.executed));
+    // The key service model drops the account with it.
+    f.has_keys = false;
+    seen.push(
+        json!({"case": "executed", "execute": executed, "status": status(&mut f, 'f'),
+                     "pending": pending(&mut f)}),
+    );
+    seen.push(
+        json!({"case": "executed_again", "execute": resolve(&mut f, 'f', "asker", "execute")}),
+    );
+    seen.push(json!({"case": "cancelled_after_its_execution", "cancel": resolve(&mut f, 'f', "asker", "cancel")}));
+    seen.push(json!({"case": "asked_again_after_its_execution", "put": put(&mut f, 'g', "asker", "Mac", 7)}));
+
+    let mut h = model(true);
+    put(&mut h, 'h', "asker", "Mac", 7);
+    date(&mut h, 'h', 10, 8);
+    let run_out = (status(&mut h, 'h'), pending(&mut h));
+    seen.push(
+        json!({"case": "run_out", "status": run_out.0, "pending": run_out.1,
+                     "execute": resolve(&mut h, 'h', "asker", "execute")}),
+    );
+    let again = put(&mut h, 'i', "asker", "Mac", 7);
+    seen.push(
+        json!({"case": "asked_again_after_it_ran_out", "put": again, "status": status(&mut h, 'h'),
+                     "join_row": join_row(&h, 'h')}),
+    );
+
+    let compared: Vec<Value> = recorded
+        .iter()
+        .map(|case| {
+            let mut case = case.clone();
+            for member in ["rows_before", "rows_after", "reset_marked"] {
+                case.as_object_mut().unwrap().remove(member);
+            }
             case
         })
         .collect();

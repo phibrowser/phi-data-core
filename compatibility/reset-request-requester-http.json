@@ -1,0 +1,2787 @@
+{
+ "cases": [
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Mac",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d",
+    "platform": "macos"
+   },
+   "body": "{\"operation_id\":\"3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d\",\"device_key_id\":\"dGVzdC1kZXZpY2UtaWQx\",\"requesting_public_key\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=\",\"requesting_name\":\"Mac\",\"requesting_platform\":\"macos\",\"status\":\"pending\",\"created_at\":\"2026-12-04T10:11:12.345678Z\",\"execute_after\":\"2026-12-06T10:11:12.345678Z\",\"join_request_id\":\"8f1e2d3c-4b5a-4968-8776-655443322110\"}",
+   "call": "putResetRequest",
+   "name": "put_200",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx",
+     "name": "Mac",
+     "platform": "macos",
+     "requesting_public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "PUT",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "result": {
+    "kind": "value",
+    "value": {
+     "created_ms": 1796379072345,
+     "execute_after_ms": 1796551872345,
+     "join_request_id": "8f1e2d3c-4b5a-4968-8776-655443322110",
+     "operation_id": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d",
+     "status": "pending"
+    }
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Mac",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d",
+    "platform": "macos"
+   },
+   "body": "{\"operation_id\":\"3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d\",\"device_key_id\":\"dGVzdC1kZXZpY2UtaWQx\",\"requesting_public_key\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=\",\"requesting_name\":\"Mac\",\"requesting_platform\":\"macos\",\"status\":\"approved\",\"created_at\":\"2026-12-04T10:11:12.345678Z\",\"execute_after\":\"2026-12-06T10:11:12.345678Z\",\"join_request_id\":\"8f1e2d3c-4b5a-4968-8776-655443322110\"}",
+   "call": "putResetRequest",
+   "name": "put_200_replay_approved",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx",
+     "name": "Mac",
+     "platform": "macos",
+     "requesting_public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "PUT",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "result": {
+    "kind": "value",
+    "value": {
+     "created_ms": 1796379072345,
+     "execute_after_ms": 1796551872345,
+     "join_request_id": "8f1e2d3c-4b5a-4968-8776-655443322110",
+     "operation_id": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d",
+     "status": "approved"
+    }
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Mac",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d",
+    "platform": "macos"
+   },
+   "body": "{\"operation_id\":\"3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d\",\"device_key_id\":\"dGVzdC1kZXZpY2UtaWQx\",\"requesting_public_key\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=\",\"requesting_name\":\"Mac\",\"requesting_platform\":\"macos\",\"status\":\"denied\",\"created_at\":\"2026-12-04T10:11:12.345678Z\",\"execute_after\":\"2026-12-06T10:11:12.345678Z\",\"join_request_id\":\"8f1e2d3c-4b5a-4968-8776-655443322110\"}",
+   "call": "putResetRequest",
+   "name": "put_200_replay_denied",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx",
+     "name": "Mac",
+     "platform": "macos",
+     "requesting_public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "PUT",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "result": {
+    "kind": "value",
+    "value": {
+     "created_ms": 1796379072345,
+     "execute_after_ms": 1796551872345,
+     "join_request_id": "8f1e2d3c-4b5a-4968-8776-655443322110",
+     "operation_id": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d",
+     "status": "denied"
+    }
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Mac",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d",
+    "platform": "macos"
+   },
+   "body": "{\"operation_id\":\"3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d\",\"device_key_id\":\"dGVzdC1kZXZpY2UtaWQx\",\"requesting_public_key\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=\",\"requesting_name\":\"Mac\",\"requesting_platform\":\"macos\",\"status\":\"cancelled\",\"created_at\":\"2026-12-04T10:11:12.345678Z\",\"execute_after\":\"2026-12-06T10:11:12.345678Z\",\"join_request_id\":\"8f1e2d3c-4b5a-4968-8776-655443322110\"}",
+   "call": "putResetRequest",
+   "name": "put_200_replay_cancelled",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx",
+     "name": "Mac",
+     "platform": "macos",
+     "requesting_public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "PUT",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "result": {
+    "kind": "value",
+    "value": {
+     "created_ms": 1796379072345,
+     "execute_after_ms": 1796551872345,
+     "join_request_id": "8f1e2d3c-4b5a-4968-8776-655443322110",
+     "operation_id": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d",
+     "status": "cancelled"
+    }
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Mac",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d",
+    "platform": "macos"
+   },
+   "body": "{\"operation_id\":\"3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d\",\"device_key_id\":\"dGVzdC1kZXZpY2UtaWQx\",\"requesting_public_key\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=\",\"requesting_name\":\"Mac\",\"requesting_platform\":\"macos\",\"status\":\"blocked\",\"created_at\":\"2026-12-04T10:11:12.345678Z\",\"execute_after\":\"2026-12-06T10:11:12.345678Z\",\"join_request_id\":\"8f1e2d3c-4b5a-4968-8776-655443322110\"}",
+   "call": "putResetRequest",
+   "name": "put_200_replay_blocked",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx",
+     "name": "Mac",
+     "platform": "macos",
+     "requesting_public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "PUT",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "result": {
+    "kind": "value",
+    "value": {
+     "created_ms": 1796379072345,
+     "execute_after_ms": 1796551872345,
+     "join_request_id": "8f1e2d3c-4b5a-4968-8776-655443322110",
+     "operation_id": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d",
+     "status": "blocked"
+    }
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Mac",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d",
+    "platform": "macos"
+   },
+   "body": "{\"operation_id\":\"3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d\",\"device_key_id\":\"dGVzdC1kZXZpY2UtaWQx\",\"requesting_public_key\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=\",\"requesting_name\":\"Mac\",\"requesting_platform\":\"macos\",\"status\":\"expired\",\"created_at\":\"2026-12-04T10:11:12.345678Z\",\"execute_after\":\"2026-12-06T10:11:12.345678Z\",\"join_request_id\":\"8f1e2d3c-4b5a-4968-8776-655443322110\"}",
+   "call": "putResetRequest",
+   "name": "put_200_replay_expired",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx",
+     "name": "Mac",
+     "platform": "macos",
+     "requesting_public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "PUT",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "result": {
+    "kind": "value",
+    "value": {
+     "created_ms": 1796379072345,
+     "execute_after_ms": 1796551872345,
+     "join_request_id": "8f1e2d3c-4b5a-4968-8776-655443322110",
+     "operation_id": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d",
+     "status": "expired"
+    }
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Mac",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d",
+    "platform": "macos"
+   },
+   "body": "{\"operation_id\":\"3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d\",\"device_key_id\":\"dGVzdC1kZXZpY2UtaWQx\",\"requesting_public_key\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=\",\"requesting_name\":\"Mac\",\"requesting_platform\":\"macos\",\"status\":\"executed\",\"created_at\":\"2026-12-04T10:11:12.345678Z\",\"execute_after\":\"2026-12-06T10:11:12.345678Z\",\"join_request_id\":\"8f1e2d3c-4b5a-4968-8776-655443322110\"}",
+   "call": "putResetRequest",
+   "name": "put_200_replay_executed",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx",
+     "name": "Mac",
+     "platform": "macos",
+     "requesting_public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "PUT",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "result": {
+    "kind": "value",
+    "value": {
+     "created_ms": 1796379072345,
+     "execute_after_ms": 1796551872345,
+     "join_request_id": "8f1e2d3c-4b5a-4968-8776-655443322110",
+     "operation_id": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d",
+     "status": "executed"
+    }
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Mac",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d",
+    "platform": "macos"
+   },
+   "body": "{\"operation_id\":\"3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d\",\"device_key_id\":\"dGVzdC1kZXZpY2UtaWQx\",\"requesting_public_key\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=\",\"requesting_name\":\"Mac\",\"requesting_platform\":\"macos\",\"status\":\"approved\",\"created_at\":\"2026-12-04T10:11:12.345678Z\",\"execute_after\":\"2026-12-06T10:11:12.345678Z\",\"join_request_id\":\"8f1e2d3c-4b5a-4968-8776-655443322110\",\"resolved_at\":\"2026-12-05T01:02:03Z\",\"resolved_by_device_key_id\":\"other\"}",
+   "call": "putResetRequest",
+   "name": "put_200_resolved_members",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx",
+     "name": "Mac",
+     "platform": "macos",
+     "requesting_public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "PUT",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "result": {
+    "kind": "value",
+    "value": {
+     "created_ms": 1796379072345,
+     "execute_after_ms": 1796551872345,
+     "join_request_id": "8f1e2d3c-4b5a-4968-8776-655443322110",
+     "operation_id": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d",
+     "status": "approved"
+    }
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Mac",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d",
+    "platform": "macos"
+   },
+   "body": "{\"device_key_id\":\"dGVzdC1kZXZpY2UtaWQx\",\"requesting_public_key\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=\",\"requesting_name\":\"Mac\",\"requesting_platform\":\"macos\",\"status\":\"pending\",\"created_at\":\"2026-12-04T10:11:12.345678Z\",\"execute_after\":\"2026-12-06T10:11:12.345678Z\",\"join_request_id\":\"8f1e2d3c-4b5a-4968-8776-655443322110\"}",
+   "call": "putResetRequest",
+   "name": "put_200_without_operation_id",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx",
+     "name": "Mac",
+     "platform": "macos",
+     "requesting_public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "PUT",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "result": {
+    "kind": "decode"
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Mac",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d",
+    "platform": "macos"
+   },
+   "body": "{\"operation_id\":\"3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d\",\"device_key_id\":\"dGVzdC1kZXZpY2UtaWQx\",\"requesting_public_key\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=\",\"requesting_name\":\"Mac\",\"requesting_platform\":\"macos\",\"created_at\":\"2026-12-04T10:11:12.345678Z\",\"execute_after\":\"2026-12-06T10:11:12.345678Z\",\"join_request_id\":\"8f1e2d3c-4b5a-4968-8776-655443322110\"}",
+   "call": "putResetRequest",
+   "name": "put_200_without_status",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx",
+     "name": "Mac",
+     "platform": "macos",
+     "requesting_public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "PUT",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "result": {
+    "kind": "decode"
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Mac",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d",
+    "platform": "macos"
+   },
+   "body": "{\"operation_id\":\"3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d\",\"device_key_id\":\"dGVzdC1kZXZpY2UtaWQx\",\"requesting_public_key\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=\",\"requesting_name\":\"Mac\",\"requesting_platform\":\"macos\",\"status\":\"pending\",\"execute_after\":\"2026-12-06T10:11:12.345678Z\",\"join_request_id\":\"8f1e2d3c-4b5a-4968-8776-655443322110\"}",
+   "call": "putResetRequest",
+   "name": "put_200_without_created_at",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx",
+     "name": "Mac",
+     "platform": "macos",
+     "requesting_public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "PUT",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "result": {
+    "kind": "decode"
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Mac",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d",
+    "platform": "macos"
+   },
+   "body": "{\"operation_id\":\"3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d\",\"device_key_id\":\"dGVzdC1kZXZpY2UtaWQx\",\"requesting_public_key\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=\",\"requesting_name\":\"Mac\",\"requesting_platform\":\"macos\",\"status\":\"pending\",\"created_at\":\"2026-12-04T10:11:12.345678Z\",\"join_request_id\":\"8f1e2d3c-4b5a-4968-8776-655443322110\"}",
+   "call": "putResetRequest",
+   "name": "put_200_without_execute_after",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx",
+     "name": "Mac",
+     "platform": "macos",
+     "requesting_public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "PUT",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "result": {
+    "kind": "decode"
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Mac",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d",
+    "platform": "macos"
+   },
+   "body": "{\"operation_id\":\"3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d\",\"device_key_id\":\"dGVzdC1kZXZpY2UtaWQx\",\"requesting_public_key\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=\",\"requesting_name\":\"Mac\",\"requesting_platform\":\"macos\",\"status\":\"pending\",\"created_at\":\"2026-12-04T10:11:12.345678Z\",\"execute_after\":\"2026-12-06T10:11:12.345678Z\"}",
+   "call": "putResetRequest",
+   "name": "put_200_without_join_request_id",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx",
+     "name": "Mac",
+     "platform": "macos",
+     "requesting_public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "PUT",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "result": {
+    "kind": "decode"
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Mac",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d",
+    "platform": "macos"
+   },
+   "body": "{\"operation_id\":\"3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d\",\"requesting_public_key\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=\",\"requesting_name\":\"Mac\",\"requesting_platform\":\"macos\",\"status\":\"pending\",\"created_at\":\"2026-12-04T10:11:12.345678Z\",\"execute_after\":\"2026-12-06T10:11:12.345678Z\",\"join_request_id\":\"8f1e2d3c-4b5a-4968-8776-655443322110\"}",
+   "call": "putResetRequest",
+   "name": "put_200_without_device_key_id",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx",
+     "name": "Mac",
+     "platform": "macos",
+     "requesting_public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "PUT",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "result": {
+    "kind": "value",
+    "value": {
+     "created_ms": 1796379072345,
+     "execute_after_ms": 1796551872345,
+     "join_request_id": "8f1e2d3c-4b5a-4968-8776-655443322110",
+     "operation_id": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d",
+     "status": "pending"
+    }
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Mac",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d",
+    "platform": "macos"
+   },
+   "body": "{\"operation_id\":\"3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d\",\"device_key_id\":\"dGVzdC1kZXZpY2UtaWQx\",\"requesting_name\":\"Mac\",\"requesting_platform\":\"macos\",\"status\":\"pending\",\"created_at\":\"2026-12-04T10:11:12.345678Z\",\"execute_after\":\"2026-12-06T10:11:12.345678Z\",\"join_request_id\":\"8f1e2d3c-4b5a-4968-8776-655443322110\"}",
+   "call": "putResetRequest",
+   "name": "put_200_without_requesting_public_key",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx",
+     "name": "Mac",
+     "platform": "macos",
+     "requesting_public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "PUT",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "result": {
+    "kind": "value",
+    "value": {
+     "created_ms": 1796379072345,
+     "execute_after_ms": 1796551872345,
+     "join_request_id": "8f1e2d3c-4b5a-4968-8776-655443322110",
+     "operation_id": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d",
+     "status": "pending"
+    }
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Mac",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d",
+    "platform": "macos"
+   },
+   "body": "{\"operation_id\":\"3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d\",\"device_key_id\":\"dGVzdC1kZXZpY2UtaWQx\",\"requesting_public_key\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=\",\"requesting_platform\":\"macos\",\"status\":\"pending\",\"created_at\":\"2026-12-04T10:11:12.345678Z\",\"execute_after\":\"2026-12-06T10:11:12.345678Z\",\"join_request_id\":\"8f1e2d3c-4b5a-4968-8776-655443322110\"}",
+   "call": "putResetRequest",
+   "name": "put_200_without_requesting_name",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx",
+     "name": "Mac",
+     "platform": "macos",
+     "requesting_public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "PUT",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "result": {
+    "kind": "value",
+    "value": {
+     "created_ms": 1796379072345,
+     "execute_after_ms": 1796551872345,
+     "join_request_id": "8f1e2d3c-4b5a-4968-8776-655443322110",
+     "operation_id": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d",
+     "status": "pending"
+    }
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Mac",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d",
+    "platform": "macos"
+   },
+   "body": "{\"operation_id\":\"3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d\",\"device_key_id\":\"dGVzdC1kZXZpY2UtaWQx\",\"requesting_public_key\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=\",\"requesting_name\":\"Mac\",\"status\":\"pending\",\"created_at\":\"2026-12-04T10:11:12.345678Z\",\"execute_after\":\"2026-12-06T10:11:12.345678Z\",\"join_request_id\":\"8f1e2d3c-4b5a-4968-8776-655443322110\"}",
+   "call": "putResetRequest",
+   "name": "put_200_without_requesting_platform",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx",
+     "name": "Mac",
+     "platform": "macos",
+     "requesting_public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "PUT",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "result": {
+    "kind": "value",
+    "value": {
+     "created_ms": 1796379072345,
+     "execute_after_ms": 1796551872345,
+     "join_request_id": "8f1e2d3c-4b5a-4968-8776-655443322110",
+     "operation_id": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d",
+     "status": "pending"
+    }
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Mac",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d",
+    "platform": "macos"
+   },
+   "body": "{\"operation_id\":\"3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d\",\"device_key_id\":\"dGVzdC1kZXZpY2UtaWQx\",\"requesting_public_key\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=\",\"requesting_name\":\"Mac\",\"requesting_platform\":\"macos\",\"status\":\"paused\",\"created_at\":\"2026-12-04T10:11:12.345678Z\",\"execute_after\":\"2026-12-06T10:11:12.345678Z\",\"join_request_id\":\"8f1e2d3c-4b5a-4968-8776-655443322110\"}",
+   "call": "putResetRequest",
+   "name": "put_200_status_unknown",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx",
+     "name": "Mac",
+     "platform": "macos",
+     "requesting_public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "PUT",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "result": {
+    "kind": "value",
+    "value": {
+     "created_ms": 1796379072345,
+     "execute_after_ms": 1796551872345,
+     "join_request_id": "8f1e2d3c-4b5a-4968-8776-655443322110",
+     "operation_id": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d",
+     "status": "paused"
+    }
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Mac",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d",
+    "platform": "macos"
+   },
+   "body": "{\"operation_id\":\"3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d\",\"device_key_id\":\"dGVzdC1kZXZpY2UtaWQx\",\"requesting_public_key\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=\",\"requesting_name\":\"Mac\",\"requesting_platform\":\"macos\",\"status\":\"pending\",\"created_at\":\"2026-12-04T10:11:12.345678Z\",\"execute_after\":\"2026-12-06T10:11:12.345678Z\",\"join_request_id\":\"\"}",
+   "call": "putResetRequest",
+   "name": "put_200_join_empty",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx",
+     "name": "Mac",
+     "platform": "macos",
+     "requesting_public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "PUT",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "result": {
+    "kind": "value",
+    "value": {
+     "created_ms": 1796379072345,
+     "execute_after_ms": 1796551872345,
+     "join_request_id": "",
+     "operation_id": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d",
+     "status": "pending"
+    }
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Mac",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d",
+    "platform": "macos"
+   },
+   "body": "{\"operation_id\":\"3C9D2E7A-5B1F-4A8E-9C3D-7E6F5A4B3C2D\",\"device_key_id\":\"dGVzdC1kZXZpY2UtaWQx\",\"requesting_public_key\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=\",\"requesting_name\":\"Mac\",\"requesting_platform\":\"macos\",\"status\":\"pending\",\"created_at\":\"2026-12-04T10:11:12.345678Z\",\"execute_after\":\"2026-12-06T10:11:12.345678Z\",\"join_request_id\":\"8f1e2d3c-4b5a-4968-8776-655443322110\"}",
+   "call": "putResetRequest",
+   "name": "put_200_operation_upper_case",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx",
+     "name": "Mac",
+     "platform": "macos",
+     "requesting_public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "PUT",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "result": {
+    "kind": "value",
+    "value": {
+     "created_ms": 1796379072345,
+     "execute_after_ms": 1796551872345,
+     "join_request_id": "8f1e2d3c-4b5a-4968-8776-655443322110",
+     "operation_id": "3C9D2E7A-5B1F-4A8E-9C3D-7E6F5A4B3C2D",
+     "status": "pending"
+    }
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Mac",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d",
+    "platform": "macos"
+   },
+   "body": "{\"operation_id\":\"3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d\",\"device_key_id\":\"dGVzdC1kZXZpY2UtaWQx\",\"requesting_public_key\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=\",\"requesting_name\":\"Mac\",\"requesting_platform\":\"macos\",\"status\":\"pending\",\"created_at\":\"2026-12-04T10:11:12.345678Z\",\"execute_after\":\"soon\",\"join_request_id\":\"8f1e2d3c-4b5a-4968-8776-655443322110\"}",
+   "call": "putResetRequest",
+   "name": "put_200_execute_after_unreadable",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx",
+     "name": "Mac",
+     "platform": "macos",
+     "requesting_public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "PUT",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "result": {
+    "kind": "decode"
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Mac",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d",
+    "platform": "macos"
+   },
+   "body": "{\"operation_id\":\"3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d\",\"device_key_id\":\"dGVzdC1kZXZpY2UtaWQx\",\"requesting_public_key\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=\",\"requesting_name\":\"Mac\",\"requesting_platform\":\"macos\",\"status\":\"pending\",\"created_at\":\"2026-12-04T10:11:12Z\",\"execute_after\":\"2026-12-06T10:11:12Z\",\"join_request_id\":\"8f1e2d3c-4b5a-4968-8776-655443322110\"}",
+   "call": "putResetRequest",
+   "name": "put_200_dates_whole_seconds",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx",
+     "name": "Mac",
+     "platform": "macos",
+     "requesting_public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "PUT",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "result": {
+    "kind": "value",
+    "value": {
+     "created_ms": 1796379072000,
+     "execute_after_ms": 1796551872000,
+     "join_request_id": "8f1e2d3c-4b5a-4968-8776-655443322110",
+     "operation_id": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d",
+     "status": "pending"
+    }
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Mac",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d",
+    "platform": "macos"
+   },
+   "body": "<html>",
+   "call": "putResetRequest",
+   "name": "put_200_not_json",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx",
+     "name": "Mac",
+     "platform": "macos",
+     "requesting_public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "PUT",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "result": {
+    "kind": "decode"
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Mac",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d",
+    "platform": "macos"
+   },
+   "body": "{\"operation_id\":\"3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d\",\"device_key_id\":\"dGVzdC1kZXZpY2UtaWQx\",\"requesting_public_key\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=\",\"requesting_name\":\"Mac\",\"requesting_platform\":\"macos\",\"status\":\"pending\",\"created_at\":\"2026-12-04T10:11:12.345678Z\",\"execute_after\":\"2026-12-06T10:11:12.345678Z\",\"join_request_id\":\"8f1e2d3c-4b5a-4968-8776-655443322110\"}",
+   "call": "putResetRequest",
+   "name": "put_201",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx",
+     "name": "Mac",
+     "platform": "macos",
+     "requesting_public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "PUT",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "result": {
+    "kind": "http",
+    "status": 201
+   },
+   "status": 201,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Mac",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d",
+    "platform": "macos"
+   },
+   "body": "{\"code\":\"stale_authentication\",\"message\":\"no\"}",
+   "call": "putResetRequest",
+   "name": "put_stale_authentication",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx",
+     "name": "Mac",
+     "platform": "macos",
+     "requesting_public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "PUT",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "result": {
+    "error": "staleAuthentication",
+    "kind": "reset"
+   },
+   "status": 403,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Mac",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d",
+    "platform": "macos"
+   },
+   "body": "{\"code\":\"forbidden\",\"message\":\"no\"}",
+   "call": "putResetRequest",
+   "name": "put_403_other",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx",
+     "name": "Mac",
+     "platform": "macos",
+     "requesting_public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "PUT",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "result": {
+    "kind": "http",
+    "status": 403
+   },
+   "status": 403,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Mac",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d",
+    "platform": "macos"
+   },
+   "body": "{\"code\":\"account_not_found\",\"message\":\"no\"}",
+   "call": "putResetRequest",
+   "name": "put_account_not_found",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx",
+     "name": "Mac",
+     "platform": "macos",
+     "requesting_public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "PUT",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "result": {
+    "error": "accountNotFound",
+    "kind": "reset"
+   },
+   "status": 404,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Mac",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d",
+    "platform": "macos"
+   },
+   "body": "{\"message\":\"Not Found\"}",
+   "call": "putResetRequest",
+   "name": "put_404_route_missing",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx",
+     "name": "Mac",
+     "platform": "macos",
+     "requesting_public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "PUT",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "result": {
+    "kind": "http",
+    "status": 404
+   },
+   "status": 404,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Mac",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d",
+    "platform": "macos"
+   },
+   "body": "",
+   "call": "putResetRequest",
+   "name": "put_404_empty",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx",
+     "name": "Mac",
+     "platform": "macos",
+     "requesting_public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "PUT",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "result": {
+    "kind": "http",
+    "status": 404
+   },
+   "status": 404,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Mac",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d",
+    "platform": "macos"
+   },
+   "body": "{\"code\":\"reset_request_not_found\",\"message\":\"no\"}",
+   "call": "putResetRequest",
+   "name": "put_404_other",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx",
+     "name": "Mac",
+     "platform": "macos",
+     "requesting_public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "PUT",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "result": {
+    "error": "notFound",
+    "kind": "reset"
+   },
+   "status": 404,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Mac",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d",
+    "platform": "macos"
+   },
+   "body": "{\"code\":\"device_known\",\"message\":\"no\"}",
+   "call": "putResetRequest",
+   "name": "put_device_known",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx",
+     "name": "Mac",
+     "platform": "macos",
+     "requesting_public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "PUT",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "result": {
+    "error": "deviceKnown",
+    "kind": "reset"
+   },
+   "status": 400,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Mac",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d",
+    "platform": "macos"
+   },
+   "body": "{\"code\":\"invalid_request\",\"message\":\"no\"}",
+   "call": "putResetRequest",
+   "name": "put_invalid_request",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx",
+     "name": "Mac",
+     "platform": "macos",
+     "requesting_public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "PUT",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "result": {
+    "error": "invalidRequest",
+    "kind": "reset"
+   },
+   "status": 400,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Mac",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d",
+    "platform": "macos"
+   },
+   "body": "{\"code\":\"bad\",\"message\":\"no\"}",
+   "call": "putResetRequest",
+   "name": "put_400_other",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx",
+     "name": "Mac",
+     "platform": "macos",
+     "requesting_public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "PUT",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "result": {
+    "kind": "http",
+    "status": 400
+   },
+   "status": 400,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Mac",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d",
+    "platform": "macos"
+   },
+   "body": "{\"code\":\"reset_request_exists\",\"message\":\"no\",\"details\":{\"execute_after\":\"2026-12-06T10:11:12.345678Z\"}}",
+   "call": "putResetRequest",
+   "name": "put_request_exists",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx",
+     "name": "Mac",
+     "platform": "macos",
+     "requesting_public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "PUT",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "result": {
+    "error": "requestExists",
+    "execute_after_ms": 1796551872345,
+    "kind": "reset"
+   },
+   "status": 409,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Mac",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d",
+    "platform": "macos"
+   },
+   "body": "{\"code\":\"reset_request_exists\",\"message\":\"no\"}",
+   "call": "putResetRequest",
+   "name": "put_request_exists_without_details",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx",
+     "name": "Mac",
+     "platform": "macos",
+     "requesting_public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "PUT",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "result": {
+    "error": "requestExists",
+    "execute_after_ms": null,
+    "kind": "reset"
+   },
+   "status": 409,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Mac",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d",
+    "platform": "macos"
+   },
+   "body": "{\"code\":\"reset_request_exists\",\"message\":\"no\",\"details\":{\"execute_after\":\"later\"}}",
+   "call": "putResetRequest",
+   "name": "put_request_exists_date_unreadable",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx",
+     "name": "Mac",
+     "platform": "macos",
+     "requesting_public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "PUT",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "result": {
+    "error": "requestExists",
+    "execute_after_ms": null,
+    "kind": "reset"
+   },
+   "status": 409,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Mac",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d",
+    "platform": "macos"
+   },
+   "body": "{\"code\":\"devices_active\",\"message\":\"no\",\"details\":{\"last_active_at\":\"2026-11-20T08:09:10.123456Z\",\"device_name\":\"Office Mac\"}}",
+   "call": "putResetRequest",
+   "name": "put_devices_active",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx",
+     "name": "Mac",
+     "platform": "macos",
+     "requesting_public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "PUT",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "result": {
+    "device_name": "Office Mac",
+    "error": "devicesActive",
+    "kind": "reset",
+    "last_active_ms": 1795162150123
+   },
+   "status": 409,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Mac",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d",
+    "platform": "macos"
+   },
+   "body": "{\"code\":\"devices_active\",\"message\":\"no\",\"details\":{\"last_active_at\":\"2026-11-20T08:09:10.123456Z\"}}",
+   "call": "putResetRequest",
+   "name": "put_devices_active_without_name",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx",
+     "name": "Mac",
+     "platform": "macos",
+     "requesting_public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "PUT",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "result": {
+    "device_name": null,
+    "error": "devicesActive",
+    "kind": "reset",
+    "last_active_ms": 1795162150123
+   },
+   "status": 409,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Mac",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d",
+    "platform": "macos"
+   },
+   "body": "{\"code\":\"devices_active\",\"message\":\"no\",\"details\":{\"last_active_at\":\"2026-11-20T08:09:10.123456Z\",\"device_name\":7}}",
+   "call": "putResetRequest",
+   "name": "put_devices_active_name_number",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx",
+     "name": "Mac",
+     "platform": "macos",
+     "requesting_public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "PUT",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "result": {
+    "device_name": null,
+    "error": "devicesActive",
+    "kind": "reset",
+    "last_active_ms": 1795162150123
+   },
+   "status": 409,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Mac",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d",
+    "platform": "macos"
+   },
+   "body": "{\"code\":\"devices_active\",\"message\":\"no\"}",
+   "call": "putResetRequest",
+   "name": "put_devices_active_without_details",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx",
+     "name": "Mac",
+     "platform": "macos",
+     "requesting_public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "PUT",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "result": {
+    "device_name": null,
+    "error": "devicesActive",
+    "kind": "reset",
+    "last_active_ms": null
+   },
+   "status": 409,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Mac",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d",
+    "platform": "macos"
+   },
+   "body": "{\"code\":\"devices_active\",\"message\":\"no\",\"details\":\"yesterday\"}",
+   "call": "putResetRequest",
+   "name": "put_devices_active_details_not_object",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx",
+     "name": "Mac",
+     "platform": "macos",
+     "requesting_public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "PUT",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "result": {
+    "device_name": null,
+    "error": "devicesActive",
+    "kind": "reset",
+    "last_active_ms": null
+   },
+   "status": 409,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Mac",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d",
+    "platform": "macos"
+   },
+   "body": "{\"code\":\"reset_request_conflict\",\"message\":\"no\"}",
+   "call": "putResetRequest",
+   "name": "put_conflict",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx",
+     "name": "Mac",
+     "platform": "macos",
+     "requesting_public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "PUT",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "result": {
+    "error": "conflict",
+    "kind": "reset"
+   },
+   "status": 409,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Mac",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d",
+    "platform": "macos"
+   },
+   "body": "{\"code\":\"not_pending\",\"message\":\"no\",\"details\":{\"status\":\"pending\"}}",
+   "call": "putResetRequest",
+   "name": "put_409_other",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx",
+     "name": "Mac",
+     "platform": "macos",
+     "requesting_public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "PUT",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "result": {
+    "error": "notPending",
+    "kind": "reset",
+    "status": "pending"
+   },
+   "status": 409,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Mac",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d",
+    "platform": "macos"
+   },
+   "body": "{\"code\":\"internal\",\"message\":\"no\"}",
+   "call": "putResetRequest",
+   "name": "put_401",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx",
+     "name": "Mac",
+     "platform": "macos",
+     "requesting_public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "PUT",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "result": {
+    "kind": "http",
+    "status": 401
+   },
+   "status": 401,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Mac",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d",
+    "platform": "macos"
+   },
+   "body": "{\"code\":\"internal\",\"message\":\"no\"}",
+   "call": "putResetRequest",
+   "name": "put_429",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx",
+     "name": "Mac",
+     "platform": "macos",
+     "requesting_public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "PUT",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "result": {
+    "kind": "http",
+    "status": 429
+   },
+   "status": 429,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Mac",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d",
+    "platform": "macos"
+   },
+   "body": "{\"code\":\"internal\",\"message\":\"no\"}",
+   "call": "putResetRequest",
+   "name": "put_500",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx",
+     "name": "Mac",
+     "platform": "macos",
+     "requesting_public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "PUT",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "result": {
+    "kind": "http",
+    "status": 500
+   },
+   "status": 500,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Mac",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d",
+    "platform": "macos"
+   },
+   "body": "{\"code\":\"internal\",\"message\":\"no\"}",
+   "call": "putResetRequest",
+   "name": "put_503",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx",
+     "name": "Mac",
+     "platform": "macos",
+     "requesting_public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "PUT",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "result": {
+    "kind": "http",
+    "status": 503
+   },
+   "status": 503,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Mac",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d",
+    "platform": "macos"
+   },
+   "body": "",
+   "call": "putResetRequest",
+   "name": "put_no_answer",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx",
+     "name": "Mac",
+     "platform": "macos",
+     "requesting_public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "PUT",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "result": {
+    "kind": "transport"
+   },
+   "status": null,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Mac",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d",
+    "platform": "macos"
+   },
+   "body": "{\"operation_id\":\"3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d\",\"device_key_id\":\"dGVzdC1kZXZpY2UtaWQx\",\"requesting_public_key\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=\",\"requesting_name\":\"Mac\",\"requesting_platform\":\"macos\",\"status\":\"pending\",\"created_at\":\"2026-12-04T10:11:12.345678Z\",\"execute_after\":\"2026-12-06T10:11:12.345678Z\",\"join_request_id\":\"8f1e2d3c-4b5a-4968-8776-655443322110\"}",
+   "call": "putResetRequest",
+   "name": "put_no_token",
+   "request": null,
+   "result": {
+    "kind": "transport"
+   },
+   "status": 200,
+   "token": false
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "label": "Zoë's \"Mac\" ✓",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d",
+    "platform": "macos"
+   },
+   "body": "{\"operation_id\":\"3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d\",\"device_key_id\":\"dGVzdC1kZXZpY2UtaWQx\",\"requesting_public_key\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=\",\"requesting_name\":\"Zoë's \\\"Mac\\\" ✓\",\"requesting_platform\":\"macos\",\"status\":\"pending\",\"created_at\":\"2026-12-04T10:11:12.345678Z\",\"execute_after\":\"2026-12-06T10:11:12.345678Z\",\"join_request_id\":\"8f1e2d3c-4b5a-4968-8776-655443322110\"}",
+   "call": "putResetRequest",
+   "name": "put_name_unicode",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx",
+     "name": "Zoë's \"Mac\" ✓",
+     "platform": "macos",
+     "requesting_public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "PUT",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "result": {
+    "kind": "value",
+    "value": {
+     "created_ms": 1796379072345,
+     "execute_after_ms": 1796551872345,
+     "join_request_id": "8f1e2d3c-4b5a-4968-8776-655443322110",
+     "operation_id": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d",
+     "status": "pending"
+    }
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "body": "{\"operation_id\":\"3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d\",\"status\":\"cancelled\"}",
+   "call": "cancelResetRequest",
+   "name": "cancel_200",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx"
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d/cancel"
+   },
+   "result": {
+    "kind": "value",
+    "value": true
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "body": "",
+   "call": "cancelResetRequest",
+   "name": "cancel_200_empty",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx"
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d/cancel"
+   },
+   "result": {
+    "kind": "value",
+    "value": true
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "body": "",
+   "call": "cancelResetRequest",
+   "name": "cancel_204",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx"
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d/cancel"
+   },
+   "result": {
+    "kind": "http",
+    "status": 204
+   },
+   "status": 204,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "body": "{\"code\":\"not_pending\",\"message\":\"no\",\"details\":{\"status\":\"pending\"}}",
+   "call": "cancelResetRequest",
+   "name": "cancel_not_pending_pending",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx"
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d/cancel"
+   },
+   "result": {
+    "error": "notPending",
+    "kind": "reset",
+    "status": "pending"
+   },
+   "status": 409,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "body": "{\"code\":\"not_pending\",\"message\":\"no\",\"details\":{\"status\":\"approved\"}}",
+   "call": "cancelResetRequest",
+   "name": "cancel_not_pending_approved",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx"
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d/cancel"
+   },
+   "result": {
+    "error": "notPending",
+    "kind": "reset",
+    "status": "approved"
+   },
+   "status": 409,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "body": "{\"code\":\"not_pending\",\"message\":\"no\",\"details\":{\"status\":\"denied\"}}",
+   "call": "cancelResetRequest",
+   "name": "cancel_not_pending_denied",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx"
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d/cancel"
+   },
+   "result": {
+    "error": "notPending",
+    "kind": "reset",
+    "status": "denied"
+   },
+   "status": 409,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "body": "{\"code\":\"not_pending\",\"message\":\"no\",\"details\":{\"status\":\"cancelled\"}}",
+   "call": "cancelResetRequest",
+   "name": "cancel_not_pending_cancelled",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx"
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d/cancel"
+   },
+   "result": {
+    "error": "notPending",
+    "kind": "reset",
+    "status": "cancelled"
+   },
+   "status": 409,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "body": "{\"code\":\"not_pending\",\"message\":\"no\",\"details\":{\"status\":\"blocked\"}}",
+   "call": "cancelResetRequest",
+   "name": "cancel_not_pending_blocked",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx"
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d/cancel"
+   },
+   "result": {
+    "error": "notPending",
+    "kind": "reset",
+    "status": "blocked"
+   },
+   "status": 409,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "body": "{\"code\":\"not_pending\",\"message\":\"no\",\"details\":{\"status\":\"expired\"}}",
+   "call": "cancelResetRequest",
+   "name": "cancel_not_pending_expired",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx"
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d/cancel"
+   },
+   "result": {
+    "error": "notPending",
+    "kind": "reset",
+    "status": "expired"
+   },
+   "status": 409,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "body": "{\"code\":\"not_pending\",\"message\":\"no\",\"details\":{\"status\":\"executed\"}}",
+   "call": "cancelResetRequest",
+   "name": "cancel_not_pending_executed",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx"
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d/cancel"
+   },
+   "result": {
+    "error": "notPending",
+    "kind": "reset",
+    "status": "executed"
+   },
+   "status": 409,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "body": "{\"code\":\"not_pending\",\"message\":\"no\"}",
+   "call": "cancelResetRequest",
+   "name": "cancel_not_pending_without_status",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx"
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d/cancel"
+   },
+   "result": {
+    "error": "notPending",
+    "kind": "reset",
+    "status": null
+   },
+   "status": 409,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "body": "{\"code\":\"not_pending\",\"message\":\"no\",\"details\":{\"status\":\"paused\"}}",
+   "call": "cancelResetRequest",
+   "name": "cancel_not_pending_status_unknown",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx"
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d/cancel"
+   },
+   "result": {
+    "error": "notPending",
+    "kind": "reset",
+    "status": "paused"
+   },
+   "status": 409,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "body": "{\"code\":\"reset_request_conflict\",\"message\":\"no\"}",
+   "call": "cancelResetRequest",
+   "name": "cancel_409_other",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx"
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d/cancel"
+   },
+   "result": {
+    "error": "conflict",
+    "kind": "reset"
+   },
+   "status": 409,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "body": "{\"code\":\"not_requester\",\"message\":\"no\"}",
+   "call": "cancelResetRequest",
+   "name": "cancel_not_requester",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx"
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d/cancel"
+   },
+   "result": {
+    "error": "notRequester",
+    "kind": "reset"
+   },
+   "status": 403,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "body": "{\"code\":\"not_enrolled\",\"message\":\"no\"}",
+   "call": "cancelResetRequest",
+   "name": "cancel_403_other",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx"
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d/cancel"
+   },
+   "result": {
+    "error": "notEnrolled",
+    "kind": "reset"
+   },
+   "status": 403,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "body": "{\"code\":\"reset_request_not_found\",\"message\":\"no\"}",
+   "call": "cancelResetRequest",
+   "name": "cancel_404",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx"
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d/cancel"
+   },
+   "result": {
+    "error": "notFound",
+    "kind": "reset"
+   },
+   "status": 404,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "body": "{\"message\":\"Not Found\"}",
+   "call": "cancelResetRequest",
+   "name": "cancel_404_route_missing",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx"
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d/cancel"
+   },
+   "result": {
+    "kind": "http",
+    "status": 404
+   },
+   "status": 404,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "body": "{\"code\":\"invalid_request\",\"message\":\"no\"}",
+   "call": "cancelResetRequest",
+   "name": "cancel_400",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx"
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d/cancel"
+   },
+   "result": {
+    "error": "invalidRequest",
+    "kind": "reset"
+   },
+   "status": 400,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "body": "{\"code\":\"internal\",\"message\":\"no\"}",
+   "call": "cancelResetRequest",
+   "name": "cancel_401",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx"
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d/cancel"
+   },
+   "result": {
+    "kind": "http",
+    "status": 401
+   },
+   "status": 401,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "body": "{\"code\":\"internal\",\"message\":\"no\"}",
+   "call": "cancelResetRequest",
+   "name": "cancel_500",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx"
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d/cancel"
+   },
+   "result": {
+    "kind": "http",
+    "status": 500
+   },
+   "status": 500,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "body": "",
+   "call": "cancelResetRequest",
+   "name": "cancel_no_answer",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx"
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d/cancel"
+   },
+   "result": {
+    "kind": "transport"
+   },
+   "status": null,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "body": "",
+   "call": "cancelResetRequest",
+   "name": "cancel_no_token",
+   "request": null,
+   "result": {
+    "kind": "transport"
+   },
+   "status": 200,
+   "token": false
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "body": "{\"operation_id\":\"3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d\",\"device_key_id\":\"dGVzdC1kZXZpY2UtaWQx\",\"status\":\"executed\",\"outcome\":\"reset\"}",
+   "call": "executeResetRequest",
+   "name": "execute_200",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx"
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d/execute"
+   },
+   "result": {
+    "kind": "value",
+    "value": true
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "body": "",
+   "call": "executeResetRequest",
+   "name": "execute_200_empty",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx"
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d/execute"
+   },
+   "result": {
+    "kind": "value",
+    "value": true
+   },
+   "status": 200,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "body": "",
+   "call": "executeResetRequest",
+   "name": "execute_204",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx"
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d/execute"
+   },
+   "result": {
+    "kind": "http",
+    "status": 204
+   },
+   "status": 204,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "body": "{\"code\":\"too_early\",\"message\":\"no\",\"details\":{\"execute_after\":\"2026-12-06T10:11:12.345678Z\"}}",
+   "call": "executeResetRequest",
+   "name": "execute_too_early",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx"
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d/execute"
+   },
+   "result": {
+    "error": "tooEarly",
+    "execute_after_ms": 1796551872345,
+    "kind": "reset"
+   },
+   "status": 409,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "body": "{\"code\":\"too_early\",\"message\":\"no\"}",
+   "call": "executeResetRequest",
+   "name": "execute_too_early_without_details",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx"
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d/execute"
+   },
+   "result": {
+    "error": "tooEarly",
+    "execute_after_ms": null,
+    "kind": "reset"
+   },
+   "status": 409,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "body": "{\"code\":\"devices_active\",\"message\":\"no\",\"details\":{\"last_active_at\":\"2026-11-20T08:09:10.123456Z\"}}",
+   "call": "executeResetRequest",
+   "name": "execute_devices_active",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx"
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d/execute"
+   },
+   "result": {
+    "device_name": null,
+    "error": "devicesActive",
+    "kind": "reset",
+    "last_active_ms": 1795162150123
+   },
+   "status": 409,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "body": "{\"code\":\"devices_active\",\"message\":\"no\",\"details\":{\"last_active_at\":\"2026-11-20T08:09:10.123456Z\",\"device_name\":\"Office Mac\"}}",
+   "call": "executeResetRequest",
+   "name": "execute_devices_active_with_name",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx"
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d/execute"
+   },
+   "result": {
+    "device_name": "Office Mac",
+    "error": "devicesActive",
+    "kind": "reset",
+    "last_active_ms": 1795162150123
+   },
+   "status": 409,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "body": "{\"code\":\"devices_active\",\"message\":\"no\"}",
+   "call": "executeResetRequest",
+   "name": "execute_devices_active_without_details",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx"
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d/execute"
+   },
+   "result": {
+    "device_name": null,
+    "error": "devicesActive",
+    "kind": "reset",
+    "last_active_ms": null
+   },
+   "status": 409,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "body": "{\"code\":\"not_pending\",\"message\":\"no\",\"details\":{\"status\":\"pending\"}}",
+   "call": "executeResetRequest",
+   "name": "execute_not_pending_pending",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx"
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d/execute"
+   },
+   "result": {
+    "error": "notPending",
+    "kind": "reset",
+    "status": "pending"
+   },
+   "status": 409,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "body": "{\"code\":\"not_pending\",\"message\":\"no\",\"details\":{\"status\":\"approved\"}}",
+   "call": "executeResetRequest",
+   "name": "execute_not_pending_approved",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx"
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d/execute"
+   },
+   "result": {
+    "error": "notPending",
+    "kind": "reset",
+    "status": "approved"
+   },
+   "status": 409,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "body": "{\"code\":\"not_pending\",\"message\":\"no\",\"details\":{\"status\":\"denied\"}}",
+   "call": "executeResetRequest",
+   "name": "execute_not_pending_denied",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx"
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d/execute"
+   },
+   "result": {
+    "error": "notPending",
+    "kind": "reset",
+    "status": "denied"
+   },
+   "status": 409,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "body": "{\"code\":\"not_pending\",\"message\":\"no\",\"details\":{\"status\":\"cancelled\"}}",
+   "call": "executeResetRequest",
+   "name": "execute_not_pending_cancelled",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx"
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d/execute"
+   },
+   "result": {
+    "error": "notPending",
+    "kind": "reset",
+    "status": "cancelled"
+   },
+   "status": 409,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "body": "{\"code\":\"not_pending\",\"message\":\"no\",\"details\":{\"status\":\"blocked\"}}",
+   "call": "executeResetRequest",
+   "name": "execute_not_pending_blocked",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx"
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d/execute"
+   },
+   "result": {
+    "error": "notPending",
+    "kind": "reset",
+    "status": "blocked"
+   },
+   "status": 409,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "body": "{\"code\":\"not_pending\",\"message\":\"no\",\"details\":{\"status\":\"expired\"}}",
+   "call": "executeResetRequest",
+   "name": "execute_not_pending_expired",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx"
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d/execute"
+   },
+   "result": {
+    "error": "notPending",
+    "kind": "reset",
+    "status": "expired"
+   },
+   "status": 409,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "body": "{\"code\":\"not_pending\",\"message\":\"no\",\"details\":{\"status\":\"executed\"}}",
+   "call": "executeResetRequest",
+   "name": "execute_not_pending_executed",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx"
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d/execute"
+   },
+   "result": {
+    "error": "notPending",
+    "kind": "reset",
+    "status": "executed"
+   },
+   "status": 409,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "body": "{\"code\":\"not_pending\",\"message\":\"no\"}",
+   "call": "executeResetRequest",
+   "name": "execute_not_pending_without_status",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx"
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d/execute"
+   },
+   "result": {
+    "error": "notPending",
+    "kind": "reset",
+    "status": null
+   },
+   "status": 409,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "body": "{\"code\":\"reset_request_exists\",\"message\":\"no\"}",
+   "call": "executeResetRequest",
+   "name": "execute_409_other",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx"
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d/execute"
+   },
+   "result": {
+    "error": "requestExists",
+    "execute_after_ms": null,
+    "kind": "reset"
+   },
+   "status": 409,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "body": "{\"code\":\"not_requester\",\"message\":\"no\"}",
+   "call": "executeResetRequest",
+   "name": "execute_not_requester",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx"
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d/execute"
+   },
+   "result": {
+    "error": "notRequester",
+    "kind": "reset"
+   },
+   "status": 403,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "body": "{\"code\":\"reset_request_not_found\",\"message\":\"no\"}",
+   "call": "executeResetRequest",
+   "name": "execute_404",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx"
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d/execute"
+   },
+   "result": {
+    "error": "notFound",
+    "kind": "reset"
+   },
+   "status": 404,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "body": "{\"code\":\"account_not_found\",\"message\":\"no\"}",
+   "call": "executeResetRequest",
+   "name": "execute_404_account_not_found",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx"
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d/execute"
+   },
+   "result": {
+    "error": "accountNotFound",
+    "kind": "reset"
+   },
+   "status": 404,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "body": "{\"message\":\"Not Found\"}",
+   "call": "executeResetRequest",
+   "name": "execute_404_route_missing",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx"
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d/execute"
+   },
+   "result": {
+    "kind": "http",
+    "status": 404
+   },
+   "status": 404,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "body": "{\"code\":\"invalid_request\",\"message\":\"no\"}",
+   "call": "executeResetRequest",
+   "name": "execute_400",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx"
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d/execute"
+   },
+   "result": {
+    "error": "invalidRequest",
+    "kind": "reset"
+   },
+   "status": 400,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "body": "{\"code\":\"internal\",\"message\":\"no\"}",
+   "call": "executeResetRequest",
+   "name": "execute_401",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx"
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d/execute"
+   },
+   "result": {
+    "kind": "http",
+    "status": 401
+   },
+   "status": 401,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "body": "{\"code\":\"internal\",\"message\":\"no\"}",
+   "call": "executeResetRequest",
+   "name": "execute_500",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx"
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d/execute"
+   },
+   "result": {
+    "kind": "http",
+    "status": 500
+   },
+   "status": 500,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "body": "{\"code\":\"internal\",\"message\":\"no\"}",
+   "call": "executeResetRequest",
+   "name": "execute_503",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx"
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d/execute"
+   },
+   "result": {
+    "kind": "http",
+    "status": 503
+   },
+   "status": 503,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "body": "",
+   "call": "executeResetRequest",
+   "name": "execute_no_answer",
+   "request": {
+    "body": {
+     "device_key_id": "dGVzdC1kZXZpY2UtaWQx"
+    },
+    "content_type": "application/json",
+    "ignores_cache": false,
+    "method": "POST",
+    "path": "/keys/v1/reset-requests/3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d/execute"
+   },
+   "result": {
+    "kind": "transport"
+   },
+   "status": null,
+   "token": true
+  },
+  {
+   "arguments": {
+    "device": "dGVzdC1kZXZpY2UtaWQx",
+    "operation": "3c9d2e7a-5b1f-4a8e-9c3d-7e6f5a4b3c2d"
+   },
+   "body": "",
+   "call": "executeResetRequest",
+   "name": "execute_no_token",
+   "request": null,
+   "result": {
+    "kind": "transport"
+   },
+   "status": 200,
+   "token": false
+  }
+ ],
+ "format": 1,
+ "source_hashes": {
+  "Sources/Sync/Keys/KeyEnvelopeAPIClient.swift": "b5f9766725516f9e3885a6c352f1969a03b300042414142f571e76c5c6455eba"
+ },
+ "source_revision": "3d5863f23dd9568b3db916f50ebe1773bbf9feb6"
+}

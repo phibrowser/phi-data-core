@@ -25,6 +25,7 @@ use crate::{
 use crate::{ChromiumInvalidation, ChromiumPassphrase, StreamDelivery, StreamHead};
 use crate::{
     JoinApproval, JoinCancellation, JoinRequestDecision, JoinRequests, SetupStage, SetupState,
+    StartOverState,
 };
 use crate::{
     LocalProfileRename, PendingProfileAdditions, ProfileAddition, ProfileObservation,
@@ -151,7 +152,7 @@ pub const ABI_MAJOR: u32 = 1;
 /// the answer's `mismatches` (`MigrationMismatch`) and `mount_refusal`
 /// (`MigrationMountRefusal`), and the outcomes `VERIFICATION_FAILED`,
 /// `TARGET_NOT_MOUNTABLE`, `BUILD_INCOMPLETE` and `VERIFICATION_MISMATCH`.
-pub const ABI_MINOR: u32 = 63;
+pub const ABI_MINOR: u32 = 64;
 pub const HOST_SCHEMA: u32 = 1;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -694,6 +695,20 @@ pub fn submission(bytes: &[u8]) -> Result<Work, Refusal> {
         pb::SubmissionWork::DenyJoinRequest(deny) => Ok(Work::DenyJoinRequest {
             store: StoreId::from_bytes(identifier(&deny.store)?),
             request_id: device_label(deny.request_id)?,
+        }),
+        pb::SubmissionWork::StartOver(ask) => Ok(Work::StartOver {
+            store: StoreId::from_bytes(identifier(&ask.store)?),
+            name: device_label(ask.name)?,
+            platform: device_label(ask.platform)?,
+        }),
+        pb::SubmissionWork::ReadStartOver(read) => Ok(Work::ReadStartOver {
+            store: StoreId::from_bytes(identifier(&read.store)?),
+        }),
+        pb::SubmissionWork::CancelStartOver(cancel) => Ok(Work::CancelStartOver {
+            store: StoreId::from_bytes(identifier(&cancel.store)?),
+        }),
+        pb::SubmissionWork::FinishStartOver(finish) => Ok(Work::FinishStartOver {
+            store: StoreId::from_bytes(identifier(&finish.store)?),
         }),
         pb::SubmissionWork::AddProfile(add) => {
             let pb::AddProfile {
@@ -2474,6 +2489,9 @@ fn event_message(event: Event) -> pb::Event {
                                 }
                                 AccountKeys::Confirmed => pb::AccountKeysState::Confirmed,
                                 AccountKeys::JoinRequired => pb::AccountKeysState::JoinRequired,
+                                AccountKeys::StartOverPending => {
+                                    pb::AccountKeysState::StartOverPending
+                                }
                                 AccountKeys::NotSignedIn => pb::AccountKeysState::NotSignedIn,
                                 AccountKeys::Unavailable => pb::AccountKeysState::Unavailable,
                                 AccountKeys::DeviceKeyMissing => {
@@ -2702,6 +2720,7 @@ fn event_message(event: Event) -> pb::Event {
                             SetupStage::PairingStaged => pb::SetupStage::PairingStaged,
                             SetupStage::Paired => pb::SetupStage::Paired,
                             SetupStage::AwaitingApproval => pb::SetupStage::AwaitingApproval,
+                            SetupStage::StartOverPending => pb::SetupStage::StartOverPending,
                         },
                         busy,
                         review_waits,
@@ -3145,6 +3164,9 @@ fn event_message(event: Event) -> pb::Event {
                             verification_code,
                             expires_ms,
                         }))
+                    }
+                    Completion::StartOver(answer) => {
+                        pb::CompletedResult::StartOver(Box::new(start_over_state(answer)))
                     }
                     Completion::JoinRequests(answer) => {
                         use pb::JoinRequestsOutcome as Outcome;
@@ -3995,3 +4017,69 @@ mod tests;
 #[cfg(test)]
 #[path = "convert_wide_tests.rs"]
 mod wide_tests;
+
+/// The answer of a work of a request to start over (ABI 1.64). A date or a
+/// time that the service did not name is 0, a name that it did not name
+/// empty.
+fn start_over_state(answer: StartOverState) -> pb::StartOverState {
+    use pb::StartOverOutcome as Outcome;
+    let mut state = pb::StartOverState::default();
+    state.outcome = match answer {
+        StartOverState::Pending {
+            execute_after_ms,
+            code,
+        } => {
+            state.execute_after_ms = execute_after_ms;
+            state.verification_code = code;
+            Outcome::Pending
+        }
+        StartOverState::Ready {
+            execute_after_ms,
+            code,
+        } => {
+            state.execute_after_ms = execute_after_ms;
+            state.verification_code = code;
+            Outcome::Ready
+        }
+        StartOverState::Approved => Outcome::Approved,
+        StartOverState::Denied => Outcome::Denied,
+        StartOverState::Blocked {
+            last_active_ms,
+            device_name,
+        } => {
+            state.last_active_ms = last_active_ms.unwrap_or(0);
+            state.device_name = device_name.unwrap_or_default();
+            Outcome::Blocked
+        }
+        StartOverState::Expired => Outcome::Expired,
+        StartOverState::Executed => Outcome::Executed,
+        StartOverState::None => Outcome::None,
+        StartOverState::DevicesActive {
+            last_active_ms,
+            device_name,
+        } => {
+            state.last_active_ms = last_active_ms.unwrap_or(0);
+            state.device_name = device_name.unwrap_or_default();
+            Outcome::DevicesActive
+        }
+        StartOverState::RequestExists { execute_after_ms } => {
+            state.execute_after_ms = execute_after_ms.unwrap_or(0);
+            Outcome::RequestExists
+        }
+        StartOverState::StaleAuthentication => Outcome::StaleAuthentication,
+        StartOverState::AccountEmpty => Outcome::AccountEmpty,
+        StartOverState::DeviceKnown => Outcome::DeviceKnown,
+        StartOverState::Conflict => Outcome::Conflict,
+        StartOverState::TooEarly { execute_after_ms } => {
+            state.execute_after_ms = execute_after_ms.unwrap_or(0);
+            Outcome::TooEarly
+        }
+        StartOverState::NotOffered => Outcome::NotOffered,
+        StartOverState::NotJoinable => Outcome::NotJoinable,
+        StartOverState::NotSignedIn => Outcome::NotSignedIn,
+        StartOverState::Unavailable => Outcome::Unavailable,
+        StartOverState::DeviceKeyMissing => Outcome::DeviceKeyMissing,
+        StartOverState::Busy => Outcome::Busy,
+    };
+    state
+}

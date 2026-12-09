@@ -9,22 +9,31 @@ use std::collections::BTreeSet;
 
 const MAGIC: &[u8] = b"phi-approval-operation-v1\0";
 const RECOVERABLE_MAGIC: &[u8] = b"phi-approval-operation-v2\0";
+const START_OVER_MAGIC: &[u8] = b"phi-approval-operation-v3\0";
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Protocol {
     Legacy,
     Recoverable,
+    /// The join row of a request to start sync over that another device
+    /// approved (B3; format 3, the implementer's design). The service made
+    /// the row with the request, so this store creates, lists and withdraws
+    /// nothing: the journal begins waiting with the row's ID, and its only
+    /// request is the exact read of that row. A cancellation ends it at once.
+    StartOver,
 }
 impl Protocol {
     fn format(self) -> i64 {
         match self {
             Self::Legacy => 1,
             Self::Recoverable => 2,
+            Self::StartOver => 3,
         }
     }
     fn magic(self) -> &'static [u8] {
         match self {
             Self::Legacy => MAGIC,
             Self::Recoverable => RECOVERABLE_MAGIC,
+            Self::StartOver => START_OVER_MAGIC,
         }
     }
 }
@@ -68,6 +77,13 @@ impl Phase {
             self,
             Self::Cancelled | Self::Refused | Self::Denied | Self::Expired
         )
+    }
+}
+impl Approval {
+    /// Whether it ended without a grant to register: cancelled, refused,
+    /// declined or run out.
+    pub fn ended(&self) -> bool {
+        self.phase.closed()
     }
 }
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -137,6 +153,7 @@ impl Journal {
         h.update(match self.public.protocol {
             Protocol::Legacy => b"phi-approval-journal-v1\0",
             Protocol::Recoverable => b"phi-approval-journal-v2\0",
+            Protocol::StartOver => b"phi-approval-journal-v3\0",
         });
         h.update(self.public.operation.as_bytes());
         for n in [
@@ -164,7 +181,12 @@ impl Journal {
         let was_cancelled = self.public.cancelled;
         self.public.cancelled = true;
         self.effect = 0;
-        if self.public.phase.closed() || self.public.phase == Phase::Granted {
+        // The join row of an approved request to start over is resolved:
+        // nothing waits at the service that a withdrawal could end.
+        if self.public.protocol == Protocol::StartOver
+            || self.public.phase.closed()
+            || self.public.phase == Phase::Granted
+        {
             self.public.phase = Phase::Cancelled;
         } else if was_cancelled && self.public.phase == Phase::Withdrawing {
             // Retain partially completed cleanup, including all ambiguous IDs.
@@ -183,7 +205,10 @@ impl Journal {
     }
     fn validate(&self) -> Result<(), Error> {
         let p = &self.public;
-        let posted = self.create_attempt > 0;
+        // The service made the join row of a request to start over: it
+        // counts as sent from the start.
+        let start_over = p.protocol == Protocol::StartOver;
+        let posted = self.create_attempt > 0 || start_over;
         let known = p.request_id.is_some();
         let queue = !p.pending_ids.is_empty();
         let ids: BTreeSet<_> = p.pending_ids.iter().collect();
@@ -221,7 +246,25 @@ impl Journal {
         {
             return Err(Error::InvalidData);
         }
-        if p.protocol == Protocol::Recoverable
+        if start_over
+            && (self.create_attempt != 0
+                || !self.candidates.is_empty()
+                || !p.pending_ids.is_empty()
+                || self.create_refused
+                || p.request_id.is_none()
+                || !matches!(self.effect, 0 | 3)
+                || !matches!(
+                    p.phase,
+                    Phase::Waiting
+                        | Phase::Granted
+                        | Phase::Cancelled
+                        | Phase::Denied
+                        | Phase::Expired
+                ))
+        {
+            return Err(Error::InvalidData);
+        }
+        if p.protocol != Protocol::Legacy
             && (!self.candidates.is_empty()
                 || p.name.len() > 4096
                 || p.platform.len() > 4096
@@ -277,7 +320,9 @@ impl Journal {
             || (self.effect == 2 && p.phase != Phase::Withdrawing)
             || (self.effect == 3 && !matches!(p.phase, Phase::Waiting | Phase::Granted))
             || (self.attempt == 0
-                && (self.effect != 0 || !matches!(p.phase, Phase::Preflight | Phase::Cancelled)))
+                && (self.effect != 0
+                    || !(matches!(p.phase, Phase::Preflight | Phase::Cancelled)
+                        || (start_over && p.phase == Phase::Waiting))))
         {
             return Err(Error::InvalidData);
         }
@@ -984,12 +1029,82 @@ impl Store<'_, '_> {
     }
     fn save_approval(&mut self, next: &Journal) -> Result<(), Error> {
         next.validate()?;
-        self.commit_lifecycle(|db| {
-            db.execute("INSERT INTO lifecycle_journals(operation_uuid,kind,format_version,stage,enrollment_epoch,security_generation,target_identity,request_id,public_key_identity,evidence,decision_digest,attempt_count,outcome) VALUES(?,3,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(operation_uuid) DO UPDATE SET stage=excluded.stage,request_id=excluded.request_id,evidence=excluded.evidence,decision_digest=excluded.decision_digest,attempt_count=excluded.attempt_count,outcome=excluded.outcome",
-                params![next.public.operation.as_bytes().as_slice(),next.public.protocol.format(),next.public.phase as i64,next.public.enrollment_epoch,next.security,next.public.device.id().as_bytes(),next.public.request_id,next.public.device.as_bytes().as_slice(),next.evidence()?,next.digest()?.as_slice(),next.attempt,next.outcome()])?;
-            Ok(())
-        })
+        self.commit_lifecycle(|db| write(db, next))
     }
+}
+
+fn write(db: &Connection, next: &Journal) -> Result<(), Error> {
+    db.execute("INSERT INTO lifecycle_journals(operation_uuid,kind,format_version,stage,enrollment_epoch,security_generation,target_identity,request_id,public_key_identity,evidence,decision_digest,attempt_count,outcome) VALUES(?,3,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(operation_uuid) DO UPDATE SET stage=excluded.stage,request_id=excluded.request_id,evidence=excluded.evidence,decision_digest=excluded.decision_digest,attempt_count=excluded.attempt_count,outcome=excluded.outcome",
+        params![next.public.operation.as_bytes().as_slice(),next.public.protocol.format(),next.public.phase as i64,next.public.enrollment_epoch,next.security,next.public.device.id().as_bytes(),next.public.request_id,next.public.device.as_bytes().as_slice(),next.evidence()?,next.digest()?.as_slice(),next.attempt,next.outcome()])?;
+    Ok(())
+}
+
+/// Writes the journal of an approved request to start over in the caller's
+/// lifecycle commit (`start_over::approve`): waiting for the exact read of
+/// the join row that the service made with the request, for this device's
+/// key. It is admitted as a new join by approval is (`stage_approval`):
+/// the operation is unused, the store is not paired, no other way in goes
+/// on, the device key may join, and every earlier approval has ended. The
+/// mount's grant permits are dropped by the caller.
+pub(super) fn stage_start_over(
+    db: &Connection,
+    security: i64,
+    operation: OperationId,
+    device: &DevicePublicKey,
+    name: &str,
+    platform: &str,
+    request_id: &str,
+) -> Result<Approval, Error> {
+    if read_receipt(db, operation)?.is_some() || read(db, operation)?.is_some() {
+        return Err(Error::OperationIdConflict);
+    }
+    if name.len() > 4096
+        || platform.len() > 4096
+        || request_id.len() > 4096
+        || request_id.is_empty()
+        || name.contains('\0')
+        || platform.contains('\0')
+        || request_id.contains('\0')
+    {
+        return Err(Error::InvalidData);
+    }
+    pairing::require_unpaired(db)?;
+    eligible(db)?;
+    registration::recovery::admit_approval(db, device)?;
+    for old in journals(db)? {
+        if !old.public.phase.closed() {
+            return Err(Error::RecoveryRequired);
+        }
+    }
+    let epoch: i64 = db.query_row(
+        "SELECT coalesce(max(enrollment_epoch),0) FROM lifecycle_journals",
+        [],
+        |r| r.get(0),
+    )?;
+    let next = Journal {
+        public: Approval {
+            operation,
+            protocol: Protocol::StartOver,
+            enrollment_epoch: epoch.checked_add(1).ok_or(Error::Exhausted)?,
+            phase: Phase::Waiting,
+            device: device.clone(),
+            name: name.into(),
+            platform: platform.into(),
+            request_id: Some(request_id.into()),
+            pending_ids: vec![],
+            cancelled: false,
+        },
+        security,
+        attempt: 0,
+        create_attempt: 0,
+        create_refused: false,
+        candidates: vec![],
+        effect: 0,
+        grant: None,
+    };
+    next.validate()?;
+    write(db, &next)?;
+    Ok(next.public)
 }
 
 fn put(out: &mut Vec<u8>, bytes: &[u8]) -> Result<(), Error> {
@@ -1056,6 +1171,7 @@ fn read(db: &Connection, operation: OperationId) -> Result<Option<Journal>, Erro
     let protocol = match row.get::<_, i64>(1)? {
         1 => Protocol::Legacy,
         2 => Protocol::Recoverable,
+        3 => Protocol::StartOver,
         _ => return Err(Error::UnsupportedState),
     };
     let evidence: Vec<u8> = row.get(10)?;
@@ -1192,7 +1308,7 @@ pub(super) fn grant_snapshot(
         request_id: value.public.request_id.ok_or(Error::InvalidData)?,
     })
 }
-fn eligible(db: &Connection) -> Result<(), Error> {
+pub(super) fn eligible(db: &Connection) -> Result<(), Error> {
     // A live bootstrap/registration cannot race a different enrollment flow.
     let registration: Option<i64> = db
         .query_row(
@@ -1233,7 +1349,12 @@ pub(super) fn validate(db: &Connection, security: i64) -> Result<(), Error> {
         if next.security != security {
             return Err(Error::RecoveryRequired);
         }
-        if next.public.enrollment_epoch <= older || !epochs.insert(next.public.enrollment_epoch) {
+        // A join by approval that ended may lie before the keys that the
+        // device made afterwards (`enrollment::ENDED_APPROVALS`); one that
+        // goes on is the latest way in.
+        if (next.public.enrollment_epoch <= older && !next.public.phase.closed())
+            || !epochs.insert(next.public.enrollment_epoch)
+        {
             return Err(Error::InvalidData);
         }
         if !next.public.phase.closed() {
@@ -1249,7 +1370,9 @@ pub(super) fn validate(db: &Connection, security: i64) -> Result<(), Error> {
     if active > 1 {
         return Err(Error::InvalidData);
     }
-    if !records.is_empty() {
+    // An approval that goes on races no other way in; ended ones are
+    // history, also below the keys that the device made afterwards.
+    if records.iter().any(|record| !record.public.phase.closed()) {
         eligible(db)?;
     }
     for record in &records {

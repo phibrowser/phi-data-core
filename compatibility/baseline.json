@@ -164,6 +164,14 @@
       "sha256": "2a876536c0aae0cada479220d66494e4677551b9029098775b4c9a890a184d8d",
       "source": "mac"
     },
+    "compatibility/reset-request-requester-http.json": {
+      "sha256": "59c67f6a55192d2e5622fd01d505646ff78cbe302b889d2d2466d47f44f38ce7",
+      "source": "mac"
+    },
+    "compatibility/reset-request-requester-service.json": {
+      "sha256": "4910e063bbf6ea7357b4682eebf9c1b76a4b69567eee53a24f02048e4526967a",
+      "source": "service"
+    },
     "compatibility/reset-request-service.json": {
       "sha256": "b06da29335d4d8b642b798a041a95ca66db4fc311df6f61a2b6d97e8c1d8711a",
       "source": "service"

@@ -57,7 +57,7 @@ fn operations(asked: Vec<String>) -> Vec<String> {
 }
 
 impl Host {
-    fn clean(&mut self, mode: CleanupMode) -> Ticket {
+    pub(super) fn clean(&mut self, mode: CleanupMode) -> Ticket {
         self.runtime
             .submit(
                 self.handle,

@@ -218,6 +218,17 @@
 //! name or identifier. No message, `bytes` member or call was added, and the
 //! rule holds.
 //!
+//! Revisited for asking to start sync over (ABI 1.64, 2026-12-08).
+//! `StartOver` names the store, the name and the platform; `ReadStartOver`,
+//! `CancelStartOver` and `FinishStartOver` the store. `StartOverState`
+//! carries an outcome, the service's date, this device's verification code,
+//! and with a refusal for activity the time and the name of the device that
+//! the service names; `AccountKeysState` and `SetupStage` gain a value. The
+//! code is derived from the device's public key and is shown to the user by
+//! design; the device's key stays with the host, and nothing of a key or of
+//! the account's data crosses. Five messages and four `bytes` members, the
+//! four stores, were added. No call was added, and the rule holds.
+//!
 //! Revisited for the answer to a request to start sync over (ABI 1.61,
 //! 2026-12-07). `OpenRequest` says whether the host's service has the
 //! routes; `JoinRequests` carries the account's pending request to start
@@ -626,7 +637,7 @@ const EXPORTED: [&str; 20] = [
 /// input, and none carries a secret. The read model has six families: Profiles, Spaces, Pins, Bookmarks,
 /// Rules and Settings. The Pins family lists materialized Pins of the actual
 /// scope only.
-const HOST_MESSAGES: [&str; 333] = [
+const HOST_MESSAGES: [&str; 338] = [
     "CoreInfo",
     "OpenRequest",
     "Submission",
@@ -650,6 +661,10 @@ const HOST_MESSAGES: [&str; 333] = [
     "ListJoinRequests",
     "ApproveJoinRequest",
     "DenyJoinRequest",
+    "StartOver",
+    "ReadStartOver",
+    "CancelStartOver",
+    "FinishStartOver",
     "CancelJoin",
     "AddProfile",
     "MarkRowSeen",
@@ -899,6 +914,7 @@ const HOST_MESSAGES: [&str; 333] = [
     "SetupState",
     "JoinApproval",
     "JoinRequests",
+    "StartOverState",
     "StartOverRequest",
     "PendingJoinRequest",
     "JoinRequestDecision",
@@ -1149,7 +1165,7 @@ fn the_host_schema_has_one_unlock_status_one_reviewed_held_input_read_and_one_re
 /// image, an opaque repair or transition reference, or the body of a request
 /// to the key service and of its answer, which hold sealed envelopes and
 /// public keys. None is a key, a recovery code or a token.
-const BYTES_MEMBERS: [&str; 134] = [
+const BYTES_MEMBERS: [&str; 138] = [
     "ReadPinIdChanges.operation",
     "ReadLastPinScopeConversion.store",
     "FollowNativeProfiles.store",
@@ -1171,6 +1187,10 @@ const BYTES_MEMBERS: [&str; 134] = [
     "ListJoinRequests.store",
     "ApproveJoinRequest.store",
     "DenyJoinRequest.store",
+    "StartOver.store",
+    "ReadStartOver.store",
+    "CancelStartOver.store",
+    "FinishStartOver.store",
     "CancelJoin.store",
     "AddProfile.operation",
     "AddProfile.store",

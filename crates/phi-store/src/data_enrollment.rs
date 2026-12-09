@@ -255,9 +255,18 @@ impl Store<'_, '_> {
         self.require_sync_available()?;
         let mut next = required(&self.db, operation)?;
         rotation::require_live_epoch(&self.db, next.public.enrollment_epoch)?;
-        if next.public.phase != Phase::CreationUncertain {
+        // Keys that met another account's keys are looked up again too: the
+        // account can have been emptied since (B3). The lookup says JoinRequired
+        // again while it has other keys.
+        if !matches!(
+            next.public.phase,
+            Phase::CreationUncertain | Phase::JoinRequired
+        ) {
             return Err(Error::RecoveryRequired);
         }
+        // Whether the account holds these keys is not known until the lookup
+        // answers.
+        next.public.phase = Phase::CreationUncertain;
         next.attempt = next.attempt.checked_add(1).ok_or(Error::Exhausted)?;
         next.effect = 2;
         self.save_bootstrap(&next)?;
@@ -560,9 +569,15 @@ fn read(db: &Connection, operation: OperationId) -> Result<Option<Stored>, Error
 /// M5). A first bootstrap is admitted over them, and so is "Use your account's
 /// data".
 pub(super) const PRE_ENROLLMENT_HISTORY: &str = "20,24,30,31,35,36,38,40";
+/// Joins by approval (kind 3) that ended without a grant to register:
+/// cancelled, refused, declined or run out (phases 8 to 11). Such a store
+/// never enrolled, so a first setup is admitted over them (B3, the
+/// implementer's design: a device that asked to join, then had the
+/// account's data deleted, makes the account's new keys).
+const ENDED_APPROVALS: &str = "(kind=3 AND stage IN (8,9,10,11))";
 pub(super) fn validate(db: &Connection, security: i64) -> Result<(), Error> {
     let mut statement = db.prepare(
-        "SELECT operation_uuid FROM lifecycle_journals WHERE kind NOT IN (2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41) AND stage<>100",
+        "SELECT operation_uuid FROM lifecycle_journals WHERE kind NOT IN (2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42) AND stage<>100",
     )?;
     let ids = statement
         .query_map([], |row| row.get::<_, Vec<u8>>(0))?
@@ -580,9 +595,20 @@ pub(super) fn validate(db: &Connection, security: i64) -> Result<(), Error> {
         if epoch != 1 {
             // A later bootstrap needs the completed cleanup that closed the
             // epoch directly before it, and the device identity that the
-            // cleanup left (open point 63).
+            // cleanup left (open point 63); or only joins by approval that
+            // ended before it, with the device identity that they named.
             let Some((closed, mode)) = cleanup::closing_cleanup(db)? else {
-                return Err(Error::InvalidData);
+                if db.query_row(
+                    &format!(
+                        "SELECT EXISTS(SELECT 1 FROM lifecycle_journals WHERE enrollment_epoch<? AND NOT (kind IN ({PRE_ENROLLMENT_HISTORY}) OR {ENDED_APPROVALS}))"
+                    ),
+                    [epoch],
+                    |r| r.get::<_, bool>(0),
+                )? {
+                    return Err(Error::InvalidData);
+                }
+                rotation::validate_historic_identity(db, next.public.draft.device(), epoch)?;
+                continue;
             };
             if closed.checked_add(1) != Some(epoch) {
                 return Err(Error::InvalidData);
@@ -631,6 +657,25 @@ fn bootstrap_epoch(
         |r| r.get::<_, bool>(0),
     )? {
         return Ok(1);
+    }
+    // Over joins by approval that ended, and nothing else that enrolled:
+    // the epoch after theirs, for the device key that they named.
+    if !db.query_row(
+        &format!(
+            "SELECT EXISTS(SELECT 1 FROM lifecycle_journals WHERE NOT (kind IN ({PRE_ENROLLMENT_HISTORY}) OR {ENDED_APPROVALS}))"
+        ),
+        [],
+        |r| r.get::<_, bool>(0),
+    )? {
+        let latest: i64 = db.query_row(
+            "SELECT coalesce(max(enrollment_epoch),0) FROM lifecycle_journals",
+            [],
+            |r| r.get(0),
+        )?;
+        let epoch = latest.checked_add(1).ok_or(Error::Exhausted)?;
+        rotation::validate_historic_identity(db, device, epoch)
+            .map_err(|_| Error::RecoveryRequired)?;
+        return Ok(epoch);
     }
     let (epoch, mode) = successor_epoch(db)?.ok_or(Error::RecoveryRequired)?;
     require_successor_identity(db, device, epoch, mode).map_err(|_| Error::RecoveryRequired)?;

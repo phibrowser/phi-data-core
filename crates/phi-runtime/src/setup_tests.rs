@@ -404,6 +404,29 @@ impl Service {
             .unwrap(),
         )
     }
+    /// A request to start over was executed: every row of the account is
+    /// deleted (`purgeAccountRowsUnlessActive`), the account is marked as
+    /// reset, and the join model keeps its configuration (its clock, its
+    /// routes, the sign-in) with no rows.
+    fn start_over_executed(&mut self) {
+        let mut joins = join_service::Joins::default();
+        joins.now_ms = self.joins.now_ms;
+        joins.main = self.joins.main;
+        joins.reset_routes = self.joins.reset_routes;
+        joins.stale_sign_in = self.joins.stale_sign_in;
+        *self = Self {
+            resets: self.resets,
+            reset_operations: std::mem::take(&mut self.reset_operations),
+            key_states: self.key_states,
+            key_state_count: self.key_state_count,
+            reset_marked: true,
+            joins,
+            seen: std::mem::take(&mut self.seen),
+            requests: std::mem::take(&mut self.requests),
+            scripted: std::mem::take(&mut self.scripted),
+            ..Self::default()
+        };
+    }
     /// Answers one request as the service does.
     fn answer(&mut self, request: &http::Request) -> HttpAnswer {
         let body = match &request.body {
@@ -453,6 +476,12 @@ impl Service {
                 .operation(&path["/keys/v1/join-operations/".len()..], body),
             (method, path) if path.starts_with("/keys/v1/reset-requests/") => {
                 let rest = &path["/keys/v1/reset-requests/".len()..];
+                self.joins.has_keys = self.account.is_some();
+                self.joins.known_devices = self
+                    .devices
+                    .iter()
+                    .filter_map(|device| device["device_key_id"].as_str().map(str::to_owned))
+                    .collect();
                 let devices = &self.devices;
                 let enrolled = |id: &str| {
                     devices.iter().any(|device| {
@@ -461,7 +490,11 @@ impl Service {
                             && device.get("ark_envelope").is_some_and(|e| !e.is_null())
                     })
                 };
-                self.joins.reset_route(method, rest, body, enrolled)
+                let answer = self.joins.reset_route(method, rest, body, enrolled);
+                if std::mem::take(&mut self.joins.executed) {
+                    self.start_over_executed();
+                }
+                answer
             }
             (method, path) if path.starts_with("/keys/v1/join-requests/") => {
                 self.joins.key_state = self.key_states.then(|| self.key_state.clone());
@@ -2064,9 +2097,16 @@ fn keys_that_another_device_created_first_are_never_replaced() {
     assert_eq!(host.recovery(ticket), Recovery::JoinRequired);
     assert_eq!(host.service.account, foreign);
     assert_eq!(host.stage(), SetupStage::JoinRequired);
-    // From here on the device joins. Nothing asks the host or the service.
-    let ticket = host.create_keys();
-    assert_eq!(host.account_keys(ticket), AccountKeys::JoinRequired);
+    // From here on the device joins. The setup asks the account once (B3:
+    // it can have been emptied since) and nothing else; the confirmation
+    // asks nothing.
+    let asks_account = |host: &mut Host| {
+        let ticket = host.create_keys();
+        let read = host.read_effect();
+        host.answer(read, host.service.read());
+        host.account_keys(ticket)
+    };
+    assert_eq!(asks_account(&mut host), AccountKeys::JoinRequired);
     let ticket = host.confirm(&code);
     assert_eq!(host.recovery(ticket), Recovery::JoinRequired);
     host.quiet();
@@ -2074,11 +2114,52 @@ fn keys_that_another_device_created_first_are_never_replaced() {
     assert_eq!(host.stage(), SetupStage::JoinRequired);
     // It never joined, so it has no join to cancel.
     assert_eq!(host.cancels_join(), JoinCancellation::NothingStaged);
-    let ticket = host.create_keys();
-    assert_eq!(host.account_keys(ticket), AccountKeys::JoinRequired);
+    assert_eq!(asks_account(&mut host), AccountKeys::JoinRequired);
+    assert_eq!(host.service.account, foreign);
     host.quiet();
     assert_eq!(close(&host.runtime, host.handle).report, CloseReport::Clean);
     assert_eq!(bootstrap(&host.account), Some(Phase::JoinRequired));
+}
+
+/// Keys of this device that met another device's keys are created once the
+/// account was emptied since (a request to start over, B3): the setup asks
+/// the account, finds no keys, and the same keys are created when the user
+/// types their code again, as for a create without an answer. Before, the
+/// setup answered that the device joins, for an account that it could not
+/// join.
+#[test]
+fn keys_that_met_another_devices_are_created_once_that_account_is_emptied() {
+    let mut host = Host::new();
+    let code = host.code();
+    host.service = Service::foreign();
+    let ticket = host.confirm_with_key(&code);
+    let (create, body) = host.create_effect();
+    let answer = host.service.create(&body);
+    host.answer(create, answer);
+    let read = host.read_effect();
+    host.answer(read, host.service.read());
+    assert_eq!(host.recovery(ticket), Recovery::JoinRequired);
+    // The account is emptied.
+    host.service.account = None;
+    let ticket = host.create_keys();
+    let read = host.read_effect();
+    host.answer(read, host.service.read());
+    assert_eq!(host.account_keys(ticket), AccountKeys::ConfirmRecovery);
+    let ticket = host.confirm_with_key(&code);
+    host.serves_create();
+    assert_eq!(host.recovery(ticket), Recovery::Confirmed);
+    assert_eq!(
+        host.service
+            .account
+            .as_ref()
+            .map(|account| account["recovery_salt"].clone()),
+        serde_json::from_slice::<serde_json::Value>(&body)
+            .ok()
+            .map(|sent| sent["recovery_salt"].clone())
+    );
+    host.quiet();
+    assert_eq!(close(&host.runtime, host.handle).report, CloseReport::Clean);
+    assert_eq!(bootstrap(&host.account), Some(Phase::RecoveryConfirmed));
 }
 
 #[test]

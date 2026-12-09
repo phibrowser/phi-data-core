@@ -327,6 +327,8 @@ mod selection;
 mod settings;
 #[path = "data_space_create_tests.rs"]
 mod space_create;
+#[path = "data_start_over_tests.rs"]
+mod start_over_tests;
 #[path = "data_sync_tests.rs"]
 mod sync_tests;
 /// The native list of the test device as a host gives it: `Default` named

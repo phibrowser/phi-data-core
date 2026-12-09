@@ -32,12 +32,22 @@ use phi_store::data::{
 
 /// A join that waits for the cleanup of the sync setup that it runs first:
 /// what the user asked to join with. The code is wiped with it; a join by
-/// approval (ABI 1.59) has none.
+/// approval (ABI 1.59) and a request to start over (ABI 1.64) have none.
 pub(super) struct After {
     name: String,
     platform: String,
     code: Option<SecretText>,
+    way: Way,
 }
+
+/// The way in that a cleanup runs first for.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(super) enum Way {
+    Code,
+    Approval,
+    StartOver,
+}
+
 impl After {
     /// A join by approval that waits for its cleanup.
     pub(super) fn approval(name: String, platform: String) -> Self {
@@ -45,6 +55,16 @@ impl After {
             name,
             platform,
             code: None,
+            way: Way::Approval,
+        }
+    }
+    /// A request to start over that waits for its cleanup.
+    pub(super) fn start_over(name: String, platform: String) -> Self {
+        Self {
+            name,
+            platform,
+            code: None,
+            way: Way::StartOver,
         }
     }
     pub(super) fn name(&self) -> &str {
@@ -53,9 +73,9 @@ impl After {
     pub(super) fn platform(&self) -> &str {
         &self.platform
     }
-    /// Whether the join is one by approval.
-    pub(super) fn by_approval(&self) -> bool {
-        self.code.is_none()
+    /// The way in that waits.
+    pub(super) fn way(&self) -> Way {
+        self.way
     }
 }
 
@@ -116,7 +136,15 @@ impl Session<'_, '_, '_> {
             name,
             platform,
             code: Some(code),
+            way: Way::Code,
         };
+        // A request of this device to start over goes on (ABI 1.64): it is
+        // withdrawn first (CancelStartOver).
+        match self.start_over_held() {
+            Ok(true) => return self.join(ticket, Join::NotJoinable),
+            Ok(false) => {}
+            Err(error) => return self.setup_failed(ticket, error),
+        }
         let before = match self.cleanup_before_join() {
             Ok(before) => before,
             Err(error) => return self.setup_failed(ticket, error),
@@ -179,7 +207,11 @@ impl Session<'_, '_, '_> {
             name,
             platform,
             code,
+            way,
         } = after;
+        if way == Way::StartOver {
+            return self.start_over_after_cleanup(ticket, name, platform);
+        }
         let Some(code) = code else {
             return self.approval_after_cleanup(ticket, name, platform);
         };
@@ -196,9 +228,18 @@ impl Session<'_, '_, '_> {
     }
 
     /// Answers a join that the cleanup it ran first did not let through.
-    pub(super) fn join_refused(&mut self, ticket: Ticket, by_approval: bool, answer: Join) {
-        if !by_approval {
+    pub(super) fn join_refused(&mut self, ticket: Ticket, way: Way, answer: Join) {
+        if way == Way::Code {
             return self.join(ticket, answer);
+        }
+        if way == Way::StartOver {
+            let answer = match answer {
+                Join::Busy => crate::StartOverState::Busy,
+                Join::NotSignedIn => crate::StartOverState::NotSignedIn,
+                Join::Unavailable => crate::StartOverState::Unavailable,
+                _ => crate::StartOverState::NotJoinable,
+            };
+            return self.mount.completed(ticket, Completion::StartOver(answer));
         }
         let answer = match answer {
             Join::Busy => JoinApproval::Busy,
@@ -215,6 +256,9 @@ impl Session<'_, '_, '_> {
         if store != self.token.store() {
             return self.setup_failed(ticket, data::Error::StaleSession);
         }
+        // A withdrawal that a request to start over ran first and that did
+        // not finish is this work's now.
+        self.setup.start_over_after = None;
         let answer = |cancellation| Completion::JoinCancellation(cancellation);
         if self.setup.flow.is_some() {
             return self.mount.completed(ticket, answer(JoinCancellation::Busy));

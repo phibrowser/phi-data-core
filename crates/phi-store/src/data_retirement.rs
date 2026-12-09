@@ -195,7 +195,7 @@ pub(super) fn read(db: &Connection, operation: OperationId) -> Result<Option<Ret
         || r.get::<_, i64>(12)? != 0
         || r.get::<_, Option<i64>>(13)? != Some(1)
         || !matches!(next.kind, 1 | 2 | 3 | 4 | 5 | 6 | 8 | 11 | 12 | 41)
-        || (next.original_format != 1 && !(matches!(next.kind, 3 | 5) && next.original_format == 2))
+        || !original_format_known(next.kind, next.original_format)
         || next.source.is_some() != matches!(next.kind, 2 | 4 | 5 | 6 | 11 | 12)
         || next.pairing.is_some() != (next.kind == 5 && next.original_format == 2)
         || !(1..=match next.kind {
@@ -239,6 +239,20 @@ pub(super) fn read(db: &Connection, operation: OperationId) -> Result<Option<Ret
         return Err(Error::InvalidData);
     }
     Ok(Some(next))
+}
+/// The formats that a journal of `kind` had when a cleanup retired it: format
+/// 1 of every kind, the recoverable join by approval and key effect (format
+/// 2 of kinds 3 and 5), and the join by approval of an approved request to
+/// start over (format 3 of kind 3, B3). The cleanup retires whatever it
+/// finds (`prepare`), so a format that is written live must be listed here,
+/// or the retirement that holds it is refused as damaged.
+fn original_format_known(kind: i64, format: i64) -> bool {
+    match format {
+        1 => true,
+        2 => matches!(kind, 3 | 5),
+        3 => kind == 3,
+        _ => false,
+    }
 }
 pub(super) fn covered(db: &Connection, epoch: i64) -> Result<bool, Error> {
     Ok(db.query_row("SELECT EXISTS(SELECT 1 FROM lifecycle_journals WHERE kind=10 AND stage IN (7,8,9,10,11) AND enrollment_epoch>=?)",[epoch],|r|r.get(0))?)

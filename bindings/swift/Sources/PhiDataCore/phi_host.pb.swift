@@ -8195,9 +8195,21 @@ public nonisolated struct Phi_Host_V1_ThemePalette: Sendable {
 
   public var harmony: Phi_Host_V1_PaletteHarmony = .unspecified
 
+  /// Versioned Mac ThemePalette encoding. Older hosts can still read the compact fields.
+  public var macJson: String {
+    get {_macJson ?? String()}
+    set {_macJson = newValue}
+  }
+  /// Returns true if `macJson` has been explicitly set.
+  public var hasMacJson: Bool {self._macJson != nil}
+  /// Clears the value of `macJson`. Subsequent reads from it will return its default value.
+  public mutating func clearMacJson() {self._macJson = nil}
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
+
+  fileprivate var _macJson: String? = nil
 }
 
 /// Edits one synced setting. The Store rejects a value of the wrong kind and
@@ -22252,7 +22264,7 @@ nonisolated extension Phi_Host_V1_SetSpacePresentation: SwiftProtobuf.Message, S
 
 nonisolated extension Phi_Host_V1_ThemePalette: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".ThemePalette"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}hue\0\u{1}saturation\0\u{1}brightness\0\u{1}harmony\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}hue\0\u{1}saturation\0\u{1}brightness\0\u{1}harmony\0\u{3}mac_json\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -22264,12 +22276,17 @@ nonisolated extension Phi_Host_V1_ThemePalette: SwiftProtobuf.Message, SwiftProt
       case 2: try { try decoder.decodeSingularDoubleField(value: &self.saturation) }()
       case 3: try { try decoder.decodeSingularDoubleField(value: &self.brightness) }()
       case 4: try { try decoder.decodeSingularEnumField(value: &self.harmony) }()
+      case 5: try { try decoder.decodeSingularStringField(value: &self._macJson) }()
       default: break
       }
     }
   }
 
   public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
     if self.hue.bitPattern != 0 {
       try visitor.visitSingularDoubleField(value: self.hue, fieldNumber: 1)
     }
@@ -22282,6 +22299,9 @@ nonisolated extension Phi_Host_V1_ThemePalette: SwiftProtobuf.Message, SwiftProt
     if self.harmony != .unspecified {
       try visitor.visitSingularEnumField(value: self.harmony, fieldNumber: 4)
     }
+    try { if let v = self._macJson {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 5)
+    } }()
     try unknownFields.traverse(visitor: &visitor)
   }
 
@@ -22290,6 +22310,7 @@ nonisolated extension Phi_Host_V1_ThemePalette: SwiftProtobuf.Message, SwiftProt
     if lhs.saturation != rhs.saturation {return false}
     if lhs.brightness != rhs.brightness {return false}
     if lhs.harmony != rhs.harmony {return false}
+    if lhs._macJson != rhs._macJson {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }

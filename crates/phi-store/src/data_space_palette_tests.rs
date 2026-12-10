@@ -688,6 +688,85 @@ fn space_palette_writes_and_theme_clear_roll_back_at_every_fault() {
 }
 
 #[test]
+fn imported_palette_is_restored_once_and_later_edits_survive_remount() {
+    let f = offline();
+    let mut lock = locking::AccountLock::acquire(&f.dir).unwrap();
+    let mut control = ControlStore::open(&mut lock, &f.identity).unwrap();
+    let mut store = Store::open(&mut control, &f.path).unwrap();
+    let compact = palette(0.56, 1.0, 1.0, PaletteHarmony::Single);
+    for (n, id) in ["ordinary", "default-space"].iter().enumerate() {
+        store
+            .execute_at(
+                store.token(),
+                &request(id, compact.clone(), n as u16),
+                date(),
+            )
+            .unwrap();
+    }
+    // A v0.3 import with one untouched Space and one already edited by the user.
+    store
+        .commit_lifecycle(|db| {
+            db.execute(
+                "UPDATE store_meta SET imported_manifest_digest=zeroblob(32)",
+                [],
+            )?;
+            db.execute("UPDATE spaces SET revision=1 WHERE local_id='ordinary'", [])?;
+            Ok(())
+        })
+        .unwrap();
+    drop(store);
+    let store = Store::open(&mut control, &f.path).unwrap();
+    let json = crate::data::space_presentation::mac_json(&store.db, "ordinary")
+        .unwrap()
+        .unwrap();
+    let recovered: serde_json::Value = serde_json::from_str(&json).unwrap();
+    assert_eq!(
+        recovered,
+        serde_json::json!({"version":3,"colorCount":1,"hue":0.56,"saturation":1.0,"brightness":1.0,"harmony":"single"})
+    );
+    assert_eq!(
+        crate::data::space_presentation::mac_json(&store.db, "default-space").unwrap(),
+        None
+    );
+    let revision = store.revision(store.token()).unwrap();
+    drop(store);
+    let mut store = Store::open(&mut control, &f.path).unwrap();
+    assert_eq!(store.revision(store.token()).unwrap(), revision);
+    let SpacePresentation::ThemePalette(fields) = compact.clone() else {
+        unreachable!()
+    };
+    let edited = r#"{"version":7,"hue":0.56,"saturation":1,"brightness":1,"harmony":"single","colorCount":1,"opacity":0.81}"#;
+    store
+        .execute_at(
+            store.token(),
+            &request(
+                "ordinary",
+                SpacePresentation::MacPalette(fields, edited.into()),
+                3,
+            ),
+            date(),
+        )
+        .unwrap();
+    drop(store);
+    let mut store = Store::open(&mut control, &f.path).unwrap();
+    assert_eq!(
+        crate::data::space_presentation::mac_json(&store.db, "ordinary")
+            .unwrap()
+            .as_deref(),
+        Some(edited)
+    );
+    store
+        .execute_at(store.token(), &request("ordinary", compact, 4), date())
+        .unwrap();
+    drop(store);
+    let store = Store::open(&mut control, &f.path).unwrap();
+    assert_eq!(
+        crate::data::space_presentation::mac_json(&store.db, "ordinary").unwrap(),
+        None
+    );
+}
+
+#[test]
 fn space_palette_owner_gates_match_other_presentation_inputs() {
     for mode in ["missing", "private", "hidden", "unavailable"] {
         let f = offline();

@@ -781,6 +781,7 @@ impl<'owner, 'lock> Store<'owner, 'lock> {
             #[cfg(test)]
             failure: None,
         };
+        store.restore_imported_palettes()?;
         // Cases recorded before the settle pass existed, or left open by a
         // crash between a page and its pass, settle once after the mount. A
         // case that cannot settle stays open; only a commit whose outcome is

@@ -4803,6 +4803,7 @@ pub struct ThemePalette {
     pub saturation: wire::Double,
     pub brightness: wire::Double,
     pub harmony: PaletteHarmony,
+    pub mac_json: Option<String>,
 }
 impl Message for ThemePalette {
     fn encode_into(&self, out: &mut Vec<u8>) {
@@ -4810,6 +4811,9 @@ impl Message for ThemePalette {
         wire::put_double(out, 2, &self.saturation);
         wire::put_double(out, 3, &self.brightness);
         wire::put_enum(out, 4, &self.harmony);
+        if let Some(value) = &self.mac_json {
+            wire::put_string_always(out, 5, value);
+        }
     }
     fn merge_field(&mut self, field: Field<'_>, depth: usize) -> Result<(), DecodeError> {
         let _ = depth;
@@ -4818,6 +4822,7 @@ impl Message for ThemePalette {
             2 => self.saturation = field.double()?,
             3 => self.brightness = field.double()?,
             4 => self.harmony = field.enumeration()?,
+            5 => self.mac_json = Some(field.string()?),
             _ => return Err(DecodeError::UnknownField),
         }
         Ok(())

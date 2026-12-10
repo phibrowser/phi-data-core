@@ -254,7 +254,7 @@ void ArgumentProbe() {
   assert(phi_core_info_v1(&info) == PHI_CORE_INVALID_ARGUMENT && info.data == owned);
   // CoreInfo starts with abi_major = 1 and the current abi_minor.
   const Bytes bytes = Take(info);
-  assert(bytes.size() > 4 && bytes[0] == 0x08 && bytes[1] == 1 && bytes[2] == 0x10 && bytes[3] == 64);
+  assert(bytes.size() > 4 && bytes[0] == 0x08 && bytes[1] == 1 && bytes[2] == 0x10 && bytes[3] == 65);
 }
 
 }  // namespace

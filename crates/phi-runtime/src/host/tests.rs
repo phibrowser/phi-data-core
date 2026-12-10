@@ -80,8 +80,8 @@ fn every_reference_case_decodes_and_encodes_to_the_reference_bytes() {
         "core_info",
         CoreInfo {
             abi_major: 1,
-            abi_minor: 64,
-            core_version: "0.3.0".into(),
+            abi_minor: 65,
+            core_version: "0.4.0".into(),
             host_schema: 1,
             data_schema: 13,
             max_message_bytes: 16_777_216,
@@ -632,6 +632,7 @@ fn every_reference_case_decodes_and_encodes_to_the_reference_bytes() {
                 space: "space-1".into(),
                 value: Some(SetSpacePresentationValue::ThemePalette(Box::new(
                     ThemePalette {
+                        mac_json: None,
                         hue: Double::new(0.75),
                         saturation: Double::new(1.0),
                         brightness: Double::new(-0.0),
@@ -1525,6 +1526,7 @@ fn every_reference_case_decodes_and_encodes_to_the_reference_bytes() {
                             overlay_dark_saturation: Some(Double::new(0.6)),
                             window_background_dark_saturation: Some(Double::new(0.6)),
                             palette: Some(ThemePalette {
+                                mac_json: None,
                                 hue: Double::new(0.75),
                                 saturation: Double::new(0.5),
                                 brightness: Double::new(1.0),

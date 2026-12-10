@@ -130,7 +130,10 @@ pub(super) fn apply(
         }
     }
     if plan.clear_palette {
-        for key in space_presentation::PALETTE_KEYS {
+        for key in space_presentation::PALETTE_KEYS
+            .into_iter()
+            .chain([space_presentation::MAC_JSON])
+        {
             db.execute(
                 "DELETE FROM space_preferences WHERE space_id=? AND key=?",
                 params![plan.local, key],

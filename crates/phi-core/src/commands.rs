@@ -139,6 +139,7 @@ pub enum SpacePresentation {
     OverlayLightSaturation(crate::numeric::FiniteReal),
     OverlayDarkSaturation(crate::numeric::FiniteReal),
     ThemePalette(ThemePalette),
+    MacPalette(ThemePalette, String),
 }
 
 /// Mac `ThemePalette.Harmony`. The declaration order is the digest byte.
@@ -477,6 +478,11 @@ impl Request {
                         vec![p.hue, p.saturation, p.brightness],
                         Some(p.harmony.byte()),
                     ),
+                    SpacePresentation::MacPalette(p, _) => (
+                        4,
+                        vec![p.hue, p.saturation, p.brightness],
+                        Some(p.harmony.byte()),
+                    ),
                 };
                 hash.update([tag]);
                 for value in values {
@@ -484,6 +490,9 @@ impl Request {
                 }
                 if let Some(harmony) = harmony {
                     hash.update([harmony]);
+                }
+                if let SpacePresentation::MacPalette(_, json) = &c.value {
+                    string(&mut hash, json);
                 }
             }
             Command::EditSpaceOpacity(c) => {

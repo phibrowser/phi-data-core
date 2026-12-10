@@ -152,7 +152,7 @@ pub const ABI_MAJOR: u32 = 1;
 /// the answer's `mismatches` (`MigrationMismatch`) and `mount_refusal`
 /// (`MigrationMountRefusal`), and the outcomes `VERIFICATION_FAILED`,
 /// `TARGET_NOT_MOUNTABLE`, `BUILD_INCOMPLETE` and `VERIFICATION_MISMATCH`.
-pub const ABI_MINOR: u32 = 64;
+pub const ABI_MINOR: u32 = 65;
 pub const HOST_SCHEMA: u32 = 1;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -1667,20 +1667,26 @@ fn command(kind: pb::CommandKind) -> Result<Command, Refusal> {
                     Value::OverlayDarkSaturation(value) => {
                         SpacePresentation::OverlayDarkSaturation(finite(value)?)
                     }
-                    Value::ThemePalette(palette) => SpacePresentation::ThemePalette(ThemePalette {
-                        hue: finite(palette.hue)?,
-                        saturation: finite(palette.saturation)?,
-                        brightness: finite(palette.brightness)?,
-                        harmony: match palette.harmony {
-                            pb::PaletteHarmony::Unspecified => return Err(Refusal::Invalid),
-                            pb::PaletteHarmony::Single => PaletteHarmony::Single,
-                            pb::PaletteHarmony::Analogous => PaletteHarmony::Analogous,
-                            pb::PaletteHarmony::Complementary => PaletteHarmony::Complementary,
-                            pb::PaletteHarmony::SplitComplementary => {
-                                PaletteHarmony::SplitComplementary
-                            }
-                        },
-                    }),
+                    Value::ThemePalette(palette) => {
+                        let compact = ThemePalette {
+                            hue: finite(palette.hue)?,
+                            saturation: finite(palette.saturation)?,
+                            brightness: finite(palette.brightness)?,
+                            harmony: match palette.harmony {
+                                pb::PaletteHarmony::Unspecified => return Err(Refusal::Invalid),
+                                pb::PaletteHarmony::Single => PaletteHarmony::Single,
+                                pb::PaletteHarmony::Analogous => PaletteHarmony::Analogous,
+                                pb::PaletteHarmony::Complementary => PaletteHarmony::Complementary,
+                                pb::PaletteHarmony::SplitComplementary => {
+                                    PaletteHarmony::SplitComplementary
+                                }
+                            },
+                        };
+                        match palette.mac_json {
+                            Some(json) => SpacePresentation::MacPalette(compact, json),
+                            None => SpacePresentation::ThemePalette(compact),
+                        }
+                    }
                 },
             })
         }
@@ -3658,6 +3664,7 @@ fn appearance(value: Appearance) -> Option<pb::SpaceAppearance> {
         overlay_dark_saturation: double(value.overlay_dark_saturation),
         window_background_dark_saturation: double(value.window_background_dark_saturation),
         palette: value.palette.map(|palette| pb::ThemePalette {
+            mac_json: value.mac_palette_json,
             hue: Double::new(palette.hue.get()),
             saturation: Double::new(palette.saturation.get()),
             brightness: Double::new(palette.brightness.get()),

@@ -869,6 +869,7 @@ fn space_and_setting_commands_become_the_core_commands() {
             space: "s".into(),
             value: Some(pb::SetSpacePresentationValue::ThemePalette(Box::new(
                 pb::ThemePalette {
+                    mac_json: None,
                     hue: double(hue),
                     saturation: double(0.5),
                     brightness: double(0.5),
@@ -1858,6 +1859,7 @@ fn reads_snapshots_and_changes_use_the_reference_messages() {
                             icon_name: "phi:work".into(),
                             profile_available: true,
                             appearance: Appearance {
+                                mac_palette_json: None,
                                 theme: Some("ocean".into()),
                                 opacity_light: Some(Number::new(0.25)),
                                 opacity_dark: Some(Number::new(0.0)),

@@ -134,7 +134,7 @@ fn the_abi_mounts_an_account_runs_work_and_closes_it() {
     let info = pb::CoreInfo::decode(&take(out)).unwrap();
     assert_eq!(
         (info.abi_major, info.abi_minor, info.host_schema),
-        (1, 64, 1)
+        (1, 65, 1)
     );
 
     let account = Account::new();

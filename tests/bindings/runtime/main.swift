@@ -66,7 +66,7 @@ precondition(checked == 548, "expected 548 reference cases, read \(checked)")
 var infoBuffer = PhiBuffer(data: nil, len: 0)
 precondition(phi_core_info_v1(&infoBuffer) == PHI_CORE_OK)
 let info = try! Phi_Host_V1_CoreInfo(serializedBytes: take(&infoBuffer))
-precondition(info.abiMajor == 1 && info.abiMinor == 64 && info.hostSchema == 1)
+precondition(info.abiMajor == 1 && info.abiMinor == 65 && info.hostSchema == 1)
 precondition(info.maxMessageBytes == 16 * 1024 * 1024)
 
 func temporaryAccount() -> URL {

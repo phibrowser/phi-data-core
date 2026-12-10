@@ -46,6 +46,7 @@ pub struct Appearance {
     pub overlay_dark_saturation: Option<Number>,
     pub window_background_dark_saturation: Option<Number>,
     pub palette: Option<Palette>,
+    pub mac_palette_json: Option<String>,
 }
 
 /// A part of the presentation state that changes and is read as a whole.
@@ -418,6 +419,11 @@ fn appearance(db: &Connection, local: &str) -> Result<Appearance, Error> {
         overlay_light_saturation: number(stored.light),
         overlay_dark_saturation: number(stored.dark),
         window_background_dark_saturation: number(stored.window_dark),
+        mac_palette_json: if stored.palette.is_some() {
+            space_presentation::mac_json(db, local)?
+        } else {
+            None
+        },
         palette: stored
             .palette
             .map(|(hue, saturation, brightness, harmony)| Palette {

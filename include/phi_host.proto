@@ -1077,6 +1077,8 @@ message ThemePalette {
   double saturation = 2;
   double brightness = 3;
   PaletteHarmony harmony = 4;
+  // Versioned Mac ThemePalette encoding. Older hosts can still read the compact fields.
+  optional string mac_json = 5;
 }
 
 enum PaletteHarmony {

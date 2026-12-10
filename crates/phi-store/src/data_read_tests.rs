@@ -388,6 +388,7 @@ fn the_appearance_follows_theme_opacity_and_presentation_commands() {
                 theme: "ocean".into(),
                 resolved_color_hex: "#0A84FF".into(),
             },
+            keep_palette: false,
         }),
     ));
     let row = of(&store, &work);

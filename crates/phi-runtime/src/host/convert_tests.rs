@@ -734,6 +734,7 @@ fn space_and_setting_commands_become_the_core_commands() {
                     theme: "ocean".into(),
                     resolved_color_hex: "#0A84FF".into(),
                 },
+                keep_palette: false,
             }),
         ),
         (
@@ -741,6 +742,7 @@ fn space_and_setting_commands_become_the_core_commands() {
             Command::SetSpaceTheme(SetSpaceTheme {
                 id: space("space-1"),
                 theme: SpaceTheme::FollowGlobal,
+                keep_palette: false,
             }),
         ),
         (
@@ -923,6 +925,58 @@ fn space_and_setting_commands_become_the_core_commands() {
             None,
             "{key:?}"
         );
+    }
+}
+
+#[test]
+fn set_space_theme_carries_keep_palette_and_its_absence_keeps_the_reference_bytes() {
+    let pinned = SpaceTheme::Pinned {
+        theme: "ocean".into(),
+        resolved_color_hex: "#0A84FF".into(),
+    };
+    for (name, theme) in [
+        ("submission_set_space_theme_pinned", pinned),
+        (
+            "submission_set_space_theme_global",
+            SpaceTheme::FollowGlobal,
+        ),
+    ] {
+        let bytes = reference(name);
+        let mut message = pb::Submission::decode(&bytes).unwrap();
+        // Absent on the wire is false, and a message without it encodes to
+        // the bytes that hosts before ABI 1.66 send.
+        assert_eq!(message.encode(), bytes, "{name}");
+        let Some(pb::SubmissionWork::Execute(execute)) = &mut message.work else {
+            panic!("{name}")
+        };
+        let Some(pb::CommandKind::SetSpaceTheme(command)) =
+            execute.command.as_mut().and_then(|c| c.kind.as_mut())
+        else {
+            panic!("{name}")
+        };
+        assert!(!command.keep_palette, "{name}");
+        let plain = command.encode();
+        command.keep_palette = true;
+        assert_eq!(
+            command.encode(),
+            [plain, vec![0x18, 0x01]].concat(),
+            "{name}"
+        );
+        let flagged = message.encode();
+        for (input, keep_palette) in [(bytes, false), (flagged, true)] {
+            match submission(&input).unwrap() {
+                Work::Execute(request) => assert_eq!(
+                    request.command,
+                    Command::SetSpaceTheme(SetSpaceTheme {
+                        id: LocalSpaceId::new("space-1".into()).unwrap(),
+                        theme: theme.clone(),
+                        keep_palette,
+                    }),
+                    "{name}"
+                ),
+                other => panic!("{name}: {other:?}"),
+            }
+        }
     }
 }
 

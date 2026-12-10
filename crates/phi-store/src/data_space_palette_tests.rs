@@ -79,6 +79,7 @@ fn theme(id: &str, theme: Option<&str>, color: &str, n: u16) -> Request {
                 theme: t.into(),
                 resolved_color_hex: color.into(),
             }),
+            keep_palette: false,
         }),
     }
 }
@@ -905,4 +906,348 @@ fn space_palette_does_not_publish_and_survives_remote_theme_landing_and_account_
     assert_eq!(stored(&store.db, &id), landed);
     drop(store);
     drop(Store::open(&mut control, &f.path).unwrap());
+}
+
+/// `SetSpaceTheme` that the host sends by itself (`keep_palette`, ABI 1.66).
+fn kept(id: &str, theme_id: Option<&str>, color: &str, n: u16) -> Request {
+    let mut request = theme(id, theme_id, color, n);
+    let Command::SetSpaceTheme(c) = &mut request.command else {
+        unreachable!()
+    };
+    c.keep_palette = true;
+    request
+}
+/// Every preference row of the Space but its theme, byte for byte.
+fn kept_rows(db: &Connection, id: &str) -> Vec<String> {
+    let mut stmt = db
+        .prepare("SELECT key||':'||quote(text_value)||':'||quote(raw_number) FROM space_preferences WHERE space_id=? AND key<>'theme' ORDER BY key")
+        .unwrap();
+    stmt.query_map([id], |r| r.get::<_, String>(0))
+        .unwrap()
+        .map(Result::unwrap)
+        .collect()
+}
+fn theme_row(db: &Connection, id: &str) -> Option<String> {
+    db.query_row(
+        "SELECT text_value FROM space_preferences WHERE space_id=? AND key='theme'",
+        [id],
+        |r| r.get(0),
+    )
+    .optional()
+    .unwrap()
+}
+fn read_appearance(store: &Store<'_, '_>, id: &str) -> read::Appearance {
+    match store
+        .read(store.token(), read::Family::Spaces)
+        .unwrap()
+        .content
+    {
+        read::Content::Spaces { strip, .. } => {
+            strip
+                .into_iter()
+                .find(|space| space.id.as_str() == id)
+                .unwrap()
+                .appearance
+        }
+        other => panic!("{other:?}"),
+    }
+}
+const MAC_TEXT: &str = r#"{"version":7,"hue":0.3,"saturation":0.5,"brightness":0.6,"harmony":"analogous","colorCount":3,"opacity":0.81}"#;
+fn mac_palette() -> SpacePresentation {
+    let SpacePresentation::ThemePalette(fields) = palette(0.3, 0.5, 0.6, PaletteHarmony::Analogous)
+    else {
+        unreachable!()
+    };
+    SpacePresentation::MacPalette(fields, MAC_TEXT.into())
+}
+
+#[test]
+fn space_theme_that_keeps_the_palette_changes_only_theme_and_colour() {
+    // The same commands with and without the flag: everything but the
+    // palette rows ends the same, and only the flag keeps them.
+    let mut ends = Vec::new();
+    for keep in [true, false] {
+        let f = offline();
+        let mut lock = locking::AccountLock::acquire(&f.dir).unwrap();
+        let mut control = ControlStore::open(&mut lock, &f.identity).unwrap();
+        let mut store = Store::open(&mut control, &f.path).unwrap();
+        store
+            .execute_at(
+                store.token(),
+                &request("ordinary", mac_palette(), 1),
+                date(),
+            )
+            .unwrap();
+        seed_scalars(&mut store, "ordinary");
+        let rows = kept_rows(&store.db, "ordinary");
+        assert!(rows.iter().any(|r| r.starts_with("palette.macJSON:")));
+        let appearance = read_appearance(&store, "ordinary");
+        assert_eq!(appearance.mac_palette_json.as_deref(), Some(MAC_TEXT));
+        assert!(appearance.palette.is_some());
+        let send = |store: &mut Store<'_, '_>, theme_id: Option<&str>, color: &str, n: u16| {
+            let request = if keep {
+                kept("ordinary", theme_id, color, n)
+            } else {
+                theme("ordinary", theme_id, color, n)
+            };
+            let outcome = store.execute_at(store.token(), &request, date()).unwrap();
+            assert_eq!(
+                store.execute_at(store.token(), &request, date()).unwrap(),
+                outcome
+            );
+            outcome
+        };
+        // A pin with a new colour, then following the global theme.
+        let pinned = send(&mut store, Some("night"), "#123456", 2);
+        assert!(matches!(pinned, Outcome::Changed(_)));
+        assert_eq!(theme_row(&store.db, "ordinary").as_deref(), Some("night"));
+        assert_eq!(stable(&store.db, "ordinary").0, "#123456");
+        if keep {
+            assert_eq!(kept_rows(&store.db, "ordinary"), rows);
+            let after = read_appearance(&store, "ordinary");
+            assert_eq!(after.palette, appearance.palette);
+            assert_eq!(after.mac_palette_json, appearance.mac_palette_json);
+            assert_eq!(after.theme.as_deref(), Some("night"));
+        } else {
+            assert_eq!(stored(&store.db, "ordinary"), None);
+            assert_eq!(
+                crate::data::space_presentation::mac_json(&store.db, "ordinary").unwrap(),
+                None
+            );
+        }
+        let global = send(&mut store, None, "", 3);
+        assert!(matches!(global, Outcome::Changed(_)));
+        assert_eq!(theme_row(&store.db, "ordinary"), None);
+        if keep {
+            assert_eq!(kept_rows(&store.db, "ordinary"), rows);
+        }
+        drop(store);
+        let store = Store::open(&mut control, &f.path).unwrap();
+        if keep {
+            assert_eq!(kept_rows(&store.db, "ordinary"), rows);
+            assert_eq!(
+                read_appearance(&store, "ordinary")
+                    .mac_palette_json
+                    .as_deref(),
+                Some(MAC_TEXT)
+            );
+        }
+        ends.push((
+            stable(&store.db, "ordinary"),
+            theme_row(&store.db, "ordinary"),
+            local_state(&store.db),
+            store.control.state().unwrap().high_water,
+            store.revision(store.token()).unwrap(),
+        ));
+    }
+    assert_eq!(ends[0], ends[1]);
+}
+
+#[test]
+fn space_theme_that_keeps_the_palette_is_unchanged_when_theme_and_colour_are() {
+    let f = offline();
+    let mut lock = locking::AccountLock::acquire(&f.dir).unwrap();
+    let mut control = ControlStore::open(&mut lock, &f.identity).unwrap();
+    let mut store = Store::open(&mut control, &f.path).unwrap();
+    store
+        .execute_at(
+            store.token(),
+            &kept("ordinary", Some("night"), "before", 1),
+            date(),
+        )
+        .unwrap();
+    store
+        .execute_at(
+            store.token(),
+            &request("ordinary", mac_palette(), 2),
+            date(),
+        )
+        .unwrap();
+    let rows = kept_rows(&store.db, "ordinary");
+    let revision = store.revision(store.token()).unwrap();
+    // The palette does not make the same theme and colour a change.
+    let same = kept("ordinary", Some("night"), "before", 3);
+    assert!(matches!(
+        store.execute_at(store.token(), &same, date()).unwrap(),
+        Outcome::Unchanged(_)
+    ));
+    assert_eq!(store.revision(store.token()).unwrap(), revision);
+    assert_eq!(kept_rows(&store.db, "ordinary"), rows);
+    // The same operation without the flag is another command.
+    assert!(matches!(
+        store.execute_at(
+            store.token(),
+            &theme("ordinary", Some("night"), "before", 3),
+            date()
+        ),
+        Err(Error::OperationIdConflict)
+    ));
+    // Without the flag the same state is a change: the palette goes.
+    assert!(matches!(
+        store
+            .execute_at(
+                store.token(),
+                &theme("ordinary", Some("night"), "before", 4),
+                date()
+            )
+            .unwrap(),
+        Outcome::Changed(_)
+    ));
+    assert_eq!(stored(&store.db, "ordinary"), None);
+    assert_eq!(
+        crate::data::space_presentation::mac_json(&store.db, "ordinary").unwrap(),
+        None
+    );
+    // A flagged operation replayed without the flag is refused, and the
+    // other way round.
+    let changed = kept("ordinary", Some("day"), "before", 5);
+    let outcome = store.execute_at(store.token(), &changed, date()).unwrap();
+    assert!(matches!(outcome, Outcome::Changed(_)));
+    assert!(matches!(
+        store.execute_at(
+            store.token(),
+            &theme("ordinary", Some("day"), "before", 5),
+            date()
+        ),
+        Err(Error::OperationIdConflict)
+    ));
+    assert!(matches!(
+        store.execute_at(
+            store.token(),
+            &kept("ordinary", Some("night"), "before", 4),
+            date()
+        ),
+        Err(Error::OperationIdConflict)
+    ));
+    assert_eq!(
+        store.execute_at(store.token(), &changed, date()).unwrap(),
+        outcome
+    );
+}
+
+#[test]
+fn space_theme_without_a_palette_is_the_same_with_or_without_the_flag() {
+    let mut ends = Vec::new();
+    for keep in [true, false] {
+        let f = offline();
+        let mut lock = locking::AccountLock::acquire(&f.dir).unwrap();
+        let mut control = ControlStore::open(&mut lock, &f.identity).unwrap();
+        let mut store = Store::open(&mut control, &f.path).unwrap();
+        seed_scalars(&mut store, "ordinary");
+        let mut outcomes = Vec::new();
+        for (n, (theme_id, color)) in [
+            (Some("night"), "before"),
+            (Some("night"), "before"),
+            (Some("night"), "#654321"),
+            (None, ""),
+            (None, ""),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let request = if keep {
+                kept("ordinary", theme_id, color, n as u16 + 1)
+            } else {
+                theme("ordinary", theme_id, color, n as u16 + 1)
+            };
+            outcomes.push(
+                match store.execute_at(store.token(), &request, date()).unwrap() {
+                    Outcome::Changed(_) => "changed",
+                    Outcome::Unchanged(_) => "unchanged",
+                    other => panic!("{other:?}"),
+                },
+            );
+        }
+        assert_eq!(
+            outcomes,
+            ["changed", "unchanged", "changed", "changed", "unchanged"]
+        );
+        ends.push((
+            kept_rows(&store.db, "ordinary"),
+            stable(&store.db, "ordinary"),
+            theme_row(&store.db, "ordinary"),
+            local_state(&store.db),
+            store.control.state().unwrap().high_water,
+            store.revision(store.token()).unwrap(),
+        ));
+    }
+    assert_eq!(ends[0], ends[1]);
+}
+
+#[test]
+fn space_theme_that_keeps_the_palette_leaves_an_imported_palette_as_it_is() {
+    for text_missing in [false, true] {
+        let f = offline();
+        let mut lock = locking::AccountLock::acquire(&f.dir).unwrap();
+        let mut control = ControlStore::open(&mut lock, &f.identity).unwrap();
+        let mut store = Store::open(&mut control, &f.path).unwrap();
+        store
+            .execute_at(
+                store.token(),
+                &request(
+                    "ordinary",
+                    palette(0.56, 1.0, 1.0, PaletteHarmony::Single),
+                    1,
+                ),
+                date(),
+            )
+            .unwrap();
+        // An import with one untouched Space (the import's revision).
+        store
+            .commit_lifecycle(|db| {
+                db.execute(
+                    "UPDATE store_meta SET imported_manifest_digest=zeroblob(32)",
+                    [],
+                )?;
+                db.execute(
+                    "UPDATE spaces SET revision=? WHERE local_id='ordinary'",
+                    [phi_core::legacy_import::BUILD_REVISION],
+                )?;
+                Ok(())
+            })
+            .unwrap();
+        drop(store);
+        let mut store = Store::open(&mut control, &f.path).unwrap();
+        assert!(
+            crate::data::space_presentation::mac_json(&store.db, "ordinary")
+                .unwrap()
+                .is_some()
+        );
+        if text_missing {
+            // A Space that the recovery left without the text.
+            store
+                .commit_lifecycle(|db| {
+                    db.execute(
+                        "DELETE FROM space_preferences WHERE space_id='ordinary' AND key='palette.macJSON'",
+                        [],
+                    )?;
+                    Ok(())
+                })
+                .unwrap();
+        }
+        let rows = kept_rows(&store.db, "ordinary");
+        assert!(stored(&store.db, "ordinary").is_some());
+        assert!(matches!(
+            store
+                .execute_at(
+                    store.token(),
+                    &kept("ordinary", Some("night"), "#123456", 2),
+                    date()
+                )
+                .unwrap(),
+            Outcome::Changed(_)
+        ));
+        assert_eq!(kept_rows(&store.db, "ordinary"), rows);
+        drop(store);
+        // The pin changed the Space after the import, so a later mount leaves
+        // its palette as the pin left it, with or without the text.
+        let store = Store::open(&mut control, &f.path).unwrap();
+        assert_eq!(kept_rows(&store.db, "ordinary"), rows);
+        assert_eq!(
+            crate::data::space_presentation::mac_json(&store.db, "ordinary")
+                .unwrap()
+                .is_some(),
+            !text_missing
+        );
+    }
 }

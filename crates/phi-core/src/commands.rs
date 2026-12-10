@@ -122,6 +122,10 @@ pub enum SpaceTheme {
 pub struct SetSpaceTheme {
     pub id: LocalSpaceId,
     pub theme: SpaceTheme,
+    /// The host sets the theme by itself, not for a theme that the user
+    /// chose: the Space's local linked palette is kept. When false, the
+    /// command removes the palette, as a chosen theme replaces it.
+    pub keep_palette: bool,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -515,6 +519,11 @@ impl Request {
                         string(&mut hash, theme);
                         string(&mut hash, resolved_color_hex);
                     }
+                }
+                // ABI 1.66: the flag is a trailing extension, hashed only
+                // when set, so the digests of commands without it are unchanged.
+                if c.keep_palette {
+                    hash.update([1]);
                 }
             }
             Command::ReorderSpaces(ids) => {

@@ -8031,6 +8031,12 @@ public nonisolated struct Phi_Host_V1_SetSpaceTheme: Sendable {
   /// Clears the value of `pinned`. Subsequent reads from it will return its default value.
   public mutating func clearPinned() {self._pinned = nil}
 
+  /// True when the host sets the theme by itself and not for a theme that the
+  /// user chose, such as pinning a Space to the current global theme at a
+  /// launch: the Space's local linked palette is kept. False or absent: a
+  /// chosen theme replaces the palette, which is removed. Since ABI 1.66.
+  public var keepPalette: Bool = false
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
@@ -21993,7 +21999,7 @@ nonisolated extension Phi_Host_V1_ReorderSpaces: SwiftProtobuf.Message, SwiftPro
 
 nonisolated extension Phi_Host_V1_SetSpaceTheme: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".SetSpaceTheme"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}space\0\u{1}pinned\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}space\0\u{1}pinned\0\u{3}keep_palette\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -22003,6 +22009,7 @@ nonisolated extension Phi_Host_V1_SetSpaceTheme: SwiftProtobuf.Message, SwiftPro
       switch fieldNumber {
       case 1: try { try decoder.decodeSingularStringField(value: &self.space) }()
       case 2: try { try decoder.decodeSingularMessageField(value: &self._pinned) }()
+      case 3: try { try decoder.decodeSingularBoolField(value: &self.keepPalette) }()
       default: break
       }
     }
@@ -22019,12 +22026,16 @@ nonisolated extension Phi_Host_V1_SetSpaceTheme: SwiftProtobuf.Message, SwiftPro
     try { if let v = self._pinned {
       try visitor.visitSingularMessageField(value: v, fieldNumber: 2)
     } }()
+    if self.keepPalette != false {
+      try visitor.visitSingularBoolField(value: self.keepPalette, fieldNumber: 3)
+    }
     try unknownFields.traverse(visitor: &visitor)
   }
 
   public static func ==(lhs: Phi_Host_V1_SetSpaceTheme, rhs: Phi_Host_V1_SetSpaceTheme) -> Bool {
     if lhs.space != rhs.space {return false}
     if lhs._pinned != rhs._pinned {return false}
+    if lhs.keepPalette != rhs.keepPalette {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }

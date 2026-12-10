@@ -16,6 +16,7 @@ fn command(id: &str, theme: Option<&str>, color: &str, operation: u8) -> Request
                 theme: t.into(),
                 resolved_color_hex: color.into(),
             }),
+            keep_palette: false,
         }),
     }
 }

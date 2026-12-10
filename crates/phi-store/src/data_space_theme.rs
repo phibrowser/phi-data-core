@@ -1,6 +1,8 @@
 //! Theme preference and its host-resolved color form one local transaction.
 //! Choosing any theme also removes the Space's local linked palette, as native
 //! `setTheme` does; that removal alone is local-only and has no wire effect.
+//! A theme that the host sets by itself (`keep_palette`, ABI 1.66) keeps the
+//! palette, so such a command changes only the theme and the colour.
 use super::*;
 use phi_core::{
     commands::{SetSpaceTheme, SpaceTheme},
@@ -74,7 +76,9 @@ pub(super) fn plan(
         (None, None) => false,
         _ => true,
     };
-    let clear_palette = space_presentation::has_palette(db, local)?;
+    // A theme that the host sets by itself (`keep_palette`) leaves the palette
+    // as it is; the rows are still read so that a partial palette fails alike.
+    let clear_palette = space_presentation::has_palette(db, local)? && !command.keep_palette;
     if !theme_changed && color.is_none() && !clear_palette {
         return Ok(Ok(None));
     }

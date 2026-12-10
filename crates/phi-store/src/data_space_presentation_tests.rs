@@ -431,6 +431,7 @@ fn space_presentation_delete_clears_full_preference_domain_and_preserves_other_s
                         theme: "night".into(),
                         resolved_color_hex: "#123".into(),
                     },
+                    keep_palette: false,
                 }),
             ),
             (

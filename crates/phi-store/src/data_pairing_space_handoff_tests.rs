@@ -121,6 +121,7 @@ fn prepare(store: &mut Store<'_, '_>) -> DevicePrivateKey {
                 theme: "".into(),
                 resolved_color_hex: "#before".into(),
             },
+            keep_palette: false,
         }),
         212,
     );
@@ -210,6 +211,7 @@ fn reviewed_six_fields_keep_raw_and_seed_until_real_replay_while_new_edits_win()
         Command::SetSpaceTheme(SetSpaceTheme {
             id: id(),
             theme: SpaceTheme::FollowGlobal,
+            keep_palette: false,
         }),
         218,
     );

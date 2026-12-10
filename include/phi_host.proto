@@ -1036,6 +1036,11 @@ message SetSpaceTheme {
   string space = 1;
   // Absent: the Space follows the global theme.
   PinnedTheme pinned = 2;
+  // True when the host sets the theme by itself and not for a theme that the
+  // user chose, such as pinning a Space to the current global theme at a
+  // launch: the Space's local linked palette is kept. False or absent: a
+  // chosen theme replaces the palette, which is removed. Since ABI 1.66.
+  bool keep_palette = 3;
 }
 
 message PinnedTheme {

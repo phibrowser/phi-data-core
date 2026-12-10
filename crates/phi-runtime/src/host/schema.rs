@@ -4644,6 +4644,7 @@ impl Message for ReorderSpaces {
 pub struct SetSpaceTheme {
     pub space: String,
     pub pinned: Option<PinnedTheme>,
+    pub keep_palette: bool,
 }
 impl Message for SetSpaceTheme {
     fn encode_into(&self, out: &mut Vec<u8>) {
@@ -4651,12 +4652,14 @@ impl Message for SetSpaceTheme {
         if let Some(value) = &self.pinned {
             wire::put_message(out, 2, value);
         }
+        wire::put_bool(out, 3, &self.keep_palette);
     }
     fn merge_field(&mut self, field: Field<'_>, depth: usize) -> Result<(), DecodeError> {
         let _ = depth;
         match field.number() {
             1 => self.space = field.string()?,
             2 => self.pinned = Some(field.message(depth)?),
+            3 => self.keep_palette = field.boolean()?,
             _ => return Err(DecodeError::UnknownField),
         }
         Ok(())

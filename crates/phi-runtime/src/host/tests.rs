@@ -80,8 +80,8 @@ fn every_reference_case_decodes_and_encodes_to_the_reference_bytes() {
         "core_info",
         CoreInfo {
             abi_major: 1,
-            abi_minor: 65,
-            core_version: "0.4.0".into(),
+            abi_minor: 66,
+            core_version: "0.5.0".into(),
             host_schema: 1,
             data_schema: 13,
             max_message_bytes: 16_777_216,
@@ -563,6 +563,7 @@ fn every_reference_case_decodes_and_encodes_to_the_reference_bytes() {
                     theme: "ocean".into(),
                     resolved_color_hex: "#0A84FF".into(),
                 }),
+                keep_palette: false,
             })),
         ),
     );
@@ -574,6 +575,7 @@ fn every_reference_case_decodes_and_encodes_to_the_reference_bytes() {
             CommandKind::SetSpaceTheme(Box::new(SetSpaceTheme {
                 space: "space-1".into(),
                 pinned: None,
+                keep_palette: false,
             })),
         ),
     );

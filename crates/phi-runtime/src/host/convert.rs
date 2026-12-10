@@ -152,7 +152,7 @@ pub const ABI_MAJOR: u32 = 1;
 /// the answer's `mismatches` (`MigrationMismatch`) and `mount_refusal`
 /// (`MigrationMountRefusal`), and the outcomes `VERIFICATION_FAILED`,
 /// `TARGET_NOT_MOUNTABLE`, `BUILD_INCOMPLETE` and `VERIFICATION_MISMATCH`.
-pub const ABI_MINOR: u32 = 65;
+pub const ABI_MINOR: u32 = 66;
 pub const HOST_SCHEMA: u32 = 1;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -1647,6 +1647,7 @@ fn command(kind: pb::CommandKind) -> Result<Command, Refusal> {
                     resolved_color_hex: pinned.resolved_color_hex,
                 },
             },
+            keep_palette: command.keep_palette,
         }),
         pb::CommandKind::EditSpaceOpacity(command) => Command::EditSpaceOpacity(EditSpaceOpacity {
             id: local_space(command.space)?,

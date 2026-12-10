@@ -1,4 +1,4 @@
-//! Account runtime calls, ABI 1.65. Messages are `include/phi_host.proto`
+//! Account runtime calls, ABI 1.66. Messages are `include/phi_host.proto`
 //! version 1. This file only validates pointers and moves bytes; the runtime
 //! and the message conversion are safe code in `phi-runtime`.
 //!

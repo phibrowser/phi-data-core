@@ -115,6 +115,7 @@ fn space_theme_digest_distinguishes_clear_empty_pin_color_and_exact_strings() {
                 theme: "é".into(),
                 resolved_color_hex: "#fff".into(),
             },
+            keep_palette: false,
         }),
     };
     // Independent Python hashlib: tag 21, choice byte and length-prefixed UTF-8.
@@ -147,6 +148,48 @@ fn space_theme_digest_distinguishes_clear_empty_pin_color_and_exact_strings() {
         };
         c.theme = theme;
         assert_ne!(request.digest(), changed.digest());
+    }
+}
+
+#[test]
+fn space_theme_keep_palette_is_a_trailing_extension_hashed_only_when_set() {
+    let hex = |request: &Request| {
+        request
+            .digest()
+            .iter()
+            .map(|b| format!("{b:02x}"))
+            .collect::<String>()
+    };
+    let request = |theme: SpaceTheme, keep_palette: bool| Request {
+        operation: OperationId::from_bytes([7; 16]),
+        store: StoreId::from_bytes([5; 16]),
+        expected_revision: None,
+        command: Command::SetSpaceTheme(SetSpaceTheme {
+            id: LocalSpaceId::new("space".into()).unwrap(),
+            theme,
+            keep_palette,
+        }),
+    };
+    let pinned = || SpaceTheme::Pinned {
+        theme: "é".into(),
+        resolved_color_hex: "#fff".into(),
+    };
+    // Independent Python hashlib: the encoding before ABI 1.66, then one
+    // trailing byte 1 when the flag is set.
+    for (theme, without, with) in [
+        (
+            pinned(),
+            "755bec7d60301752deeadf198fea4a1a37cda0e3ccb14e73f6e0c7945ecc9bb2",
+            "6b1405dba59272abd5c9215202994f9673cd3e2d18383307b6d44af212b7831e",
+        ),
+        (
+            SpaceTheme::FollowGlobal,
+            "f6f69a1d2ba7611914c7f00be99ed28af446d9095a7d97ec7e18c161cbbfc6dd",
+            "9c97a3b59165e0ae54e7a0395ef2acc8b3d9d8a860487b89b7699f1837d4bf52",
+        ),
+    ] {
+        assert_eq!(hex(&request(theme.clone(), false)), without);
+        assert_eq!(hex(&request(theme, true)), with);
     }
 }
 

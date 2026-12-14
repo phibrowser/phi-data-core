@@ -15,6 +15,10 @@ public struct CoreStatusError: Error, Equatable, CustomStringConvertible {
     public static let poisoned = CoreStatusError(status: PHI_CORE_POISONED)
     /// The token names no effect that waits for an answer.
     public static let unknownEffect = CoreStatusError(status: PHI_CORE_UNKNOWN_EFFECT)
+    /// The message is over the core's limit (`CoreInfo.maxMessageBytes`,
+    /// 16 MiB). Nothing of it reached the core: a refused completion
+    /// answered no effect, and the effect still waits for an answer.
+    public static let tooLarge = CoreStatusError(status: PHI_CORE_TOO_LARGE)
 
     public var description: String { "Phi core status \(status)" }
 }
@@ -44,6 +48,23 @@ public final class CoreClient: @unchecked Sendable {
         var out = PhiBuffer(data: nil, len: 0)
         try check(phi_core_planned_ids_v1(message, message.count, &out))
         return try Phi_Host_V1_PlannedIds(serializedBytes: take(&out))
+    }
+
+    /// The public key of a device private key (ABI 1.68): the 32 bytes of its
+    /// X25519 public key, the form of the public-key fields of
+    /// `deviceKeyRotation`. `privateKey` is the 32 bytes that `readDeviceKey`
+    /// is answered with; the caller owns it and wipes it after the call, and
+    /// the core wipes its own copy before the call returns. The call is
+    /// stateless: it needs no mount. `invalidArgument` for a key of another
+    /// length. The binding ships with a core of its own ABI, so it needs no
+    /// version check; deriving the key with CryptoKit
+    /// (`Curve25519.KeyAgreement`) gives the same bytes and stays valid.
+    public static func devicePublicKey(privateKey: UnsafeRawBufferPointer) throws -> Data {
+        var out = PhiBuffer(data: nil, len: 0)
+        try check(
+            phi_core_device_public_key_v1(
+                privateKey.bindMemory(to: UInt8.self).baseAddress, privateKey.count, &out))
+        return take(&out)
     }
 
     /// A directory path with every symbolic link resolved. The account lock

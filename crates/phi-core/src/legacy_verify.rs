@@ -291,6 +291,13 @@ pub fn verify(
         .filter_map(|row| row.get("root_id").cloned())
         .collect();
     let mut counts: BTreeMap<&str, usize> = BTreeMap::new();
+    let space_ids: BTreeSet<&str> = records
+        .iter()
+        .filter_map(|r| match &r.body {
+            Body::MacSpace(s) => Some(s.space_id.as_str()),
+            _ => None,
+        })
+        .collect();
     // M6-4a: the export's rules were never published.
     let rules_unsynced = !records.iter().any(|r| {
         matches!(&r.body, Body::FilePart(p) if p.name == "urlrules-cursors.json")
@@ -747,8 +754,22 @@ pub fn verify(
                 tab_states.push((row, t));
             }
             Body::MacUrlRule(r) => {
-                *counts.entry("url_rules").or_default() += 1;
                 let e = "SpaceURLRule";
+                // A deleted rule whose Space the export does not hold is not
+                // imported (an export where the account still awaits its
+                // deletion is refused before verification).
+                let reserved = matches!(
+                    r.space_id.as_str(),
+                    DEFAULT_SPACE | "__phi_kiosk__" | "space.incognito"
+                );
+                if r.deleted_date.is_some() && !reserved && !space_ids.contains(r.space_id.as_str())
+                {
+                    if !v.find("url_rules", &[("local_id", text(&r.id))]).is_empty() {
+                        v.miss(e, "row");
+                    }
+                    continue;
+                }
+                *counts.entry("url_rules").or_default() += 1;
                 let found = v.find("url_rules", &[("local_id", text(&r.id))]);
                 let Some(row) = found.first().copied() else {
                     v.miss(e, "id");

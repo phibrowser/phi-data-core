@@ -288,6 +288,12 @@ impl Session<'_, '_, '_> {
             (Step::Key { .. }, Answer::Result(EffectResult::DeviceKeyMissing)) => {
                 self.approval(ticket, JoinApproval::DeviceKeyMissing);
             }
+            // The secret store cannot be read or written now (ABI 1.67):
+            // nothing is created, staged or sent, and a request that the
+            // store holds stays as it was.
+            (Step::Key { .. }, Answer::Result(EffectResult::DeviceKeyUnavailable)) => {
+                self.approval(ticket, JoinApproval::DeviceKeyUnavailable);
+            }
             (Step::List { attempt, asking }, Answer::Result(EffectResult::Http(response))) => {
                 self.approval_listed(ticket, attempt, asking, &response);
             }

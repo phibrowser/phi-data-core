@@ -5,7 +5,7 @@
 //! refuse never reaches the runtime. Output conversion is total.
 use super::{
     schema as pb,
-    wire::{DecodeError, Double, MAX_MESSAGE_BYTES, Message},
+    wire::{DecodeError, Double, Enumeration, MAX_MESSAGE_BYTES, Message},
 };
 use crate::LocalProfileDeletion;
 use crate::{
@@ -152,7 +152,18 @@ pub const ABI_MAJOR: u32 = 1;
 /// the answer's `mismatches` (`MigrationMismatch`) and `mount_refusal`
 /// (`MigrationMountRefusal`), and the outcomes `VERIFICATION_FAILED`,
 /// `TARGET_NOT_MOUNTABLE`, `BUILD_INCOMPLETE` and `VERIFICATION_MISMATCH`.
-pub const ABI_MINOR: u32 = 66;
+/// Minor 67 adds the third answer to `read_device_key` and
+/// `create_device_key`, `device_key_unavailable` (the host's secret store
+/// cannot be read now), with `SYNC_STATUS_DEVICE_KEY_UNAVAILABLE`,
+/// `SYNC_PROBLEM_DEVICE_KEY_UNAVAILABLE` and a `DEVICE_KEY_UNAVAILABLE` value
+/// beside each setup answer's `DEVICE_KEY_MISSING`.
+/// Minor 68 adds the stateless call that answers the public key of a device
+/// private key.
+/// Minor 69 adds the detail of a refused build: the attempt's
+/// `refusal_details` (`MigrationRefusalDetail`, with the enumerations
+/// `MigrationRefusalReason` and `MigrationRecordKind`), only in the status
+/// that answers the build which refused.
+pub const ABI_MINOR: u32 = 69;
 pub const HOST_SCHEMA: u32 = 1;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -347,6 +358,16 @@ fn migration_status(status: &migration::Status) -> pb::MigrationStatus {
                     count: *count,
                 })
                 .collect(),
+            refusal_details: attempt
+                .refusal_detail
+                .iter()
+                .map(|detail| pb::MigrationRefusalDetail {
+                    class: refusal_class(detail.class()),
+                    reason: refusal_reason(detail.reason),
+                    record: refused_record_kind(detail.record),
+                    count: detail.count,
+                })
+                .collect(),
         }),
         export: status.export.as_ref().map(|export| pb::MigrationExport {
             staged: export.staged.clone(),
@@ -375,6 +396,23 @@ fn refusal_class(class: migration::RefusalClass) -> pb::MigrationRefusalClass {
         R::PinIdentityDivergent => P::PinIdentityDivergent,
         R::SyncStateUnsupported => P::SyncStateUnsupported,
     }
+}
+
+/// A refusal's reason by its stable code, which the schema's numbers repeat
+/// (ABI 1.69); `host::convert_tests` checks every name.
+fn refusal_reason(reason: migration::RefusalReason) -> pb::MigrationRefusalReason {
+    u64::try_from(reason.code())
+        .ok()
+        .and_then(pb::MigrationRefusalReason::from_number)
+        .unwrap_or_default()
+}
+
+/// A refused record's kind by its stable code (ABI 1.69).
+fn refused_record_kind(kind: migration::RefusedRecordKind) -> pb::MigrationRecordKind {
+    u64::try_from(kind.code())
+        .ok()
+        .and_then(pb::MigrationRecordKind::from_number)
+        .unwrap_or_default()
 }
 
 fn migration_answer(answer: &MigrationAnswer) -> pb::MigrationAnswer {
@@ -949,6 +987,7 @@ pub fn effect_completion(bytes: &[u8]) -> Result<(EffectToken, EffectResult), Re
             })
         }
         pb::EffectCompletionResult::DeviceKeyMissing(_) => EffectResult::DeviceKeyMissing,
+        pb::EffectCompletionResult::DeviceKeyUnavailable(_) => EffectResult::DeviceKeyUnavailable,
         pb::EffectCompletionResult::Http(answer) => {
             EffectResult::Http(match answer.kind.ok_or(Refusal::Invalid)? {
                 pb::HttpAnswerKind::Response(response) => {
@@ -2504,6 +2543,9 @@ fn event_message(event: Event) -> pb::Event {
                                 AccountKeys::DeviceKeyMissing => {
                                     pb::AccountKeysState::DeviceKeyMissing
                                 }
+                                AccountKeys::DeviceKeyUnavailable => {
+                                    pb::AccountKeysState::DeviceKeyUnavailable
+                                }
                                 AccountKeys::Busy => pb::AccountKeysState::Busy,
                             },
                         }))
@@ -2518,6 +2560,9 @@ fn event_message(event: Event) -> pb::Event {
                                 Recovery::NotSignedIn => pb::RecoveryOutcome::NotSignedIn,
                                 Recovery::Unavailable => pb::RecoveryOutcome::Unavailable,
                                 Recovery::DeviceKeyMissing => pb::RecoveryOutcome::DeviceKeyMissing,
+                                Recovery::DeviceKeyUnavailable => {
+                                    pb::RecoveryOutcome::DeviceKeyUnavailable
+                                }
                                 Recovery::DeviceKeyChanged => pb::RecoveryOutcome::DeviceKeyChanged,
                                 Recovery::Busy => pb::RecoveryOutcome::Busy,
                             },
@@ -2535,6 +2580,9 @@ fn event_message(event: Event) -> pb::Event {
                                 DeviceRegistration::NotSignedIn => Outcome::NotSignedIn,
                                 DeviceRegistration::Unavailable => Outcome::Unavailable,
                                 DeviceRegistration::DeviceKeyMissing => Outcome::DeviceKeyMissing,
+                                DeviceRegistration::DeviceKeyUnavailable => {
+                                    Outcome::DeviceKeyUnavailable
+                                }
                                 DeviceRegistration::DeviceKeyChanged => Outcome::DeviceKeyChanged,
                                 DeviceRegistration::Busy => Outcome::Busy,
                             },
@@ -2628,6 +2676,9 @@ fn event_message(event: Event) -> pb::Event {
                             PairingReview::NotSignedIn => (State::NotSignedIn, None),
                             PairingReview::Unavailable => (State::Unavailable, None),
                             PairingReview::DeviceKeyMissing => (State::DeviceKeyMissing, None),
+                            PairingReview::DeviceKeyUnavailable => {
+                                (State::DeviceKeyUnavailable, None)
+                            }
                             PairingReview::DeviceKeyChanged => (State::DeviceKeyChanged, None),
                             PairingReview::Busy => (State::Busy, None),
                             PairingReview::ProfileUnresolved => (State::ProfileUnresolved, None),
@@ -2655,6 +2706,7 @@ fn event_message(event: Event) -> pb::Event {
                                 Pairing::NotSignedIn => Outcome::NotSignedIn,
                                 Pairing::Unavailable => Outcome::Unavailable,
                                 Pairing::DeviceKeyMissing => Outcome::DeviceKeyMissing,
+                                Pairing::DeviceKeyUnavailable => Outcome::DeviceKeyUnavailable,
                                 Pairing::DeviceKeyChanged => Outcome::DeviceKeyChanged,
                                 Pairing::Busy => Outcome::Busy,
                             },
@@ -3133,6 +3185,7 @@ fn event_message(event: Event) -> pb::Event {
                                 Join::NotSignedIn => Outcome::NotSignedIn,
                                 Join::Unavailable => Outcome::Unavailable,
                                 Join::DeviceKeyMissing => Outcome::DeviceKeyMissing,
+                                Join::DeviceKeyUnavailable => Outcome::DeviceKeyUnavailable,
                                 Join::DeviceKeyChanged => Outcome::DeviceKeyChanged,
                                 Join::Busy => Outcome::Busy,
                             },
@@ -3156,6 +3209,9 @@ fn event_message(event: Event) -> pb::Event {
                             JoinApproval::Unavailable => (Outcome::Unavailable, String::new(), 0),
                             JoinApproval::DeviceKeyMissing => {
                                 (Outcome::DeviceKeyMissing, String::new(), 0)
+                            }
+                            JoinApproval::DeviceKeyUnavailable => {
+                                (Outcome::DeviceKeyUnavailable, String::new(), 0)
                             }
                             JoinApproval::DeviceKeyChanged => {
                                 (Outcome::DeviceKeyChanged, String::new(), 0)
@@ -3432,6 +3488,7 @@ fn event_message(event: Event) -> pb::Event {
                 SyncStatus::NeedsJoin => pb::SyncStatus::NeedsJoin,
                 SyncStatus::NotSignedIn => pb::SyncStatus::NotSignedIn,
                 SyncStatus::DeviceKeyMissing => pb::SyncStatus::DeviceKeyMissing,
+                SyncStatus::DeviceKeyUnavailable => pb::SyncStatus::DeviceKeyUnavailable,
                 SyncStatus::Stopped => pb::SyncStatus::Stopped,
             },
         })),
@@ -3476,6 +3533,9 @@ fn event_message(event: Event) -> pb::Event {
                 Some(crate::SyncProblem::NotSignedIn) => pb::SyncProblem::NotSignedIn,
                 Some(crate::SyncProblem::DeviceRemoved) => pb::SyncProblem::DeviceRemoved,
                 Some(crate::SyncProblem::DeviceKeyMissing) => pb::SyncProblem::DeviceKeyMissing,
+                Some(crate::SyncProblem::DeviceKeyUnavailable) => {
+                    pb::SyncProblem::DeviceKeyUnavailable
+                }
                 Some(crate::SyncProblem::ResetRequired) => pb::SyncProblem::ResetRequired,
                 Some(crate::SyncProblem::UnnamedFailure) => pb::SyncProblem::UnnamedFailure,
                 Some(crate::SyncProblem::LocalStateMissing) => pb::SyncProblem::LocalStateMissing,
@@ -4087,6 +4147,7 @@ fn start_over_state(answer: StartOverState) -> pb::StartOverState {
         StartOverState::NotSignedIn => Outcome::NotSignedIn,
         StartOverState::Unavailable => Outcome::Unavailable,
         StartOverState::DeviceKeyMissing => Outcome::DeviceKeyMissing,
+        StartOverState::DeviceKeyUnavailable => Outcome::DeviceKeyUnavailable,
         StartOverState::Busy => Outcome::Busy,
     };
     state

@@ -3,9 +3,12 @@
 //! Reviewed against sync-service `ad9913c` (`internal/transport/keys_revoke_operations.go`,
 //! `internal/keysvc/revoke_operations.go`, `internal/data/keys_revoke_operations.go`,
 //! `internal/model/keys.go`; `compatibility/service-contracts.json`,
-//! `revocation_operations`: tested locally, not deployed). The owner decided on
-//! 2026-11-22 that the service deploys this endpoint and that the core keeps the
-//! design that uses it. The reviewed Mac client sends the legacy
+//! `revocation_operations`). The endpoint was not deployed at that review. Every
+//! release that production has run since service `8c5b3d8` (2026-10-26, by the
+//! service's deployment repository) has it, staging too, and a device on the core
+//! removed itself through it on staging on 2026-11-24 (`docs/testing.md`). The
+//! owner decided on 2026-11-22 that the core keeps the design that uses it. The
+//! reviewed Mac client sends the legacy
 //! `POST /keys/v1/devices/{id}/revoke` instead; nothing here sends that.
 //!
 //! The service commits the revocation decision and an immutable outcome together

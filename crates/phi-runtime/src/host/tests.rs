@@ -80,8 +80,8 @@ fn every_reference_case_decodes_and_encodes_to_the_reference_bytes() {
         "core_info",
         CoreInfo {
             abi_major: 1,
-            abi_minor: 66,
-            core_version: "0.5.0".into(),
+            abi_minor: 69,
+            core_version: "0.6.0".into(),
             host_schema: 1,
             data_schema: 13,
             max_message_bytes: 16_777_216,
@@ -2416,6 +2416,11 @@ fn every_reference_case_decodes_and_encodes_to_the_reference_bytes() {
         (45, "not_signed_in", AccountKeysState::NotSignedIn),
         (46, "unavailable", AccountKeysState::Unavailable),
         (47, "device_key_missing", AccountKeysState::DeviceKeyMissing),
+        (
+            47,
+            "device_key_unavailable",
+            AccountKeysState::DeviceKeyUnavailable,
+        ),
         (48, "busy", AccountKeysState::Busy),
     ] {
         cases.check(
@@ -2434,6 +2439,11 @@ fn every_reference_case_decodes_and_encodes_to_the_reference_bytes() {
         (55, "not_signed_in", RecoveryOutcome::NotSignedIn),
         (56, "unavailable", RecoveryOutcome::Unavailable),
         (57, "device_key_missing", RecoveryOutcome::DeviceKeyMissing),
+        (
+            57,
+            "device_key_unavailable",
+            RecoveryOutcome::DeviceKeyUnavailable,
+        ),
         (58, "device_key_changed", RecoveryOutcome::DeviceKeyChanged),
         (59, "busy", RecoveryOutcome::Busy),
     ] {
@@ -2486,6 +2496,11 @@ fn every_reference_case_decodes_and_encodes_to_the_reference_bytes() {
             68,
             "device_key_missing",
             DeviceRegistrationOutcome::DeviceKeyMissing,
+        ),
+        (
+            68,
+            "device_key_unavailable",
+            DeviceRegistrationOutcome::DeviceKeyUnavailable,
         ),
         (
             69,
@@ -2586,6 +2601,11 @@ fn every_reference_case_decodes_and_encodes_to_the_reference_bytes() {
             78,
             "device_key_missing",
             PairingReviewState::DeviceKeyMissing,
+        ),
+        (
+            78,
+            "device_key_unavailable",
+            PairingReviewState::DeviceKeyUnavailable,
         ),
         (
             79,
@@ -2732,6 +2752,11 @@ fn every_reference_case_decodes_and_encodes_to_the_reference_bytes() {
         (86, "not_signed_in", PairingOutcome::NotSignedIn),
         (87, "unavailable", PairingOutcome::Unavailable),
         (88, "device_key_missing", PairingOutcome::DeviceKeyMissing),
+        (
+            88,
+            "device_key_unavailable",
+            PairingOutcome::DeviceKeyUnavailable,
+        ),
         (89, "device_key_changed", PairingOutcome::DeviceKeyChanged),
         (90, "busy", PairingOutcome::Busy),
         (103, "choices_incomplete", PairingOutcome::ChoicesIncomplete),
@@ -4003,6 +4028,10 @@ fn every_reference_case_decodes_and_encodes_to_the_reference_bytes() {
         ("not_signed_in", JoinApprovalOutcome::NotSignedIn),
         ("unavailable", JoinApprovalOutcome::Unavailable),
         ("device_key_missing", JoinApprovalOutcome::DeviceKeyMissing),
+        (
+            "device_key_unavailable",
+            JoinApprovalOutcome::DeviceKeyUnavailable,
+        ),
         ("device_key_changed", JoinApprovalOutcome::DeviceKeyChanged),
         ("busy", JoinApprovalOutcome::Busy),
         ("nothing_staged", JoinApprovalOutcome::NothingStaged),
@@ -4148,6 +4177,10 @@ fn every_reference_case_decodes_and_encodes_to_the_reference_bytes() {
         ("not_signed_in", StartOverOutcome::NotSignedIn),
         ("unavailable", StartOverOutcome::Unavailable),
         ("device_key_missing", StartOverOutcome::DeviceKeyMissing),
+        (
+            "device_key_unavailable",
+            StartOverOutcome::DeviceKeyUnavailable,
+        ),
         ("busy", StartOverOutcome::Busy),
     ] {
         cases.check(
@@ -4257,6 +4290,11 @@ fn every_reference_case_decodes_and_encodes_to_the_reference_bytes() {
         (95, "not_signed_in", JoinOutcome::NotSignedIn),
         (96, "unavailable", JoinOutcome::Unavailable),
         (97, "device_key_missing", JoinOutcome::DeviceKeyMissing),
+        (
+            97,
+            "device_key_unavailable",
+            JoinOutcome::DeviceKeyUnavailable,
+        ),
         (98, "device_key_changed", JoinOutcome::DeviceKeyChanged),
         (99, "busy", JoinOutcome::Busy),
     ] {
@@ -4617,6 +4655,7 @@ fn every_reference_case_decodes_and_encodes_to_the_reference_bytes() {
         ("needs_join", SyncStatus::NeedsJoin),
         ("not_signed_in", SyncStatus::NotSignedIn),
         ("device_key_missing", SyncStatus::DeviceKeyMissing),
+        ("device_key_unavailable", SyncStatus::DeviceKeyUnavailable),
         ("stopped", SyncStatus::Stopped),
     ] {
         cases.check(
@@ -4693,6 +4732,14 @@ fn every_reference_case_decodes_and_encodes_to_the_reference_bytes() {
         EffectCompletion {
             token: token(5, 1),
             result: Some(EffectCompletionResult::DeviceKeyMissing(empty())),
+        },
+    );
+    // ABI 1.67: the secret store cannot be read now.
+    cases.check(
+        "effect_completion_device_key_unavailable",
+        EffectCompletion {
+            token: token(5, 1),
+            result: Some(EffectCompletionResult::DeviceKeyUnavailable(empty())),
         },
     );
     let http = |serial: u64, kind: HttpAnswerKind| EffectCompletion {
@@ -5380,6 +5427,15 @@ fn every_reference_case_decodes_and_encodes_to_the_reference_bytes() {
             ..Default::default()
         }))),
     );
+    // ABI 1.67: the host's secret store could not be read.
+    cases.check(
+        "event_sync_report_device_key_unavailable",
+        event(EventKind::SyncReport(Box::new(SyncReport {
+            last_success_ms: Some(1_700_000_000_000),
+            problem: SyncProblem::DeviceKeyUnavailable,
+            ..Default::default()
+        }))),
+    );
     // ABI 1.42: the account's list of devices. The listed answer holds a
     // revocation time of zero, which is a time (it has presence), and a
     // creation time before 1970.
@@ -5783,6 +5839,7 @@ fn every_reference_case_decodes_and_encodes_to_the_reference_bytes() {
             export_digest: Vec::new(),
             target_uuid: Vec::new(),
             refusals: Vec::new(),
+            refusal_details: Vec::new(),
             verification_digest: Vec::new(),
         }),
         export: None,
@@ -5820,6 +5877,7 @@ fn every_reference_case_decodes_and_encodes_to_the_reference_bytes() {
                         export_digest: Vec::new(),
                         target_uuid: Vec::new(),
                         refusals: Vec::new(),
+                        refusal_details: Vec::new(),
                         verification_digest: Vec::new(),
                     }),
                     export: None,
@@ -5889,6 +5947,7 @@ fn every_reference_case_decodes_and_encodes_to_the_reference_bytes() {
         export_digest,
         target_uuid: Vec::new(),
         refusals: Vec::new(),
+        refusal_details: Vec::new(),
         verification_digest: Vec::new(),
     };
     cases.check(
@@ -6007,6 +6066,7 @@ fn every_reference_case_decodes_and_encodes_to_the_reference_bytes() {
         export_digest: vec![5; 32],
         target_uuid: vec![9; 16],
         refusals: Vec::new(),
+        refusal_details: Vec::new(),
         verification_digest: vec![6; 32],
     };
     for (name, ticket, authority, stage) in [
@@ -6104,6 +6164,7 @@ fn every_reference_case_decodes_and_encodes_to_the_reference_bytes() {
         export_digest: vec![5; 32],
         target_uuid,
         refusals,
+        refusal_details: Vec::new(),
         verification_digest: Vec::new(),
     };
     let answered = |ticket, attempt, build| {
@@ -6164,6 +6225,66 @@ fn every_reference_case_decodes_and_encodes_to_the_reference_bytes() {
             None,
         ),
     );
+    // ABI 1.69: the same refused build with the detail of its refusal, which
+    // only the build's own answer carries.
+    let refused = attempt_at(
+        MigrationStage::Blocked,
+        MigrationStage::Sealed,
+        MigrationBlockedReason::Refused,
+        Vec::new(),
+        vec![
+            MigrationRefusalCount {
+                class: MigrationRefusalClass::DanglingReference,
+                count: 2,
+            },
+            MigrationRefusalCount {
+                class: MigrationRefusalClass::Unplaced,
+                count: 1,
+            },
+        ],
+    );
+    let detail = |class, reason, record| MigrationRefusalDetail {
+        class,
+        reason,
+        record,
+        count: 1,
+    };
+    cases.check(
+        "event_completed_migration_refused_build_detail",
+        answered(
+            14,
+            MigrationAttempt {
+                refusal_details: vec![
+                    detail(
+                        MigrationRefusalClass::DanglingReference,
+                        MigrationRefusalReason::TabParentDangling,
+                        MigrationRecordKind::Bookmark,
+                    ),
+                    detail(
+                        MigrationRefusalClass::DanglingReference,
+                        MigrationRefusalReason::SplitPartnerMissing,
+                        MigrationRecordKind::PinnedTab,
+                    ),
+                    detail(
+                        MigrationRefusalClass::Unplaced,
+                        MigrationRefusalReason::BookmarkUnrooted,
+                        MigrationRecordKind::Folder,
+                    ),
+                ],
+                ..refused
+            },
+            None,
+        ),
+    );
+    // Every reason and record kind has its number, and none is unspecified.
+    for number in 1..=105 {
+        assert!(MigrationRefusalReason::from_number(number).is_some());
+    }
+    assert_eq!(MigrationRefusalReason::from_number(106), None);
+    for number in 1..=11 {
+        assert!(MigrationRecordKind::from_number(number).is_some());
+    }
+    assert_eq!(MigrationRecordKind::from_number(12), None);
     cases.check(
         "event_completed_migration_export_incomplete",
         completed(

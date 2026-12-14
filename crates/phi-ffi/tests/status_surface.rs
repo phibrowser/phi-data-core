@@ -608,8 +608,25 @@
 //! existing `Created`. Two messages and no `bytes` member were added, and no
 //! call. The rule holds: the command is local and reports nothing about a
 //! round.
+//!
+//! Revisited for the public key of a device key (ABI 1.68, 2026-12-11):
+//! `phi_core_device_public_key_v1` takes a device private key, 32 bytes, and
+//! writes its X25519 public key, 32 bytes. It is stateless: it names no
+//! handle, opens no store, reads no row and keeps nothing; its copy of the key
+//! wipes itself before the call returns, and only the public key, which is no
+//! secret, leaves in the PhiBuffer. It exposes no status, no held input and no
+//! listing, so the rule holds.
+//!
+//! Revisited for the detail of a refused build (ABI 1.69, 2026-12-13; the
+//! design is the implementer's). One message was added, the attempt's
+//! `MigrationRefusalDetail`, with the enumerations `MigrationRefusalReason`
+//! and `MigrationRecordKind`, and no `bytes` member and no call. A detail
+//! names a class, a rule, a record kind and a count, never a record's
+//! content, an identity or a path; it is answered once, with the status of
+//! the build that refused, and not stored. It counts no held input, names no
+//! Pin and says nothing about a round, so the rule holds.
 
-const EXPORTED: [&str; 20] = [
+const EXPORTED: [&str; 21] = [
     "phi_core_abi_version",
     "phi_core_merge_v1",
     "phi_core_buffer_free_v1",
@@ -619,6 +636,7 @@ const EXPORTED: [&str; 20] = [
     "phi_core_reset_operation_classify_v1",
     "phi_core_info_v1",
     "phi_core_planned_ids_v1",
+    "phi_core_device_public_key_v1",
     "phi_core_open_v1",
     "phi_core_submit_v1",
     "phi_core_submit_secret_v1",
@@ -637,7 +655,7 @@ const EXPORTED: [&str; 20] = [
 /// input, and none carries a secret. The read model has six families: Profiles, Spaces, Pins, Bookmarks,
 /// Rules and Settings. The Pins family lists materialized Pins of the actual
 /// scope only.
-const HOST_MESSAGES: [&str; 338] = [
+const HOST_MESSAGES: [&str; 339] = [
     "CoreInfo",
     "OpenRequest",
     "Submission",
@@ -847,6 +865,7 @@ const HOST_MESSAGES: [&str; 338] = [
     "MigrationExport",
     "MigrationAttempt",
     "MigrationRefusalCount",
+    "MigrationRefusalDetail",
     "MigrationAnswer",
     "MigrationMismatch",
     "LegacyExportManifest",
@@ -1008,6 +1027,7 @@ fn the_host_schema_has_one_unlock_status_one_reviewed_held_input_read_and_one_re
             "SYNC_STATUS_NOT_SIGNED_IN",
             "SYNC_STATUS_DEVICE_KEY_MISSING",
             "SYNC_STATUS_STOPPED",
+            "SYNC_STATUS_DEVICE_KEY_UNAVAILABLE",
         ]
     );
     // ABI 1.40: the reduced report and every category of its problem. None
@@ -1031,6 +1051,7 @@ fn the_host_schema_has_one_unlock_status_one_reviewed_held_input_read_and_one_re
             "SYNC_PROBLEM_RESET_REQUIRED",
             "SYNC_PROBLEM_UNNAMED_FAILURE",
             "SYNC_PROBLEM_LOCAL_STATE_MISSING",
+            "SYNC_PROBLEM_DEVICE_KEY_UNAVAILABLE",
         ]
     );
     let report = schema
@@ -1448,6 +1469,11 @@ fn the_c_header_names_exactly_the_reviewed_calls() {
     );
     assert!(header.contains(
         "No key of the account or of the Phi data, no other form of a\n// Profile key and no token crosses at all"
+    ));
+    // ABI 1.68: a device private key may also enter the stateless call that
+    // answers its public key, which keeps nothing.
+    assert!(header.contains(
+        "Since ABI 1.68 a device private key also enters\n// phi_core_device_public_key_v1"
     ));
     // A secret leaves in a buffer of its own type, which is wiped.
     assert!(header.contains("phi_core_take_secret_v1(uint64_t handle, uint64_t ticket,\n                                 PhiSecretBuffer* out);"));

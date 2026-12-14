@@ -8,7 +8,7 @@
 extern "C" {
 #endif
 
-// ABI 1.60. Two groups of calls share the buffer and status conventions below.
+// ABI 1.69. Two groups of calls share the buffer and status conventions below.
 //
 // Stateless helpers (merge, reset operation): an experimental group.
 // It does not open a store or authorize publication.
@@ -132,6 +132,9 @@ uint32_t phi_core_reset_operation_classify_v1(uint32_t status, const uint8_t* bo
 // candidate and its activation. Since ABI 1.50 the deletion of an
 // account's data asks the host to remove that account's device-key items
 // by reference and to prove their absence; no secret crosses for it.
+// Since ABI 1.68 a device private key also enters
+// phi_core_device_public_key_v1, which writes only its public key and keeps
+// nothing: the core's copy is wiped before the call returns.
 // No key of the account or of the Phi data, no other form of a
 // Profile key and no token crosses at all. The host sends the requests of the
 // HttpRequest effect itself and adds the account's bearer token there. Since
@@ -155,6 +158,20 @@ uint32_t phi_core_info_v1(PhiBuffer* out);
 // one operation creates at most one Space.
 uint32_t phi_core_planned_ids_v1(const uint8_t* submission, size_t submission_len,
                                  PhiBuffer* out);
+
+// Since ABI 1.68: writes the public key of a device private key, the 32 bytes
+// of its X25519 public key (RFC 7748), in the form of the public-key fields of
+// DeviceKeyRotation and DeviceKeyRotationState. `private_key` is the 32 bytes
+// that read_device_key is answered with (the 64 hexadecimal characters that a
+// STAGE hands over decode to them); a scalar that is not clamped gives the
+// public key of its clamped form. The call is stateless: it names no handle,
+// needs no mount and keeps nothing; the core's copy of the key is wiped before
+// it returns, and the host wipes its own. INVALID_ARGUMENT for a null key or a
+// key that is not 32 bytes. A host calls it only when CoreInfo.abi_minor is 68
+// or more (and, when it loads the library at run time, the symbol exists); a
+// host may go on deriving the public key itself, which stays valid.
+uint32_t phi_core_device_public_key_v1(const uint8_t* private_key,
+                                       size_t private_key_len, PhiBuffer* out);
 
 // Starts mounting the account of an OpenRequest and writes its handle. The mount
 // status arrives through phi_core_poll_v1. A mount that fails still needs

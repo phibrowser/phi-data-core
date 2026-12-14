@@ -158,7 +158,8 @@ fn first_values(records: &[Record]) -> Vec<SettingRow> {
 impl<'a> Planner<'a> {
     /// The settings of the export; `active` is the form of a store with sync
     /// state. Refusals of unreadable proven values count as
-    /// `UnsupportedValue` on their defaults entry.
+    /// `UnsupportedValue` (reason `DeviceSettingValueInvalid`) on their
+    /// defaults entry.
     pub(super) fn settings_plan(&mut self, active: bool, now: i64) -> SettingsPlan {
         let records = self.all;
         let account = decoded(records, "phi.sync.cursorAccount").and_then(|v| match v {
@@ -236,7 +237,7 @@ impl<'a> Planner<'a> {
                 continue;
             };
             let Some(scalar) = scalar(value).filter(|s| key.accepts(s)) else {
-                self.refuse_device(RefusalClass::UnsupportedValue, name);
+                self.refuse_device(RefusalReason::DeviceSettingValueInvalid, name);
                 continue;
             };
             let mut current = SettingValue {
@@ -297,11 +298,11 @@ impl<'a> Planner<'a> {
         out
     }
 
-    fn refuse_device(&mut self, class: RefusalClass, key: &str) {
+    fn refuse_device(&mut self, reason: RefusalReason, key: &str) {
         if let Some(record) = self.all.iter().find(|r| {
             matches!(&r.body, Body::Default(d) if d.domain == DefaultsDomain::Device && d.key == key)
         }) {
-            self.refuse(class, record);
+            self.refuse(reason, record);
         }
     }
 }

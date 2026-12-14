@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import XCTest
 
@@ -171,10 +172,37 @@ final class AccountSessionTests: XCTestCase {
     func testTheLibraryReportsTheVersionsOfThisBinding() throws {
         let info = try CoreClient.info()
         XCTAssertEqual(info.abiMajor, 1)
-        XCTAssertEqual(info.abiMinor, 66)
+        XCTAssertEqual(info.abiMinor, 69)
         XCTAssertEqual(info.hostSchema, 1)
         XCTAssertEqual(info.dataSchema, 13)
         XCTAssertEqual(info.maxMessageBytes, 16 * 1024 * 1024)
+    }
+
+    /// The public key of a device key (ABI 1.68) needs no mount and is the
+    /// key that CryptoKit derives, as a Mac host does today: RFC 7748,
+    /// section 6.1, Alice's key, which is not clamped, and random keys.
+    func testThePublicKeyOfADeviceKeyIsTheOneCryptoKitDerives() throws {
+        func bytes(_ text: String) -> [UInt8] {
+            stride(from: 0, to: text.count, by: 2).map { at in
+                let start = text.index(text.startIndex, offsetBy: at)
+                return UInt8(text[start..<text.index(start, offsetBy: 2)], radix: 16)!
+            }
+        }
+        let alice = bytes("77076d0a7318a57d3c16c17251b26645df4c2f87ebc0992ab177fba51db92c2a")
+        let alicePublic = try alice.withUnsafeBytes { try CoreClient.devicePublicKey(privateKey: $0) }
+        XCTAssertEqual(
+            [UInt8](alicePublic),
+            bytes("8520f0098930a754748b7ddcb43ef75a0dbf3a0d26381af4eba4a98eaa9b4e6a"))
+        for _ in 0..<8 {
+            let key = Curve25519.KeyAgreement.PrivateKey()
+            let raw = [UInt8](key.rawRepresentation)
+            let derived = try raw.withUnsafeBytes { try CoreClient.devicePublicKey(privateKey: $0) }
+            XCTAssertEqual(derived, key.publicKey.rawRepresentation)
+        }
+        let short = [UInt8](repeating: 7, count: 31)
+        XCTAssertThrowsError(try short.withUnsafeBytes { try CoreClient.devicePublicKey(privateKey: $0) }) {
+            XCTAssertEqual($0 as? CoreStatusError, .invalidArgument)
+        }
     }
 
     func testAnEmptyAccountGetsItsFirstRowsAndTheCacheFollowsTheChangeFeed() async throws {
@@ -574,11 +602,18 @@ final class AccountSessionTests: XCTestCase {
         XCTAssertEqual(response.http.response.body, Data("[]".utf8))
         XCTAssertEqual(effect.declined(), effect.httpNoResponse())
         XCTAssertEqual(effect.httpNoResponse().http.kind, .noResponse(Phi_Host_V1_Empty()))
+        // An app that did not read its secret store cannot say that it holds
+        // no key: the default answer is that the store cannot be read now.
         effect.readDeviceKey = Phi_Host_V1_Empty()
-        XCTAssertEqual(effect.declined(), effect.deviceKeyMissing())
+        XCTAssertEqual(effect.declined(), effect.deviceKeyUnavailable())
         effect.createDeviceKey = Phi_Host_V1_Empty()
-        XCTAssertEqual(effect.declined(), effect.deviceKeyMissing())
+        XCTAssertEqual(effect.declined(), effect.deviceKeyUnavailable())
         XCTAssertEqual(effect.deviceKeyMissing().result, .deviceKeyMissing(Phi_Host_V1_Empty()))
+        // A secret store that cannot be read now has its own answer (ABI 1.67).
+        XCTAssertEqual(effect.deviceKeyUnavailable().token, effect.token)
+        XCTAssertEqual(
+            effect.deviceKeyUnavailable().result, .deviceKeyUnavailable(Phi_Host_V1_Empty()))
+        XCTAssertNotEqual(effect.deviceKeyUnavailable(), effect.deviceKeyMissing())
         effect.observeProfiles = Phi_Host_V1_Empty()
         XCTAssertEqual(effect.declined(), effect.profilesUnavailable())
         let listed = effect.profilesObserved([(id: "Default", name: "Person 1"), (id: "Profile 1", name: "")])
@@ -590,6 +625,122 @@ final class AccountSessionTests: XCTestCase {
         XCTAssertEqual(none.profiles.kind, .observed(Phi_Host_V1_NativeProfiles()))
         XCTAssertNotEqual(none, effect.profilesUnavailable())
 
+        let report = try await session.close()
+        XCTAssertEqual(report, .clean)
+    }
+
+    /// A session that declines the device-key effects, as one without a
+    /// handler does, cannot have its key taken as gone: the key check of a
+    /// removal of this device or a reset of the account's sync data ends
+    /// `PENDING`, nothing is sent to the service and the app is asked for no
+    /// rotation (the owner's decision of 2026-12-11). With "no key" as the
+    /// default answer, the removal went on and replaced the key.
+    func testADeclinedDeviceKeyLeavesARemovalOrResetPendingAndRemovesNothing() async throws {
+        let directory = try account()
+        let session = try await AccountSession.open(request(directory, empty: true))
+        _ = try await firstRows(session)
+        // A registered device of an account whose keys exist, as an app with
+        // a device key and the synthetic key service leaves it.
+        let key = [UInt8](repeating: 111, count: 32)
+        let service = KeyService()
+        session.onEffect { effect in
+            switch effect.kind {
+            case .createDeviceKey?, .readDeviceKey?:
+                try? key.withUnsafeBytes { try session.completeEffect(effect, deviceKey: $0) }
+            case .http(let request)?:
+                let (status, body) = service.answer(request)
+                try? session.completeEffect(effect.httpResponse(status: status, body: body))
+            default:
+                try? session.completeEffect(effect.declined())
+            }
+        }
+        var code: [UInt8] = []
+        let begun = try await session.createAccountKeys { code = Array($0) }
+        XCTAssertEqual(begun, .recoveryCode)
+        let confirmed = try await session.confirmRecovery(code: code)
+        XCTAssertEqual(confirmed, .confirmed)
+        let registered = try await session.registerDevice(name: "Synthetic Mac", platform: "macos")
+        XCTAssertEqual(registered, .registered)
+        let requests = service.requests
+
+        // From here every effect gets the default answer of a session
+        // without a handler; the app only records what it is asked.
+        let seen = Effects()
+        session.onEffect { effect in
+            seen.add(effect)
+            try? session.completeEffect(effect.declined())
+        }
+        let removal = try await session.removeThisDevice()
+        XCTAssertEqual(removal.outcome, .pending)
+        let reset = try await session.resetAccountSyncData()
+        XCTAssertEqual(reset.outcome, .pending)
+        // Each work asked for the device key and for nothing else.
+        XCTAssertEqual(
+            seen.all.map(\.kind),
+            [.readDeviceKey(Phi_Host_V1_Empty()), .readDeviceKey(Phi_Host_V1_Empty())])
+        XCTAssertEqual(service.requests, requests)
+        let report = try await session.close()
+        XCTAssertEqual(report, .clean)
+
+        // The same without any handler: the session itself declines.
+        let again = try await AccountSession.open(request(directory, empty: true))
+        let unhandled = try await again.removeThisDevice()
+        XCTAssertEqual(unhandled.outcome, .pending)
+        XCTAssertEqual(service.requests, requests)
+        let closed = try await again.close()
+        XCTAssertEqual(closed, .clean)
+    }
+
+    /// The review of 2026-12-11: an answer of the service over the core's
+    /// message limit is refused (`tooLarge`), and the refused completion
+    /// answers nothing, so an app that ignores the error leaves the step of
+    /// the setup waiting and every later setup `BUSY` until the mount closes.
+    /// `completeHTTP` answers such an effect `httpNoResponse()`: the step
+    /// ends `UNAVAILABLE`, and the next one is not busy.
+    func testAnAnswerOverTheMessageLimitIsAnsweredAsNoResponseAndTheSetupEnds() async throws {
+        let directory = try account()
+        let session = try await AccountSession.open(request(directory, empty: true))
+        _ = try await firstRows(session)
+        let key = [UInt8](repeating: 111, count: 32)
+        let service = KeyService()
+        let oversized = Data(count: 16 * 1024 * 1024 + 1)
+        let refusals = Effects()
+        session.onEffect { effect in
+            switch effect.kind {
+            case .createDeviceKey?, .readDeviceKey?:
+                try? key.withUnsafeBytes { try session.completeEffect(effect, deviceKey: $0) }
+            case .http?:
+                // The plain call is refused, and the effect still waits.
+                do {
+                    try session.completeEffect(effect.httpResponse(status: 200, body: oversized))
+                } catch let error as CoreStatusError where error == .tooLarge {
+                    refusals.add(effect)
+                } catch {}
+                try? session.completeHTTP(effect, status: 200, body: oversized)
+            default:
+                try? session.completeEffect(effect.declined())
+            }
+        }
+        let refused = try await session.createAccountKeys { _ in XCTFail("no code was made") }
+        XCTAssertEqual(refused, .unavailable)
+        XCTAssertFalse(refusals.all.isEmpty)
+        XCTAssertTrue(service.requests.isEmpty)
+
+        session.onEffect { effect in
+            switch effect.kind {
+            case .createDeviceKey?, .readDeviceKey?:
+                try? key.withUnsafeBytes { try session.completeEffect(effect, deviceKey: $0) }
+            case .http(let request)?:
+                let (status, body) = service.answer(request)
+                try? session.completeHTTP(effect, status: status, body: body)
+            default:
+                try? session.completeEffect(effect.declined())
+            }
+        }
+        var code: [UInt8] = []
+        let begun = try await session.createAccountKeys { code = Array($0) }
+        XCTAssertEqual(begun, .recoveryCode)
+        XCTAssertEqual(code.isEmpty, false)
         let report = try await session.close()
         XCTAssertEqual(report, .clean)
     }

@@ -222,6 +222,44 @@ fn a_device_on_the_core_asks_and_a_legacy_device_approves() {
     }
 }
 
+/// A secret store that cannot be read or written now (ABI 1.67): a new
+/// join by approval creates no key and asks the service nothing; a check of
+/// a request that waits leaves it waiting. Both answer
+/// `DeviceKeyUnavailable`, and the same work goes on once the key can be
+/// read.
+#[test]
+fn a_join_by_approval_whose_secret_store_cannot_be_read_asks_nothing() {
+    let (mut first, _code) = Host::paired();
+    let mut second = Host::second(&mut first);
+    second.service.joins.now_ms = 1_796_379_072_000;
+    let devices = second.service.devices.clone();
+    second.cleanup.unavailable.insert("device key");
+    let (asked, answer) = second.asks_approval();
+    assert_eq!(asked, ["device key"]);
+    assert_eq!(answer, JoinApproval::DeviceKeyUnavailable);
+    assert!(second.service.joins.rows.is_empty());
+    assert_eq!(second.service.devices, devices);
+    assert_eq!(second.setup_state().stage, SetupStage::NotBegun);
+    // The request, made with a readable store, waits through a check that
+    // cannot read the key.
+    second.cleanup.unavailable.clear();
+    let (_, answer) = second.asks_approval();
+    assert!(matches!(answer, JoinApproval::Waiting { .. }), "{answer:?}");
+    second.cleanup.unavailable.insert("device key");
+    let (asked, answer) = second.checks_approval();
+    assert_eq!(asked, ["device key"]);
+    assert_eq!(answer, JoinApproval::DeviceKeyUnavailable);
+    assert_eq!(second.service.joins.rows.len(), 1);
+    assert_eq!(second.setup_state().stage, SetupStage::AwaitingApproval);
+    second.cleanup.unavailable.clear();
+    let (asked, answer) = second.checks_approval();
+    assert_eq!(
+        asked,
+        ["device key", "GET /keys/v1/join-requests/join-request-1"]
+    );
+    assert!(matches!(answer, JoinApproval::Waiting { .. }), "{answer:?}");
+}
+
 #[test]
 fn a_request_goes_on_under_its_operation_after_a_lost_answer_and_a_remount() {
     let (mut first, _) = Host::paired();

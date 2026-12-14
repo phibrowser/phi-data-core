@@ -175,6 +175,7 @@ pub enum SyncProblem {
     ResetRequired = 7,
     UnnamedFailure = 8,
     LocalStateMissing = 9,
+    DeviceKeyUnavailable = 10,
 }
 impl Enumeration for SyncProblem {
     fn number(self) -> u64 {
@@ -192,6 +193,7 @@ impl Enumeration for SyncProblem {
             7 => Some(Self::ResetRequired),
             8 => Some(Self::UnnamedFailure),
             9 => Some(Self::LocalStateMissing),
+            10 => Some(Self::DeviceKeyUnavailable),
             _ => None,
         }
     }
@@ -209,6 +211,7 @@ pub enum SyncStatus {
     NotSignedIn = 6,
     DeviceKeyMissing = 7,
     Stopped = 8,
+    DeviceKeyUnavailable = 9,
 }
 impl Enumeration for SyncStatus {
     fn number(self) -> u64 {
@@ -225,6 +228,7 @@ impl Enumeration for SyncStatus {
             6 => Some(Self::NotSignedIn),
             7 => Some(Self::DeviceKeyMissing),
             8 => Some(Self::Stopped),
+            9 => Some(Self::DeviceKeyUnavailable),
             _ => None,
         }
     }
@@ -635,6 +639,272 @@ impl Enumeration for MigrationRefusalClass {
             9 => Some(Self::PinScopeMigrationPending),
             10 => Some(Self::PinIdentityDivergent),
             11 => Some(Self::SyncStateUnsupported),
+            _ => None,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum MigrationRefusalReason {
+    #[default]
+    Unspecified = 0,
+    ProfileTabsEntryDangling = 1,
+    TabProfileDangling = 2,
+    TabParentDangling = 3,
+    TabChildDangling = 4,
+    SpaceRootDangling = 5,
+    ProfileRootDangling = 6,
+    SpaceProfileMissing = 7,
+    TabProfileIdMissing = 8,
+    TabSpaceIdMissing = 9,
+    SplitPartnerMissing = 10,
+    RuleSpaceMissing = 11,
+    ProfileMappingLocalMissing = 12,
+    SpaceMappingLocalMissing = 13,
+    ProfileTabsEntryNotTab = 14,
+    ProfileTabsEntryRepeated = 15,
+    ProfileTabsMismatch = 16,
+    TabProfileNotProfile = 17,
+    TabProfileIdDisagrees = 18,
+    TabParentNotTab = 19,
+    TabChildNotTab = 20,
+    TabChildrenEntryRepeated = 21,
+    TabChildrenMismatch = 22,
+    SplitPartnerKindMismatch = 23,
+    BookmarkParentNotFolder = 24,
+    PinHasParent = 25,
+    TabParentWrongKind = 26,
+    SpaceRootNotTab = 27,
+    ProfileRootNotTab = 28,
+    RootNotTopLevelFolder = 29,
+    SpaceRootOtherPlace = 30,
+    ProfileRootOtherProfile = 31,
+    ProfileRootOtherSpace = 32,
+    ParentCycle = 33,
+    ProfileIdDuplicate = 34,
+    ProfileGuidDuplicate = 35,
+    ProfileSyncIdDuplicate = 36,
+    SpaceIdDuplicate = 37,
+    TabGuidDuplicate = 38,
+    BookmarkSyncIdDuplicate = 39,
+    SettingsRecordDuplicate = 40,
+    SpaceRootDuplicate = 41,
+    PinLineageDuplicate = 42,
+    RuleIdDuplicate = 43,
+    RuleIdentitySpellings = 44,
+    RuleSyncIdDuplicate = 45,
+    ProfileMappingGlobalEmpty = 46,
+    ProfileMappingGlobalDuplicate = 47,
+    SpaceMappingGlobalEmpty = 48,
+    SpaceMappingGlobalDuplicate = 49,
+    BookmarkCursorClaimDuplicate = 50,
+    PinCursorClaimDuplicate = 51,
+    RuleCursorClaimDuplicate = 52,
+    DefaultSpaceRootDuplicate = 53,
+    DefaultSpaceIdMissing = 54,
+    DateUnrepresentable = 55,
+    SyncIdEmpty = 56,
+    PinLineageEmpty = 57,
+    MergePartnerEmpty = 58,
+    ProfileIdEmpty = 59,
+    SpaceIdEmpty = 60,
+    TabGuidEmpty = 61,
+    RuleIdEmpty = 62,
+    PinScopeUnknown = 63,
+    BookmarkSyncIdInvalid = 64,
+    PinLineageMissing = 65,
+    PinLineageInvalid = 66,
+    RootHasSyncId = 67,
+    RuleTargetIncognitoVariant = 68,
+    RuleSyncIdInvalid = 69,
+    RuleMergePartnerInvalid = 70,
+    RuleStampUnrepresentable = 71,
+    DefaultSpaceIdNotText = 72,
+    UnpublishedTabStampUnrepresentable = 73,
+    UnpublishedPinIntentRefused = 74,
+    UnpublishedSpaceStateRefused = 75,
+    DeviceSettingValueInvalid = 76,
+    BookmarkWithoutPlace = 77,
+    BookmarkSpaceOtherProfile = 78,
+    BookmarkParentOtherPlace = 79,
+    BookmarkUnrooted = 80,
+    PinSpaceWithoutProfile = 81,
+    PinSpaceOtherProfile = 82,
+    DormantPinMisplaced = 83,
+    TabSpaceWithoutProfile = 84,
+    TabParentOtherPlace = 85,
+    SplitPairMismatch = 86,
+    SplitPartnerShared = 87,
+    PinCursorKeyNotIdentity = 88,
+    PinCursorOwnerUnmapped = 89,
+    SyncPartMalformed = 90,
+    SyncPartFormatUnknown = 91,
+    SyncPartsDisjoint = 92,
+    BookmarkCursorMissing = 93,
+    BookmarkCursorDeleteInconsistent = 94,
+    PinCursorDeleteInconsistent = 95,
+    RuleCursorDeleteInconsistent = 96,
+    BookmarkCursorPayloadUnreadable = 97,
+    BookmarkCursorStateUnsupported = 98,
+    PinCursorPayloadUnreadable = 99,
+    PinCursorStateUnsupported = 100,
+    RuleCursorPayloadUnreadable = 101,
+    RuleCursorStateUnsupported = 102,
+    ProfileCursorPayloadUnreadable = 103,
+    SpaceEditStampUnrepresentable = 104,
+    RuleTombstoneSpaceMissing = 105,
+}
+impl Enumeration for MigrationRefusalReason {
+    fn number(self) -> u64 {
+        self as u64
+    }
+    fn from_number(number: u64) -> Option<Self> {
+        match number {
+            0 => Some(Self::Unspecified),
+            1 => Some(Self::ProfileTabsEntryDangling),
+            2 => Some(Self::TabProfileDangling),
+            3 => Some(Self::TabParentDangling),
+            4 => Some(Self::TabChildDangling),
+            5 => Some(Self::SpaceRootDangling),
+            6 => Some(Self::ProfileRootDangling),
+            7 => Some(Self::SpaceProfileMissing),
+            8 => Some(Self::TabProfileIdMissing),
+            9 => Some(Self::TabSpaceIdMissing),
+            10 => Some(Self::SplitPartnerMissing),
+            11 => Some(Self::RuleSpaceMissing),
+            12 => Some(Self::ProfileMappingLocalMissing),
+            13 => Some(Self::SpaceMappingLocalMissing),
+            14 => Some(Self::ProfileTabsEntryNotTab),
+            15 => Some(Self::ProfileTabsEntryRepeated),
+            16 => Some(Self::ProfileTabsMismatch),
+            17 => Some(Self::TabProfileNotProfile),
+            18 => Some(Self::TabProfileIdDisagrees),
+            19 => Some(Self::TabParentNotTab),
+            20 => Some(Self::TabChildNotTab),
+            21 => Some(Self::TabChildrenEntryRepeated),
+            22 => Some(Self::TabChildrenMismatch),
+            23 => Some(Self::SplitPartnerKindMismatch),
+            24 => Some(Self::BookmarkParentNotFolder),
+            25 => Some(Self::PinHasParent),
+            26 => Some(Self::TabParentWrongKind),
+            27 => Some(Self::SpaceRootNotTab),
+            28 => Some(Self::ProfileRootNotTab),
+            29 => Some(Self::RootNotTopLevelFolder),
+            30 => Some(Self::SpaceRootOtherPlace),
+            31 => Some(Self::ProfileRootOtherProfile),
+            32 => Some(Self::ProfileRootOtherSpace),
+            33 => Some(Self::ParentCycle),
+            34 => Some(Self::ProfileIdDuplicate),
+            35 => Some(Self::ProfileGuidDuplicate),
+            36 => Some(Self::ProfileSyncIdDuplicate),
+            37 => Some(Self::SpaceIdDuplicate),
+            38 => Some(Self::TabGuidDuplicate),
+            39 => Some(Self::BookmarkSyncIdDuplicate),
+            40 => Some(Self::SettingsRecordDuplicate),
+            41 => Some(Self::SpaceRootDuplicate),
+            42 => Some(Self::PinLineageDuplicate),
+            43 => Some(Self::RuleIdDuplicate),
+            44 => Some(Self::RuleIdentitySpellings),
+            45 => Some(Self::RuleSyncIdDuplicate),
+            46 => Some(Self::ProfileMappingGlobalEmpty),
+            47 => Some(Self::ProfileMappingGlobalDuplicate),
+            48 => Some(Self::SpaceMappingGlobalEmpty),
+            49 => Some(Self::SpaceMappingGlobalDuplicate),
+            50 => Some(Self::BookmarkCursorClaimDuplicate),
+            51 => Some(Self::PinCursorClaimDuplicate),
+            52 => Some(Self::RuleCursorClaimDuplicate),
+            53 => Some(Self::DefaultSpaceRootDuplicate),
+            54 => Some(Self::DefaultSpaceIdMissing),
+            55 => Some(Self::DateUnrepresentable),
+            56 => Some(Self::SyncIdEmpty),
+            57 => Some(Self::PinLineageEmpty),
+            58 => Some(Self::MergePartnerEmpty),
+            59 => Some(Self::ProfileIdEmpty),
+            60 => Some(Self::SpaceIdEmpty),
+            61 => Some(Self::TabGuidEmpty),
+            62 => Some(Self::RuleIdEmpty),
+            63 => Some(Self::PinScopeUnknown),
+            64 => Some(Self::BookmarkSyncIdInvalid),
+            65 => Some(Self::PinLineageMissing),
+            66 => Some(Self::PinLineageInvalid),
+            67 => Some(Self::RootHasSyncId),
+            68 => Some(Self::RuleTargetIncognitoVariant),
+            69 => Some(Self::RuleSyncIdInvalid),
+            70 => Some(Self::RuleMergePartnerInvalid),
+            71 => Some(Self::RuleStampUnrepresentable),
+            72 => Some(Self::DefaultSpaceIdNotText),
+            73 => Some(Self::UnpublishedTabStampUnrepresentable),
+            74 => Some(Self::UnpublishedPinIntentRefused),
+            75 => Some(Self::UnpublishedSpaceStateRefused),
+            76 => Some(Self::DeviceSettingValueInvalid),
+            77 => Some(Self::BookmarkWithoutPlace),
+            78 => Some(Self::BookmarkSpaceOtherProfile),
+            79 => Some(Self::BookmarkParentOtherPlace),
+            80 => Some(Self::BookmarkUnrooted),
+            81 => Some(Self::PinSpaceWithoutProfile),
+            82 => Some(Self::PinSpaceOtherProfile),
+            83 => Some(Self::DormantPinMisplaced),
+            84 => Some(Self::TabSpaceWithoutProfile),
+            85 => Some(Self::TabParentOtherPlace),
+            86 => Some(Self::SplitPairMismatch),
+            87 => Some(Self::SplitPartnerShared),
+            88 => Some(Self::PinCursorKeyNotIdentity),
+            89 => Some(Self::PinCursorOwnerUnmapped),
+            90 => Some(Self::SyncPartMalformed),
+            91 => Some(Self::SyncPartFormatUnknown),
+            92 => Some(Self::SyncPartsDisjoint),
+            93 => Some(Self::BookmarkCursorMissing),
+            94 => Some(Self::BookmarkCursorDeleteInconsistent),
+            95 => Some(Self::PinCursorDeleteInconsistent),
+            96 => Some(Self::RuleCursorDeleteInconsistent),
+            97 => Some(Self::BookmarkCursorPayloadUnreadable),
+            98 => Some(Self::BookmarkCursorStateUnsupported),
+            99 => Some(Self::PinCursorPayloadUnreadable),
+            100 => Some(Self::PinCursorStateUnsupported),
+            101 => Some(Self::RuleCursorPayloadUnreadable),
+            102 => Some(Self::RuleCursorStateUnsupported),
+            103 => Some(Self::ProfileCursorPayloadUnreadable),
+            104 => Some(Self::SpaceEditStampUnrepresentable),
+            105 => Some(Self::RuleTombstoneSpaceMissing),
+            _ => None,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum MigrationRecordKind {
+    #[default]
+    Unspecified = 0,
+    Profile = 1,
+    Space = 2,
+    UrlRule = 3,
+    Settings = 4,
+    Default = 5,
+    FilePart = 6,
+    Bookmark = 7,
+    Folder = 8,
+    PinnedTab = 9,
+    OpenTab = 10,
+    OtherTab = 11,
+}
+impl Enumeration for MigrationRecordKind {
+    fn number(self) -> u64 {
+        self as u64
+    }
+    fn from_number(number: u64) -> Option<Self> {
+        match number {
+            0 => Some(Self::Unspecified),
+            1 => Some(Self::Profile),
+            2 => Some(Self::Space),
+            3 => Some(Self::UrlRule),
+            4 => Some(Self::Settings),
+            5 => Some(Self::Default),
+            6 => Some(Self::FilePart),
+            7 => Some(Self::Bookmark),
+            8 => Some(Self::Folder),
+            9 => Some(Self::PinnedTab),
+            10 => Some(Self::OpenTab),
+            11 => Some(Self::OtherTab),
             _ => None,
         }
     }
@@ -1188,6 +1458,7 @@ pub enum JoinOutcome {
     DeviceKeyMissing = 7,
     DeviceKeyChanged = 8,
     Busy = 9,
+    DeviceKeyUnavailable = 10,
 }
 impl Enumeration for JoinOutcome {
     fn number(self) -> u64 {
@@ -1205,6 +1476,7 @@ impl Enumeration for JoinOutcome {
             7 => Some(Self::DeviceKeyMissing),
             8 => Some(Self::DeviceKeyChanged),
             9 => Some(Self::Busy),
+            10 => Some(Self::DeviceKeyUnavailable),
             _ => None,
         }
     }
@@ -1598,6 +1870,7 @@ pub enum JoinApprovalOutcome {
     Busy = 12,
     NothingStaged = 13,
     Refused = 14,
+    DeviceKeyUnavailable = 15,
 }
 impl Enumeration for JoinApprovalOutcome {
     fn number(self) -> u64 {
@@ -1620,6 +1893,7 @@ impl Enumeration for JoinApprovalOutcome {
             12 => Some(Self::Busy),
             13 => Some(Self::NothingStaged),
             14 => Some(Self::Refused),
+            15 => Some(Self::DeviceKeyUnavailable),
             _ => None,
         }
     }
@@ -1650,6 +1924,7 @@ pub enum StartOverOutcome {
     Unavailable = 19,
     DeviceKeyMissing = 20,
     Busy = 21,
+    DeviceKeyUnavailable = 22,
 }
 impl Enumeration for StartOverOutcome {
     fn number(self) -> u64 {
@@ -1679,6 +1954,7 @@ impl Enumeration for StartOverOutcome {
             19 => Some(Self::Unavailable),
             20 => Some(Self::DeviceKeyMissing),
             21 => Some(Self::Busy),
+            22 => Some(Self::DeviceKeyUnavailable),
             _ => None,
         }
     }
@@ -1936,6 +2212,7 @@ pub enum PairingReviewState {
     Busy = 10,
     ProfileUnresolved = 11,
     ProfileNotCreated = 12,
+    DeviceKeyUnavailable = 13,
 }
 impl Enumeration for PairingReviewState {
     fn number(self) -> u64 {
@@ -1956,6 +2233,7 @@ impl Enumeration for PairingReviewState {
             10 => Some(Self::Busy),
             11 => Some(Self::ProfileUnresolved),
             12 => Some(Self::ProfileNotCreated),
+            13 => Some(Self::DeviceKeyUnavailable),
             _ => None,
         }
     }
@@ -1980,6 +2258,7 @@ pub enum PairingOutcome {
     ProfileUnresolved = 13,
     ProfileNotCreated = 14,
     ChoicesDiffer = 15,
+    DeviceKeyUnavailable = 16,
 }
 impl Enumeration for PairingOutcome {
     fn number(self) -> u64 {
@@ -2003,6 +2282,7 @@ impl Enumeration for PairingOutcome {
             13 => Some(Self::ProfileUnresolved),
             14 => Some(Self::ProfileNotCreated),
             15 => Some(Self::ChoicesDiffer),
+            16 => Some(Self::DeviceKeyUnavailable),
             _ => None,
         }
     }
@@ -2022,6 +2302,7 @@ pub enum DeviceRegistrationOutcome {
     DeviceKeyMissing = 8,
     DeviceKeyChanged = 9,
     Busy = 10,
+    DeviceKeyUnavailable = 11,
 }
 impl Enumeration for DeviceRegistrationOutcome {
     fn number(self) -> u64 {
@@ -2040,6 +2321,7 @@ impl Enumeration for DeviceRegistrationOutcome {
             8 => Some(Self::DeviceKeyMissing),
             9 => Some(Self::DeviceKeyChanged),
             10 => Some(Self::Busy),
+            11 => Some(Self::DeviceKeyUnavailable),
             _ => None,
         }
     }
@@ -2058,6 +2340,7 @@ pub enum AccountKeysState {
     DeviceKeyMissing = 7,
     Busy = 8,
     StartOverPending = 9,
+    DeviceKeyUnavailable = 10,
 }
 impl Enumeration for AccountKeysState {
     fn number(self) -> u64 {
@@ -2075,6 +2358,7 @@ impl Enumeration for AccountKeysState {
             7 => Some(Self::DeviceKeyMissing),
             8 => Some(Self::Busy),
             9 => Some(Self::StartOverPending),
+            10 => Some(Self::DeviceKeyUnavailable),
             _ => None,
         }
     }
@@ -2093,6 +2377,7 @@ pub enum RecoveryOutcome {
     DeviceKeyMissing = 7,
     DeviceKeyChanged = 8,
     Busy = 9,
+    DeviceKeyUnavailable = 10,
 }
 impl Enumeration for RecoveryOutcome {
     fn number(self) -> u64 {
@@ -2110,6 +2395,7 @@ impl Enumeration for RecoveryOutcome {
             7 => Some(Self::DeviceKeyMissing),
             8 => Some(Self::DeviceKeyChanged),
             9 => Some(Self::Busy),
+            10 => Some(Self::DeviceKeyUnavailable),
             _ => None,
         }
     }
@@ -7455,6 +7741,7 @@ pub enum EffectCompletionResult {
     DeviceKeyRotation(Box<DeviceKeyRotationState>),
     DeviceKeyRemoval(Box<DeviceKeyRemovalState>),
     AccountDataRemoval(Box<AccountDataRemoval>),
+    DeviceKeyUnavailable(Box<Empty>),
 }
 
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
@@ -7517,6 +7804,9 @@ impl Message for EffectCompletion {
         }
         if let Some(EffectCompletionResult::AccountDataRemoval(value)) = &self.result {
             wire::put_message(out, 18, value);
+        }
+        if let Some(EffectCompletionResult::DeviceKeyUnavailable(value)) = &self.result {
+            wire::put_message(out, 19, value);
         }
     }
     fn merge_field(&mut self, field: Field<'_>, depth: usize) -> Result<(), DecodeError> {
@@ -7605,6 +7895,11 @@ impl Message for EffectCompletion {
             }
             18 => {
                 self.result = Some(EffectCompletionResult::AccountDataRemoval(Box::new(
+                    field.message(depth)?,
+                )))
+            }
+            19 => {
+                self.result = Some(EffectCompletionResult::DeviceKeyUnavailable(Box::new(
                     field.message(depth)?,
                 )))
             }
@@ -8993,6 +9288,7 @@ pub struct MigrationAttempt {
     pub target_uuid: Vec<u8>,
     pub refusals: Vec<MigrationRefusalCount>,
     pub verification_digest: Vec<u8>,
+    pub refusal_details: Vec<MigrationRefusalDetail>,
 }
 impl Message for MigrationAttempt {
     fn encode_into(&self, out: &mut Vec<u8>) {
@@ -9011,6 +9307,9 @@ impl Message for MigrationAttempt {
             wire::put_message(out, 10, value);
         }
         wire::put_bytes(out, 11, &self.verification_digest);
+        for value in &self.refusal_details {
+            wire::put_message(out, 12, value);
+        }
     }
     fn merge_field(&mut self, field: Field<'_>, depth: usize) -> Result<(), DecodeError> {
         let _ = depth;
@@ -9026,6 +9325,7 @@ impl Message for MigrationAttempt {
             9 => self.target_uuid = field.bytes()?,
             10 => self.refusals.push(field.message(depth)?),
             11 => self.verification_digest = field.bytes()?,
+            12 => self.refusal_details.push(field.message(depth)?),
             _ => return Err(DecodeError::UnknownField),
         }
         Ok(())
@@ -9047,6 +9347,33 @@ impl Message for MigrationRefusalCount {
         match field.number() {
             1 => self.class = field.enumeration()?,
             2 => self.count = field.u64()?,
+            _ => return Err(DecodeError::UnknownField),
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct MigrationRefusalDetail {
+    pub class: MigrationRefusalClass,
+    pub reason: MigrationRefusalReason,
+    pub record: MigrationRecordKind,
+    pub count: u64,
+}
+impl Message for MigrationRefusalDetail {
+    fn encode_into(&self, out: &mut Vec<u8>) {
+        wire::put_enum(out, 1, &self.class);
+        wire::put_enum(out, 2, &self.reason);
+        wire::put_enum(out, 3, &self.record);
+        wire::put_u64(out, 4, &self.count);
+    }
+    fn merge_field(&mut self, field: Field<'_>, depth: usize) -> Result<(), DecodeError> {
+        let _ = depth;
+        match field.number() {
+            1 => self.class = field.enumeration()?,
+            2 => self.reason = field.enumeration()?,
+            3 => self.record = field.enumeration()?,
+            4 => self.count = field.u64()?,
             _ => return Err(DecodeError::UnknownField),
         }
         Ok(())

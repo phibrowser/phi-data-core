@@ -273,6 +273,40 @@ impl Store<'_, '_> {
         let mut retained = candidates(&self.db, kind)?;
         let pin_blocked =
             kind == Kind::Pin && !pins::publication::current(&self.db, active.pin_scope)?;
+        // A core before the split on any 413 (2026-12-11) held a request whose
+        // only attempt got a generic 413, and never sent it again. The first
+        // section of a round that works on it splits it as a split at
+        // response time would have, with no request, in one transaction: the
+        // section owns the publication of its journals, and a round has
+        // the Pin scope and the dispatch rules that its children then meet.
+        // A round that only recovers, and a Pin section behind its scope,
+        // leave it held until a round that may publish.
+        if !pin_blocked && !active.recovery_only && retained.iter().any(rebatch::recoverable) {
+            let held: Vec<_> = retained
+                .iter()
+                .filter(|j| rebatch::recoverable(j))
+                .map(|j| j.artifact.record().context.batch)
+                .collect();
+            #[cfg(test)]
+            let failure = self.failure;
+            // Journals only.
+            self.commit_lifecycle_as(
+                read::Families::NONE,
+                |db| {
+                    for batch in &held {
+                        let j = journal::read(db, *batch)?.ok_or(Error::InvalidData)?;
+                        rebatch::recover(db, j, |_i| {
+                            #[cfg(test)]
+                            tests::fail(failure, tests::Failure::SyncRebatch(_i))?;
+                            Ok(())
+                        })?;
+                    }
+                    Ok(())
+                },
+                |_| Ok(()),
+            )?;
+            retained = candidates(&self.db, kind)?;
+        }
         // A validated scope transition has revoked dispatch of these old-scope
         // reservations. Withdraw only requests that never reached dispatch; the
         // exact journal and every cursor/intent remain for their existing owners.

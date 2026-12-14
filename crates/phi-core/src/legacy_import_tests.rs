@@ -79,6 +79,79 @@ fn the_import_map_covers_exactly_the_reflected_inventory() {
     assert!(MAC_DEVICE_DEFAULTS.iter().all(|(k, _)| !keys.contains(k)));
 }
 
+/// The reasons' codes are stable and never reused, and each reason belongs to
+/// exactly one class; the record kinds' codes are stable as well (ABI 1.69).
+#[test]
+fn refusal_reason_and_record_kind_codes_are_stable() {
+    let codes: Vec<i64> = RefusalReason::ALL.iter().map(|r| r.code()).collect();
+    assert_eq!(codes, (1..=105).collect::<Vec<i64>>());
+    for reason in RefusalReason::ALL.iter().copied() {
+        assert_eq!(RefusalReason::from_code(reason.code()), Some(reason));
+        // Exactly one class, and one of the known classes.
+        assert_eq!(
+            RefusalClass::ALL
+                .iter()
+                .filter(|class| **class == reason.class())
+                .count(),
+            1,
+            "{reason:?}"
+        );
+    }
+    assert_eq!(RefusalReason::from_code(0), None);
+    assert_eq!(RefusalReason::from_code(106), None);
+    // The classes that this build never raises have no reason.
+    let without: Vec<RefusalClass> = RefusalClass::ALL
+        .into_iter()
+        .filter(|class| !RefusalReason::ALL.iter().any(|r| r.class() == *class))
+        .collect();
+    assert_eq!(
+        without,
+        [
+            RefusalClass::ProfileDeletionInProgress,
+            RefusalClass::PinScopeMigrationPending
+        ]
+    );
+    // A few codes pinned by name, so that a reordering of the table fails.
+    for (reason, code, class) in [
+        (
+            RefusalReason::ProfileTabsEntryDangling,
+            1,
+            RefusalClass::DanglingReference,
+        ),
+        (RefusalReason::ParentCycle, 33, RefusalClass::FolderCycle),
+        (
+            RefusalReason::DefaultSpaceRootDuplicate,
+            53,
+            RefusalClass::DefaultSpace,
+        ),
+        (
+            RefusalReason::DateUnrepresentable,
+            55,
+            RefusalClass::UnsupportedValue,
+        ),
+        (RefusalReason::BookmarkUnrooted, 80, RefusalClass::Unplaced),
+        (
+            RefusalReason::PinCursorOwnerUnmapped,
+            89,
+            RefusalClass::PinIdentityDivergent,
+        ),
+        (
+            RefusalReason::SpaceEditStampUnrepresentable,
+            104,
+            RefusalClass::SyncStateUnsupported,
+        ),
+    ] {
+        assert_eq!((reason.code(), reason.class()), (code, class));
+    }
+    let kinds: Vec<i64> = RefusedRecordKind::ALL.iter().map(|k| k.code()).collect();
+    assert_eq!(kinds, (1..=11).collect::<Vec<i64>>());
+    for kind in RefusedRecordKind::ALL {
+        assert_eq!(RefusedRecordKind::from_code(kind.code()), Some(kind));
+    }
+    assert_eq!(RefusedRecordKind::from_code(0), None);
+    assert_eq!(RefusedRecordKind::from_code(12), None);
+}
+
 #[test]
 fn refusal_codes_are_stable() {
     let codes: Vec<i64> = RefusalClass::ALL.iter().map(|c| c.code()).collect();
@@ -635,7 +708,16 @@ fn planned(records: &[Record]) -> Plan {
     plan(&manifest(14), records).unwrap()
 }
 fn refused(records: &[Record]) -> BTreeMap<RefusalClass, u64> {
-    plan(&manifest(14), records).unwrap_err().0
+    plan(&manifest(14), records).unwrap_err().classes
+}
+/// The detail of a refused export as `(reason, record kind, count)`.
+fn reasons(records: &[Record]) -> Vec<(RefusalReason, RefusedRecordKind, u64)> {
+    plan(&manifest(14), records)
+        .unwrap_err()
+        .detail
+        .iter()
+        .map(|d| (d.reason, d.record, d.count))
+        .collect()
 }
 
 fn tab<'r>(records: &'r mut [Record], handle: &str) -> &'r mut MacTab {
@@ -825,28 +907,49 @@ fn the_reference_stores_plan_without_refusal() {
 /// exactly that class.
 #[test]
 fn each_refusal_class_has_its_witness() {
-    let only = |records: &[Record], class: RefusalClass, count: u64| {
+    use RefusedRecordKind as K;
+    let only = |records: &[Record],
+                class: RefusalClass,
+                count: u64,
+                detail: (RefusalReason, RefusedRecordKind)| {
         assert_eq!(
             refused(records),
             BTreeMap::from([(class, count)]),
             "{class:?}"
         );
+        assert_eq!(reasons(records), [(detail.0, detail.1, count)], "{class:?}");
+        consistent(records);
     };
     // A parent that names no record; one that names a Profile.
     let mut records = fixture_records(14);
     tab(&mut records, "bookmark").parent = Some(b"nothing".to_vec());
     relink(&mut records);
-    only(&records, RefusalClass::DanglingReference, 1);
+    only(
+        &records,
+        RefusalClass::DanglingReference,
+        1,
+        (RefusalReason::TabParentDangling, K::Bookmark),
+    );
     let mut records = fixture_records(14);
     tab(&mut records, "bookmark").parent = Some(b"profile-guid".to_vec());
     relink(&mut records);
-    only(&records, RefusalClass::WrongKind, 1);
+    only(
+        &records,
+        RefusalClass::WrongKind,
+        1,
+        (RefusalReason::TabParentNotTab, K::Bookmark),
+    );
     // Two folders that contain each other.
     let mut records = fixture_records(14);
     copy_tab(&mut records, "folder", "cycle-a").parent = Some(b"cycle-b".to_vec());
     copy_tab(&mut records, "folder", "cycle-b").parent = Some(b"cycle-a".to_vec());
     relink(&mut records);
-    only(&records, RefusalClass::FolderCycle, 2);
+    only(
+        &records,
+        RefusalClass::FolderCycle,
+        2,
+        (RefusalReason::ParentCycle, K::Folder),
+    );
     // Two Spaces with one ID.
     let mut records = fixture_records(14);
     let mut twin = records
@@ -860,7 +963,12 @@ fn each_refusal_class_has_its_witness() {
     }
     records.push(twin);
     relink(&mut records);
-    only(&records, RefusalClass::DuplicateIdentity, 2);
+    only(
+        &records,
+        RefusalClass::DuplicateIdentity,
+        2,
+        (RefusalReason::SpaceIdDuplicate, K::Space),
+    );
     // A `defaultSpaceId` that names no Space; two roots of one Profile's
     // default Space.
     let mut records = fixture_records(14);
@@ -868,7 +976,12 @@ fn each_refusal_class_has_its_witness() {
         "defaultSpaceId",
         plist_bytes("default_space_missing"),
     ));
-    only(&records, RefusalClass::DefaultSpace, 1);
+    only(
+        &records,
+        RefusalClass::DefaultSpace,
+        1,
+        (RefusalReason::DefaultSpaceIdMissing, K::Default),
+    );
     let mut records = fixture_records(14);
     for guid in ["default-root-1", "default-root-2"] {
         copy_tab(&mut records, "root", guid).space_id = Some("default-space".into());
@@ -886,16 +999,63 @@ fn each_refusal_class_has_its_witness() {
     }
     records.push(space);
     relink(&mut records);
-    only(&records, RefusalClass::DefaultSpace, 1);
+    // The Spaces' pointers are read first: the Profile's pointer is the
+    // second root.
+    only(
+        &records,
+        RefusalClass::DefaultSpace,
+        1,
+        (RefusalReason::DefaultSpaceRootDuplicate, K::Profile),
+    );
     // A date that is not finite.
     let mut records = fixture_records(14);
     tab(&mut records, "pin-a").created_date = f64::NAN.to_bits();
-    only(&records, RefusalClass::UnsupportedValue, 1);
+    only(
+        &records,
+        RefusalClass::UnsupportedValue,
+        1,
+        (RefusalReason::DateUnrepresentable, K::PinnedTab),
+    );
     // A bookmark that no root reaches.
     let mut records = fixture_records(14);
     tab(&mut records, "empty-bookmark").parent = None;
     relink(&mut records);
-    only(&records, RefusalClass::Unplaced, 1);
+    only(
+        &records,
+        RefusalClass::Unplaced,
+        1,
+        (RefusalReason::BookmarkUnrooted, K::Bookmark),
+    );
+}
+
+/// The detail agrees with the class counts: it names exactly the classes
+/// that are counted, each with at least as many records under its reasons as
+/// the class counts (a record counts once per class and once per reason), in
+/// the order of the class's, the reason's and the kind's codes.
+fn consistent(records: &[Record]) {
+    let refusals = plan(&manifest(14), records).unwrap_err();
+    let mut sums: BTreeMap<RefusalClass, u64> = BTreeMap::new();
+    for detail in &refusals.detail {
+        assert_eq!(detail.class(), detail.reason.class());
+        assert!(detail.count > 0);
+        *sums.entry(detail.class()).or_default() += detail.count;
+    }
+    assert_eq!(
+        sums.keys().collect::<Vec<_>>(),
+        refusals.classes.keys().collect::<Vec<_>>()
+    );
+    for (class, count) in &refusals.classes {
+        assert!(sums[class] >= *count, "{class:?}");
+    }
+    let order: Vec<(i64, i64, i64)> = refusals
+        .detail
+        .iter()
+        .map(|d| (d.class().code(), d.reason.code(), d.record.code()))
+        .collect();
+    let mut sorted = order.clone();
+    sorted.sort();
+    sorted.dedup();
+    assert_eq!(order, sorted);
 }
 
 /// The cases of each class beyond its first witness.
@@ -911,69 +1071,128 @@ fn the_refusal_rules_cover_identity_owner_and_value_faults() {
             }
         }
     };
-    let cases: Vec<(RefusalClass, Change)> = vec![
+    use RefusalReason as R;
+    use RefusedRecordKind as K;
+    let cases: Vec<(RefusalClass, R, K, Change)> = vec![
         // A relationship and its denormalized field disagree.
-        (RefusalClass::WrongKind, |r| {
-            tab(r, "bookmark").profile_id = Some("No Space".into())
-        }),
+        (
+            RefusalClass::WrongKind,
+            R::TabProfileIdDisagrees,
+            K::Bookmark,
+            |r| tab(r, "bookmark").profile_id = Some("No Space".into()),
+        ),
         // `tabs` that leaves out a Tab whose `profile` is the Profile.
-        (RefusalClass::WrongKind, |r| {
-            profile(r, "profile-guid").tabs.pop();
-        }),
+        (
+            RefusalClass::WrongKind,
+            R::ProfileTabsMismatch,
+            K::Profile,
+            |r| {
+                profile(r, "profile-guid").tabs.pop();
+            },
+        ),
         // A Pin's partner that is a bookmark.
-        (RefusalClass::WrongKind, |r| {
-            tab(r, "pin-a").split_partner_guid = Some("bookmark".into())
-        }),
-        (RefusalClass::DanglingReference, |r| {
-            tab(r, "pin-a").split_partner_guid = Some("gone".into())
-        }),
-        (RefusalClass::DanglingReference, |r| {
-            tab(r, "ordinary-tab").space_id = Some("gone".into())
-        }),
+        (
+            RefusalClass::WrongKind,
+            R::SplitPartnerKindMismatch,
+            K::PinnedTab,
+            |r| tab(r, "pin-a").split_partner_guid = Some("bookmark".into()),
+        ),
+        (
+            RefusalClass::DanglingReference,
+            R::SplitPartnerMissing,
+            K::PinnedTab,
+            |r| tab(r, "pin-a").split_partner_guid = Some("gone".into()),
+        ),
+        (
+            RefusalClass::DanglingReference,
+            R::TabSpaceIdMissing,
+            K::OpenTab,
+            |r| tab(r, "ordinary-tab").space_id = Some("gone".into()),
+        ),
         // A pair whose halves are of different owners and dormancy.
-        (RefusalClass::Unplaced, |r| {
-            tab(r, "pin-b").split_partner_guid = Some("dormant-pin".into());
-            tab(r, "dormant-pin").split_partner_guid = Some("pin-b".into());
-        }),
+        (
+            RefusalClass::Unplaced,
+            R::SplitPairMismatch,
+            K::PinnedTab,
+            |r| {
+                tab(r, "pin-b").split_partner_guid = Some("dormant-pin".into());
+                tab(r, "dormant-pin").split_partner_guid = Some("pin-b".into());
+            },
+        ),
         // A dormant Pin of the App.
-        (RefusalClass::Unplaced, |r| {
-            tab(r, "pin-a").is_pinned_tab_dormant = true
-        }),
+        (
+            RefusalClass::Unplaced,
+            R::DormantPinMisplaced,
+            K::PinnedTab,
+            |r| tab(r, "pin-a").is_pinned_tab_dormant = true,
+        ),
         // A bookmark whose Space belongs to another Profile.
-        (RefusalClass::Unplaced, |r| {
-            let t = tab(r, "empty-bookmark");
-            t.profile_id = Some("No Space".into());
-            t.profile = Some(b"other-profile-guid".to_vec());
-        }),
+        (
+            RefusalClass::Unplaced,
+            R::BookmarkSpaceOtherProfile,
+            K::Bookmark,
+            |r| {
+                let t = tab(r, "empty-bookmark");
+                t.profile_id = Some("No Space".into());
+                t.profile = Some(b"other-profile-guid".to_vec());
+            },
+        ),
         // Two live Pins of one owner whose lineages differ only in case.
-        (RefusalClass::DuplicateIdentity, |r| {
-            tab(r, "pin-b").pin_lineage_id = Some("LINEAGE-A".into());
-        }),
-        (RefusalClass::DuplicateIdentity, |r| {
-            tab(r, "bookmark").sync_id = Some("folder-sync-id".into())
-        }),
+        (
+            RefusalClass::DuplicateIdentity,
+            R::PinLineageDuplicate,
+            K::PinnedTab,
+            |r| {
+                tab(r, "pin-b").pin_lineage_id = Some("LINEAGE-A".into());
+            },
+        ),
+        (
+            RefusalClass::DuplicateIdentity,
+            R::BookmarkSyncIdDuplicate,
+            K::Folder,
+            |r| tab(r, "bookmark").sync_id = Some("folder-sync-id".into()),
+        ),
         // Values the core cannot hold as they are.
-        (RefusalClass::UnsupportedValue, |r| {
-            tab(r, "pin-a").pin_lineage_id = None
-        }),
-        (RefusalClass::UnsupportedValue, |r| {
-            tab(r, "pin-a").pin_lineage_id = Some("lineage:a".into())
-        }),
-        (RefusalClass::UnsupportedValue, |r| {
-            profile(r, "profile-guid").sync_id = Some(String::new())
-        }),
-        (RefusalClass::UnsupportedValue, |r| {
-            tab(r, "root").sync_id = Some("root-sync".into())
-        }),
-        (RefusalClass::UnsupportedValue, |r| {
-            for record in r.iter_mut() {
-                if let Body::MacDataSettings(s) = &mut record.body {
-                    s.pinned_tab_scope = "window".into();
+        (
+            RefusalClass::UnsupportedValue,
+            R::PinLineageMissing,
+            K::PinnedTab,
+            |r| tab(r, "pin-a").pin_lineage_id = None,
+        ),
+        (
+            RefusalClass::UnsupportedValue,
+            R::PinLineageInvalid,
+            K::PinnedTab,
+            |r| tab(r, "pin-a").pin_lineage_id = Some("lineage:a".into()),
+        ),
+        (
+            RefusalClass::UnsupportedValue,
+            R::SyncIdEmpty,
+            K::Profile,
+            |r| profile(r, "profile-guid").sync_id = Some(String::new()),
+        ),
+        // The root's pointer (a Space's) is refused for the root's sync ID.
+        (
+            RefusalClass::UnsupportedValue,
+            R::RootHasSyncId,
+            K::Space,
+            |r| tab(r, "root").sync_id = Some("root-sync".into()),
+        ),
+        (
+            RefusalClass::UnsupportedValue,
+            R::PinScopeUnknown,
+            K::Settings,
+            |r| {
+                for record in r.iter_mut() {
+                    if let Body::MacDataSettings(s) = &mut record.body {
+                        s.pinned_tab_scope = "window".into();
+                    }
                 }
-            }
-        }),
+            },
+        ),
     ];
-    for (index, (class, change)) in cases.into_iter().enumerate() {
+    for (index, (class, reason, kind, change)) in cases.into_iter().enumerate() {
+        assert_eq!(reason.class(), class);
         let mut records = fixture_records(14);
         change(&mut records);
         let refusals = refused(&records);
@@ -981,34 +1200,199 @@ fn the_refusal_rules_cover_identity_owner_and_value_faults() {
             refusals.contains_key(&class),
             "case {index}: {class:?} {refusals:?}"
         );
+        let detail = reasons(&records);
+        assert!(
+            detail.iter().any(|(r, k, _)| (*r, *k) == (reason, kind)),
+            "case {index}: {reason:?} {kind:?} {detail:?}"
+        );
+        consistent(&records);
     }
-    for (class, change) in [
+    for (class, reason, change) in [
         (
             RefusalClass::UnsupportedValue,
+            R::RuleTargetIncognitoVariant,
             (|rule| rule.space_id = "space.incognito.7".into()) as fn(&mut MacUrlRule),
         ),
-        (RefusalClass::UnsupportedValue, |rule| {
-            rule.merge_partner_sync_id = Some("partner".into())
-        }),
-        (RefusalClass::UnsupportedValue, |rule| {
-            rule.sync_id = Some("Upper".into())
-        }),
-        (RefusalClass::DuplicateIdentity, |rule| {
-            rule.sync_id = Some("rule-sync-id".into())
-        }),
-        (RefusalClass::DanglingReference, |rule| {
-            rule.space_id = "gone".into()
-        }),
+        (
+            RefusalClass::UnsupportedValue,
+            R::RuleMergePartnerInvalid,
+            |rule| rule.merge_partner_sync_id = Some("partner".into()),
+        ),
+        (
+            RefusalClass::UnsupportedValue,
+            R::RuleSyncIdInvalid,
+            |rule| rule.sync_id = Some("Upper".into()),
+        ),
+        (
+            RefusalClass::DuplicateIdentity,
+            R::RuleSyncIdDuplicate,
+            |rule| rule.sync_id = Some("rule-sync-id".into()),
+        ),
+        (
+            RefusalClass::DanglingReference,
+            R::RuleSpaceMissing,
+            |rule| rule.space_id = "gone".into(),
+        ),
     ] {
         let mut records = fixture_records(14);
         rules(&mut records, change);
-        assert_eq!(
-            refused(&records),
-            BTreeMap::from([(
-                class,
-                1 + u64::from(class == RefusalClass::DuplicateIdentity)
-            )])
+        let count = 1 + u64::from(class == RefusalClass::DuplicateIdentity);
+        assert_eq!(refused(&records), BTreeMap::from([(class, count)]));
+        assert_eq!(reasons(&records), [(reason, K::UrlRule, count)]);
+    }
+}
+
+/// A deleted URL rule whose Space the export does not hold is not planned
+/// when nothing is owed to an account (here: no legacy sync state, with a
+/// merge partner and without, so also as a never-published rule); the same
+/// rule live is refused as `RuleSpaceMissing`.
+#[test]
+fn a_deleted_rule_of_a_missing_space_is_not_planned_without_sync_state() {
+    let moved = |records: &mut Vec<Record>, partner: bool, deleted: bool| {
+        for record in records.iter_mut() {
+            if let Body::MacUrlRule(rule) = &mut record.body
+                && rule.id == "deleted-rule"
+            {
+                assert!(rule.deleted_date.is_some());
+                rule.space_id = "deleted-space".into();
+                if !partner {
+                    rule.merge_partner_sync_id = None;
+                }
+                if !deleted {
+                    rule.deleted_date = None;
+                }
+            }
+        }
+    };
+    for partner in [true, false] {
+        let mut records = fixture_records(14);
+        moved(&mut records, partner, true);
+        let planned = planned(&records);
+        let ids: Vec<&str> = planned.rules.iter().map(|r| r.local_id.as_str()).collect();
+        assert_eq!(ids, ["active-rule"], "{partner}");
+    }
+    let mut records = fixture_records(14);
+    moved(&mut records, true, false);
+    assert_eq!(
+        reasons(&records),
+        [(
+            RefusalReason::RuleSpaceMissing,
+            RefusedRecordKind::UrlRule,
+            1
+        )]
+    );
+}
+
+/// Reasons beyond the witnesses of the class tests, each with the kind of
+/// the record it refuses; several records of one kind are counted together.
+#[test]
+fn each_reason_names_its_rule_and_the_refused_record_kind() {
+    use RefusalReason as R;
+    use RefusedRecordKind as K;
+    type Change = fn(&mut Vec<Record>);
+    let cases: Vec<(R, K, Change)> = vec![
+        // A Tab's `profile` that names no record, and one that names a
+        // Space.
+        (R::TabProfileDangling, K::OpenTab, |r| {
+            tab(r, "ordinary-tab").profile = Some(b"nothing".to_vec())
+        }),
+        (R::TabProfileNotProfile, K::OpenTab, |r| {
+            tab(r, "ordinary-tab").profile = Some(b"work".to_vec())
+        }),
+        // A Tab's `profileId` that names no Profile.
+        (R::TabProfileIdMissing, K::PinnedTab, |r| {
+            tab(r, "dormant-pin").profile_id = Some("Nobody".into())
+        }),
+        // A child that names nothing; a child named twice.
+        (R::TabChildDangling, K::Folder, |r| {
+            tab(r, "folder").children.push(b"nothing".to_vec())
+        }),
+        (R::TabChildrenEntryRepeated, K::Folder, |r| {
+            let child = tab(r, "folder").children[0].clone();
+            tab(r, "folder").children.push(child);
+        }),
+        // `children` that leaves out a child.
+        (R::TabChildrenMismatch, K::Folder, |r| {
+            tab(r, "folder").children.clear()
+        }),
+        // A Space of a Profile that is not exported.
+        (R::SpaceProfileMissing, K::Space, |r| {
+            for record in r.iter_mut() {
+                if let Body::MacSpace(s) = &mut record.body
+                    && record.handle == b"without-root"
+                {
+                    s.profile_id = "Nobody".into();
+                }
+            }
+        }),
+        // Empty identities.
+        (R::TabGuidEmpty, K::OpenTab, |r| {
+            tab(r, "ordinary-tab").guid = String::new()
+        }),
+        (R::ProfileIdEmpty, K::Profile, |r| {
+            profile(r, "other-profile-guid").profile_id = String::new()
+        }),
+        (R::PinLineageEmpty, K::PinnedTab, |r| {
+            tab(r, "pin-a").pin_lineage_id = Some(String::new())
+        }),
+        // Two Profiles with one GUID.
+        (R::ProfileGuidDuplicate, K::Profile, |r| {
+            profile(r, "other-profile-guid").guid = "profile-guid".into()
+        }),
+        // A bookmark whose parent is a Pin.
+        (R::BookmarkParentNotFolder, K::Bookmark, |r| {
+            tab(r, "bookmark").parent = Some(b"dormant-pin".to_vec());
+            relink(r);
+        }),
+        // A Pin with a parent.
+        (R::PinHasParent, K::PinnedTab, |r| {
+            tab(r, "dormant-pin").parent = Some(b"folder".to_vec());
+            relink(r);
+        }),
+        // An open tab whose parent is a folder.
+        (R::TabParentWrongKind, K::OpenTab, |r| {
+            tab(r, "ordinary-tab").parent = Some(b"folder".to_vec());
+            relink(r);
+        }),
+        // A bookmark without a Space.
+        (R::BookmarkWithoutPlace, K::Bookmark, |r| {
+            tab(r, "empty-bookmark").space_id = None
+        }),
+        // A Pin with a Space but no Profile.
+        (R::PinSpaceWithoutProfile, K::PinnedTab, |r| {
+            tab(r, "pin-a").space_id = Some("work".into())
+        }),
+        // An open tab with a Space but no Profile.
+        (R::TabSpaceWithoutProfile, K::OpenTab, |r| {
+            let t = tab(r, "ordinary-tab");
+            t.profile_id = None;
+            t.profile = None;
+            relink(r);
+        }),
+        // Two settings records.
+        (R::SettingsRecordDuplicate, K::Settings, |r| {
+            let mut twin = r
+                .iter()
+                .find(|r| matches!(r.body, Body::MacDataSettings(_)))
+                .unwrap()
+                .clone();
+            twin.handle = b"settings-twin".to_vec();
+            r.push(twin);
+        }),
+        // A `defaultSpaceId` that is not text.
+        (R::DefaultSpaceIdNotText, K::Default, |r| {
+            r.push(default_record("defaultSpaceId", plist_bytes("scalars")))
+        }),
+    ];
+    for (index, (reason, kind, change)) in cases.into_iter().enumerate() {
+        let mut records = fixture_records(14);
+        change(&mut records);
+        let detail = reasons(&records);
+        assert!(
+            detail.iter().any(|(r, k, _)| (*r, *k) == (reason, kind)),
+            "case {index}: {reason:?} {kind:?} {detail:?}"
         );
+        consistent(&records);
     }
 }
 

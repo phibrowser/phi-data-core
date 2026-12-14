@@ -299,6 +299,13 @@ impl Session<'_, '_, '_> {
                 };
                 self.start_over_state(ticket, answer);
             }
+            // The secret store cannot be read or written now (ABI 1.67).
+            // Unlike a missing key, it does not say that no request of this
+            // device's key can exist: whether one waits is not known.
+            // Nothing is created, journaled or sent.
+            (Step::Key { .. }, Answer::Result(EffectResult::DeviceKeyUnavailable)) => {
+                self.start_over_state(ticket, StartOverState::DeviceKeyUnavailable);
+            }
             (Step::Pending { device, asking }, Answer::Result(EffectResult::Http(response))) => {
                 self.start_over_pending_read(ticket, device, asking, &response);
             }

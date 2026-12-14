@@ -1001,14 +1001,27 @@ fn a_family_without_sync_state_beside_families_with_it() {
 }
 
 /// The refusal classes of the four refused parts of a store's import, as the
-/// runtime's migration answer reports them.
-fn refused(records: Vec<Record>) -> Vec<phi_core::legacy_import::RefusalClass> {
+/// runtime's migration answer reports them, with the answer's detail
+/// (reason, record kind, count; ABI 1.69).
+type Detail = Vec<(
+    phi_core::legacy_import::RefusalReason,
+    phi_core::legacy_import::RefusedRecordKind,
+    u64,
+)>;
+fn refused(records: Vec<Record>) -> (Vec<phi_core::legacy_import::RefusalClass>, Detail) {
     match import(records) {
         Imported::Mounted(_) => panic!("imported"),
         Imported::Stopped(answer) => {
             let attempt = answer.status.unwrap().attempt.unwrap();
             assert_eq!(attempt.stage, phi_store::migration::Stage::Blocked);
-            attempt.refusals.iter().map(|(class, _)| *class).collect()
+            (
+                attempt.refusals.iter().map(|(class, _)| *class).collect(),
+                attempt
+                    .refusal_detail
+                    .iter()
+                    .map(|d| (d.reason, d.record, d.count))
+                    .collect(),
+            )
         }
     }
 }
@@ -1020,22 +1033,28 @@ fn refused(records: Vec<Record>) -> Vec<phi_core::legacy_import::RefusalClass> {
 /// sends nothing.
 #[test]
 fn negative_controls_are_refused_by_class_or_kept_apart() {
-    use phi_core::legacy_import::RefusalClass;
+    use phi_core::legacy_import::{RefusalClass, RefusalReason as R, RefusedRecordKind as K};
     let (service, sync, _) = legacy_account();
-    // A Pin cursor whose owner names no Profile, Space or the app.
+    // A Pin cursor whose owner names no Profile, Space or the app, with the
+    // baseline of a real cursor.
     let mut state = synced_state(&sync);
     state.pins["cursors"]["lineage-pin:unknown-owner"] =
         state.pins["cursors"][format!("{PIN_LINEAGE}:{PROFILE}")].clone();
+    let (classes, detail) = refused(synced_records(&Legacy::default(), &state));
+    assert!(classes.contains(&RefusalClass::PinIdentityDivergent));
     assert!(
-        refused(synced_records(&Legacy::default(), &state))
-            .contains(&RefusalClass::PinIdentityDivergent)
+        detail.contains(&(R::PinCursorOwnerUnmapped, K::FilePart, 1)),
+        "{detail:?}"
     );
     // A cursor file of another format.
     let mut state = synced_state(&sync);
     state.bookmarks["formatVersion"] = 2.into();
     assert_eq!(
         refused(synced_records(&Legacy::default(), &state)),
-        [RefusalClass::SyncStateUnsupported]
+        (
+            vec![RefusalClass::SyncStateUnsupported],
+            vec![(R::SyncPartFormatUnknown, K::FilePart, 1)]
+        )
     );
     // A bookmark's sync identity that no cursor holds (the legacy client's
     // crash window).
@@ -1046,7 +1065,10 @@ fn negative_controls_are_refused_by_class_or_kept_apart() {
         .remove(B_AT_ROOT);
     assert_eq!(
         refused(synced_records(&Legacy::default(), &state)),
-        [RefusalClass::SyncStateUnsupported]
+        (
+            vec![RefusalClass::SyncStateUnsupported],
+            vec![(R::BookmarkCursorMissing, K::Bookmark, 1)]
+        )
     );
 
     // Another account's settings: no register, nothing sent for them.
@@ -1069,6 +1091,94 @@ fn negative_controls_are_refused_by_class_or_kept_apart() {
     assert_eq!(b.leaf_titles(), ["AtRoot", "InFolder", "InM6"]);
     assert_eq!(b.pin_family().2, ["ImportedPin"]);
     assert!(b.sync.deliveries.is_empty());
+}
+
+/// Moves the URL rule `id` of `records` to a Space that the export does not
+/// hold, as the legacy client leaves a deleted Space's rules.
+fn to_missing_space(records: &mut [Record], id: &str) {
+    for record in records.iter_mut() {
+        if let Body::MacUrlRule(rule) = &mut record.body
+            && rule.id == id
+        {
+            rule.space_id = "deleted-space".into();
+        }
+    }
+}
+
+/// A deleted URL rule whose Space the user deleted (the legacy client keeps
+/// it until its tombstone is published). While the account still awaits its
+/// deletion (a carried cursor with a pending deletion), the import is
+/// refused by its own reason, since the Store publishes a rule's tombstone
+/// only from its row or from its own record of the Space's removal. When
+/// nothing is owed (never published, or its deletion final), the rule is not
+/// imported, the store mounts and nothing of it is sent. A live rule of a
+/// missing Space stays refused as `RuleSpaceMissing`.
+#[test]
+fn a_deleted_rule_of_a_deleted_space_is_dropped_unless_the_account_awaits_its_deletion() {
+    use phi_core::legacy_import::{RefusalClass, RefusalReason as R, RefusedRecordKind as K};
+    let deleted = |live: bool| Legacy {
+        rules: vec![("rule-live", RULE, "live.example", !live)],
+        ..Legacy::default()
+    };
+    // Owed: the cursor holds the deletion, not yet published.
+    let (_, mut sync, _) = legacy_account();
+    sync.seed(commits::Kind::UrlRule, &published_rule());
+    let mut state = synced_state(&sync);
+    let mut cursor = owned_cursor(&sync, &published_rule());
+    cursor["pendingDelete"] = true.into();
+    cursor["deleteDecidedAtMs"] = 1_758_400_000_000i64.into();
+    state.rules = Some(serde_json::json!({"formatVersion": 1, "cursors": {RULE: cursor}}));
+    let mut records = synced_records(&deleted(false), &state);
+    to_missing_space(&mut records, "rule-live");
+    assert_eq!(
+        refused(records),
+        (
+            vec![RefusalClass::DanglingReference],
+            vec![(R::RuleTombstoneSpaceMissing, K::UrlRule, 1)]
+        )
+    );
+    // A live rule of a missing Space, with the same cursor.
+    let mut cursor = owned_cursor(&sync, &published_rule());
+    cursor["pendingDelete"] = false.into();
+    state.rules = Some(serde_json::json!({"formatVersion": 1, "cursors": {RULE: cursor}}));
+    let mut records = synced_records(&deleted(true), &state);
+    to_missing_space(&mut records, "rule-live");
+    let (classes, detail) = refused(records);
+    assert_eq!(classes, [RefusalClass::DanglingReference]);
+    assert!(
+        detail.contains(&(R::RuleSpaceMissing, K::UrlRule, 1)),
+        "{detail:?}"
+    );
+
+    // Not owed: the deletion is final (the legacy cursor names its date).
+    let (service, mut sync, _) = legacy_account();
+    sync.seed(commits::Kind::UrlRule, &published_rule());
+    let mut state = synced_state(&sync);
+    let mut cursor = owned_cursor(&sync, &published_rule());
+    cursor["deletedAtMs"] = 1_758_400_000_000i64.into();
+    state.rules = Some(serde_json::json!({"formatVersion": 1, "cursors": {RULE: cursor}}));
+    let rows = sync.rows.len();
+    let mut records = synced_records(&deleted(false), &state);
+    to_missing_space(&mut records, "rule-live");
+    let mut b = imported_in(service, sync, records);
+    assert_eq!(b.rule_hosts(), Vec::<String>::new());
+    let (start, asked) = b.unlocks_with(Some(LEGACY_KEY));
+    assert_eq!(start, UnlockStart::Started);
+    assert_eq!(b.statuses.last(), Some(&SyncStatus::Ready), "{asked:?}");
+    assert_eq!(committed_kinds(&b.sync), [], "{asked:?}");
+    assert_eq!(b.sync.rows.len(), rows);
+
+    // Not owed: never published (no cursor file for the rules).
+    let (service, sync, _) = legacy_account();
+    let state = synced_state(&sync);
+    let mut records = synced_records(&deleted(false), &state);
+    to_missing_space(&mut records, "rule-live");
+    let mut b = imported_in(service, sync, records);
+    assert_eq!(b.rule_hosts(), Vec::<String>::new());
+    let (start, asked) = b.unlocks_with(Some(LEGACY_KEY));
+    assert_eq!(start, UnlockStart::Started);
+    assert_eq!(b.statuses.last(), Some(&SyncStatus::Ready), "{asked:?}");
+    assert_eq!(committed_kinds(&b.sync), [], "{asked:?}");
 }
 
 /// A binary property list of one object, given its marker byte(s) and body.

@@ -542,12 +542,23 @@ impl Session<'_, '_, '_> {
             (Step::NewKey, Answer::Result(EffectResult::DeviceKeyMissing)) => {
                 self.account_keys(ticket, AccountKeys::DeviceKeyMissing)
             }
+            // The secret store cannot be read or written now (ABI 1.67): no
+            // keys are made and nothing is sent; the same work can be sent
+            // again.
+            (Step::NewKey, Answer::Result(EffectResult::DeviceKeyUnavailable)) => {
+                self.account_keys(ticket, AccountKeys::DeviceKeyUnavailable)
+            }
             (Step::Reconcile(attempt), Answer::Result(EffectResult::Http(response))) => {
                 self.reconciled(ticket, attempt, &response);
             }
             (Step::Key { code }, Answer::DeviceKey(key)) => self.confirm_with(ticket, code, key),
             (Step::Key { .. }, Answer::Result(EffectResult::DeviceKeyMissing)) => {
                 self.recovery(ticket, Recovery::DeviceKeyMissing)
+            }
+            // The keys that wait in memory still wait; the code is wiped
+            // with the step, and the user sends it again (ABI 1.67).
+            (Step::Key { .. }, Answer::Result(EffectResult::DeviceKeyUnavailable)) => {
+                self.recovery(ticket, Recovery::DeviceKeyUnavailable)
             }
             (
                 Step::Create {

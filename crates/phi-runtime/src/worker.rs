@@ -77,7 +77,10 @@ pub(crate) fn run(mount: &Mount, config: Config) {
     shared.effects.clear();
     shared.answers.clear();
     shared.secrets.clear();
+    // The two notices ask the host to send work to this mount, which takes
+    // none any more: they end with it.
     shared.keys_changed = false;
+    shared.start_over_notice = false;
     // Work that never started is reported, whatever ended the worker.
     while let Some((ticket, _)) = shared.queue.pop_front() {
         shared.events.push_back(Event::Completed {
@@ -87,6 +90,16 @@ pub(crate) fn run(mount: &Mount, config: Config) {
     }
     shared.scan = None;
     shared.progress = None;
+    // `Closed` is the last event of the mount. The latest status and report
+    // that no poll took are handed out before it, in the order of `poll`, so
+    // that the host keeps the last word; the worker has ended, so nothing
+    // enters a slot after this.
+    if let Some(status) = shared.status.take() {
+        shared.events.push_back(Event::Sync(status));
+    }
+    if let Some(report) = shared.sync_report.take() {
+        shared.events.push_back(Event::SyncReport(report));
+    }
     shared.events.push_back(Event::Closed { report, error });
     shared.report = Some(report);
     drop(shared);
@@ -1035,7 +1048,7 @@ fn serve_migration(
         shared.phase = Phase::Ready;
         shared
             .events
-            .push_back(Event::Mount(MountStatus::Migration(status)));
+            .push_back(Event::Mount(MountStatus::Migration(Box::new(status))));
     }
     mount.poller.notify_all();
     while let Some(step) = mount.next(None) {

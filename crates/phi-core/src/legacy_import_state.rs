@@ -144,7 +144,10 @@ impl<'a> Planner<'a> {
                 _ => Some(0),
             };
             let (Some(content_stamp), Some(location_stamp)) = (content, location) else {
-                self.refuse(RefusalClass::UnsupportedValue, records[index].0);
+                self.refuse(
+                    RefusalReason::UnpublishedTabStampUnrepresentable,
+                    records[index].0,
+                );
                 continue;
             };
             if bookmark {
@@ -165,7 +168,7 @@ impl<'a> Planner<'a> {
                 match pin_intent(row, tabs, content_stamp) {
                     Some(intent) => Some(intent),
                     None => {
-                        self.refuse(RefusalClass::UnsupportedValue, records[index].0);
+                        self.refuse(RefusalReason::UnpublishedPinIntentRefused, records[index].0);
                         continue;
                     }
                 }
@@ -229,7 +232,7 @@ impl<'a> Planner<'a> {
                             .iter()
                             .find(|(_, s)| s.space_id == space.local_id)
                         {
-                            self.refuse(RefusalClass::UnsupportedValue, record);
+                            self.refuse(RefusalReason::UnpublishedSpaceStateRefused, record);
                         }
                     }
                 }

@@ -1,5 +1,11 @@
-//! Exact split lineage for a first-attempt rejection before command dispatch.
-//! Unknown older attempts are deliberately ineligible for this recovery.
+//! Exact split lineage for a first-attempt 413 to a commit request. Any 413
+//! counts, the service's typed gzip-size rejection and a generic one alike
+//! (the owner's decision of 2026-12-11): HTTP 413 refuses the request before
+//! it is processed, and every split entry keeps its client tag, base version
+//! and exact bytes, so even a parent that was applied after all could only
+//! meet the service's identical-content replay or a version conflict, never a
+//! second copy. Unknown older attempts are deliberately ineligible for this
+//! recovery.
 use super::*;
 use journal::{Journal, Status};
 use phi_core::{
@@ -11,6 +17,29 @@ use phi_core::{
 };
 
 const MAX_DEPTH: usize = 5;
+/// The retained evidence of a split after a 413 that is not the service's
+/// typed rejection: this prefix, the parent's request digest, then the exact
+/// body of the answer. A typed rejection is kept as its body alone, as before.
+const GENERIC_413: &[u8] = b"phi-sync-rebatch-generic-413-v1\0";
+
+/// What a split keeps as its parent's rejection, if the answer can be kept.
+fn evidence(j: &Journal, response: &[u8]) -> Option<Vec<u8>> {
+    if http::service_size_rejection(413, response) {
+        return Some(response.to_vec());
+    }
+    let digest = j.artifact.record().request_digest;
+    let n = GENERIC_413.len() + digest.len() + response.len();
+    (n <= wire::MAX_MESSAGE_BYTES).then(|| [GENERIC_413, &digest, response].concat())
+}
+fn kept(j: &Journal, evidence: &[u8]) -> bool {
+    if http::service_size_rejection(413, evidence) {
+        return true;
+    }
+    evidence
+        .strip_prefix(GENERIC_413)
+        .and_then(|rest| rest.strip_prefix(&j.artifact.record().request_digest[..]))
+        .is_some()
+}
 
 fn supported(j: &Journal) -> bool {
     let entries = &j.artifact.record().entries;
@@ -34,17 +63,15 @@ pub(super) fn eligible(j: &Journal, status: u16, response: &[u8]) -> bool {
         && j.attempt == 1
         && j.processed_attempt.is_none()
         && j.artifact.record().entries.len() > 1
-        && http::service_size_rejection(status, response)
+        && status == 413
+        && evidence(j, response).is_some()
 }
 pub(super) fn proof(j: &Journal) -> Result<(), Error> {
     if !supported(j)
         || j.attempt != 1
         || j.processed_attempt.is_some()
         || j.artifact.record().entries.len() < 2
-        || !j
-            .response
-            .as_deref()
-            .is_some_and(|b| http::service_size_rejection(413, b))
+        || !j.response.as_deref().is_some_and(|b| kept(j, b))
     {
         return Err(Error::InvalidData);
     }
@@ -133,17 +160,64 @@ pub(in crate::data) fn validate(db: &Connection, j: &Journal) -> Result<(), Erro
     }
 }
 
+/// A request that a core before the split on any 413 held: its only attempt
+/// got a 413 that was not the service's typed rejection (or the typed one
+/// for a kind that did not split then), and the journal was kept `Oversized`
+/// with the answer. Every condition of a split at response time holds for it
+/// but the status: the first and only attempt, nothing processed, more than
+/// one entry, a supported kind, and an answer that the evidence form keeps.
+/// An `Oversized` request after an earlier uncertain attempt has a later
+/// attempt number and stays held, as does a batch of one.
+pub(in crate::data) fn recoverable(j: &Journal) -> bool {
+    supported(j)
+        && j.status == Status::Oversized
+        && j.attempt == 1
+        && j.processed_attempt.is_none()
+        && j.artifact.record().entries.len() > 1
+        && j.response
+            .as_deref()
+            .is_some_and(|r| evidence(j, r).is_some())
+}
+
 /// Run only inside the owning lifecycle transaction. Row hooks include both
 /// complete child journals and the retained original rejection.
 pub(in crate::data) fn apply(
     db: &Connection,
-    mut j: Journal,
+    j: Journal,
     response: &[u8],
-    mut after: impl FnMut(usize) -> Result<(), Error>,
+    after: impl FnMut(usize) -> Result<(), Error>,
 ) -> Result<(), Error> {
     if !eligible(&j, 413, response) {
         return Err(Error::InvalidData);
     }
+    let evidence = evidence(&j, response).ok_or(Error::InvalidData)?;
+    split(db, j, evidence, Status::OutcomeUnknown, after)
+}
+
+/// Split a held request (`recoverable`) without a new request, as `apply`
+/// splits one when its answer arrives: the same children, evidence form,
+/// order and depth bound, in the caller's one lifecycle transaction. A store
+/// that holds the result mounts as one that split at response time does.
+pub(in crate::data) fn recover(
+    db: &Connection,
+    j: Journal,
+    after: impl FnMut(usize) -> Result<(), Error>,
+) -> Result<(), Error> {
+    if !recoverable(&j) {
+        return Err(Error::InvalidData);
+    }
+    let response = j.response.as_deref().ok_or(Error::InvalidData)?;
+    let evidence = evidence(&j, response).ok_or(Error::InvalidData)?;
+    split(db, j, evidence, Status::Oversized, after)
+}
+
+fn split(
+    db: &Connection,
+    mut j: Journal,
+    evidence: Vec<u8>,
+    previous: Status,
+    mut after: impl FnMut(usize) -> Result<(), Error>,
+) -> Result<(), Error> {
     validate(db, &j)?;
     let mut row = 0;
     for side in 0..2 {
@@ -160,8 +234,8 @@ pub(in crate::data) fn apply(
         })?;
     }
     j.status = Status::Rebatched;
-    j.response = Some(response.to_vec());
-    journal::save(db, &j, Status::OutcomeUnknown, 1, |_| {
+    j.response = Some(evidence);
+    journal::save(db, &j, previous, 1, |_| {
         after(row)?;
         row += 1;
         Ok(())

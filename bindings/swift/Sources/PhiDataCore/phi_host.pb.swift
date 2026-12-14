@@ -391,6 +391,11 @@ public nonisolated enum Phi_Host_V1_SyncProblem: SwiftProtobuf.Enum, Swift.CaseI
   /// round can supply (for example an item that an import left without it).
   /// The item stays on the device; the round is counted as failed (ABI 1.57).
   case localStateMissing // = 9
+
+  /// The host could not read its secret store, so whether this device has a
+  /// private key is not known (ABI 1.67). Nothing is wrong with the key that
+  /// the core can see; the host unlocks again when its store can be read.
+  case deviceKeyUnavailable // = 10
   case UNRECOGNIZED(Int)
 
   public init() {
@@ -409,6 +414,7 @@ public nonisolated enum Phi_Host_V1_SyncProblem: SwiftProtobuf.Enum, Swift.CaseI
     case 7: self = .resetRequired
     case 8: self = .unnamedFailure
     case 9: self = .localStateMissing
+    case 10: self = .deviceKeyUnavailable
     default: self = .UNRECOGNIZED(rawValue)
     }
   }
@@ -425,6 +431,7 @@ public nonisolated enum Phi_Host_V1_SyncProblem: SwiftProtobuf.Enum, Swift.CaseI
     case .resetRequired: return 7
     case .unnamedFailure: return 8
     case .localStateMissing: return 9
+    case .deviceKeyUnavailable: return 10
     case .UNRECOGNIZED(let i): return i
     }
   }
@@ -441,6 +448,7 @@ public nonisolated enum Phi_Host_V1_SyncProblem: SwiftProtobuf.Enum, Swift.CaseI
     .resetRequired,
     .unnamedFailure,
     .localStateMissing,
+    .deviceKeyUnavailable,
   ]
 
 }
@@ -480,6 +488,12 @@ public nonisolated enum Phi_Host_V1_SyncStatus: SwiftProtobuf.Enum, Swift.CaseIt
   /// The unlock ended without a result, because the store's enrollment changed
   /// under it. Nothing is retried; UnlockSync decides anew.
   case stopped // = 8
+
+  /// The host answered that its secret store cannot be read now
+  /// (device_key_unavailable, ABI 1.67). The unlock ended, and nothing of the
+  /// device key was created, changed or sent. Nothing is retried until the
+  /// host sends UnlockSync again, which reads the key anew.
+  case deviceKeyUnavailable // = 9
   case UNRECOGNIZED(Int)
 
   public init() {
@@ -497,6 +511,7 @@ public nonisolated enum Phi_Host_V1_SyncStatus: SwiftProtobuf.Enum, Swift.CaseIt
     case 6: self = .notSignedIn
     case 7: self = .deviceKeyMissing
     case 8: self = .stopped
+    case 9: self = .deviceKeyUnavailable
     default: self = .UNRECOGNIZED(rawValue)
     }
   }
@@ -512,6 +527,7 @@ public nonisolated enum Phi_Host_V1_SyncStatus: SwiftProtobuf.Enum, Swift.CaseIt
     case .notSignedIn: return 6
     case .deviceKeyMissing: return 7
     case .stopped: return 8
+    case .deviceKeyUnavailable: return 9
     case .UNRECOGNIZED(let i): return i
     }
   }
@@ -527,6 +543,7 @@ public nonisolated enum Phi_Host_V1_SyncStatus: SwiftProtobuf.Enum, Swift.CaseIt
     .notSignedIn,
     .deviceKeyMissing,
     .stopped,
+    .deviceKeyUnavailable,
   ]
 
 }
@@ -1346,6 +1363,813 @@ public nonisolated enum Phi_Host_V1_MigrationRefusalClass: SwiftProtobuf.Enum, S
     .pinScopeMigrationPending,
     .pinIdentityDivergent,
     .syncStateUnsupported,
+  ]
+
+}
+
+/// Which rule refused a record (ABI 1.69): one value per distinct rule of the
+/// import's planner, each of exactly one class (named at the end of its
+/// comment). Numbers are never reused; a later core may add values.
+public nonisolated enum Phi_Host_V1_MigrationRefusalReason: SwiftProtobuf.Enum, Swift.CaseIterable {
+  public typealias RawValue = Int
+  case unspecified // = 0
+
+  /// An entry of a Profile's `tabs` names no record. Class DANGLING_REFERENCE.
+  case profileTabsEntryDangling // = 1
+
+  /// A Tab's `profile` relationship names no record. Class DANGLING_REFERENCE.
+  case tabProfileDangling // = 2
+
+  /// A Tab's `parent` names no record. Class DANGLING_REFERENCE.
+  case tabParentDangling // = 3
+
+  /// An entry of a Tab's `children` names no record. Class DANGLING_REFERENCE.
+  case tabChildDangling // = 4
+
+  /// A Space's `bookmarkRoot` names no record. Class DANGLING_REFERENCE.
+  case spaceRootDangling // = 5
+
+  /// A Profile's `bookmarkRoot` names no record. Class DANGLING_REFERENCE.
+  case profileRootDangling // = 6
+
+  /// A Space's `profileId` names no Profile. Class DANGLING_REFERENCE.
+  case spaceProfileMissing // = 7
+
+  /// A Tab's denormalized `profileId` names no Profile. Class DANGLING_REFERENCE.
+  case tabProfileIDMissing // = 8
+
+  /// A Tab's `spaceId` names no Space (and is not `default-space`). Class
+  /// DANGLING_REFERENCE.
+  case tabSpaceIDMissing // = 9
+
+  /// A Tab's `splitPartnerGuid` names no Tab. Class DANGLING_REFERENCE.
+  case splitPartnerMissing // = 10
+
+  /// A live URL rule's `spaceId` names no Space (and no reserved target). A
+  /// deleted one is decided by `RuleTombstoneSpaceMissing` or dropped. Class
+  /// DANGLING_REFERENCE.
+  case ruleSpaceMissing // = 11
+
+  /// A legacy Profile mapping names a local Profile that the export does not
+  /// hold, without a deletion intent for it. Class DANGLING_REFERENCE.
+  case profileMappingLocalMissing // = 12
+
+  /// A legacy Space mapping names a local Space that the export does not hold.
+  /// Class DANGLING_REFERENCE.
+  case spaceMappingLocalMissing // = 13
+
+  /// An entry of a Profile's `tabs` names a record that is not a Tab. Class
+  /// WRONG_KIND.
+  case profileTabsEntryNotTab // = 14
+
+  /// A Profile's `tabs` names one Tab twice. Class WRONG_KIND.
+  case profileTabsEntryRepeated // = 15
+
+  /// A Profile's `tabs` is not the set of Tabs whose `profile` is the Profile.
+  /// Class WRONG_KIND.
+  case profileTabsMismatch // = 16
+
+  /// A Tab's `profile` relationship names a record that is not a Profile. Class
+  /// WRONG_KIND.
+  case tabProfileNotProfile // = 17
+
+  /// A Tab's `profile` relationship and its denormalized `profileId` disagree.
+  /// Class WRONG_KIND.
+  case tabProfileIDDisagrees // = 18
+
+  /// A Tab's `parent` names a record that is not a Tab. Class WRONG_KIND.
+  case tabParentNotTab // = 19
+
+  /// An entry of a Tab's `children` names a record that is not a Tab. Class
+  /// WRONG_KIND.
+  case tabChildNotTab // = 20
+
+  /// A Tab's `children` names one Tab twice. Class WRONG_KIND.
+  case tabChildrenEntryRepeated // = 21
+
+  /// A Tab's `children` is not the set of Tabs whose `parent` is the Tab. Class
+  /// WRONG_KIND.
+  case tabChildrenMismatch // = 22
+
+  /// A Pin's split partner is not a Pin, or another row's partner is a Pin. Class
+  /// WRONG_KIND.
+  case splitPartnerKindMismatch // = 23
+
+  /// A bookmark's or folder's parent is not a folder. Class WRONG_KIND.
+  case bookmarkParentNotFolder // = 24
+
+  /// A Pin has a parent. Class WRONG_KIND.
+  case pinHasParent // = 25
+
+  /// An open or other Tab row's parent is a bookmark, folder or Pin. Class
+  /// WRONG_KIND.
+  case tabParentWrongKind // = 26
+
+  /// A Space's `bookmarkRoot` names a record that is not a Tab. Class WRONG_KIND.
+  case spaceRootNotTab // = 27
+
+  /// A Profile's `bookmarkRoot` names a record that is not a Tab. Class
+  /// WRONG_KIND.
+  case profileRootNotTab // = 28
+
+  /// A root pointer (of a Space or a Profile) names a Tab that is not a folder
+  /// without a parent. Class WRONG_KIND.
+  case rootNotTopLevelFolder // = 29
+
+  /// A Space's root belongs to another Profile or another Space. Class
+  /// WRONG_KIND.
+  case spaceRootOtherPlace // = 30
+
+  /// A Profile's root belongs to another Profile. Class WRONG_KIND.
+  case profileRootOtherProfile // = 31
+
+  /// A Profile's root lies in an ordinary Space that does not point to it, or in
+  /// no Space. Class WRONG_KIND.
+  case profileRootOtherSpace // = 32
+
+  /// Folders, or open or other Tab rows, that contain themselves. Class
+  /// FOLDER_CYCLE.
+  case parentCycle // = 33
+
+  /// Two Profiles with one `profileId`. Class DUPLICATE_IDENTITY.
+  case profileIDDuplicate // = 34
+
+  /// Two Profiles with one GUID. Class DUPLICATE_IDENTITY.
+  case profileGuidDuplicate // = 35
+
+  /// Two Profiles with one sync ID. Class DUPLICATE_IDENTITY.
+  case profileSyncIDDuplicate // = 36
+
+  /// Two Spaces with one `spaceId`. Class DUPLICATE_IDENTITY.
+  case spaceIDDuplicate // = 37
+
+  /// Two Tabs with one GUID. Class DUPLICATE_IDENTITY.
+  case tabGuidDuplicate // = 38
+
+  /// Two bookmarks or folders with one sync ID. Class DUPLICATE_IDENTITY.
+  case bookmarkSyncIDDuplicate // = 39
+
+  /// More than one data settings record. Class DUPLICATE_IDENTITY.
+  case settingsRecordDuplicate // = 40
+
+  /// Two roots of one ordinary Space. Class DUPLICATE_IDENTITY.
+  case spaceRootDuplicate // = 41
+
+  /// Two live Pins of one owner whose lineages are one in the native lookup form.
+  /// Class DUPLICATE_IDENTITY.
+  case pinLineageDuplicate // = 42
+
+  /// Two URL rules with one ID. Class DUPLICATE_IDENTITY.
+  case ruleIDDuplicate // = 43
+
+  /// Two spellings of one URL rule identity or merge partner that are canonically
+  /// equal. Class DUPLICATE_IDENTITY.
+  case ruleIdentitySpellings // = 44
+
+  /// Two URL rules with one sync ID. Class DUPLICATE_IDENTITY.
+  case ruleSyncIDDuplicate // = 45
+
+  /// A legacy Profile mapping with an empty global UUID. Class
+  /// DUPLICATE_IDENTITY.
+  case profileMappingGlobalEmpty // = 46
+
+  /// Two legacy Profile mappings with one global UUID. Class DUPLICATE_IDENTITY.
+  case profileMappingGlobalDuplicate // = 47
+
+  /// A legacy Space mapping with an empty global UUID. Class DUPLICATE_IDENTITY.
+  case spaceMappingGlobalEmpty // = 48
+
+  /// Two legacy Space mappings with one global UUID. Class DUPLICATE_IDENTITY.
+  case spaceMappingGlobalDuplicate // = 49
+
+  /// Two legacy bookmark cursors claim one local row. Class DUPLICATE_IDENTITY.
+  case bookmarkCursorClaimDuplicate // = 50
+
+  /// Two legacy Pin cursors claim one local row. Class DUPLICATE_IDENTITY.
+  case pinCursorClaimDuplicate // = 51
+
+  /// Two legacy URL rule cursors claim one local row. Class DUPLICATE_IDENTITY.
+  case ruleCursorClaimDuplicate // = 52
+
+  /// Two roots of one Profile's default Space. Class DEFAULT_SPACE.
+  case defaultSpaceRootDuplicate // = 53
+
+  /// The account default `defaultSpaceId` names no Space. Class DEFAULT_SPACE.
+  case defaultSpaceIDMissing // = 54
+
+  /// A date that the core cannot store (not finite or out of range). Class
+  /// UNSUPPORTED_VALUE.
+  case dateUnrepresentable // = 55
+
+  /// An empty sync ID of a Profile, a Tab or a URL rule. Class UNSUPPORTED_VALUE.
+  case syncIDEmpty // = 56
+
+  /// An empty Pin lineage. Class UNSUPPORTED_VALUE.
+  case pinLineageEmpty // = 57
+
+  /// An empty URL rule merge partner. Class UNSUPPORTED_VALUE.
+  case mergePartnerEmpty // = 58
+
+  /// An empty `profileId`. Class UNSUPPORTED_VALUE.
+  case profileIDEmpty // = 59
+
+  /// An empty `spaceId`. Class UNSUPPORTED_VALUE.
+  case spaceIDEmpty // = 60
+
+  /// An empty Tab GUID. Class UNSUPPORTED_VALUE.
+  case tabGuidEmpty // = 61
+
+  /// An empty URL rule ID. Class UNSUPPORTED_VALUE.
+  case ruleIDEmpty // = 62
+
+  /// A Pin scope value that the core does not know. Class UNSUPPORTED_VALUE.
+  case pinScopeUnknown // = 63
+
+  /// A bookmark's or folder's sync ID that the owned-ID guard refuses. Class
+  /// UNSUPPORTED_VALUE.
+  case bookmarkSyncIDInvalid // = 64
+
+  /// A Pin without a lineage. Class UNSUPPORTED_VALUE.
+  case pinLineageMissing // = 65
+
+  /// A Pin lineage that the native guard refuses. Class UNSUPPORTED_VALUE.
+  case pinLineageInvalid // = 66
+
+  /// A bookmark root with a sync ID. Class UNSUPPORTED_VALUE.
+  case rootHasSyncID // = 67
+
+  /// A URL rule target under `space.incognito` other than the bare one. Class
+  /// UNSUPPORTED_VALUE.
+  case ruleTargetIncognitoVariant // = 68
+
+  /// A URL rule's sync ID that the owned-ID guard refuses. Class
+  /// UNSUPPORTED_VALUE.
+  case ruleSyncIDInvalid // = 69
+
+  /// A URL rule's merge partner without a sync ID, refused by the owned-ID guard,
+  /// or equal to the rule's own sync ID. Class UNSUPPORTED_VALUE.
+  case ruleMergePartnerInvalid // = 70
+
+  /// A never-published URL rule whose first-publication stamps cannot be derived
+  /// from its dates. Class UNSUPPORTED_VALUE.
+  case ruleStampUnrepresentable // = 71
+
+  /// The account default `defaultSpaceId` is not text. Class UNSUPPORTED_VALUE.
+  case defaultSpaceIDNotText // = 72
+
+  /// A never-published bookmark, folder or Pin whose stamps cannot be derived
+  /// from its dates. Class UNSUPPORTED_VALUE.
+  case unpublishedTabStampUnrepresentable // = 73
+
+  /// A never-published Pin whose content intent the core's rules refuse. Class
+  /// UNSUPPORTED_VALUE.
+  case unpublishedPinIntentRefused // = 74
+
+  /// A never-published Space whose local state cannot be built from its row and
+  /// its preferences. Class UNSUPPORTED_VALUE.
+  case unpublishedSpaceStateRefused // = 75
+
+  /// A device setting of a proven account whose value the setting does not
+  /// accept. Class UNSUPPORTED_VALUE.
+  case deviceSettingValueInvalid // = 76
+
+  /// A bookmark or folder without a Profile or a Space. Class UNPLACED.
+  case bookmarkWithoutPlace // = 77
+
+  /// A bookmark's or folder's Space belongs to another Profile. Class UNPLACED.
+  case bookmarkSpaceOtherProfile // = 78
+
+  /// A bookmark's or folder's parent folder is in another place. Class UNPLACED.
+  case bookmarkParentOtherPlace // = 79
+
+  /// A bookmark or folder that no root reaches. Class UNPLACED.
+  case bookmarkUnrooted // = 80
+
+  /// A Pin with a Space but no Profile. Class UNPLACED.
+  case pinSpaceWithoutProfile // = 81
+
+  /// Under Space scope, a Pin's Space belongs to another Profile. Class UNPLACED.
+  case pinSpaceOtherProfile // = 82
+
+  /// A dormant Pin outside a Profile owner under Space scope. Class UNPLACED.
+  case dormantPinMisplaced // = 83
+
+  /// An open or other Tab row with a Space but no Profile. Class UNPLACED.
+  case tabSpaceWithoutProfile // = 84
+
+  /// An open or other Tab row whose parent is in another place. Class UNPLACED.
+  case tabParentOtherPlace // = 85
+
+  /// The halves of a split pair differ in owner or dormancy, are one row, or are
+  /// not reciprocal. Class UNPLACED.
+  case splitPairMismatch // = 86
+
+  /// Two Pins name one split partner. Class UNPLACED.
+  case splitPartnerShared // = 87
+
+  /// A legacy Pin cursor key that is no Pin identity, or the legacy client's
+  /// unresolved-owner placeholder. Class PIN_IDENTITY_DIVERGENT.
+  case pinCursorKeyNotIdentity // = 88
+
+  /// A legacy Pin cursor of an owner that this device does not map, with a
+  /// baseline or a pending deletion. Class PIN_IDENTITY_DIVERGENT.
+  case pinCursorOwnerUnmapped // = 89
+
+  /// A legacy sync part that is not of the reviewed shape. Class
+  /// SYNC_STATE_UNSUPPORTED.
+  case syncPartMalformed // = 90
+
+  /// A legacy sync part of a format version that is not the reviewed one. Class
+  /// SYNC_STATE_UNSUPPORTED.
+  case syncPartFormatUnknown // = 91
+
+  /// File parts of one legacy sync file that do not join, or two entries of one
+  /// defaults key. Class SYNC_STATE_UNSUPPORTED.
+  case syncPartsDisjoint // = 92
+
+  /// A bookmark or folder with a sync identity that no carried cursor claims.
+  /// Class SYNC_STATE_UNSUPPORTED.
+  case bookmarkCursorMissing // = 93
+
+  /// A legacy bookmark cursor whose pending deletion has a live row or no
+  /// decision time. Class SYNC_STATE_UNSUPPORTED.
+  case bookmarkCursorDeleteInconsistent // = 94
+
+  /// A legacy Pin cursor whose pending deletion has a live row or no decision
+  /// time. Class SYNC_STATE_UNSUPPORTED.
+  case pinCursorDeleteInconsistent // = 95
+
+  /// A legacy URL rule cursor whose pending deletion has a live row or no
+  /// decision time. Class SYNC_STATE_UNSUPPORTED.
+  case ruleCursorDeleteInconsistent // = 96
+
+  /// A legacy bookmark cursor whose baseline is not a bookmark entity. Class
+  /// SYNC_STATE_UNSUPPORTED.
+  case bookmarkCursorPayloadUnreadable // = 97
+
+  /// A legacy bookmark cursor whose local state the core cannot carry. Class
+  /// SYNC_STATE_UNSUPPORTED.
+  case bookmarkCursorStateUnsupported // = 98
+
+  /// A legacy Pin cursor whose baseline is not a Pin entity. Class
+  /// SYNC_STATE_UNSUPPORTED.
+  case pinCursorPayloadUnreadable // = 99
+
+  /// A legacy Pin cursor whose local state the core cannot carry. Class
+  /// SYNC_STATE_UNSUPPORTED.
+  case pinCursorStateUnsupported // = 100
+
+  /// A legacy URL rule cursor whose baseline is not a URL rule entity. Class
+  /// SYNC_STATE_UNSUPPORTED.
+  case ruleCursorPayloadUnreadable // = 101
+
+  /// A legacy URL rule cursor whose local state the core cannot carry. Class
+  /// SYNC_STATE_UNSUPPORTED.
+  case ruleCursorStateUnsupported // = 102
+
+  /// A legacy Profile cursor renamed here whose baseline is not a Profile entity.
+  /// Class SYNC_STATE_UNSUPPORTED.
+  case profileCursorPayloadUnreadable // = 103
+
+  /// A published Space changed here whose edit stamp cannot be derived from its
+  /// date. Class SYNC_STATE_UNSUPPORTED.
+  case spaceEditStampUnrepresentable // = 104
+
+  /// A deleted URL rule whose `spaceId` names no Space while the account still
+  /// awaits its deletion (a carried legacy cursor with a pending deletion): the
+  /// Store publishes a rule's tombstone only from its row, which needs the Space,
+  /// or from its own record of the Space's removal. Class DANGLING_REFERENCE.
+  case ruleTombstoneSpaceMissing // = 105
+  case UNRECOGNIZED(Int)
+
+  public init() {
+    self = .unspecified
+  }
+
+  public init?(rawValue: Int) {
+    switch rawValue {
+    case 0: self = .unspecified
+    case 1: self = .profileTabsEntryDangling
+    case 2: self = .tabProfileDangling
+    case 3: self = .tabParentDangling
+    case 4: self = .tabChildDangling
+    case 5: self = .spaceRootDangling
+    case 6: self = .profileRootDangling
+    case 7: self = .spaceProfileMissing
+    case 8: self = .tabProfileIDMissing
+    case 9: self = .tabSpaceIDMissing
+    case 10: self = .splitPartnerMissing
+    case 11: self = .ruleSpaceMissing
+    case 12: self = .profileMappingLocalMissing
+    case 13: self = .spaceMappingLocalMissing
+    case 14: self = .profileTabsEntryNotTab
+    case 15: self = .profileTabsEntryRepeated
+    case 16: self = .profileTabsMismatch
+    case 17: self = .tabProfileNotProfile
+    case 18: self = .tabProfileIDDisagrees
+    case 19: self = .tabParentNotTab
+    case 20: self = .tabChildNotTab
+    case 21: self = .tabChildrenEntryRepeated
+    case 22: self = .tabChildrenMismatch
+    case 23: self = .splitPartnerKindMismatch
+    case 24: self = .bookmarkParentNotFolder
+    case 25: self = .pinHasParent
+    case 26: self = .tabParentWrongKind
+    case 27: self = .spaceRootNotTab
+    case 28: self = .profileRootNotTab
+    case 29: self = .rootNotTopLevelFolder
+    case 30: self = .spaceRootOtherPlace
+    case 31: self = .profileRootOtherProfile
+    case 32: self = .profileRootOtherSpace
+    case 33: self = .parentCycle
+    case 34: self = .profileIDDuplicate
+    case 35: self = .profileGuidDuplicate
+    case 36: self = .profileSyncIDDuplicate
+    case 37: self = .spaceIDDuplicate
+    case 38: self = .tabGuidDuplicate
+    case 39: self = .bookmarkSyncIDDuplicate
+    case 40: self = .settingsRecordDuplicate
+    case 41: self = .spaceRootDuplicate
+    case 42: self = .pinLineageDuplicate
+    case 43: self = .ruleIDDuplicate
+    case 44: self = .ruleIdentitySpellings
+    case 45: self = .ruleSyncIDDuplicate
+    case 46: self = .profileMappingGlobalEmpty
+    case 47: self = .profileMappingGlobalDuplicate
+    case 48: self = .spaceMappingGlobalEmpty
+    case 49: self = .spaceMappingGlobalDuplicate
+    case 50: self = .bookmarkCursorClaimDuplicate
+    case 51: self = .pinCursorClaimDuplicate
+    case 52: self = .ruleCursorClaimDuplicate
+    case 53: self = .defaultSpaceRootDuplicate
+    case 54: self = .defaultSpaceIDMissing
+    case 55: self = .dateUnrepresentable
+    case 56: self = .syncIDEmpty
+    case 57: self = .pinLineageEmpty
+    case 58: self = .mergePartnerEmpty
+    case 59: self = .profileIDEmpty
+    case 60: self = .spaceIDEmpty
+    case 61: self = .tabGuidEmpty
+    case 62: self = .ruleIDEmpty
+    case 63: self = .pinScopeUnknown
+    case 64: self = .bookmarkSyncIDInvalid
+    case 65: self = .pinLineageMissing
+    case 66: self = .pinLineageInvalid
+    case 67: self = .rootHasSyncID
+    case 68: self = .ruleTargetIncognitoVariant
+    case 69: self = .ruleSyncIDInvalid
+    case 70: self = .ruleMergePartnerInvalid
+    case 71: self = .ruleStampUnrepresentable
+    case 72: self = .defaultSpaceIDNotText
+    case 73: self = .unpublishedTabStampUnrepresentable
+    case 74: self = .unpublishedPinIntentRefused
+    case 75: self = .unpublishedSpaceStateRefused
+    case 76: self = .deviceSettingValueInvalid
+    case 77: self = .bookmarkWithoutPlace
+    case 78: self = .bookmarkSpaceOtherProfile
+    case 79: self = .bookmarkParentOtherPlace
+    case 80: self = .bookmarkUnrooted
+    case 81: self = .pinSpaceWithoutProfile
+    case 82: self = .pinSpaceOtherProfile
+    case 83: self = .dormantPinMisplaced
+    case 84: self = .tabSpaceWithoutProfile
+    case 85: self = .tabParentOtherPlace
+    case 86: self = .splitPairMismatch
+    case 87: self = .splitPartnerShared
+    case 88: self = .pinCursorKeyNotIdentity
+    case 89: self = .pinCursorOwnerUnmapped
+    case 90: self = .syncPartMalformed
+    case 91: self = .syncPartFormatUnknown
+    case 92: self = .syncPartsDisjoint
+    case 93: self = .bookmarkCursorMissing
+    case 94: self = .bookmarkCursorDeleteInconsistent
+    case 95: self = .pinCursorDeleteInconsistent
+    case 96: self = .ruleCursorDeleteInconsistent
+    case 97: self = .bookmarkCursorPayloadUnreadable
+    case 98: self = .bookmarkCursorStateUnsupported
+    case 99: self = .pinCursorPayloadUnreadable
+    case 100: self = .pinCursorStateUnsupported
+    case 101: self = .ruleCursorPayloadUnreadable
+    case 102: self = .ruleCursorStateUnsupported
+    case 103: self = .profileCursorPayloadUnreadable
+    case 104: self = .spaceEditStampUnrepresentable
+    case 105: self = .ruleTombstoneSpaceMissing
+    default: self = .UNRECOGNIZED(rawValue)
+    }
+  }
+
+  public var rawValue: Int {
+    switch self {
+    case .unspecified: return 0
+    case .profileTabsEntryDangling: return 1
+    case .tabProfileDangling: return 2
+    case .tabParentDangling: return 3
+    case .tabChildDangling: return 4
+    case .spaceRootDangling: return 5
+    case .profileRootDangling: return 6
+    case .spaceProfileMissing: return 7
+    case .tabProfileIDMissing: return 8
+    case .tabSpaceIDMissing: return 9
+    case .splitPartnerMissing: return 10
+    case .ruleSpaceMissing: return 11
+    case .profileMappingLocalMissing: return 12
+    case .spaceMappingLocalMissing: return 13
+    case .profileTabsEntryNotTab: return 14
+    case .profileTabsEntryRepeated: return 15
+    case .profileTabsMismatch: return 16
+    case .tabProfileNotProfile: return 17
+    case .tabProfileIDDisagrees: return 18
+    case .tabParentNotTab: return 19
+    case .tabChildNotTab: return 20
+    case .tabChildrenEntryRepeated: return 21
+    case .tabChildrenMismatch: return 22
+    case .splitPartnerKindMismatch: return 23
+    case .bookmarkParentNotFolder: return 24
+    case .pinHasParent: return 25
+    case .tabParentWrongKind: return 26
+    case .spaceRootNotTab: return 27
+    case .profileRootNotTab: return 28
+    case .rootNotTopLevelFolder: return 29
+    case .spaceRootOtherPlace: return 30
+    case .profileRootOtherProfile: return 31
+    case .profileRootOtherSpace: return 32
+    case .parentCycle: return 33
+    case .profileIDDuplicate: return 34
+    case .profileGuidDuplicate: return 35
+    case .profileSyncIDDuplicate: return 36
+    case .spaceIDDuplicate: return 37
+    case .tabGuidDuplicate: return 38
+    case .bookmarkSyncIDDuplicate: return 39
+    case .settingsRecordDuplicate: return 40
+    case .spaceRootDuplicate: return 41
+    case .pinLineageDuplicate: return 42
+    case .ruleIDDuplicate: return 43
+    case .ruleIdentitySpellings: return 44
+    case .ruleSyncIDDuplicate: return 45
+    case .profileMappingGlobalEmpty: return 46
+    case .profileMappingGlobalDuplicate: return 47
+    case .spaceMappingGlobalEmpty: return 48
+    case .spaceMappingGlobalDuplicate: return 49
+    case .bookmarkCursorClaimDuplicate: return 50
+    case .pinCursorClaimDuplicate: return 51
+    case .ruleCursorClaimDuplicate: return 52
+    case .defaultSpaceRootDuplicate: return 53
+    case .defaultSpaceIDMissing: return 54
+    case .dateUnrepresentable: return 55
+    case .syncIDEmpty: return 56
+    case .pinLineageEmpty: return 57
+    case .mergePartnerEmpty: return 58
+    case .profileIDEmpty: return 59
+    case .spaceIDEmpty: return 60
+    case .tabGuidEmpty: return 61
+    case .ruleIDEmpty: return 62
+    case .pinScopeUnknown: return 63
+    case .bookmarkSyncIDInvalid: return 64
+    case .pinLineageMissing: return 65
+    case .pinLineageInvalid: return 66
+    case .rootHasSyncID: return 67
+    case .ruleTargetIncognitoVariant: return 68
+    case .ruleSyncIDInvalid: return 69
+    case .ruleMergePartnerInvalid: return 70
+    case .ruleStampUnrepresentable: return 71
+    case .defaultSpaceIDNotText: return 72
+    case .unpublishedTabStampUnrepresentable: return 73
+    case .unpublishedPinIntentRefused: return 74
+    case .unpublishedSpaceStateRefused: return 75
+    case .deviceSettingValueInvalid: return 76
+    case .bookmarkWithoutPlace: return 77
+    case .bookmarkSpaceOtherProfile: return 78
+    case .bookmarkParentOtherPlace: return 79
+    case .bookmarkUnrooted: return 80
+    case .pinSpaceWithoutProfile: return 81
+    case .pinSpaceOtherProfile: return 82
+    case .dormantPinMisplaced: return 83
+    case .tabSpaceWithoutProfile: return 84
+    case .tabParentOtherPlace: return 85
+    case .splitPairMismatch: return 86
+    case .splitPartnerShared: return 87
+    case .pinCursorKeyNotIdentity: return 88
+    case .pinCursorOwnerUnmapped: return 89
+    case .syncPartMalformed: return 90
+    case .syncPartFormatUnknown: return 91
+    case .syncPartsDisjoint: return 92
+    case .bookmarkCursorMissing: return 93
+    case .bookmarkCursorDeleteInconsistent: return 94
+    case .pinCursorDeleteInconsistent: return 95
+    case .ruleCursorDeleteInconsistent: return 96
+    case .bookmarkCursorPayloadUnreadable: return 97
+    case .bookmarkCursorStateUnsupported: return 98
+    case .pinCursorPayloadUnreadable: return 99
+    case .pinCursorStateUnsupported: return 100
+    case .ruleCursorPayloadUnreadable: return 101
+    case .ruleCursorStateUnsupported: return 102
+    case .profileCursorPayloadUnreadable: return 103
+    case .spaceEditStampUnrepresentable: return 104
+    case .ruleTombstoneSpaceMissing: return 105
+    case .UNRECOGNIZED(let i): return i
+    }
+  }
+
+  // The compiler won't synthesize support with the UNRECOGNIZED case.
+  public static let allCases: [Phi_Host_V1_MigrationRefusalReason] = [
+    .unspecified,
+    .profileTabsEntryDangling,
+    .tabProfileDangling,
+    .tabParentDangling,
+    .tabChildDangling,
+    .spaceRootDangling,
+    .profileRootDangling,
+    .spaceProfileMissing,
+    .tabProfileIDMissing,
+    .tabSpaceIDMissing,
+    .splitPartnerMissing,
+    .ruleSpaceMissing,
+    .profileMappingLocalMissing,
+    .spaceMappingLocalMissing,
+    .profileTabsEntryNotTab,
+    .profileTabsEntryRepeated,
+    .profileTabsMismatch,
+    .tabProfileNotProfile,
+    .tabProfileIDDisagrees,
+    .tabParentNotTab,
+    .tabChildNotTab,
+    .tabChildrenEntryRepeated,
+    .tabChildrenMismatch,
+    .splitPartnerKindMismatch,
+    .bookmarkParentNotFolder,
+    .pinHasParent,
+    .tabParentWrongKind,
+    .spaceRootNotTab,
+    .profileRootNotTab,
+    .rootNotTopLevelFolder,
+    .spaceRootOtherPlace,
+    .profileRootOtherProfile,
+    .profileRootOtherSpace,
+    .parentCycle,
+    .profileIDDuplicate,
+    .profileGuidDuplicate,
+    .profileSyncIDDuplicate,
+    .spaceIDDuplicate,
+    .tabGuidDuplicate,
+    .bookmarkSyncIDDuplicate,
+    .settingsRecordDuplicate,
+    .spaceRootDuplicate,
+    .pinLineageDuplicate,
+    .ruleIDDuplicate,
+    .ruleIdentitySpellings,
+    .ruleSyncIDDuplicate,
+    .profileMappingGlobalEmpty,
+    .profileMappingGlobalDuplicate,
+    .spaceMappingGlobalEmpty,
+    .spaceMappingGlobalDuplicate,
+    .bookmarkCursorClaimDuplicate,
+    .pinCursorClaimDuplicate,
+    .ruleCursorClaimDuplicate,
+    .defaultSpaceRootDuplicate,
+    .defaultSpaceIDMissing,
+    .dateUnrepresentable,
+    .syncIDEmpty,
+    .pinLineageEmpty,
+    .mergePartnerEmpty,
+    .profileIDEmpty,
+    .spaceIDEmpty,
+    .tabGuidEmpty,
+    .ruleIDEmpty,
+    .pinScopeUnknown,
+    .bookmarkSyncIDInvalid,
+    .pinLineageMissing,
+    .pinLineageInvalid,
+    .rootHasSyncID,
+    .ruleTargetIncognitoVariant,
+    .ruleSyncIDInvalid,
+    .ruleMergePartnerInvalid,
+    .ruleStampUnrepresentable,
+    .defaultSpaceIDNotText,
+    .unpublishedTabStampUnrepresentable,
+    .unpublishedPinIntentRefused,
+    .unpublishedSpaceStateRefused,
+    .deviceSettingValueInvalid,
+    .bookmarkWithoutPlace,
+    .bookmarkSpaceOtherProfile,
+    .bookmarkParentOtherPlace,
+    .bookmarkUnrooted,
+    .pinSpaceWithoutProfile,
+    .pinSpaceOtherProfile,
+    .dormantPinMisplaced,
+    .tabSpaceWithoutProfile,
+    .tabParentOtherPlace,
+    .splitPairMismatch,
+    .splitPartnerShared,
+    .pinCursorKeyNotIdentity,
+    .pinCursorOwnerUnmapped,
+    .syncPartMalformed,
+    .syncPartFormatUnknown,
+    .syncPartsDisjoint,
+    .bookmarkCursorMissing,
+    .bookmarkCursorDeleteInconsistent,
+    .pinCursorDeleteInconsistent,
+    .ruleCursorDeleteInconsistent,
+    .bookmarkCursorPayloadUnreadable,
+    .bookmarkCursorStateUnsupported,
+    .pinCursorPayloadUnreadable,
+    .pinCursorStateUnsupported,
+    .ruleCursorPayloadUnreadable,
+    .ruleCursorStateUnsupported,
+    .profileCursorPayloadUnreadable,
+    .spaceEditStampUnrepresentable,
+    .ruleTombstoneSpaceMissing,
+  ]
+
+}
+
+/// The kind of a refused record (ABI 1.69). A record of the legacy Tab entity
+/// is told by its type.
+public nonisolated enum Phi_Host_V1_MigrationRecordKind: SwiftProtobuf.Enum, Swift.CaseIterable {
+  public typealias RawValue = Int
+  case unspecified // = 0
+  case profile // = 1
+  case space // = 2
+  case urlRule // = 3
+
+  /// The data settings record.
+  case settings // = 4
+
+  /// An account or device defaults entry.
+  case `default` // = 5
+
+  /// A part of a legacy `sync/` file.
+  case filePart // = 6
+
+  /// A Tab of type 2.
+  case bookmark // = 7
+
+  /// A Tab of type 3.
+  case folder // = 8
+
+  /// A Tab of type 1.
+  case pinnedTab // = 9
+
+  /// A Tab of type 0: an open tab that the legacy store keeps.
+  case openTab // = 10
+
+  /// A Tab of another type.
+  case otherTab // = 11
+  case UNRECOGNIZED(Int)
+
+  public init() {
+    self = .unspecified
+  }
+
+  public init?(rawValue: Int) {
+    switch rawValue {
+    case 0: self = .unspecified
+    case 1: self = .profile
+    case 2: self = .space
+    case 3: self = .urlRule
+    case 4: self = .settings
+    case 5: self = .default
+    case 6: self = .filePart
+    case 7: self = .bookmark
+    case 8: self = .folder
+    case 9: self = .pinnedTab
+    case 10: self = .openTab
+    case 11: self = .otherTab
+    default: self = .UNRECOGNIZED(rawValue)
+    }
+  }
+
+  public var rawValue: Int {
+    switch self {
+    case .unspecified: return 0
+    case .profile: return 1
+    case .space: return 2
+    case .urlRule: return 3
+    case .settings: return 4
+    case .default: return 5
+    case .filePart: return 6
+    case .bookmark: return 7
+    case .folder: return 8
+    case .pinnedTab: return 9
+    case .openTab: return 10
+    case .otherTab: return 11
+    case .UNRECOGNIZED(let i): return i
+    }
+  }
+
+  // The compiler won't synthesize support with the UNRECOGNIZED case.
+  public static let allCases: [Phi_Host_V1_MigrationRecordKind] = [
+    .unspecified,
+    .profile,
+    .space,
+    .urlRule,
+    .settings,
+    .default,
+    .filePart,
+    .bookmark,
+    .folder,
+    .pinnedTab,
+    .openTab,
+    .otherTab,
   ]
 
 }
@@ -2550,6 +3374,11 @@ public nonisolated enum Phi_Host_V1_JoinOutcome: SwiftProtobuf.Enum, Swift.CaseI
 
   /// Another step of the setup waits for the host. This one did nothing.
   case busy // = 9
+
+  /// The host could not read (or write) its secret store now
+  /// (device_key_unavailable, ABI 1.67). No key was created and nothing was
+  /// staged or sent. Send the submission again when the store can be read.
+  case deviceKeyUnavailable // = 10
   case UNRECOGNIZED(Int)
 
   public init() {
@@ -2568,6 +3397,7 @@ public nonisolated enum Phi_Host_V1_JoinOutcome: SwiftProtobuf.Enum, Swift.CaseI
     case 7: self = .deviceKeyMissing
     case 8: self = .deviceKeyChanged
     case 9: self = .busy
+    case 10: self = .deviceKeyUnavailable
     default: self = .UNRECOGNIZED(rawValue)
     }
   }
@@ -2584,6 +3414,7 @@ public nonisolated enum Phi_Host_V1_JoinOutcome: SwiftProtobuf.Enum, Swift.CaseI
     case .deviceKeyMissing: return 7
     case .deviceKeyChanged: return 8
     case .busy: return 9
+    case .deviceKeyUnavailable: return 10
     case .UNRECOGNIZED(let i): return i
     }
   }
@@ -2600,6 +3431,7 @@ public nonisolated enum Phi_Host_V1_JoinOutcome: SwiftProtobuf.Enum, Swift.CaseI
     .deviceKeyMissing,
     .deviceKeyChanged,
     .busy,
+    .deviceKeyUnavailable,
   ]
 
 }
@@ -3576,6 +4408,12 @@ public nonisolated enum Phi_Host_V1_JoinApprovalOutcome: SwiftProtobuf.Enum, Swi
   /// The service bound the operation to other input and made no request for
   /// it. The device can ask again.
   case refused // = 14
+
+  /// The host could not read (or write) its secret store now
+  /// (device_key_unavailable, ABI 1.67). No key was created, and nothing was
+  /// staged or sent; a request that the store holds stays as it was. Send the
+  /// submission again when the store can be read.
+  case deviceKeyUnavailable // = 15
   case UNRECOGNIZED(Int)
 
   public init() {
@@ -3599,6 +4437,7 @@ public nonisolated enum Phi_Host_V1_JoinApprovalOutcome: SwiftProtobuf.Enum, Swi
     case 12: self = .busy
     case 13: self = .nothingStaged
     case 14: self = .refused
+    case 15: self = .deviceKeyUnavailable
     default: self = .UNRECOGNIZED(rawValue)
     }
   }
@@ -3620,6 +4459,7 @@ public nonisolated enum Phi_Host_V1_JoinApprovalOutcome: SwiftProtobuf.Enum, Swi
     case .busy: return 12
     case .nothingStaged: return 13
     case .refused: return 14
+    case .deviceKeyUnavailable: return 15
     case .UNRECOGNIZED(let i): return i
     }
   }
@@ -3641,6 +4481,7 @@ public nonisolated enum Phi_Host_V1_JoinApprovalOutcome: SwiftProtobuf.Enum, Swi
     .busy,
     .nothingStaged,
     .refused,
+    .deviceKeyUnavailable,
   ]
 
 }
@@ -3718,6 +4559,11 @@ public nonisolated enum Phi_Host_V1_StartOverOutcome: SwiftProtobuf.Enum, Swift.
   /// The host holds no device key and created none.
   case deviceKeyMissing // = 20
   case busy // = 21
+
+  /// The host could not read (or write) its secret store now
+  /// (device_key_unavailable, ABI 1.67). No key was created, and nothing was
+  /// journaled or sent. Send the submission again when the store can be read.
+  case deviceKeyUnavailable // = 22
   case UNRECOGNIZED(Int)
 
   public init() {
@@ -3748,6 +4594,7 @@ public nonisolated enum Phi_Host_V1_StartOverOutcome: SwiftProtobuf.Enum, Swift.
     case 19: self = .unavailable
     case 20: self = .deviceKeyMissing
     case 21: self = .busy
+    case 22: self = .deviceKeyUnavailable
     default: self = .UNRECOGNIZED(rawValue)
     }
   }
@@ -3776,6 +4623,7 @@ public nonisolated enum Phi_Host_V1_StartOverOutcome: SwiftProtobuf.Enum, Swift.
     case .unavailable: return 19
     case .deviceKeyMissing: return 20
     case .busy: return 21
+    case .deviceKeyUnavailable: return 22
     case .UNRECOGNIZED(let i): return i
     }
   }
@@ -3804,6 +4652,7 @@ public nonisolated enum Phi_Host_V1_StartOverOutcome: SwiftProtobuf.Enum, Swift.
     .unavailable,
     .deviceKeyMissing,
     .busy,
+    .deviceKeyUnavailable,
   ]
 
 }
@@ -4400,6 +5249,11 @@ public nonisolated enum Phi_Host_V1_PairingReviewState: SwiftProtobuf.Enum, Swif
   /// A pairing of this store asked the host for a native Profile, and the
   /// host says for good that it made none. That pairing cannot go on.
   case profileNotCreated // = 12
+
+  /// The host could not read its secret store now (device_key_unavailable,
+  /// ABI 1.67). Nothing was read or written. Review again when the store can
+  /// be read.
+  case deviceKeyUnavailable // = 13
   case UNRECOGNIZED(Int)
 
   public init() {
@@ -4421,6 +5275,7 @@ public nonisolated enum Phi_Host_V1_PairingReviewState: SwiftProtobuf.Enum, Swif
     case 10: self = .busy
     case 11: self = .profileUnresolved
     case 12: self = .profileNotCreated
+    case 13: self = .deviceKeyUnavailable
     default: self = .UNRECOGNIZED(rawValue)
     }
   }
@@ -4440,6 +5295,7 @@ public nonisolated enum Phi_Host_V1_PairingReviewState: SwiftProtobuf.Enum, Swif
     case .busy: return 10
     case .profileUnresolved: return 11
     case .profileNotCreated: return 12
+    case .deviceKeyUnavailable: return 13
     case .UNRECOGNIZED(let i): return i
     }
   }
@@ -4459,6 +5315,7 @@ public nonisolated enum Phi_Host_V1_PairingReviewState: SwiftProtobuf.Enum, Swif
     .busy,
     .profileUnresolved,
     .profileNotCreated,
+    .deviceKeyUnavailable,
   ]
 
 }
@@ -4531,6 +5388,11 @@ public nonisolated enum Phi_Host_V1_PairingOutcome: SwiftProtobuf.Enum, Swift.Ca
   /// that it was staged with: review and confirm those, or send CancelPairing
   /// and review again. No review waits.
   case choicesDiffer // = 15
+
+  /// The host could not read its secret store now (device_key_unavailable,
+  /// ABI 1.67). Nothing was written; what the pairing created stays. Confirm
+  /// again when the store can be read.
+  case deviceKeyUnavailable // = 16
   case UNRECOGNIZED(Int)
 
   public init() {
@@ -4555,6 +5417,7 @@ public nonisolated enum Phi_Host_V1_PairingOutcome: SwiftProtobuf.Enum, Swift.Ca
     case 13: self = .profileUnresolved
     case 14: self = .profileNotCreated
     case 15: self = .choicesDiffer
+    case 16: self = .deviceKeyUnavailable
     default: self = .UNRECOGNIZED(rawValue)
     }
   }
@@ -4577,6 +5440,7 @@ public nonisolated enum Phi_Host_V1_PairingOutcome: SwiftProtobuf.Enum, Swift.Ca
     case .profileUnresolved: return 13
     case .profileNotCreated: return 14
     case .choicesDiffer: return 15
+    case .deviceKeyUnavailable: return 16
     case .UNRECOGNIZED(let i): return i
     }
   }
@@ -4599,6 +5463,7 @@ public nonisolated enum Phi_Host_V1_PairingOutcome: SwiftProtobuf.Enum, Swift.Ca
     .profileUnresolved,
     .profileNotCreated,
     .choicesDiffer,
+    .deviceKeyUnavailable,
   ]
 
 }
@@ -4643,6 +5508,11 @@ public nonisolated enum Phi_Host_V1_DeviceRegistrationOutcome: SwiftProtobuf.Enu
 
   /// Another step of the setup waits for the host. This one did nothing.
   case busy // = 10
+
+  /// The host could not read its secret store now (device_key_unavailable,
+  /// ABI 1.67). Nothing was sent or written. Send the submission again when
+  /// the store can be read.
+  case deviceKeyUnavailable // = 11
   case UNRECOGNIZED(Int)
 
   public init() {
@@ -4662,6 +5532,7 @@ public nonisolated enum Phi_Host_V1_DeviceRegistrationOutcome: SwiftProtobuf.Enu
     case 8: self = .deviceKeyMissing
     case 9: self = .deviceKeyChanged
     case 10: self = .busy
+    case 11: self = .deviceKeyUnavailable
     default: self = .UNRECOGNIZED(rawValue)
     }
   }
@@ -4679,6 +5550,7 @@ public nonisolated enum Phi_Host_V1_DeviceRegistrationOutcome: SwiftProtobuf.Enu
     case .deviceKeyMissing: return 8
     case .deviceKeyChanged: return 9
     case .busy: return 10
+    case .deviceKeyUnavailable: return 11
     case .UNRECOGNIZED(let i): return i
     }
   }
@@ -4696,6 +5568,7 @@ public nonisolated enum Phi_Host_V1_DeviceRegistrationOutcome: SwiftProtobuf.Enu
     .deviceKeyMissing,
     .deviceKeyChanged,
     .busy,
+    .deviceKeyUnavailable,
   ]
 
 }
@@ -4738,6 +5611,12 @@ public nonisolated enum Phi_Host_V1_AccountKeysState: SwiftProtobuf.Enum, Swift.
   /// The store holds this device's request to start sync over (ABI 1.64):
   /// ReadStartOver says where it stands. Nothing was asked.
   case startOverPending // = 9
+
+  /// The host could not read (or write) its secret store now
+  /// (device_key_unavailable, ABI 1.67). No key was created, nothing was sent
+  /// that changes the account, and no keys wait in memory. Send the
+  /// submission again when the store can be read.
+  case deviceKeyUnavailable // = 10
   case UNRECOGNIZED(Int)
 
   public init() {
@@ -4756,6 +5635,7 @@ public nonisolated enum Phi_Host_V1_AccountKeysState: SwiftProtobuf.Enum, Swift.
     case 7: self = .deviceKeyMissing
     case 8: self = .busy
     case 9: self = .startOverPending
+    case 10: self = .deviceKeyUnavailable
     default: self = .UNRECOGNIZED(rawValue)
     }
   }
@@ -4772,6 +5652,7 @@ public nonisolated enum Phi_Host_V1_AccountKeysState: SwiftProtobuf.Enum, Swift.
     case .deviceKeyMissing: return 7
     case .busy: return 8
     case .startOverPending: return 9
+    case .deviceKeyUnavailable: return 10
     case .UNRECOGNIZED(let i): return i
     }
   }
@@ -4788,6 +5669,7 @@ public nonisolated enum Phi_Host_V1_AccountKeysState: SwiftProtobuf.Enum, Swift.
     .deviceKeyMissing,
     .busy,
     .startOverPending,
+    .deviceKeyUnavailable,
   ]
 
 }
@@ -4826,6 +5708,11 @@ public nonisolated enum Phi_Host_V1_RecoveryOutcome: SwiftProtobuf.Enum, Swift.C
 
   /// Another step of the setup waits for the host. This one did nothing.
   case busy // = 9
+
+  /// The host could not read its secret store now (device_key_unavailable,
+  /// ABI 1.67). This attempt sent and wrote nothing, and keys that wait in
+  /// memory still wait. Send the same code again when the store can be read.
+  case deviceKeyUnavailable // = 10
   case UNRECOGNIZED(Int)
 
   public init() {
@@ -4844,6 +5731,7 @@ public nonisolated enum Phi_Host_V1_RecoveryOutcome: SwiftProtobuf.Enum, Swift.C
     case 7: self = .deviceKeyMissing
     case 8: self = .deviceKeyChanged
     case 9: self = .busy
+    case 10: self = .deviceKeyUnavailable
     default: self = .UNRECOGNIZED(rawValue)
     }
   }
@@ -4860,6 +5748,7 @@ public nonisolated enum Phi_Host_V1_RecoveryOutcome: SwiftProtobuf.Enum, Swift.C
     case .deviceKeyMissing: return 7
     case .deviceKeyChanged: return 8
     case .busy: return 9
+    case .deviceKeyUnavailable: return 10
     case .UNRECOGNIZED(let i): return i
     }
   }
@@ -4876,6 +5765,7 @@ public nonisolated enum Phi_Host_V1_RecoveryOutcome: SwiftProtobuf.Enum, Swift.C
     .deviceKeyMissing,
     .deviceKeyChanged,
     .busy,
+    .deviceKeyUnavailable,
   ]
 
 }
@@ -8695,8 +9585,8 @@ public nonisolated struct Phi_Host_V1_SecondaryBookmark: Sendable {
 
 /// Pane 3 or 4 of a split bookmark (ABI 1.35). The URL is taken as the second
 /// pane's URL is: a URL that CreateBookmark refuses for the second pane is
-/// INVALID_URL. An absent or empty title is none. The panes are device-local
-/// under this schema: they never sync, take no stamp and have no image.
+/// INVALID_URL. An absent or empty title is none. The panes sync with the
+/// bookmark: an edit of them takes an edit stamp. They have no image.
 public nonisolated struct Phi_Host_V1_ExtraPane: Sendable {
   // SwiftProtobuf.Message conformance is added in an extension below. See the
   // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
@@ -9408,10 +10298,11 @@ public nonisolated struct Phi_Host_V1_EditBookmark: @unchecked Sendable {
   public mutating func clearSecondaryAsset() {_uniqueStorage()._secondaryAsset = nil}
 
   /// Panes 3 and 4 (ABI 1.35). Clearing the second URL clears them too, and
-  /// that dominates a `set` in the same edit. An edit of these panes alone is
-  /// a local change: it moves the row's revision and publishes nothing. A host
-  /// that knows only two panes leaves it absent and keeps the edit and its
-  /// digest as they were.
+  /// that dominates a `set` in the same edit. An edit of these panes, also
+  /// alone, is synced as an edit of the second pane is: it takes an edit
+  /// stamp, moves the bookmark's edit date and publishes the panes with the
+  /// bookmark. A host that knows only two panes leaves it absent and keeps the
+  /// edit and its digest as they were.
   public var extraPanes: Phi_Host_V1_ExtraPanesPatch {
     get {_storage._extraPanes ?? Phi_Host_V1_ExtraPanesPatch()}
     set {_uniqueStorage()._extraPanes = newValue}
@@ -11478,7 +12369,9 @@ public nonisolated struct Phi_Host_V1_EffectCompletion: Sendable {
     set {result = .spaceHidden(newValue)}
   }
 
-  /// The answer to read_device_key when the host has no key.
+  /// The answer to read_device_key and create_device_key when the host's
+  /// secret store was read and holds no key (for create_device_key: and no
+  /// key could be kept).
   public var deviceKeyMissing: Phi_Host_V1_Empty {
     get {
       if case .deviceKeyMissing(let v)? = result {return v}
@@ -11599,12 +12492,33 @@ public nonisolated struct Phi_Host_V1_EffectCompletion: Sendable {
     set {result = .accountDataRemoval(newValue)}
   }
 
+  /// The answer to read_device_key and create_device_key when the host's
+  /// secret store cannot be read (for create_device_key: read and written)
+  /// now, so whether a key exists is not known; nothing was created
+  /// (ABI 1.67). It is never taken for device_key_missing: the core
+  /// creates, stages, activates and retires no device key on it and sends
+  /// nothing to the sync service on the strength of it. The step that asked
+  /// ends with its own DEVICE_KEY_UNAVAILABLE answer (a cleanup's key check:
+  /// SYNC_CLEANUP_OUTCOME_PENDING), and the same work can be sent again. A
+  /// host sends it only to a core whose CoreInfo.abi_minor is 67 or more:
+  /// an older core refuses the completion (an unknown field), and the
+  /// effect stays unanswered.
+  public var deviceKeyUnavailable: Phi_Host_V1_Empty {
+    get {
+      if case .deviceKeyUnavailable(let v)? = result {return v}
+      return Phi_Host_V1_Empty()
+    }
+    set {result = .deviceKeyUnavailable(newValue)}
+  }
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public nonisolated enum OneOf_Result: Equatable, Sendable {
     case spaceObserved(Phi_Host_V1_SpaceObserved)
     case spaceHidden(Phi_Host_V1_SpaceHidden)
-    /// The answer to read_device_key when the host has no key.
+    /// The answer to read_device_key and create_device_key when the host's
+    /// secret store was read and holds no key (for create_device_key: and no
+    /// key could be kept).
     case deviceKeyMissing(Phi_Host_V1_Empty)
     case http(Phi_Host_V1_HttpAnswer)
     case profiles(Phi_Host_V1_NativeProfileList)
@@ -11620,6 +12534,18 @@ public nonisolated struct Phi_Host_V1_EffectCompletion: Sendable {
     case deviceKeyRotation(Phi_Host_V1_DeviceKeyRotationState)
     case deviceKeyRemoval(Phi_Host_V1_DeviceKeyRemovalState)
     case accountDataRemoval(Phi_Host_V1_AccountDataRemoval)
+    /// The answer to read_device_key and create_device_key when the host's
+    /// secret store cannot be read (for create_device_key: read and written)
+    /// now, so whether a key exists is not known; nothing was created
+    /// (ABI 1.67). It is never taken for device_key_missing: the core
+    /// creates, stages, activates and retires no device key on it and sends
+    /// nothing to the sync service on the strength of it. The step that asked
+    /// ends with its own DEVICE_KEY_UNAVAILABLE answer (a cleanup's key check:
+    /// SYNC_CLEANUP_OUTCOME_PENDING), and the same work can be sent again. A
+    /// host sends it only to a core whose CoreInfo.abi_minor is 67 or more:
+    /// an older core refuses the completion (an unknown field), and the
+    /// effect stays unanswered.
+    case deviceKeyUnavailable(Phi_Host_V1_Empty)
 
   }
 
@@ -12427,7 +13353,13 @@ public nonisolated struct Phi_Host_V1_HttpAnswer: Sendable {
   }
 
   /// Nothing came back: no connection, a timeout, or no token to send the
-  /// request with.
+  /// request with. Also the answer when the response is too large to hand
+  /// over: the whole encoded EffectCompletion (the body with the token, the
+  /// status, the header values and their framing) must fit in
+  /// CoreInfo.max_message_bytes (16 MiB), and a larger one is refused with
+  /// PHI_CORE_TOO_LARGE while the effect still waits. A host never
+  /// truncates a body: it stops reading and answers no_response, which the
+  /// core takes as no connection.
   public var noResponse: Phi_Host_V1_Empty {
     get {
       if case .noResponse(let v)? = kind {return v}
@@ -12441,7 +13373,13 @@ public nonisolated struct Phi_Host_V1_HttpAnswer: Sendable {
   public nonisolated enum OneOf_Kind: Equatable, Sendable {
     case response(Phi_Host_V1_HttpResponse)
     /// Nothing came back: no connection, a timeout, or no token to send the
-    /// request with.
+    /// request with. Also the answer when the response is too large to hand
+    /// over: the whole encoded EffectCompletion (the body with the token, the
+    /// status, the header values and their framing) must fit in
+    /// CoreInfo.max_message_bytes (16 MiB), and a larger one is refused with
+    /// PHI_CORE_TOO_LARGE while the effect still waits. A host never
+    /// truncates a body: it stops reading and answers no_response, which the
+    /// core takes as no connection.
     case noResponse(Phi_Host_V1_Empty)
 
   }
@@ -13034,6 +13972,15 @@ public nonisolated struct Phi_Host_V1_MigrationAttempt: Sendable {
   /// (ABI 1.56); activation requires it.
   public var verificationDigest: Data = Data()
 
+  /// Only in the status of the answer to the `BuildTarget` step that refused
+  /// the export (ABI 1.69): which rule refused which kind of record, each
+  /// (class, reason, record kind) with its count, ordered by the class's, the
+  /// reason's and the kind's numbers. A record is counted once per reason, so
+  /// the counts of one class can add up to more than its `refusals` count.
+  /// Not stored: a status read later carries `refusals` alone, and an older
+  /// core never sends it. Reasons and kinds only, never a record's content.
+  public var refusalDetails: [Phi_Host_V1_MigrationRefusalDetail] = []
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
@@ -13047,6 +13994,26 @@ public nonisolated struct Phi_Host_V1_MigrationRefusalCount: Sendable {
   // methods supported on all messages.
 
   public var `class`: Phi_Host_V1_MigrationRefusalClass = .unspecified
+
+  public var count: UInt64 = 0
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+}
+
+/// The records that one rule refused, of one kind (ABI 1.69).
+public nonisolated struct Phi_Host_V1_MigrationRefusalDetail: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  /// The reason's class, the same as in `MigrationAttempt.refusals`.
+  public var `class`: Phi_Host_V1_MigrationRefusalClass = .unspecified
+
+  public var reason: Phi_Host_V1_MigrationRefusalReason = .unspecified
+
+  public var record: Phi_Host_V1_MigrationRecordKind = .unspecified
 
   public var count: UInt64 = 0
 
@@ -16755,8 +17722,9 @@ public nonisolated struct Phi_Host_V1_BookmarkRow: @unchecked Sendable {
   }
 
   /// Panes 3 and 4 of a split bookmark, in pane order (ABI 1.35); empty for
-  /// a bookmark of one or two panes and for a folder. Device-local under this
-  /// schema. ConvertedBookmark.extra_panes states their number.
+  /// a bookmark of one or two panes and for a folder. They sync with the
+  /// bookmark, so a row that another device edited arrives with its panes.
+  /// ConvertedBookmark.extra_panes states their number.
   public var extraPanes: [Phi_Host_V1_ExtraPaneRow] {
     get {_storage._extraPanes}
     set {_uniqueStorage()._extraPanes = newValue}
@@ -16783,7 +17751,7 @@ public nonisolated struct Phi_Host_V1_BookmarkRow: @unchecked Sendable {
 
   /// When this device last wrote the row, in milliseconds since 1970 (ABI
   /// 1.35): any command or landed change of the row, and the device-local
-  /// writes (MarkRowSeen, SetRowImages, an edit of panes 3 and 4). It never
+  /// writes (MarkRowSeen, SetRowImages). It never
   /// syncs. A folder takes neither seen marks nor images. The Mac's export
   /// writes a folder's as LAST_MODIFIED and no entry's, because a seen mark
   /// moves an entry's.
@@ -17489,7 +18457,11 @@ public nonisolated struct Phi_Host_V1_MountFailurePresentation: Sendable {
   public init() {}
 }
 
-/// The worker ended. No event follows.
+/// The worker ended. It is the last event of the mount, however the worker
+/// ended (a close, a failed mount, a poisoned worker): the latest sync status
+/// and SyncReport that no poll took come before it, and no event follows, so a
+/// host may stop polling the mount here. A notice that asks for work on the
+/// mount (chromium_keys_changed, start_over_notice) ends with it.
 public nonisolated struct Phi_Host_V1_Closed: Sendable {
   // SwiftProtobuf.Message conformance is added in an extension below. See the
   // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
@@ -17558,11 +18530,11 @@ nonisolated extension Phi_Host_V1_SettingKey: SwiftProtobuf._ProtoNameProviding 
 }
 
 nonisolated extension Phi_Host_V1_SyncProblem: SwiftProtobuf._ProtoNameProviding {
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0SYNC_PROBLEM_UNSPECIFIED\0\u{1}SYNC_PROBLEM_NONE\0\u{1}SYNC_PROBLEM_OFFLINE\0\u{1}SYNC_PROBLEM_SERVICE_ERROR\0\u{1}SYNC_PROBLEM_NOT_SIGNED_IN\0\u{1}SYNC_PROBLEM_DEVICE_REMOVED\0\u{1}SYNC_PROBLEM_DEVICE_KEY_MISSING\0\u{1}SYNC_PROBLEM_RESET_REQUIRED\0\u{1}SYNC_PROBLEM_UNNAMED_FAILURE\0\u{1}SYNC_PROBLEM_LOCAL_STATE_MISSING\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0SYNC_PROBLEM_UNSPECIFIED\0\u{1}SYNC_PROBLEM_NONE\0\u{1}SYNC_PROBLEM_OFFLINE\0\u{1}SYNC_PROBLEM_SERVICE_ERROR\0\u{1}SYNC_PROBLEM_NOT_SIGNED_IN\0\u{1}SYNC_PROBLEM_DEVICE_REMOVED\0\u{1}SYNC_PROBLEM_DEVICE_KEY_MISSING\0\u{1}SYNC_PROBLEM_RESET_REQUIRED\0\u{1}SYNC_PROBLEM_UNNAMED_FAILURE\0\u{1}SYNC_PROBLEM_LOCAL_STATE_MISSING\0\u{1}SYNC_PROBLEM_DEVICE_KEY_UNAVAILABLE\0")
 }
 
 nonisolated extension Phi_Host_V1_SyncStatus: SwiftProtobuf._ProtoNameProviding {
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0SYNC_STATUS_UNSPECIFIED\0\u{1}SYNC_STATUS_UNLOCKING\0\u{1}SYNC_STATUS_RESOLVING\0\u{1}SYNC_STATUS_READY\0\u{1}SYNC_STATUS_WAITING\0\u{1}SYNC_STATUS_NEEDS_JOIN\0\u{1}SYNC_STATUS_NOT_SIGNED_IN\0\u{1}SYNC_STATUS_DEVICE_KEY_MISSING\0\u{1}SYNC_STATUS_STOPPED\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0SYNC_STATUS_UNSPECIFIED\0\u{1}SYNC_STATUS_UNLOCKING\0\u{1}SYNC_STATUS_RESOLVING\0\u{1}SYNC_STATUS_READY\0\u{1}SYNC_STATUS_WAITING\0\u{1}SYNC_STATUS_NEEDS_JOIN\0\u{1}SYNC_STATUS_NOT_SIGNED_IN\0\u{1}SYNC_STATUS_DEVICE_KEY_MISSING\0\u{1}SYNC_STATUS_STOPPED\0\u{1}SYNC_STATUS_DEVICE_KEY_UNAVAILABLE\0")
 }
 
 nonisolated extension Phi_Host_V1_SyncArtifactsStep: SwiftProtobuf._ProtoNameProviding {
@@ -17627,6 +18599,14 @@ nonisolated extension Phi_Host_V1_MigrationAuthority: SwiftProtobuf._ProtoNamePr
 
 nonisolated extension Phi_Host_V1_MigrationRefusalClass: SwiftProtobuf._ProtoNameProviding {
   public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0MIGRATION_REFUSAL_CLASS_UNSPECIFIED\0\u{1}MIGRATION_REFUSAL_CLASS_DANGLING_REFERENCE\0\u{1}MIGRATION_REFUSAL_CLASS_WRONG_KIND\0\u{1}MIGRATION_REFUSAL_CLASS_FOLDER_CYCLE\0\u{1}MIGRATION_REFUSAL_CLASS_DUPLICATE_IDENTITY\0\u{1}MIGRATION_REFUSAL_CLASS_DEFAULT_SPACE\0\u{1}MIGRATION_REFUSAL_CLASS_UNSUPPORTED_VALUE\0\u{1}MIGRATION_REFUSAL_CLASS_UNPLACED\0\u{1}MIGRATION_REFUSAL_CLASS_PROFILE_DELETION_IN_PROGRESS\0\u{1}MIGRATION_REFUSAL_CLASS_PIN_SCOPE_MIGRATION_PENDING\0\u{1}MIGRATION_REFUSAL_CLASS_PIN_IDENTITY_DIVERGENT\0\u{1}MIGRATION_REFUSAL_CLASS_SYNC_STATE_UNSUPPORTED\0")
+}
+
+nonisolated extension Phi_Host_V1_MigrationRefusalReason: SwiftProtobuf._ProtoNameProviding {
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0MIGRATION_REFUSAL_REASON_UNSPECIFIED\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_TABS_ENTRY_DANGLING\0\u{1}MIGRATION_REFUSAL_REASON_TAB_PROFILE_DANGLING\0\u{1}MIGRATION_REFUSAL_REASON_TAB_PARENT_DANGLING\0\u{1}MIGRATION_REFUSAL_REASON_TAB_CHILD_DANGLING\0\u{1}MIGRATION_REFUSAL_REASON_SPACE_ROOT_DANGLING\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_ROOT_DANGLING\0\u{1}MIGRATION_REFUSAL_REASON_SPACE_PROFILE_MISSING\0\u{1}MIGRATION_REFUSAL_REASON_TAB_PROFILE_ID_MISSING\0\u{1}MIGRATION_REFUSAL_REASON_TAB_SPACE_ID_MISSING\0\u{1}MIGRATION_REFUSAL_REASON_SPLIT_PARTNER_MISSING\0\u{1}MIGRATION_REFUSAL_REASON_RULE_SPACE_MISSING\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_MAPPING_LOCAL_MISSING\0\u{1}MIGRATION_REFUSAL_REASON_SPACE_MAPPING_LOCAL_MISSING\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_TABS_ENTRY_NOT_TAB\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_TABS_ENTRY_REPEATED\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_TABS_MISMATCH\0\u{1}MIGRATION_REFUSAL_REASON_TAB_PROFILE_NOT_PROFILE\0\u{1}MIGRATION_REFUSAL_REASON_TAB_PROFILE_ID_DISAGREES\0\u{1}MIGRATION_REFUSAL_REASON_TAB_PARENT_NOT_TAB\0\u{1}MIGRATION_REFUSAL_REASON_TAB_CHILD_NOT_TAB\0\u{1}MIGRATION_REFUSAL_REASON_TAB_CHILDREN_ENTRY_REPEATED\0\u{1}MIGRATION_REFUSAL_REASON_TAB_CHILDREN_MISMATCH\0\u{1}MIGRATION_REFUSAL_REASON_SPLIT_PARTNER_KIND_MISMATCH\0\u{1}MIGRATION_REFUSAL_REASON_BOOKMARK_PARENT_NOT_FOLDER\0\u{1}MIGRATION_REFUSAL_REASON_PIN_HAS_PARENT\0\u{1}MIGRATION_REFUSAL_REASON_TAB_PARENT_WRONG_KIND\0\u{1}MIGRATION_REFUSAL_REASON_SPACE_ROOT_NOT_TAB\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_ROOT_NOT_TAB\0\u{1}MIGRATION_REFUSAL_REASON_ROOT_NOT_TOP_LEVEL_FOLDER\0\u{1}MIGRATION_REFUSAL_REASON_SPACE_ROOT_OTHER_PLACE\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_ROOT_OTHER_PROFILE\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_ROOT_OTHER_SPACE\0\u{1}MIGRATION_REFUSAL_REASON_PARENT_CYCLE\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_ID_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_GUID_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_SYNC_ID_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_SPACE_ID_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_TAB_GUID_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_BOOKMARK_SYNC_ID_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_SETTINGS_RECORD_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_SPACE_ROOT_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_PIN_LINEAGE_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_RULE_ID_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_RULE_IDENTITY_SPELLINGS\0\u{1}MIGRATION_REFUSAL_REASON_RULE_SYNC_ID_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_MAPPING_GLOBAL_EMPTY\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_MAPPING_GLOBAL_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_SPACE_MAPPING_GLOBAL_EMPTY\0\u{1}MIGRATION_REFUSAL_REASON_SPACE_MAPPING_GLOBAL_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_BOOKMARK_CURSOR_CLAIM_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_PIN_CURSOR_CLAIM_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_RULE_CURSOR_CLAIM_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_DEFAULT_SPACE_ROOT_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_DEFAULT_SPACE_ID_MISSING\0\u{1}MIGRATION_REFUSAL_REASON_DATE_UNREPRESENTABLE\0\u{1}MIGRATION_REFUSAL_REASON_SYNC_ID_EMPTY\0\u{1}MIGRATION_REFUSAL_REASON_PIN_LINEAGE_EMPTY\0\u{1}MIGRATION_REFUSAL_REASON_MERGE_PARTNER_EMPTY\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_ID_EMPTY\0\u{1}MIGRATION_REFUSAL_REASON_SPACE_ID_EMPTY\0\u{1}MIGRATION_REFUSAL_REASON_TAB_GUID_EMPTY\0\u{1}MIGRATION_REFUSAL_REASON_RULE_ID_EMPTY\0\u{1}MIGRATION_REFUSAL_REASON_PIN_SCOPE_UNKNOWN\0\u{1}MIGRATION_REFUSAL_REASON_BOOKMARK_SYNC_ID_INVALID\0\u{1}MIGRATION_REFUSAL_REASON_PIN_LINEAGE_MISSING\0\u{1}MIGRATION_REFUSAL_REASON_PIN_LINEAGE_INVALID\0\u{1}MIGRATION_REFUSAL_REASON_ROOT_HAS_SYNC_ID\0\u{1}MIGRATION_REFUSAL_REASON_RULE_TARGET_INCOGNITO_VARIANT\0\u{1}MIGRATION_REFUSAL_REASON_RULE_SYNC_ID_INVALID\0\u{1}MIGRATION_REFUSAL_REASON_RULE_MERGE_PARTNER_INVALID\0\u{1}MIGRATION_REFUSAL_REASON_RULE_STAMP_UNREPRESENTABLE\0\u{1}MIGRATION_REFUSAL_REASON_DEFAULT_SPACE_ID_NOT_TEXT\0\u{1}MIGRATION_REFUSAL_REASON_UNPUBLISHED_TAB_STAMP_UNREPRESENTABLE\0\u{1}MIGRATION_REFUSAL_REASON_UNPUBLISHED_PIN_INTENT_REFUSED\0\u{1}MIGRATION_REFUSAL_REASON_UNPUBLISHED_SPACE_STATE_REFUSED\0\u{1}MIGRATION_REFUSAL_REASON_DEVICE_SETTING_VALUE_INVALID\0\u{1}MIGRATION_REFUSAL_REASON_BOOKMARK_WITHOUT_PLACE\0\u{1}MIGRATION_REFUSAL_REASON_BOOKMARK_SPACE_OTHER_PROFILE\0\u{1}MIGRATION_REFUSAL_REASON_BOOKMARK_PARENT_OTHER_PLACE\0\u{1}MIGRATION_REFUSAL_REASON_BOOKMARK_UNROOTED\0\u{1}MIGRATION_REFUSAL_REASON_PIN_SPACE_WITHOUT_PROFILE\0\u{1}MIGRATION_REFUSAL_REASON_PIN_SPACE_OTHER_PROFILE\0\u{1}MIGRATION_REFUSAL_REASON_DORMANT_PIN_MISPLACED\0\u{1}MIGRATION_REFUSAL_REASON_TAB_SPACE_WITHOUT_PROFILE\0\u{1}MIGRATION_REFUSAL_REASON_TAB_PARENT_OTHER_PLACE\0\u{1}MIGRATION_REFUSAL_REASON_SPLIT_PAIR_MISMATCH\0\u{1}MIGRATION_REFUSAL_REASON_SPLIT_PARTNER_SHARED\0\u{1}MIGRATION_REFUSAL_REASON_PIN_CURSOR_KEY_NOT_IDENTITY\0\u{1}MIGRATION_REFUSAL_REASON_PIN_CURSOR_OWNER_UNMAPPED\0\u{1}MIGRATION_REFUSAL_REASON_SYNC_PART_MALFORMED\0\u{1}MIGRATION_REFUSAL_REASON_SYNC_PART_FORMAT_UNKNOWN\0\u{1}MIGRATION_REFUSAL_REASON_SYNC_PARTS_DISJOINT\0\u{1}MIGRATION_REFUSAL_REASON_BOOKMARK_CURSOR_MISSING\0\u{1}MIGRATION_REFUSAL_REASON_BOOKMARK_CURSOR_DELETE_INCONSISTENT\0\u{1}MIGRATION_REFUSAL_REASON_PIN_CURSOR_DELETE_INCONSISTENT\0\u{1}MIGRATION_REFUSAL_REASON_RULE_CURSOR_DELETE_INCONSISTENT\0\u{1}MIGRATION_REFUSAL_REASON_BOOKMARK_CURSOR_PAYLOAD_UNREADABLE\0\u{1}MIGRATION_REFUSAL_REASON_BOOKMARK_CURSOR_STATE_UNSUPPORTED\0\u{1}MIGRATION_REFUSAL_REASON_PIN_CURSOR_PAYLOAD_UNREADABLE\0\u{1}MIGRATION_REFUSAL_REASON_PIN_CURSOR_STATE_UNSUPPORTED\0\u{1}MIGRATION_REFUSAL_REASON_RULE_CURSOR_PAYLOAD_UNREADABLE\0\u{1}MIGRATION_REFUSAL_REASON_RULE_CURSOR_STATE_UNSUPPORTED\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_CURSOR_PAYLOAD_UNREADABLE\0\u{1}MIGRATION_REFUSAL_REASON_SPACE_EDIT_STAMP_UNREPRESENTABLE\0\u{1}MIGRATION_REFUSAL_REASON_RULE_TOMBSTONE_SPACE_MISSING\0")
+}
+
+nonisolated extension Phi_Host_V1_MigrationRecordKind: SwiftProtobuf._ProtoNameProviding {
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0MIGRATION_RECORD_KIND_UNSPECIFIED\0\u{1}MIGRATION_RECORD_KIND_PROFILE\0\u{1}MIGRATION_RECORD_KIND_SPACE\0\u{1}MIGRATION_RECORD_KIND_URL_RULE\0\u{1}MIGRATION_RECORD_KIND_SETTINGS\0\u{1}MIGRATION_RECORD_KIND_DEFAULT\0\u{1}MIGRATION_RECORD_KIND_FILE_PART\0\u{1}MIGRATION_RECORD_KIND_BOOKMARK\0\u{1}MIGRATION_RECORD_KIND_FOLDER\0\u{1}MIGRATION_RECORD_KIND_PINNED_TAB\0\u{1}MIGRATION_RECORD_KIND_OPEN_TAB\0\u{1}MIGRATION_RECORD_KIND_OTHER_TAB\0")
 }
 
 nonisolated extension Phi_Host_V1_MigrationStage: SwiftProtobuf._ProtoNameProviding {
@@ -17706,7 +18686,7 @@ nonisolated extension Phi_Host_V1_NativeProfilesHold: SwiftProtobuf._ProtoNamePr
 }
 
 nonisolated extension Phi_Host_V1_JoinOutcome: SwiftProtobuf._ProtoNameProviding {
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0JOIN_OUTCOME_UNSPECIFIED\0\u{1}JOIN_OUTCOME_JOINED\0\u{1}JOIN_OUTCOME_WRONG_CODE\0\u{1}JOIN_OUTCOME_NO_ACCOUNT_KEYS\0\u{1}JOIN_OUTCOME_NOT_JOINABLE\0\u{1}JOIN_OUTCOME_NOT_SIGNED_IN\0\u{1}JOIN_OUTCOME_UNAVAILABLE\0\u{1}JOIN_OUTCOME_DEVICE_KEY_MISSING\0\u{1}JOIN_OUTCOME_DEVICE_KEY_CHANGED\0\u{1}JOIN_OUTCOME_BUSY\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0JOIN_OUTCOME_UNSPECIFIED\0\u{1}JOIN_OUTCOME_JOINED\0\u{1}JOIN_OUTCOME_WRONG_CODE\0\u{1}JOIN_OUTCOME_NO_ACCOUNT_KEYS\0\u{1}JOIN_OUTCOME_NOT_JOINABLE\0\u{1}JOIN_OUTCOME_NOT_SIGNED_IN\0\u{1}JOIN_OUTCOME_UNAVAILABLE\0\u{1}JOIN_OUTCOME_DEVICE_KEY_MISSING\0\u{1}JOIN_OUTCOME_DEVICE_KEY_CHANGED\0\u{1}JOIN_OUTCOME_BUSY\0\u{1}JOIN_OUTCOME_DEVICE_KEY_UNAVAILABLE\0")
 }
 
 nonisolated extension Phi_Host_V1_PairingCancellationOutcome: SwiftProtobuf._ProtoNameProviding {
@@ -17758,11 +18738,11 @@ nonisolated extension Phi_Host_V1_SetupStage: SwiftProtobuf._ProtoNameProviding 
 }
 
 nonisolated extension Phi_Host_V1_JoinApprovalOutcome: SwiftProtobuf._ProtoNameProviding {
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0JOIN_APPROVAL_OUTCOME_UNSPECIFIED\0\u{1}JOIN_APPROVAL_OUTCOME_WAITING\0\u{1}JOIN_APPROVAL_OUTCOME_APPROVED\0\u{1}JOIN_APPROVAL_OUTCOME_DENIED\0\u{1}JOIN_APPROVAL_OUTCOME_EXPIRED\0\u{1}JOIN_APPROVAL_OUTCOME_CANCELLED\0\u{1}JOIN_APPROVAL_OUTCOME_TOO_MANY_PENDING\0\u{1}JOIN_APPROVAL_OUTCOME_NOT_JOINABLE\0\u{1}JOIN_APPROVAL_OUTCOME_NOT_SIGNED_IN\0\u{1}JOIN_APPROVAL_OUTCOME_UNAVAILABLE\0\u{1}JOIN_APPROVAL_OUTCOME_DEVICE_KEY_MISSING\0\u{1}JOIN_APPROVAL_OUTCOME_DEVICE_KEY_CHANGED\0\u{1}JOIN_APPROVAL_OUTCOME_BUSY\0\u{1}JOIN_APPROVAL_OUTCOME_NOTHING_STAGED\0\u{1}JOIN_APPROVAL_OUTCOME_REFUSED\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0JOIN_APPROVAL_OUTCOME_UNSPECIFIED\0\u{1}JOIN_APPROVAL_OUTCOME_WAITING\0\u{1}JOIN_APPROVAL_OUTCOME_APPROVED\0\u{1}JOIN_APPROVAL_OUTCOME_DENIED\0\u{1}JOIN_APPROVAL_OUTCOME_EXPIRED\0\u{1}JOIN_APPROVAL_OUTCOME_CANCELLED\0\u{1}JOIN_APPROVAL_OUTCOME_TOO_MANY_PENDING\0\u{1}JOIN_APPROVAL_OUTCOME_NOT_JOINABLE\0\u{1}JOIN_APPROVAL_OUTCOME_NOT_SIGNED_IN\0\u{1}JOIN_APPROVAL_OUTCOME_UNAVAILABLE\0\u{1}JOIN_APPROVAL_OUTCOME_DEVICE_KEY_MISSING\0\u{1}JOIN_APPROVAL_OUTCOME_DEVICE_KEY_CHANGED\0\u{1}JOIN_APPROVAL_OUTCOME_BUSY\0\u{1}JOIN_APPROVAL_OUTCOME_NOTHING_STAGED\0\u{1}JOIN_APPROVAL_OUTCOME_REFUSED\0\u{1}JOIN_APPROVAL_OUTCOME_DEVICE_KEY_UNAVAILABLE\0")
 }
 
 nonisolated extension Phi_Host_V1_StartOverOutcome: SwiftProtobuf._ProtoNameProviding {
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0START_OVER_OUTCOME_UNSPECIFIED\0\u{1}START_OVER_OUTCOME_PENDING\0\u{1}START_OVER_OUTCOME_READY\0\u{1}START_OVER_OUTCOME_APPROVED\0\u{1}START_OVER_OUTCOME_DENIED\0\u{1}START_OVER_OUTCOME_BLOCKED\0\u{1}START_OVER_OUTCOME_EXPIRED\0\u{1}START_OVER_OUTCOME_EXECUTED\0\u{1}START_OVER_OUTCOME_NONE\0\u{1}START_OVER_OUTCOME_DEVICES_ACTIVE\0\u{1}START_OVER_OUTCOME_REQUEST_EXISTS\0\u{1}START_OVER_OUTCOME_STALE_AUTHENTICATION\0\u{1}START_OVER_OUTCOME_ACCOUNT_EMPTY\0\u{1}START_OVER_OUTCOME_DEVICE_KNOWN\0\u{1}START_OVER_OUTCOME_CONFLICT\0\u{1}START_OVER_OUTCOME_TOO_EARLY\0\u{1}START_OVER_OUTCOME_NOT_OFFERED\0\u{1}START_OVER_OUTCOME_NOT_JOINABLE\0\u{1}START_OVER_OUTCOME_NOT_SIGNED_IN\0\u{1}START_OVER_OUTCOME_UNAVAILABLE\0\u{1}START_OVER_OUTCOME_DEVICE_KEY_MISSING\0\u{1}START_OVER_OUTCOME_BUSY\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0START_OVER_OUTCOME_UNSPECIFIED\0\u{1}START_OVER_OUTCOME_PENDING\0\u{1}START_OVER_OUTCOME_READY\0\u{1}START_OVER_OUTCOME_APPROVED\0\u{1}START_OVER_OUTCOME_DENIED\0\u{1}START_OVER_OUTCOME_BLOCKED\0\u{1}START_OVER_OUTCOME_EXPIRED\0\u{1}START_OVER_OUTCOME_EXECUTED\0\u{1}START_OVER_OUTCOME_NONE\0\u{1}START_OVER_OUTCOME_DEVICES_ACTIVE\0\u{1}START_OVER_OUTCOME_REQUEST_EXISTS\0\u{1}START_OVER_OUTCOME_STALE_AUTHENTICATION\0\u{1}START_OVER_OUTCOME_ACCOUNT_EMPTY\0\u{1}START_OVER_OUTCOME_DEVICE_KNOWN\0\u{1}START_OVER_OUTCOME_CONFLICT\0\u{1}START_OVER_OUTCOME_TOO_EARLY\0\u{1}START_OVER_OUTCOME_NOT_OFFERED\0\u{1}START_OVER_OUTCOME_NOT_JOINABLE\0\u{1}START_OVER_OUTCOME_NOT_SIGNED_IN\0\u{1}START_OVER_OUTCOME_UNAVAILABLE\0\u{1}START_OVER_OUTCOME_DEVICE_KEY_MISSING\0\u{1}START_OVER_OUTCOME_BUSY\0\u{1}START_OVER_OUTCOME_DEVICE_KEY_UNAVAILABLE\0")
 }
 
 nonisolated extension Phi_Host_V1_JoinRequestsOutcome: SwiftProtobuf._ProtoNameProviding {
@@ -17798,23 +18778,23 @@ nonisolated extension Phi_Host_V1_PairingSpaceField: SwiftProtobuf._ProtoNamePro
 }
 
 nonisolated extension Phi_Host_V1_PairingReviewState: SwiftProtobuf._ProtoNameProviding {
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0PAIRING_REVIEW_STATE_UNSPECIFIED\0\u{1}PAIRING_REVIEW_STATE_NOTHING_TO_CHOOSE\0\u{1}PAIRING_REVIEW_STATE_CHOICES_REQUIRED\0\u{1}PAIRING_REVIEW_STATE_PAIRED\0\u{1}PAIRING_REVIEW_STATE_REGISTER_DEVICE\0\u{1}PAIRING_REVIEW_STATE_PROFILES_UNAVAILABLE\0\u{1}PAIRING_REVIEW_STATE_NOT_SIGNED_IN\0\u{1}PAIRING_REVIEW_STATE_UNAVAILABLE\0\u{1}PAIRING_REVIEW_STATE_DEVICE_KEY_MISSING\0\u{1}PAIRING_REVIEW_STATE_DEVICE_KEY_CHANGED\0\u{1}PAIRING_REVIEW_STATE_BUSY\0\u{1}PAIRING_REVIEW_STATE_PROFILE_UNRESOLVED\0\u{1}PAIRING_REVIEW_STATE_PROFILE_NOT_CREATED\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0PAIRING_REVIEW_STATE_UNSPECIFIED\0\u{1}PAIRING_REVIEW_STATE_NOTHING_TO_CHOOSE\0\u{1}PAIRING_REVIEW_STATE_CHOICES_REQUIRED\0\u{1}PAIRING_REVIEW_STATE_PAIRED\0\u{1}PAIRING_REVIEW_STATE_REGISTER_DEVICE\0\u{1}PAIRING_REVIEW_STATE_PROFILES_UNAVAILABLE\0\u{1}PAIRING_REVIEW_STATE_NOT_SIGNED_IN\0\u{1}PAIRING_REVIEW_STATE_UNAVAILABLE\0\u{1}PAIRING_REVIEW_STATE_DEVICE_KEY_MISSING\0\u{1}PAIRING_REVIEW_STATE_DEVICE_KEY_CHANGED\0\u{1}PAIRING_REVIEW_STATE_BUSY\0\u{1}PAIRING_REVIEW_STATE_PROFILE_UNRESOLVED\0\u{1}PAIRING_REVIEW_STATE_PROFILE_NOT_CREATED\0\u{1}PAIRING_REVIEW_STATE_DEVICE_KEY_UNAVAILABLE\0")
 }
 
 nonisolated extension Phi_Host_V1_PairingOutcome: SwiftProtobuf._ProtoNameProviding {
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0PAIRING_OUTCOME_UNSPECIFIED\0\u{1}PAIRING_OUTCOME_PAIRED\0\u{1}PAIRING_OUTCOME_NOTHING_REVIEWED\0\u{1}PAIRING_OUTCOME_CHOICES_REQUIRED\0\u{1}PAIRING_OUTCOME_REGISTER_DEVICE\0\u{1}PAIRING_OUTCOME_PROFILES_UNAVAILABLE\0\u{1}PAIRING_OUTCOME_NOT_SIGNED_IN\0\u{1}PAIRING_OUTCOME_UNAVAILABLE\0\u{1}PAIRING_OUTCOME_DEVICE_KEY_MISSING\0\u{1}PAIRING_OUTCOME_DEVICE_KEY_CHANGED\0\u{1}PAIRING_OUTCOME_BUSY\0\u{1}PAIRING_OUTCOME_CHOICES_INCOMPLETE\0\u{1}PAIRING_OUTCOME_CHOICES_REFUSED\0\u{1}PAIRING_OUTCOME_PROFILE_UNRESOLVED\0\u{1}PAIRING_OUTCOME_PROFILE_NOT_CREATED\0\u{1}PAIRING_OUTCOME_CHOICES_DIFFER\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0PAIRING_OUTCOME_UNSPECIFIED\0\u{1}PAIRING_OUTCOME_PAIRED\0\u{1}PAIRING_OUTCOME_NOTHING_REVIEWED\0\u{1}PAIRING_OUTCOME_CHOICES_REQUIRED\0\u{1}PAIRING_OUTCOME_REGISTER_DEVICE\0\u{1}PAIRING_OUTCOME_PROFILES_UNAVAILABLE\0\u{1}PAIRING_OUTCOME_NOT_SIGNED_IN\0\u{1}PAIRING_OUTCOME_UNAVAILABLE\0\u{1}PAIRING_OUTCOME_DEVICE_KEY_MISSING\0\u{1}PAIRING_OUTCOME_DEVICE_KEY_CHANGED\0\u{1}PAIRING_OUTCOME_BUSY\0\u{1}PAIRING_OUTCOME_CHOICES_INCOMPLETE\0\u{1}PAIRING_OUTCOME_CHOICES_REFUSED\0\u{1}PAIRING_OUTCOME_PROFILE_UNRESOLVED\0\u{1}PAIRING_OUTCOME_PROFILE_NOT_CREATED\0\u{1}PAIRING_OUTCOME_CHOICES_DIFFER\0\u{1}PAIRING_OUTCOME_DEVICE_KEY_UNAVAILABLE\0")
 }
 
 nonisolated extension Phi_Host_V1_DeviceRegistrationOutcome: SwiftProtobuf._ProtoNameProviding {
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0DEVICE_REGISTRATION_OUTCOME_UNSPECIFIED\0\u{1}DEVICE_REGISTRATION_OUTCOME_REGISTERED\0\u{1}DEVICE_REGISTRATION_OUTCOME_NOTHING_TO_REGISTER\0\u{1}DEVICE_REGISTRATION_OUTCOME_CONFIRM_RECOVERY\0\u{1}DEVICE_REGISTRATION_OUTCOME_JOIN_REQUIRED\0\u{1}DEVICE_REGISTRATION_OUTCOME_REVOKED\0\u{1}DEVICE_REGISTRATION_OUTCOME_NOT_SIGNED_IN\0\u{1}DEVICE_REGISTRATION_OUTCOME_UNAVAILABLE\0\u{1}DEVICE_REGISTRATION_OUTCOME_DEVICE_KEY_MISSING\0\u{1}DEVICE_REGISTRATION_OUTCOME_DEVICE_KEY_CHANGED\0\u{1}DEVICE_REGISTRATION_OUTCOME_BUSY\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0DEVICE_REGISTRATION_OUTCOME_UNSPECIFIED\0\u{1}DEVICE_REGISTRATION_OUTCOME_REGISTERED\0\u{1}DEVICE_REGISTRATION_OUTCOME_NOTHING_TO_REGISTER\0\u{1}DEVICE_REGISTRATION_OUTCOME_CONFIRM_RECOVERY\0\u{1}DEVICE_REGISTRATION_OUTCOME_JOIN_REQUIRED\0\u{1}DEVICE_REGISTRATION_OUTCOME_REVOKED\0\u{1}DEVICE_REGISTRATION_OUTCOME_NOT_SIGNED_IN\0\u{1}DEVICE_REGISTRATION_OUTCOME_UNAVAILABLE\0\u{1}DEVICE_REGISTRATION_OUTCOME_DEVICE_KEY_MISSING\0\u{1}DEVICE_REGISTRATION_OUTCOME_DEVICE_KEY_CHANGED\0\u{1}DEVICE_REGISTRATION_OUTCOME_BUSY\0\u{1}DEVICE_REGISTRATION_OUTCOME_DEVICE_KEY_UNAVAILABLE\0")
 }
 
 nonisolated extension Phi_Host_V1_AccountKeysState: SwiftProtobuf._ProtoNameProviding {
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0ACCOUNT_KEYS_STATE_UNSPECIFIED\0\u{1}ACCOUNT_KEYS_STATE_RECOVERY_CODE\0\u{1}ACCOUNT_KEYS_STATE_CONFIRM_RECOVERY\0\u{1}ACCOUNT_KEYS_STATE_CONFIRMED\0\u{1}ACCOUNT_KEYS_STATE_JOIN_REQUIRED\0\u{1}ACCOUNT_KEYS_STATE_NOT_SIGNED_IN\0\u{1}ACCOUNT_KEYS_STATE_UNAVAILABLE\0\u{1}ACCOUNT_KEYS_STATE_DEVICE_KEY_MISSING\0\u{1}ACCOUNT_KEYS_STATE_BUSY\0\u{1}ACCOUNT_KEYS_STATE_START_OVER_PENDING\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0ACCOUNT_KEYS_STATE_UNSPECIFIED\0\u{1}ACCOUNT_KEYS_STATE_RECOVERY_CODE\0\u{1}ACCOUNT_KEYS_STATE_CONFIRM_RECOVERY\0\u{1}ACCOUNT_KEYS_STATE_CONFIRMED\0\u{1}ACCOUNT_KEYS_STATE_JOIN_REQUIRED\0\u{1}ACCOUNT_KEYS_STATE_NOT_SIGNED_IN\0\u{1}ACCOUNT_KEYS_STATE_UNAVAILABLE\0\u{1}ACCOUNT_KEYS_STATE_DEVICE_KEY_MISSING\0\u{1}ACCOUNT_KEYS_STATE_BUSY\0\u{1}ACCOUNT_KEYS_STATE_START_OVER_PENDING\0\u{1}ACCOUNT_KEYS_STATE_DEVICE_KEY_UNAVAILABLE\0")
 }
 
 nonisolated extension Phi_Host_V1_RecoveryOutcome: SwiftProtobuf._ProtoNameProviding {
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0RECOVERY_OUTCOME_UNSPECIFIED\0\u{1}RECOVERY_OUTCOME_CONFIRMED\0\u{1}RECOVERY_OUTCOME_WRONG_CODE\0\u{1}RECOVERY_OUTCOME_NOTHING_TO_CONFIRM\0\u{1}RECOVERY_OUTCOME_JOIN_REQUIRED\0\u{1}RECOVERY_OUTCOME_NOT_SIGNED_IN\0\u{1}RECOVERY_OUTCOME_UNAVAILABLE\0\u{1}RECOVERY_OUTCOME_DEVICE_KEY_MISSING\0\u{1}RECOVERY_OUTCOME_DEVICE_KEY_CHANGED\0\u{1}RECOVERY_OUTCOME_BUSY\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0RECOVERY_OUTCOME_UNSPECIFIED\0\u{1}RECOVERY_OUTCOME_CONFIRMED\0\u{1}RECOVERY_OUTCOME_WRONG_CODE\0\u{1}RECOVERY_OUTCOME_NOTHING_TO_CONFIRM\0\u{1}RECOVERY_OUTCOME_JOIN_REQUIRED\0\u{1}RECOVERY_OUTCOME_NOT_SIGNED_IN\0\u{1}RECOVERY_OUTCOME_UNAVAILABLE\0\u{1}RECOVERY_OUTCOME_DEVICE_KEY_MISSING\0\u{1}RECOVERY_OUTCOME_DEVICE_KEY_CHANGED\0\u{1}RECOVERY_OUTCOME_BUSY\0\u{1}RECOVERY_OUTCOME_DEVICE_KEY_UNAVAILABLE\0")
 }
 
 nonisolated extension Phi_Host_V1_SyncRequestOutcome: SwiftProtobuf._ProtoNameProviding {
@@ -26965,7 +27945,7 @@ nonisolated extension Phi_Host_V1_DeleteProfile: SwiftProtobuf.Message, SwiftPro
 
 nonisolated extension Phi_Host_V1_EffectCompletion: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".EffectCompletion"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}token\0\u{3}space_observed\0\u{3}space_hidden\0\u{3}device_key_missing\0\u{1}http\0\u{1}profiles\0\u{3}profile_names\0\u{3}profile_creation\0\u{3}profile_names_compared\0\u{3}profile_renamed\0\u{3}profile_observed\0\u{3}profile_deleted\0\u{3}stream_opened\0\u{3}sync_quiesced\0\u{3}sync_artifacts\0\u{3}device_key_rotation\0\u{3}device_key_removal\0\u{3}account_data_removal\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}token\0\u{3}space_observed\0\u{3}space_hidden\0\u{3}device_key_missing\0\u{1}http\0\u{1}profiles\0\u{3}profile_names\0\u{3}profile_creation\0\u{3}profile_names_compared\0\u{3}profile_renamed\0\u{3}profile_observed\0\u{3}profile_deleted\0\u{3}stream_opened\0\u{3}sync_quiesced\0\u{3}sync_artifacts\0\u{3}device_key_rotation\0\u{3}device_key_removal\0\u{3}account_data_removal\0\u{3}device_key_unavailable\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -27195,6 +28175,19 @@ nonisolated extension Phi_Host_V1_EffectCompletion: SwiftProtobuf.Message, Swift
           self.result = .accountDataRemoval(v)
         }
       }()
+      case 19: try {
+        var v: Phi_Host_V1_Empty?
+        var hadOneofValue = false
+        if let current = self.result {
+          hadOneofValue = true
+          if case .deviceKeyUnavailable(let m) = current {v = m}
+        }
+        try decoder.decodeSingularMessageField(value: &v)
+        if let v = v {
+          if hadOneofValue {try decoder.handleConflictingOneOf()}
+          self.result = .deviceKeyUnavailable(v)
+        }
+      }()
       default: break
       }
     }
@@ -27276,6 +28269,10 @@ nonisolated extension Phi_Host_V1_EffectCompletion: SwiftProtobuf.Message, Swift
     case .accountDataRemoval?: try {
       guard case .accountDataRemoval(let v)? = self.result else { preconditionFailure() }
       try visitor.visitSingularMessageField(value: v, fieldNumber: 18)
+    }()
+    case .deviceKeyUnavailable?: try {
+      guard case .deviceKeyUnavailable(let v)? = self.result else { preconditionFailure() }
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 19)
     }()
     case nil: break
     }
@@ -29679,7 +30676,7 @@ nonisolated extension Phi_Host_V1_MigrationExport: SwiftProtobuf.Message, SwiftP
 
 nonisolated extension Phi_Host_V1_MigrationAttempt: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".MigrationAttempt"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}migration\0\u{1}ordinal\0\u{1}source\0\u{1}stage\0\u{3}prior_stage\0\u{1}blocked\0\u{1}abandoned\0\u{3}export_digest\0\u{3}target_uuid\0\u{1}refusals\0\u{3}verification_digest\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}migration\0\u{1}ordinal\0\u{1}source\0\u{1}stage\0\u{3}prior_stage\0\u{1}blocked\0\u{1}abandoned\0\u{3}export_digest\0\u{3}target_uuid\0\u{1}refusals\0\u{3}verification_digest\0\u{3}refusal_details\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -29698,6 +30695,7 @@ nonisolated extension Phi_Host_V1_MigrationAttempt: SwiftProtobuf.Message, Swift
       case 9: try { try decoder.decodeSingularBytesField(value: &self.targetUuid) }()
       case 10: try { try decoder.decodeRepeatedMessageField(value: &self.refusals) }()
       case 11: try { try decoder.decodeSingularBytesField(value: &self.verificationDigest) }()
+      case 12: try { try decoder.decodeRepeatedMessageField(value: &self.refusalDetails) }()
       default: break
       }
     }
@@ -29741,6 +30739,9 @@ nonisolated extension Phi_Host_V1_MigrationAttempt: SwiftProtobuf.Message, Swift
     if !self.verificationDigest.isEmpty {
       try visitor.visitSingularBytesField(value: self.verificationDigest, fieldNumber: 11)
     }
+    if !self.refusalDetails.isEmpty {
+      try visitor.visitRepeatedMessageField(value: self.refusalDetails, fieldNumber: 12)
+    }
     try unknownFields.traverse(visitor: &visitor)
   }
 
@@ -29756,6 +30757,7 @@ nonisolated extension Phi_Host_V1_MigrationAttempt: SwiftProtobuf.Message, Swift
     if lhs.targetUuid != rhs.targetUuid {return false}
     if lhs.refusals != rhs.refusals {return false}
     if lhs.verificationDigest != rhs.verificationDigest {return false}
+    if lhs.refusalDetails != rhs.refusalDetails {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }
@@ -29790,6 +30792,51 @@ nonisolated extension Phi_Host_V1_MigrationRefusalCount: SwiftProtobuf.Message, 
 
   public static func ==(lhs: Phi_Host_V1_MigrationRefusalCount, rhs: Phi_Host_V1_MigrationRefusalCount) -> Bool {
     if lhs.`class` != rhs.`class` {return false}
+    if lhs.count != rhs.count {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Phi_Host_V1_MigrationRefusalDetail: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".MigrationRefusalDetail"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}class\0\u{1}reason\0\u{1}record\0\u{1}count\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularEnumField(value: &self.`class`) }()
+      case 2: try { try decoder.decodeSingularEnumField(value: &self.reason) }()
+      case 3: try { try decoder.decodeSingularEnumField(value: &self.record) }()
+      case 4: try { try decoder.decodeSingularUInt64Field(value: &self.count) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    if self.`class` != .unspecified {
+      try visitor.visitSingularEnumField(value: self.`class`, fieldNumber: 1)
+    }
+    if self.reason != .unspecified {
+      try visitor.visitSingularEnumField(value: self.reason, fieldNumber: 2)
+    }
+    if self.record != .unspecified {
+      try visitor.visitSingularEnumField(value: self.record, fieldNumber: 3)
+    }
+    if self.count != 0 {
+      try visitor.visitSingularUInt64Field(value: self.count, fieldNumber: 4)
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Phi_Host_V1_MigrationRefusalDetail, rhs: Phi_Host_V1_MigrationRefusalDetail) -> Bool {
+    if lhs.`class` != rhs.`class` {return false}
+    if lhs.reason != rhs.reason {return false}
+    if lhs.record != rhs.record {return false}
     if lhs.count != rhs.count {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true

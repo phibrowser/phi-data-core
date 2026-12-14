@@ -11,9 +11,10 @@
 //! approver must be an active device) and `internal/data/keys_join.go`
 //! (`ResolveJoinRequest`: only a pending, unexpired, uncancelled row; any other
 //! ID, an unknown one included, is `409 join_not_pending`; `GetJoinRequest`
-//! reads an expired pending row as `expired`). `main` adds what service main
-//! changes and has not deployed: `expires_at` on every read, and an approver
-//! that holds no envelope is `403 not_enrolled`.
+//! reads an expired pending row as `expired`). `main` adds what the service
+//! changed after `8c5b3d8` (in production since `ef28853`, 2026-12-01):
+//! `expires_at` on every read, and an approver that holds no envelope is
+//! `403 not_enrolled`.
 //!
 //! The requests to start sync over of sync-service `b93d1a2`
 //! (`internal/data/keys_reset_requests.go`, `internal/transport/

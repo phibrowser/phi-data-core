@@ -8,9 +8,11 @@
 //! a folder cycle, two records with one identity, a second root of one
 //! Profile's default Space, a value that the core cannot store as the legacy
 //! store holds it, and a row without a valid place each refuse the export by
-//! class ([`RefusalClass`]), counted once per record and class. A refusal says
-//! nothing of a record's content. An export that passes gives a [`Plan`] of
-//! rows in a deterministic order.
+//! class ([`RefusalClass`]), counted once per record and class. Each refusal
+//! also names its rule ([`RefusalReason`]) and the kind of the refused record
+//! ([`RefusedRecordKind`]), counted once per record and reason (ABI 1.69). A
+//! refusal says nothing of a record's content. An export that passes gives a
+//! [`Plan`] of rows in a deterministic order.
 //!
 //! The rules (the implementer's, M6-3; `docs/migration-design.md`, the import
 //! mapping): a value goes to its column only when the column holds it exactly;
@@ -506,9 +508,382 @@ impl RefusalClass {
     }
 }
 
-/// A refused export: the number of records of each class, in class order.
+/// Declares [`RefusalReason`] from one table: each reason's name, its stable
+/// code and its one class.
+macro_rules! refusal_reasons {
+    ($($(#[doc = $doc:literal])+ $name:ident = $code:literal, $class:ident;)+) => {
+        /// Which rule refused a record (ABI 1.69): one reason per distinct rule
+        /// of the planner. Codes are stable and never reused; each reason
+        /// belongs to exactly one [`RefusalClass`]. A reason names a rule and
+        /// the kind of reference it checks, never a record's content.
+        #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash)]
+        pub enum RefusalReason {
+            $($(#[doc = $doc])+ $name,)+
+        }
+        impl RefusalReason {
+            /// Every reason, in code order.
+            pub const ALL: &'static [Self] = &[$(Self::$name,)+];
+            pub fn code(self) -> i64 {
+                match self {
+                    $(Self::$name => $code,)+
+                }
+            }
+            pub fn class(self) -> RefusalClass {
+                match self {
+                    $(Self::$name => RefusalClass::$class,)+
+                }
+            }
+            pub fn from_code(code: i64) -> Option<Self> {
+                Self::ALL.iter().copied().find(|reason| reason.code() == code)
+            }
+        }
+    };
+}
+
+refusal_reasons! {
+    /// An entry of a Profile's `tabs` names no record.
+    ProfileTabsEntryDangling = 1, DanglingReference;
+    /// A Tab's `profile` relationship names no record.
+    TabProfileDangling = 2, DanglingReference;
+    /// A Tab's `parent` names no record.
+    TabParentDangling = 3, DanglingReference;
+    /// An entry of a Tab's `children` names no record.
+    TabChildDangling = 4, DanglingReference;
+    /// A Space's `bookmarkRoot` names no record.
+    SpaceRootDangling = 5, DanglingReference;
+    /// A Profile's `bookmarkRoot` names no record.
+    ProfileRootDangling = 6, DanglingReference;
+    /// A Space's `profileId` names no Profile.
+    SpaceProfileMissing = 7, DanglingReference;
+    /// A Tab's denormalized `profileId` names no Profile.
+    TabProfileIdMissing = 8, DanglingReference;
+    /// A Tab's `spaceId` names no Space (and is not `default-space`).
+    TabSpaceIdMissing = 9, DanglingReference;
+    /// A Tab's `splitPartnerGuid` names no Tab.
+    SplitPartnerMissing = 10, DanglingReference;
+    /// A live URL rule's `spaceId` names no Space (and no reserved target).
+    /// A deleted one is decided by `RuleTombstoneSpaceMissing` or dropped.
+    RuleSpaceMissing = 11, DanglingReference;
+    /// A legacy Profile mapping names a local Profile that the export does
+    /// not hold, without a deletion intent for it.
+    ProfileMappingLocalMissing = 12, DanglingReference;
+    /// A legacy Space mapping names a local Space that the export does not
+    /// hold.
+    SpaceMappingLocalMissing = 13, DanglingReference;
+    /// An entry of a Profile's `tabs` names a record that is not a Tab.
+    ProfileTabsEntryNotTab = 14, WrongKind;
+    /// A Profile's `tabs` names one Tab twice.
+    ProfileTabsEntryRepeated = 15, WrongKind;
+    /// A Profile's `tabs` is not the set of Tabs whose `profile` is the
+    /// Profile.
+    ProfileTabsMismatch = 16, WrongKind;
+    /// A Tab's `profile` relationship names a record that is not a Profile.
+    TabProfileNotProfile = 17, WrongKind;
+    /// A Tab's `profile` relationship and its denormalized `profileId`
+    /// disagree.
+    TabProfileIdDisagrees = 18, WrongKind;
+    /// A Tab's `parent` names a record that is not a Tab.
+    TabParentNotTab = 19, WrongKind;
+    /// An entry of a Tab's `children` names a record that is not a Tab.
+    TabChildNotTab = 20, WrongKind;
+    /// A Tab's `children` names one Tab twice.
+    TabChildrenEntryRepeated = 21, WrongKind;
+    /// A Tab's `children` is not the set of Tabs whose `parent` is the Tab.
+    TabChildrenMismatch = 22, WrongKind;
+    /// A Pin's split partner is not a Pin, or another row's partner is a Pin.
+    SplitPartnerKindMismatch = 23, WrongKind;
+    /// A bookmark's or folder's parent is not a folder.
+    BookmarkParentNotFolder = 24, WrongKind;
+    /// A Pin has a parent.
+    PinHasParent = 25, WrongKind;
+    /// An open or other Tab row's parent is a bookmark, folder or Pin.
+    TabParentWrongKind = 26, WrongKind;
+    /// A Space's `bookmarkRoot` names a record that is not a Tab.
+    SpaceRootNotTab = 27, WrongKind;
+    /// A Profile's `bookmarkRoot` names a record that is not a Tab.
+    ProfileRootNotTab = 28, WrongKind;
+    /// A root pointer (of a Space or a Profile) names a Tab that is not a
+    /// folder without a parent.
+    RootNotTopLevelFolder = 29, WrongKind;
+    /// A Space's root belongs to another Profile or another Space.
+    SpaceRootOtherPlace = 30, WrongKind;
+    /// A Profile's root belongs to another Profile.
+    ProfileRootOtherProfile = 31, WrongKind;
+    /// A Profile's root lies in an ordinary Space that does not point to it,
+    /// or in no Space.
+    ProfileRootOtherSpace = 32, WrongKind;
+    /// Folders, or open or other Tab rows, that contain themselves.
+    ParentCycle = 33, FolderCycle;
+    /// Two Profiles with one `profileId`.
+    ProfileIdDuplicate = 34, DuplicateIdentity;
+    /// Two Profiles with one GUID.
+    ProfileGuidDuplicate = 35, DuplicateIdentity;
+    /// Two Profiles with one sync ID.
+    ProfileSyncIdDuplicate = 36, DuplicateIdentity;
+    /// Two Spaces with one `spaceId`.
+    SpaceIdDuplicate = 37, DuplicateIdentity;
+    /// Two Tabs with one GUID.
+    TabGuidDuplicate = 38, DuplicateIdentity;
+    /// Two bookmarks or folders with one sync ID.
+    BookmarkSyncIdDuplicate = 39, DuplicateIdentity;
+    /// More than one data settings record.
+    SettingsRecordDuplicate = 40, DuplicateIdentity;
+    /// Two roots of one ordinary Space.
+    SpaceRootDuplicate = 41, DuplicateIdentity;
+    /// Two live Pins of one owner whose lineages are one in the native lookup
+    /// form.
+    PinLineageDuplicate = 42, DuplicateIdentity;
+    /// Two URL rules with one ID.
+    RuleIdDuplicate = 43, DuplicateIdentity;
+    /// Two spellings of one URL rule identity or merge partner that are
+    /// canonically equal.
+    RuleIdentitySpellings = 44, DuplicateIdentity;
+    /// Two URL rules with one sync ID.
+    RuleSyncIdDuplicate = 45, DuplicateIdentity;
+    /// A legacy Profile mapping with an empty global UUID.
+    ProfileMappingGlobalEmpty = 46, DuplicateIdentity;
+    /// Two legacy Profile mappings with one global UUID.
+    ProfileMappingGlobalDuplicate = 47, DuplicateIdentity;
+    /// A legacy Space mapping with an empty global UUID.
+    SpaceMappingGlobalEmpty = 48, DuplicateIdentity;
+    /// Two legacy Space mappings with one global UUID.
+    SpaceMappingGlobalDuplicate = 49, DuplicateIdentity;
+    /// Two legacy bookmark cursors claim one local row.
+    BookmarkCursorClaimDuplicate = 50, DuplicateIdentity;
+    /// Two legacy Pin cursors claim one local row.
+    PinCursorClaimDuplicate = 51, DuplicateIdentity;
+    /// Two legacy URL rule cursors claim one local row.
+    RuleCursorClaimDuplicate = 52, DuplicateIdentity;
+    /// Two roots of one Profile's default Space.
+    DefaultSpaceRootDuplicate = 53, DefaultSpace;
+    /// The account default `defaultSpaceId` names no Space.
+    DefaultSpaceIdMissing = 54, DefaultSpace;
+    /// A date that the core cannot store (not finite or out of range).
+    DateUnrepresentable = 55, UnsupportedValue;
+    /// An empty sync ID of a Profile, a Tab or a URL rule.
+    SyncIdEmpty = 56, UnsupportedValue;
+    /// An empty Pin lineage.
+    PinLineageEmpty = 57, UnsupportedValue;
+    /// An empty URL rule merge partner.
+    MergePartnerEmpty = 58, UnsupportedValue;
+    /// An empty `profileId`.
+    ProfileIdEmpty = 59, UnsupportedValue;
+    /// An empty `spaceId`.
+    SpaceIdEmpty = 60, UnsupportedValue;
+    /// An empty Tab GUID.
+    TabGuidEmpty = 61, UnsupportedValue;
+    /// An empty URL rule ID.
+    RuleIdEmpty = 62, UnsupportedValue;
+    /// A Pin scope value that the core does not know.
+    PinScopeUnknown = 63, UnsupportedValue;
+    /// A bookmark's or folder's sync ID that the owned-ID guard refuses.
+    BookmarkSyncIdInvalid = 64, UnsupportedValue;
+    /// A Pin without a lineage.
+    PinLineageMissing = 65, UnsupportedValue;
+    /// A Pin lineage that the native guard refuses.
+    PinLineageInvalid = 66, UnsupportedValue;
+    /// A bookmark root with a sync ID.
+    RootHasSyncId = 67, UnsupportedValue;
+    /// A URL rule target under `space.incognito` other than the bare one.
+    RuleTargetIncognitoVariant = 68, UnsupportedValue;
+    /// A URL rule's sync ID that the owned-ID guard refuses.
+    RuleSyncIdInvalid = 69, UnsupportedValue;
+    /// A URL rule's merge partner without a sync ID, refused by the owned-ID
+    /// guard, or equal to the rule's own sync ID.
+    RuleMergePartnerInvalid = 70, UnsupportedValue;
+    /// A never-published URL rule whose first-publication stamps cannot be
+    /// derived from its dates.
+    RuleStampUnrepresentable = 71, UnsupportedValue;
+    /// The account default `defaultSpaceId` is not text.
+    DefaultSpaceIdNotText = 72, UnsupportedValue;
+    /// A never-published bookmark, folder or Pin whose stamps cannot be
+    /// derived from its dates.
+    UnpublishedTabStampUnrepresentable = 73, UnsupportedValue;
+    /// A never-published Pin whose content intent the core's rules refuse.
+    UnpublishedPinIntentRefused = 74, UnsupportedValue;
+    /// A never-published Space whose local state cannot be built from its
+    /// row and its preferences.
+    UnpublishedSpaceStateRefused = 75, UnsupportedValue;
+    /// A device setting of a proven account whose value the setting does not
+    /// accept.
+    DeviceSettingValueInvalid = 76, UnsupportedValue;
+    /// A bookmark or folder without a Profile or a Space.
+    BookmarkWithoutPlace = 77, Unplaced;
+    /// A bookmark's or folder's Space belongs to another Profile.
+    BookmarkSpaceOtherProfile = 78, Unplaced;
+    /// A bookmark's or folder's parent folder is in another place.
+    BookmarkParentOtherPlace = 79, Unplaced;
+    /// A bookmark or folder that no root reaches.
+    BookmarkUnrooted = 80, Unplaced;
+    /// A Pin with a Space but no Profile.
+    PinSpaceWithoutProfile = 81, Unplaced;
+    /// Under Space scope, a Pin's Space belongs to another Profile.
+    PinSpaceOtherProfile = 82, Unplaced;
+    /// A dormant Pin outside a Profile owner under Space scope.
+    DormantPinMisplaced = 83, Unplaced;
+    /// An open or other Tab row with a Space but no Profile.
+    TabSpaceWithoutProfile = 84, Unplaced;
+    /// An open or other Tab row whose parent is in another place.
+    TabParentOtherPlace = 85, Unplaced;
+    /// The halves of a split pair differ in owner or dormancy, are one row,
+    /// or are not reciprocal.
+    SplitPairMismatch = 86, Unplaced;
+    /// Two Pins name one split partner.
+    SplitPartnerShared = 87, Unplaced;
+    /// A legacy Pin cursor key that is no Pin identity, or the legacy
+    /// client's unresolved-owner placeholder.
+    PinCursorKeyNotIdentity = 88, PinIdentityDivergent;
+    /// A legacy Pin cursor of an owner that this device does not map, with a
+    /// baseline or a pending deletion.
+    PinCursorOwnerUnmapped = 89, PinIdentityDivergent;
+    /// A legacy sync part that is not of the reviewed shape.
+    SyncPartMalformed = 90, SyncStateUnsupported;
+    /// A legacy sync part of a format version that is not the reviewed one.
+    SyncPartFormatUnknown = 91, SyncStateUnsupported;
+    /// File parts of one legacy sync file that do not join, or two entries of
+    /// one defaults key.
+    SyncPartsDisjoint = 92, SyncStateUnsupported;
+    /// A bookmark or folder with a sync identity that no carried cursor
+    /// claims.
+    BookmarkCursorMissing = 93, SyncStateUnsupported;
+    /// A legacy bookmark cursor whose pending deletion has a live row or no
+    /// decision time.
+    BookmarkCursorDeleteInconsistent = 94, SyncStateUnsupported;
+    /// A legacy Pin cursor whose pending deletion has a live row or no
+    /// decision time.
+    PinCursorDeleteInconsistent = 95, SyncStateUnsupported;
+    /// A legacy URL rule cursor whose pending deletion has a live row or no
+    /// decision time.
+    RuleCursorDeleteInconsistent = 96, SyncStateUnsupported;
+    /// A legacy bookmark cursor whose baseline is not a bookmark entity.
+    BookmarkCursorPayloadUnreadable = 97, SyncStateUnsupported;
+    /// A legacy bookmark cursor whose local state the core cannot carry.
+    BookmarkCursorStateUnsupported = 98, SyncStateUnsupported;
+    /// A legacy Pin cursor whose baseline is not a Pin entity.
+    PinCursorPayloadUnreadable = 99, SyncStateUnsupported;
+    /// A legacy Pin cursor whose local state the core cannot carry.
+    PinCursorStateUnsupported = 100, SyncStateUnsupported;
+    /// A legacy URL rule cursor whose baseline is not a URL rule entity.
+    RuleCursorPayloadUnreadable = 101, SyncStateUnsupported;
+    /// A legacy URL rule cursor whose local state the core cannot carry.
+    RuleCursorStateUnsupported = 102, SyncStateUnsupported;
+    /// A legacy Profile cursor renamed here whose baseline is not a Profile
+    /// entity.
+    ProfileCursorPayloadUnreadable = 103, SyncStateUnsupported;
+    /// A published Space changed here whose edit stamp cannot be derived from
+    /// its date.
+    SpaceEditStampUnrepresentable = 104, SyncStateUnsupported;
+    /// A deleted URL rule whose `spaceId` names no Space while the account
+    /// still awaits its deletion (a carried legacy cursor with a pending
+    /// deletion): the Store publishes a rule's tombstone only from its row,
+    /// which needs the Space, or from its own record of the Space's removal.
+    RuleTombstoneSpaceMissing = 105, DanglingReference;
+}
+
+/// The kind of a refused record (ABI 1.69). Codes are stable and never
+/// reused. A Tab-entity record is told by its row kind.
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash)]
+pub enum RefusedRecordKind {
+    Profile,
+    Space,
+    UrlRule,
+    /// The data settings record.
+    Settings,
+    /// An account or device defaults entry.
+    Default,
+    /// A part of a legacy `sync/` file.
+    FilePart,
+    /// A Tab of type 2 (row kind 1).
+    Bookmark,
+    /// A Tab of type 3 (row kind 2).
+    Folder,
+    /// A Tab of type 1 (row kind 3).
+    PinnedTab,
+    /// A Tab of type 0, an open tab that the legacy store keeps (row kind 4,
+    /// temporary).
+    OpenTab,
+    /// A Tab of another type (row kind 5, unknown).
+    OtherTab,
+}
+impl RefusedRecordKind {
+    pub const ALL: [Self; 11] = [
+        Self::Profile,
+        Self::Space,
+        Self::UrlRule,
+        Self::Settings,
+        Self::Default,
+        Self::FilePart,
+        Self::Bookmark,
+        Self::Folder,
+        Self::PinnedTab,
+        Self::OpenTab,
+        Self::OtherTab,
+    ];
+    pub fn code(self) -> i64 {
+        match self {
+            Self::Profile => 1,
+            Self::Space => 2,
+            Self::UrlRule => 3,
+            Self::Settings => 4,
+            Self::Default => 5,
+            Self::FilePart => 6,
+            Self::Bookmark => 7,
+            Self::Folder => 8,
+            Self::PinnedTab => 9,
+            Self::OpenTab => 10,
+            Self::OtherTab => 11,
+        }
+    }
+    pub fn from_code(code: i64) -> Option<Self> {
+        Self::ALL.into_iter().find(|kind| kind.code() == code)
+    }
+    /// The kind of an export record.
+    pub fn of(record: &Record) -> Self {
+        match &record.body {
+            Body::MacProfile(_) => Self::Profile,
+            Body::MacSpace(_) => Self::Space,
+            Body::MacUrlRule(_) => Self::UrlRule,
+            Body::MacDataSettings(_) => Self::Settings,
+            Body::Default(_) => Self::Default,
+            Body::FilePart(_) => Self::FilePart,
+            Body::MacTab(tab) => match tab.kind {
+                2 => Self::Bookmark,
+                3 => Self::Folder,
+                1 => Self::PinnedTab,
+                0 => Self::OpenTab,
+                _ => Self::OtherTab,
+            },
+        }
+    }
+}
+
+/// The records that one reason refused, of one kind.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct RefusalDetail {
+    pub reason: RefusalReason,
+    pub record: RefusedRecordKind,
+    /// Records, each counted once for this reason.
+    pub count: u64,
+}
+impl RefusalDetail {
+    pub fn class(&self) -> RefusalClass {
+        self.reason.class()
+    }
+}
+
+/// A refused export. `classes` is the number of records of each class, in
+/// class order, each record counted once per class (what the control
+/// journal stores). `detail` says which rule refused which kind of record:
+/// the records of each (class, reason, record kind), each record counted
+/// once per reason, ordered by the class's, the reason's and the kind's
+/// codes. A record refused by two reasons of one class counts once in
+/// `classes` and once under each reason. Neither says anything of a
+/// record's content.
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
-pub struct Refusals(pub BTreeMap<RefusalClass, u64>);
+pub struct Refusals {
+    pub classes: BTreeMap<RefusalClass, u64>,
+    pub detail: Vec<RefusalDetail>,
+}
 
 /// The `legacy_extensions` sources.
 pub const SOURCE_RECORD: &str = "mac";
@@ -792,6 +1167,29 @@ enum Ref {
     Other,
 }
 
+/// A handle reference to a Tab, with the reasons that refuse it.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+enum Link {
+    ProfileTabs,
+    TabParent,
+    TabChild,
+    SpaceRoot,
+    ProfileRoot,
+}
+impl Link {
+    /// `(names no record, names a record that is not a Tab)`.
+    fn reasons(self) -> (RefusalReason, RefusalReason) {
+        use RefusalReason as R;
+        match self {
+            Self::ProfileTabs => (R::ProfileTabsEntryDangling, R::ProfileTabsEntryNotTab),
+            Self::TabParent => (R::TabParentDangling, R::TabParentNotTab),
+            Self::TabChild => (R::TabChildDangling, R::TabChildNotTab),
+            Self::SpaceRoot => (R::SpaceRootDangling, R::SpaceRootNotTab),
+            Self::ProfileRoot => (R::ProfileRootDangling, R::ProfileRootNotTab),
+        }
+    }
+}
+
 struct Planner<'a> {
     /// Every record of the export.
     all: &'a [Record],
@@ -814,6 +1212,9 @@ struct Planner<'a> {
     agent_marks: crate::legacy_agent_profiles::Marks,
     handles: BTreeMap<&'a [u8], Ref>,
     faults: BTreeSet<(RefusalClass, &'a [u8])>,
+    /// The reason of each refusal, once per record and reason, with the
+    /// record's kind.
+    detail: BTreeMap<(RefusalReason, &'a [u8]), RefusedRecordKind>,
     extensions: Vec<ExtensionRow>,
     /// Tabs whose parent reference was refused: their place is not judged
     /// again.
@@ -821,6 +1222,9 @@ struct Planner<'a> {
     /// Every row that a valid pointer names as a root, also one whose alias
     /// is refused, so that its subtree is not refused a second time.
     named_roots: BTreeSet<String>,
+    /// Deleted URL rules whose `spaceId` names no Space, by local ID: the
+    /// legacy client keeps such rows after the user deleted their Space.
+    orphan_rules: BTreeMap<String, &'a Record>,
 }
 
 fn date(bits: u64) -> Option<LocalTimestamp> {
@@ -848,9 +1252,11 @@ impl<'a> Planner<'a> {
             agent_marks: Default::default(),
             handles: BTreeMap::new(),
             faults: BTreeSet::new(),
+            detail: BTreeMap::new(),
             extensions: Vec::new(),
             broken: BTreeSet::new(),
             named_roots: BTreeSet::new(),
+            orphan_rules: BTreeMap::new(),
         };
         for record in records {
             let reference = match &record.body {
@@ -915,8 +1321,12 @@ impl<'a> Planner<'a> {
         }
     }
 
-    fn refuse(&mut self, class: RefusalClass, record: &'a Record) {
-        self.faults.insert((class, &record.handle));
+    /// Refuses `record` by `reason`: once per record and class for the
+    /// class counts, and once per record and reason for the detail.
+    fn refuse(&mut self, reason: RefusalReason, record: &'a Record) {
+        self.faults.insert((reason.class(), &record.handle));
+        self.detail
+            .insert((reason, &record.handle), RefusedRecordKind::of(record));
     }
 
     fn extend(&mut self, record: &Record, field: &str, kind: i64, value: Vec<u8>) {
@@ -943,7 +1353,7 @@ impl<'a> Planner<'a> {
     /// A date of the source, refused when the core cannot store it.
     fn date(&mut self, record: &'a Record, bits: u64) -> LocalTimestamp {
         date(bits).unwrap_or_else(|| {
-            self.refuse(RefusalClass::UnsupportedValue, record);
+            self.refuse(RefusalReason::DateUnrepresentable, record);
             LocalTimestamp::from_unix_milliseconds(0)
         })
     }
@@ -951,28 +1361,42 @@ impl<'a> Planner<'a> {
         bits.map(|bits| self.date(record, bits))
     }
 
-    /// A non-empty identity or a refusal.
-    fn identity(&mut self, record: &'a Record, value: &Option<String>) -> Option<String> {
+    /// A non-empty identity or a refusal by `empty`.
+    fn identity(
+        &mut self,
+        record: &'a Record,
+        value: &Option<String>,
+        empty: RefusalReason,
+    ) -> Option<String> {
         if value.as_deref() == Some("") {
-            self.refuse(RefusalClass::UnsupportedValue, record);
+            self.refuse(empty, record);
         }
         value.clone()
     }
 
-    fn resolve(&mut self, record: &'a Record, handle: &[u8]) -> Option<Ref> {
+    /// The record that `handle` names, or a refusal by `dangling`.
+    fn resolve(
+        &mut self,
+        record: &'a Record,
+        handle: &[u8],
+        dangling: RefusalReason,
+    ) -> Option<Ref> {
         match self.handles.get(handle).copied() {
             Some(found) => Some(found),
             None => {
-                self.refuse(RefusalClass::DanglingReference, record);
+                self.refuse(dangling, record);
                 None
             }
         }
     }
-    fn resolve_tab(&mut self, record: &'a Record, handle: &[u8]) -> Option<usize> {
-        match self.resolve(record, handle)? {
+    /// The Tab that `handle` names; a refusal by the link's reason when it
+    /// names no record or a record that is not a Tab.
+    fn resolve_tab(&mut self, record: &'a Record, handle: &[u8], link: Link) -> Option<usize> {
+        let (dangling, not_tab) = link.reasons();
+        match self.resolve(record, handle, dangling)? {
             Ref::Tab(index) => Some(index),
             _ => {
-                self.refuse(RefusalClass::WrongKind, record);
+                self.refuse(not_tab, record);
                 None
             }
         }
@@ -1009,6 +1433,7 @@ impl<'a> Planner<'a> {
                 }
             }
         }
+        self.deleted_rules_of_missing_spaces(&mut rules, sync.as_ref());
         self.unpublished(&mut rules, sync.as_ref().map(|s| &s.published));
         let mut state =
             self.import_state(&files, &tabs, &roots, &spaces, &preferences, sync.as_ref());
@@ -1048,7 +1473,21 @@ impl<'a> Planner<'a> {
             for (class, _) in &self.faults {
                 *counts.entry(*class).or_insert(0) += 1;
             }
-            return Err(Refusals(counts));
+            let mut detail: BTreeMap<(i64, i64, i64), RefusalDetail> = BTreeMap::new();
+            for ((reason, _), record) in &self.detail {
+                detail
+                    .entry((reason.class().code(), reason.code(), record.code()))
+                    .or_insert(RefusalDetail {
+                        reason: *reason,
+                        record: *record,
+                        count: 0,
+                    })
+                    .count += 1;
+            }
+            return Err(Refusals {
+                classes: counts,
+                detail: detail.into_values().collect(),
+            });
         }
         let mut tabs: Vec<TabRow> = tabs.into_iter().flatten().collect();
         tabs.sort_by(|a, b| a.local_id.cmp(&b.local_id));
@@ -1080,18 +1519,29 @@ impl<'a> Planner<'a> {
         let profiles = self.profiles.clone();
         for (index, (record, profile)) in profiles.iter().enumerate() {
             if profile.profile_id.is_empty() {
-                self.refuse(RefusalClass::UnsupportedValue, record);
+                self.refuse(RefusalReason::ProfileIdEmpty, record);
             }
-            for (map, key) in [
-                (&mut by_id, Some(profile.profile_id.as_str())),
-                (&mut guids, Some(profile.guid.as_str())),
-                (&mut sync, profile.sync_id.as_deref()),
+            for (map, key, reason) in [
+                (
+                    &mut by_id,
+                    Some(profile.profile_id.as_str()),
+                    RefusalReason::ProfileIdDuplicate,
+                ),
+                (
+                    &mut guids,
+                    Some(profile.guid.as_str()),
+                    RefusalReason::ProfileGuidDuplicate,
+                ),
+                (
+                    &mut sync,
+                    profile.sync_id.as_deref(),
+                    RefusalReason::ProfileSyncIdDuplicate,
+                ),
             ] {
                 let Some(key) = key else { continue };
                 if let Some(other) = map.insert(key, index) {
-                    self.faults
-                        .insert((RefusalClass::DuplicateIdentity, &profiles[other].0.handle));
-                    self.refuse(RefusalClass::DuplicateIdentity, record);
+                    self.refuse(reason, profiles[other].0);
+                    self.refuse(reason, record);
                 }
             }
         }
@@ -1103,15 +1553,14 @@ impl<'a> Planner<'a> {
         let spaces = self.spaces.clone();
         for (index, (record, space)) in spaces.iter().enumerate() {
             if space.space_id.is_empty() {
-                self.refuse(RefusalClass::UnsupportedValue, record);
+                self.refuse(RefusalReason::SpaceIdEmpty, record);
             }
             if !profiles.contains_key(space.profile_id.as_str()) {
-                self.refuse(RefusalClass::DanglingReference, record);
+                self.refuse(RefusalReason::SpaceProfileMissing, record);
             }
             if let Some(other) = by_id.insert(&space.space_id, index) {
-                self.faults
-                    .insert((RefusalClass::DuplicateIdentity, &spaces[other].0.handle));
-                self.refuse(RefusalClass::DuplicateIdentity, record);
+                self.refuse(RefusalReason::SpaceIdDuplicate, spaces[other].0);
+                self.refuse(RefusalReason::SpaceIdDuplicate, record);
             }
         }
         by_id
@@ -1123,19 +1572,17 @@ impl<'a> Planner<'a> {
         let tabs = self.tabs.clone();
         for (index, (record, tab)) in tabs.iter().enumerate() {
             if tab.guid.is_empty() {
-                self.refuse(RefusalClass::UnsupportedValue, record);
+                self.refuse(RefusalReason::TabGuidEmpty, record);
             }
             if let Some(other) = by_guid.insert(&tab.guid, index) {
-                self.faults
-                    .insert((RefusalClass::DuplicateIdentity, &tabs[other].0.handle));
-                self.refuse(RefusalClass::DuplicateIdentity, record);
+                self.refuse(RefusalReason::TabGuidDuplicate, tabs[other].0);
+                self.refuse(RefusalReason::TabGuidDuplicate, record);
             }
             if let (2 | 3, Some(sync)) = (tab.kind, tab.sync_id.as_deref())
                 && let Some(other) = bookmark_sync.insert(sync, index)
             {
-                self.faults
-                    .insert((RefusalClass::DuplicateIdentity, &tabs[other].0.handle));
-                self.refuse(RefusalClass::DuplicateIdentity, record);
+                self.refuse(RefusalReason::BookmarkSyncIdDuplicate, tabs[other].0);
+                self.refuse(RefusalReason::BookmarkSyncIdDuplicate, record);
             }
         }
         by_guid
@@ -1147,7 +1594,7 @@ impl<'a> Planner<'a> {
         let settings = self.settings.clone();
         if settings.len() > 1 {
             for (record, _) in &settings {
-                self.refuse(RefusalClass::DuplicateIdentity, record);
+                self.refuse(RefusalReason::SettingsRecordDuplicate, record);
             }
         }
         let mut scope = 1;
@@ -1160,7 +1607,7 @@ impl<'a> Planner<'a> {
                 Some(crate::pins::Scope::App) => scope = 0,
                 Some(crate::pins::Scope::Profile) => scope = 1,
                 Some(crate::pins::Scope::Space) => scope = 2,
-                None => self.refuse(RefusalClass::UnsupportedValue, record),
+                None => self.refuse(RefusalReason::PinScopeUnknown, record),
             }
         }
         scope
@@ -1172,15 +1619,15 @@ impl<'a> Planner<'a> {
         let tabs = self.tabs.clone();
         for (index, (record, profile)) in profiles.iter().enumerate() {
             self.record_extensions(record);
-            let sync_uuid = self.identity(record, &profile.sync_id);
+            let sync_uuid = self.identity(record, &profile.sync_id, RefusalReason::SyncIdEmpty);
             let created_at = self.optional_date(record, profile.created_date);
             // `tabs` is derived: the Tabs whose `profile` is this Profile.
             let mut listed = BTreeSet::new();
             for handle in &profile.tabs {
-                if let Some(tab) = self.resolve_tab(record, handle)
+                if let Some(tab) = self.resolve_tab(record, handle, Link::ProfileTabs)
                     && !listed.insert(tab)
                 {
-                    self.refuse(RefusalClass::WrongKind, record);
+                    self.refuse(RefusalReason::ProfileTabsEntryRepeated, record);
                 }
             }
             let owned: BTreeSet<usize> = tabs
@@ -1190,7 +1637,7 @@ impl<'a> Planner<'a> {
                 .map(|(i, _)| i)
                 .collect();
             if listed != owned {
-                self.refuse(RefusalClass::WrongKind, record);
+                self.refuse(RefusalReason::ProfileTabsMismatch, record);
             }
             if by_id.get(profile.profile_id.as_str()) == Some(&index) {
                 // The Mac's rule reads the native display name, which the
@@ -1287,32 +1734,34 @@ impl<'a> Planner<'a> {
             // The relationship and the denormalized Profile ID agree.
             let profile_of_handle = match &tab.profile {
                 None => None,
-                Some(handle) => match self.resolve(record, handle) {
-                    Some(Ref::Profile(index)) => {
-                        let profile: &'a MacProfile = self.profiles[index].1;
-                        Some(profile.profile_id.as_str())
+                Some(handle) => {
+                    match self.resolve(record, handle, RefusalReason::TabProfileDangling) {
+                        Some(Ref::Profile(index)) => {
+                            let profile: &'a MacProfile = self.profiles[index].1;
+                            Some(profile.profile_id.as_str())
+                        }
+                        Some(_) => {
+                            self.refuse(RefusalReason::TabProfileNotProfile, record);
+                            None
+                        }
+                        None => None,
                     }
-                    Some(_) => {
-                        self.refuse(RefusalClass::WrongKind, record);
-                        None
-                    }
-                    None => None,
-                },
+                }
             };
             if profile_of_handle != tab.profile_id.as_deref() {
-                self.refuse(RefusalClass::WrongKind, record);
+                self.refuse(RefusalReason::TabProfileIdDisagrees, record);
             }
             if let Some(profile) = &tab.profile_id
                 && !profiles.contains_key(profile.as_str())
             {
-                self.refuse(RefusalClass::DanglingReference, record);
+                self.refuse(RefusalReason::TabProfileIdMissing, record);
             }
             let space = match tab.space_id.as_deref() {
                 None => None,
                 Some(DEFAULT_SPACE) => Some(SpaceRef::Default),
                 Some(id) => {
                     if !spaces.contains_key(id) {
-                        self.refuse(RefusalClass::DanglingReference, record);
+                        self.refuse(RefusalReason::TabSpaceIdMissing, record);
                     }
                     Some(SpaceRef::Space(id.to_owned()))
                 }
@@ -1320,17 +1769,17 @@ impl<'a> Planner<'a> {
             let parent = tab
                 .parent
                 .as_ref()
-                .and_then(|handle| self.resolve_tab(record, handle));
+                .and_then(|handle| self.resolve_tab(record, handle, Link::TabParent));
             if tab.parent.is_some() && parent.is_none() {
                 self.broken.insert(index);
             }
             // `children` is derived from the children's `parent`.
             let mut listed = BTreeSet::new();
             for handle in &tab.children {
-                if let Some(child) = self.resolve_tab(record, handle)
+                if let Some(child) = self.resolve_tab(record, handle, Link::TabChild)
                     && !listed.insert(child)
                 {
-                    self.refuse(RefusalClass::WrongKind, record);
+                    self.refuse(RefusalReason::TabChildrenEntryRepeated, record);
                 }
             }
             let owned: BTreeSet<usize> = tabs
@@ -1340,14 +1789,15 @@ impl<'a> Planner<'a> {
                 .map(|(i, _)| i)
                 .collect();
             if listed != owned {
-                self.refuse(RefusalClass::WrongKind, record);
+                self.refuse(RefusalReason::TabChildrenMismatch, record);
             }
-            let sync_id = self.identity(record, &tab.sync_id);
-            let pin_lineage = self.identity(record, &tab.pin_lineage_id);
+            let sync_id = self.identity(record, &tab.sync_id, RefusalReason::SyncIdEmpty);
+            let pin_lineage =
+                self.identity(record, &tab.pin_lineage_id, RefusalReason::PinLineageEmpty);
             let sync_uuid = match (row_kind, sync_id) {
                 (1 | 2, Some(id)) => {
                     if !pin_identity::accepts_owned_id(&id) {
-                        self.refuse(RefusalClass::UnsupportedValue, record);
+                        self.refuse(RefusalReason::BookmarkSyncIdInvalid, record);
                     }
                     Some(id)
                 }
@@ -1361,12 +1811,12 @@ impl<'a> Planner<'a> {
                 None => None,
                 Some(guid) => match guids.get(guid.as_str()) {
                     None => {
-                        self.refuse(RefusalClass::DanglingReference, record);
+                        self.refuse(RefusalReason::SplitPartnerMissing, record);
                         None
                     }
                     Some(&partner) => {
                         if (self.tabs[partner].1.kind == 1) != (tab.kind == 1) {
-                            self.refuse(RefusalClass::WrongKind, record);
+                            self.refuse(RefusalReason::SplitPartnerKindMismatch, record);
                         }
                         Some(guid.clone())
                     }
@@ -1446,27 +1896,27 @@ impl<'a> Planner<'a> {
         match row.row_kind {
             1 | 2 => {
                 if row.profile_id.is_none() || row.space.is_none() {
-                    self.refuse(RefusalClass::Unplaced, record);
+                    self.refuse(RefusalReason::BookmarkWithoutPlace, record);
                 }
                 if let Some(owner) = &space_owner
                     && Some(owner) != row.profile_id.as_ref()
                 {
-                    self.refuse(RefusalClass::Unplaced, record);
+                    self.refuse(RefusalReason::BookmarkSpaceOtherProfile, record);
                 }
                 match parent_kind {
                     None => {}
                     // A bookmark's or folder's parent is a folder.
                     Some(3) => {
                         if parent_place != Some(own_place) {
-                            self.refuse(RefusalClass::Unplaced, record);
+                            self.refuse(RefusalReason::BookmarkParentOtherPlace, record);
                         }
                     }
-                    Some(_) => self.refuse(RefusalClass::WrongKind, record),
+                    Some(_) => self.refuse(RefusalReason::BookmarkParentNotFolder, record),
                 }
             }
             3 => {
                 if parent.is_some() {
-                    self.refuse(RefusalClass::WrongKind, record);
+                    self.refuse(RefusalReason::PinHasParent, record);
                 }
                 row.pin_owner = match (&row.profile_id, &row.space) {
                     (None, None) => Some((0, String::new())),
@@ -1476,42 +1926,42 @@ impl<'a> Planner<'a> {
                     (None, Some(_)) => None,
                 };
                 if row.pin_owner.is_none() {
-                    self.refuse(RefusalClass::Unplaced, record);
+                    self.refuse(RefusalReason::PinSpaceWithoutProfile, record);
                 }
                 // Under Space scope a Space owner belongs to the Pin's Profile.
                 if scope == 2
                     && let Some(owner) = &space_owner
                     && Some(owner) != row.profile_id.as_ref()
                 {
-                    self.refuse(RefusalClass::Unplaced, record);
+                    self.refuse(RefusalReason::PinSpaceOtherProfile, record);
                 }
                 // Dormancy: a Profile owner under Space scope only.
                 if row.pin_dormant && (row.pin_owner.as_ref().map(|o| o.0) != Some(1) || scope != 2)
                 {
-                    self.refuse(RefusalClass::Unplaced, record);
+                    self.refuse(RefusalReason::DormantPinMisplaced, record);
                 }
                 match &row.pin_lineage {
-                    None => self.refuse(RefusalClass::UnsupportedValue, record),
+                    None => self.refuse(RefusalReason::PinLineageMissing, record),
                     Some(lineage) => {
                         if !pin_identity::accepts_lineage(&pin_identity::local_lineage_key(lineage))
                         {
-                            self.refuse(RefusalClass::UnsupportedValue, record);
+                            self.refuse(RefusalReason::PinLineageInvalid, record);
                         }
                     }
                 }
             }
             _ => {
                 if row.space.is_some() && row.profile_id.is_none() {
-                    self.refuse(RefusalClass::Unplaced, record);
+                    self.refuse(RefusalReason::TabSpaceWithoutProfile, record);
                 }
                 match parent_kind {
                     None => {}
                     Some(kind) if kind != 1 && kind != 2 && kind != 3 => {
                         if parent_place != Some(own_place) {
-                            self.refuse(RefusalClass::Unplaced, record);
+                            self.refuse(RefusalReason::TabParentOtherPlace, record);
                         }
                     }
-                    Some(_) => self.refuse(RefusalClass::WrongKind, record),
+                    Some(_) => self.refuse(RefusalReason::TabParentWrongKind, record),
                 }
             }
         }
@@ -1543,9 +1993,9 @@ impl<'a> Planner<'a> {
                 Some(existing) if existing.root_id != row.local_id => {
                     this.refuse(
                         if kind == 0 {
-                            RefusalClass::DefaultSpace
+                            RefusalReason::DefaultSpaceRootDuplicate
                         } else {
-                            RefusalClass::DuplicateIdentity
+                            RefusalReason::SpaceRootDuplicate
                         },
                         record,
                     );
@@ -1569,11 +2019,11 @@ impl<'a> Planner<'a> {
         let root_ok = |this: &mut Self, record: &'a Record, root: usize| -> bool {
             let tab = this.tabs[root].1;
             if tab.kind != 3 || tab.parent.is_some() {
-                this.refuse(RefusalClass::WrongKind, record);
+                this.refuse(RefusalReason::RootNotTopLevelFolder, record);
                 return false;
             }
             if tab.sync_id.is_some() {
-                this.refuse(RefusalClass::UnsupportedValue, record);
+                this.refuse(RefusalReason::RootHasSyncId, record);
             }
             true
         };
@@ -1583,7 +2033,7 @@ impl<'a> Planner<'a> {
             let Some(handle) = &space.bookmark_root else {
                 continue;
             };
-            let Some(root) = self.resolve_tab(record, handle) else {
+            let Some(root) = self.resolve_tab(record, handle, Link::SpaceRoot) else {
                 continue;
             };
             if !root_ok(self, record, root) {
@@ -1593,7 +2043,7 @@ impl<'a> Planner<'a> {
             if tab.profile_id.as_deref() != Some(space.profile_id.as_str())
                 || tab.space_id.as_deref() != Some(space.space_id.as_str())
             {
-                self.refuse(RefusalClass::WrongKind, record);
+                self.refuse(RefusalReason::SpaceRootOtherPlace, record);
                 continue;
             }
             space_roots.insert(root, &space.space_id);
@@ -1607,7 +2057,7 @@ impl<'a> Planner<'a> {
             let Some(handle) = &profile.bookmark_root else {
                 continue;
             };
-            let Some(root) = self.resolve_tab(record, handle) else {
+            let Some(root) = self.resolve_tab(record, handle, Link::ProfileRoot) else {
                 continue;
             };
             if !root_ok(self, record, root) {
@@ -1615,7 +2065,7 @@ impl<'a> Planner<'a> {
             }
             let tab = self.tabs[root].1;
             if tab.profile_id.as_deref() != Some(profile.profile_id.as_str()) {
-                self.refuse(RefusalClass::WrongKind, record);
+                self.refuse(RefusalReason::ProfileRootOtherProfile, record);
                 continue;
             }
             match tab.space_id.as_deref() {
@@ -1630,7 +2080,7 @@ impl<'a> Planner<'a> {
                 Some(space) if space_roots.get(&root) == Some(&space) => {
                     self.extend(record, "bookmarkRoot", value_kind::HANDLE, handle.clone());
                 }
-                _ => self.refuse(RefusalClass::WrongKind, record),
+                _ => self.refuse(RefusalReason::ProfileRootOtherSpace, record),
             }
         }
         aliases
@@ -1678,7 +2128,7 @@ impl<'a> Planner<'a> {
                 }
                 if let Some(&at) = on_path.get(&cursor) {
                     for &member in &path[at..] {
-                        self.refuse(RefusalClass::FolderCycle, records[member].0);
+                        self.refuse(RefusalReason::ParentCycle, records[member].0);
                         state.insert(member, State::Broken);
                     }
                     break State::Broken;
@@ -1695,7 +2145,7 @@ impl<'a> Planner<'a> {
                     None if current.parent_id.is_some() => break State::Broken,
                     None if bookmark => {
                         if !self.broken.contains(&cursor) {
-                            self.refuse(RefusalClass::Unplaced, records[cursor].0);
+                            self.refuse(RefusalReason::BookmarkUnrooted, records[cursor].0);
                         }
                         break State::Broken;
                     }
@@ -1740,8 +2190,8 @@ impl<'a> Planner<'a> {
                     pin_identity::local_lineage_key(lineage),
                 );
                 if let Some(other) = live.insert(key, index) {
-                    self.refuse(RefusalClass::DuplicateIdentity, records[other].0);
-                    self.refuse(RefusalClass::DuplicateIdentity, record);
+                    self.refuse(RefusalReason::PinLineageDuplicate, records[other].0);
+                    self.refuse(RefusalReason::PinLineageDuplicate, record);
                 }
             }
             let Some(partner) = &row.split_partner else {
@@ -1766,11 +2216,11 @@ impl<'a> Planner<'a> {
                     .as_ref()
                     .is_some_and(|p| *p != row.local_id)
             {
-                self.refuse(RefusalClass::Unplaced, record);
+                self.refuse(RefusalReason::SplitPairMismatch, record);
             }
             if let Some(first) = inbound.insert(partner.clone(), index) {
-                self.refuse(RefusalClass::Unplaced, records[first].0);
-                self.refuse(RefusalClass::Unplaced, record);
+                self.refuse(RefusalReason::SplitPartnerShared, records[first].0);
+                self.refuse(RefusalReason::SplitPartnerShared, record);
             }
         }
     }
@@ -1924,32 +2374,42 @@ impl<'a> Planner<'a> {
         for (record, rule) in &rules {
             self.record_extensions(record);
             if rule.id.is_empty() {
-                self.refuse(RefusalClass::UnsupportedValue, record);
+                self.refuse(RefusalReason::RuleIdEmpty, record);
             }
             if let Some(other) = ids.insert(&rule.id, record) {
-                self.refuse(RefusalClass::DuplicateIdentity, other);
-                self.refuse(RefusalClass::DuplicateIdentity, record);
+                self.refuse(RefusalReason::RuleIdDuplicate, other);
+                self.refuse(RefusalReason::RuleIdDuplicate, record);
             }
             let (target_kind, space_id) = match rule.space_id.as_str() {
                 DEFAULT_SPACE => (0, None),
                 KIOSK => (2, None),
                 INCOGNITO => (3, None),
                 other if other.starts_with(INCOGNITO) => {
-                    self.refuse(RefusalClass::UnsupportedValue, record);
+                    self.refuse(RefusalReason::RuleTargetIncognitoVariant, record);
                     (3, None)
                 }
                 other => {
                     if !spaces.contains_key(other) {
-                        self.refuse(RefusalClass::DanglingReference, record);
+                        if rule.deleted_date.is_some() {
+                            // Decided after the sync plan: see
+                            // `deleted_rules_of_missing_spaces`.
+                            self.orphan_rules.insert(rule.id.clone(), record);
+                        } else {
+                            self.refuse(RefusalReason::RuleSpaceMissing, record);
+                        }
                     }
                     (1, Some(other.to_owned()))
                 }
             };
-            let sync_uuid = self.identity(record, &rule.sync_id);
-            let partner = self.identity(record, &rule.merge_partner_sync_id);
+            let sync_uuid = self.identity(record, &rule.sync_id, RefusalReason::SyncIdEmpty);
+            let partner = self.identity(
+                record,
+                &rule.merge_partner_sync_id,
+                RefusalReason::MergePartnerEmpty,
+            );
             if let Some(id) = &rule.sync_id {
                 if !pin_identity::accepts_owned_id(id) {
-                    self.refuse(RefusalClass::UnsupportedValue, record);
+                    self.refuse(RefusalReason::RuleSyncIdInvalid, record);
                 }
                 identities.push((id, record));
             }
@@ -1957,7 +2417,7 @@ impl<'a> Planner<'a> {
                 match &rule.sync_id {
                     Some(id)
                         if pin_identity::accepts_owned_id(p) && !text::content_equal(id, p) => {}
-                    _ => self.refuse(RefusalClass::UnsupportedValue, record),
+                    _ => self.refuse(RefusalReason::RuleMergePartnerInvalid, record),
                 }
                 identities.push((p, record));
             }
@@ -1998,7 +2458,7 @@ impl<'a> Planner<'a> {
             let distinct: BTreeSet<&str> = spellings.iter().map(|(s, _)| *s).collect();
             if distinct.len() > 1 {
                 for (_, record) in spellings {
-                    self.refuse(RefusalClass::DuplicateIdentity, record);
+                    self.refuse(RefusalReason::RuleIdentitySpellings, record);
                 }
             }
         }
@@ -2007,12 +2467,43 @@ impl<'a> Planner<'a> {
             if let Some(id) = rule.sync_id.as_deref()
                 && let Some(other) = sync.insert(id, record)
             {
-                self.refuse(RefusalClass::DuplicateIdentity, other);
-                self.refuse(RefusalClass::DuplicateIdentity, record);
+                self.refuse(RefusalReason::RuleSyncIdDuplicate, other);
+                self.refuse(RefusalReason::RuleSyncIdDuplicate, record);
             }
         }
         rows.sort_by(|a, b| a.local_id.cmp(&b.local_id));
         rows
+    }
+
+    /// A deleted URL rule whose Space the export does not hold (the legacy
+    /// client soft-deletes a Space's rules when the user deletes the Space
+    /// and keeps them until their tombstones are published, or for good on a
+    /// store that never syncs). The target cannot hold the row: `url_rules`
+    /// references its Space. When the sync plan carries the rule's pending
+    /// deletion (`SyncPlan::deleted_rules`), the account still awaits the
+    /// tombstone, which the Store publishes only from the soft row or from
+    /// its own proof of a parent Space's removal; the export is refused
+    /// (`RuleTombstoneSpaceMissing`). Otherwise nothing is owed to the
+    /// account (never published, or its deletion is final or not carried):
+    /// the row is not imported, as the Store's cascade removes the rules of
+    /// a Space it purges. The record stays in the retained sealed export, and
+    /// its export extensions are kept as for every record.
+    fn deleted_rules_of_missing_spaces(
+        &mut self,
+        rules: &mut Vec<RuleRow>,
+        sync: Option<&sync::SyncPlan>,
+    ) {
+        let orphans = std::mem::take(&mut self.orphan_rules);
+        for (id, record) in &orphans {
+            if sync.is_some_and(|s| s.deleted_rules.contains_key(id)) {
+                self.refuse(RefusalReason::RuleTombstoneSpaceMissing, record);
+            }
+        }
+        rules.retain(|row| {
+            orphans
+                .get(&row.local_id)
+                .is_none_or(|_| sync.is_some_and(|s| s.deleted_rules.contains_key(&row.local_id)))
+        });
     }
 
     /// M6-4a: in an export without `urlrules-cursors.json` and without any
@@ -2048,7 +2539,7 @@ impl<'a> Planner<'a> {
             let (Some(content_stamp), Some(target_stamp), None | Some(Some(_))) =
                 (content, target, deleted)
             else {
-                self.refuse(RefusalClass::UnsupportedValue, record);
+                self.refuse(RefusalReason::RuleStampUnrepresentable, record);
                 continue;
             };
             if deleted.is_none() {
@@ -2127,10 +2618,10 @@ impl<'a> Planner<'a> {
                 "defaultSpaceId" => match value {
                     Ok(plist::Value::String(space)) => {
                         if !spaces.contains_key(space.as_str()) {
-                            self.refuse(RefusalClass::DefaultSpace, record);
+                            self.refuse(RefusalReason::DefaultSpaceIdMissing, record);
                         }
                     }
-                    _ => self.refuse(RefusalClass::UnsupportedValue, record),
+                    _ => self.refuse(RefusalReason::DefaultSpaceIdNotText, record),
                 },
                 "spaceThemeIds" => match text_map(&value) {
                     Some(map) => {

@@ -2,6 +2,7 @@
 // that the pinned generator makes from include/phi_host.proto.
 //
 // Argument 1 is the directory of the reference cases (compatibility/host/v1).
+import CryptoKit
 import Foundation
 import PhiCore
 import SwiftProtobuf
@@ -60,14 +61,55 @@ where text.hasSuffix(".txt") {
     precondition(written == reference, "Swift bytes differ for \(text)")
     checked += 1
 }
-precondition(checked == 548, "expected 548 reference cases, read \(checked)")
+precondition(checked == 560, "expected 560 reference cases, read \(checked)")
+
+// The detail of a refused build (ABI 1.69) reads through the generated
+// types; the same build without it (an older core) reads as no detail.
+let detailed = try! Phi_Host_V1_Event(serializedBytes: try! Data(
+    contentsOf: cases.appendingPathComponent("event_completed_migration_refused_build_detail.bin")))
+let refusedAttempt = detailed.completed.migration.status.attempt
+precondition(refusedAttempt.refusals.map(\.count) == [2, 1])
+precondition(refusedAttempt.refusalDetails.map(\.reason)
+    == [.tabParentDangling, .splitPartnerMissing, .bookmarkUnrooted])
+precondition(refusedAttempt.refusalDetails.map(\.record) == [.bookmark, .pinnedTab, .folder])
+precondition(refusedAttempt.refusalDetails.map { $0.`class` }
+    == [.danglingReference, .danglingReference, .unplaced])
+precondition(refusedAttempt.refusalDetails.allSatisfy { $0.count == 1 })
+let undetailed = try! Phi_Host_V1_Event(serializedBytes: try! Data(
+    contentsOf: cases.appendingPathComponent("event_completed_migration_refused_build.bin")))
+precondition(undetailed.completed.migration.status.attempt.refusalDetails.isEmpty)
 
 // 2. The core information call.
 var infoBuffer = PhiBuffer(data: nil, len: 0)
 precondition(phi_core_info_v1(&infoBuffer) == PHI_CORE_OK)
 let info = try! Phi_Host_V1_CoreInfo(serializedBytes: take(&infoBuffer))
-precondition(info.abiMajor == 1 && info.abiMinor == 66 && info.hostSchema == 1)
+precondition(info.abiMajor == 1 && info.abiMinor == 69 && info.hostSchema == 1)
 precondition(info.maxMessageBytes == 16 * 1024 * 1024)
+
+// The public key of a device key (ABI 1.68): a stateless call, no mount.
+// RFC 7748, section 6.1: Bob's private and public keys; CryptoKit derives the
+// same public key, as a Mac host does today.
+func hexBytes(_ text: String) -> [UInt8] {
+    var bytes: [UInt8] = []
+    var index = text.startIndex
+    while index < text.endIndex {
+        let next = text.index(index, offsetBy: 2)
+        bytes.append(UInt8(text[index..<next], radix: 16)!)
+        index = next
+    }
+    return bytes
+}
+let bob = hexBytes("5dab087e624a8a4b79e17f8b83800ee66f3bb1292618b6fd1c2f8b27ff88e0eb")
+let bobPublic = hexBytes("de9edb7d7b7dc1b4d35b61c2ece435373f8343c85b78674dadfc7e146f882b4f")
+var publicBuffer = PhiBuffer(data: nil, len: 0)
+precondition(phi_core_device_public_key_v1(bob, 31, &publicBuffer) == PHI_CORE_INVALID_ARGUMENT)
+precondition(phi_core_device_public_key_v1(nil, 32, &publicBuffer) == PHI_CORE_INVALID_ARGUMENT)
+precondition(publicBuffer.data == nil && publicBuffer.len == 0)
+precondition(phi_core_device_public_key_v1(bob, bob.count, &publicBuffer) == PHI_CORE_OK)
+precondition([UInt8](take(&publicBuffer)) == bobPublic)
+precondition(
+    [UInt8](try! Curve25519.KeyAgreement.PrivateKey(rawRepresentation: bob)
+        .publicKey.rawRepresentation) == bobPublic)
 
 func temporaryAccount() -> URL {
     // The account lock refuses symbolic-link components, so resolve the base.
@@ -939,6 +981,24 @@ precondition(completeEffect(again, noKey) == PHI_CORE_OK)
 guard case .completed(let unjoined) = next(again), unjoined.ticket == joiningTicket,
     case .join(let joinAnswer)? = unjoined.result, joinAnswer.outcome == .deviceKeyMissing
 else { fatalError("expected that a host without a device key cannot join") }
+// A host whose secret store cannot be read now (ABI 1.67) has its own answer.
+var lockedTicket: UInt64 = 0
+precondition(
+    phi_core_submit_secret_v1(
+        again, joiningBytes, joiningBytes.count, typed, typed.count, &lockedTicket)
+        == PHI_CORE_OK)
+let lockedEffect = nextEffect(again)
+guard case .createDeviceKey? = lockedEffect.kind else {
+    fatalError("expected the request for a device key")
+}
+var locked = Phi_Host_V1_EffectCompletion()
+locked.token = lockedEffect.token
+locked.deviceKeyUnavailable = Phi_Host_V1_Empty()
+precondition(completeEffect(again, locked) == PHI_CORE_OK)
+guard case .completed(let lockedOut) = next(again), lockedOut.ticket == lockedTicket,
+    case .join(let lockedAnswer)? = lockedOut.result,
+    lockedAnswer.outcome == .deviceKeyUnavailable
+else { fatalError("expected that a host whose secret store is locked cannot join now") }
 
 precondition(phi_core_begin_close_v1(again, 0) == PHI_CORE_OK)
 precondition(join(again).report == .clean)
@@ -966,5 +1026,5 @@ precondition(phi_core_open_v1(nil, 0, &unused) == PHI_CORE_INVALID_ARGUMENT)
 precondition(unused == 0)
 
 print(
-    "Swift runtime ABI: 548 reference cases through generated types, mount, ordered work, receipts, clean close, remount, planned IDs equal to the answers, a Space deleted through two effects, the unlock of an account that never joined, a request for a round that is not kept, the refusals of the secret call, a recovery code that confirms nothing, a device that has nothing to register, a pairing that asks for the registration and a join that a host without a device key cannot begin, first rows of an empty account with its setting registers, Space, setting, bookmark, rule, Pin and Pin-scope commands with the follower's applications and their Pin ID changes, the change feed with Profile, Space, Pin, bookmark, rule and setting snapshots, refused mount and argument errors passed"
+    "Swift runtime ABI: 560 reference cases through generated types, the detail of a refused build, mount, ordered work, receipts, clean close, remount, planned IDs equal to the answers, a Space deleted through two effects, the unlock of an account that never joined, a request for a round that is not kept, the refusals of the secret call, a recovery code that confirms nothing, a device that has nothing to register, a pairing that asks for the registration a join that a host without a device key cannot begin and one that a host with a locked secret store cannot begin now, first rows of an empty account with its setting registers, Space, setting, bookmark, rule, Pin and Pin-scope commands with the follower's applications and their Pin ID changes, the change feed with Profile, Space, Pin, bookmark, rule and setting snapshots, refused mount and argument errors passed"
 )

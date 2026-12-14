@@ -179,9 +179,9 @@ impl<'a> Planner<'a> {
         })
     }
 
-    pub(super) fn refuse_part(&mut self, class: RefusalClass, name: &str) {
+    pub(super) fn refuse_part(&mut self, reason: RefusalReason, name: &str) {
         if let Some(record) = self.sync_record(name) {
-            self.refuse(class, record);
+            self.refuse(reason, record);
         }
     }
 
@@ -190,12 +190,15 @@ impl<'a> Planner<'a> {
     pub(super) fn legacy_sync_state(&mut self) -> Option<State> {
         match legacy_sync::read(self.all) {
             Ok(state) => Some(state),
-            Err(
-                legacy_sync::Error::Malformed(part)
-                | legacy_sync::Error::Format(part)
-                | legacy_sync::Error::Parts(part),
-            ) => {
-                self.refuse_part(RefusalClass::SyncStateUnsupported, part);
+            Err(error) => {
+                let (reason, part) = match error {
+                    legacy_sync::Error::Malformed(part) => (RefusalReason::SyncPartMalformed, part),
+                    legacy_sync::Error::Format(part) => {
+                        (RefusalReason::SyncPartFormatUnknown, part)
+                    }
+                    legacy_sync::Error::Parts(part) => (RefusalReason::SyncPartsDisjoint, part),
+                };
+                self.refuse_part(reason, part);
                 None
             }
         }
@@ -394,7 +397,11 @@ impl<'a> Planner<'a> {
         for (local, global) in map {
             if global.is_empty() || !seen.insert(global.clone()) {
                 self.refuse_part(
-                    RefusalClass::DuplicateIdentity,
+                    if global.is_empty() {
+                        RefusalReason::ProfileMappingGlobalEmpty
+                    } else {
+                        RefusalReason::ProfileMappingGlobalDuplicate
+                    },
                     legacy_sync::PROFILE_MAPPINGS_KEY,
                 );
                 continue;
@@ -404,7 +411,7 @@ impl<'a> Planner<'a> {
                 // is gone already: its mapping is evidence only (C7).
                 if !intended(state, global, local) {
                     self.refuse_part(
-                        RefusalClass::DanglingReference,
+                        RefusalReason::ProfileMappingLocalMissing,
                         legacy_sync::PROFILE_MAPPINGS_KEY,
                     );
                 }
@@ -424,14 +431,18 @@ impl<'a> Planner<'a> {
         for (local, global) in map {
             if global.is_empty() || !seen.insert(global.clone()) {
                 self.refuse_part(
-                    RefusalClass::DuplicateIdentity,
+                    if global.is_empty() {
+                        RefusalReason::SpaceMappingGlobalEmpty
+                    } else {
+                        RefusalReason::SpaceMappingGlobalDuplicate
+                    },
                     legacy_sync::SPACE_MAPPINGS_KEY,
                 );
                 continue;
             }
             if !spaces.iter().any(|s| &s.local_id == local) {
                 self.refuse_part(
-                    RefusalClass::DanglingReference,
+                    RefusalReason::SpaceMappingLocalMissing,
                     legacy_sync::SPACE_MAPPINGS_KEY,
                 );
                 continue;
@@ -495,8 +506,16 @@ impl<'a> Planner<'a> {
                             // not carried (R4) and the replay delivers the entity
                             // again; one with a baseline or a pending deletion, or
                             // a key that is no identity, stays refused.
-                            if !inbound_work_only(cursor) || !unmapped_owner_key(key) {
-                                self.refuse_part(RefusalClass::PinIdentityDivergent, kind.file());
+                            if !unmapped_owner_key(key) {
+                                self.refuse_part(
+                                    RefusalReason::PinCursorKeyNotIdentity,
+                                    kind.file(),
+                                );
+                            } else if !inbound_work_only(cursor) {
+                                self.refuse_part(
+                                    RefusalReason::PinCursorOwnerUnmapped,
+                                    kind.file(),
+                                );
                             }
                             continue;
                         };
@@ -506,7 +525,12 @@ impl<'a> Planner<'a> {
                 if let Some(local) = &claim
                     && !claimed.insert(local.clone())
                 {
-                    self.refuse_part(RefusalClass::DuplicateIdentity, kind.file());
+                    let reason = match kind {
+                        OwnedKind::Bookmarks => RefusalReason::BookmarkCursorClaimDuplicate,
+                        OwnedKind::Pins => RefusalReason::PinCursorClaimDuplicate,
+                        OwnedKind::UrlRules => RefusalReason::RuleCursorClaimDuplicate,
+                    };
+                    self.refuse_part(reason, kind.file());
                     continue;
                 }
                 if claim.is_none() && !cursor.pending_delete {
@@ -521,7 +545,12 @@ impl<'a> Planner<'a> {
                 // row under a pending deletion, or a deletion without its
                 // decision, is a state that the core cannot hold.
                 if cursor.pending_delete && (claim.is_some() || cursor.delete_decided_at_ms == 0) {
-                    self.refuse_part(RefusalClass::SyncStateUnsupported, kind.file());
+                    let reason = match kind {
+                        OwnedKind::Bookmarks => RefusalReason::BookmarkCursorDeleteInconsistent,
+                        OwnedKind::Pins => RefusalReason::PinCursorDeleteInconsistent,
+                        OwnedKind::UrlRules => RefusalReason::RuleCursorDeleteInconsistent,
+                    };
+                    self.refuse_part(reason, kind.file());
                     continue;
                 }
                 if kind == OwnedKind::UrlRules
@@ -575,7 +604,7 @@ impl<'a> Planner<'a> {
                 && !claims.contains(tab.local_id.as_str())
                 && let Some((record, _)) = records.iter().find(|(_, t)| t.guid == tab.local_id)
             {
-                self.refuse(RefusalClass::SyncStateUnsupported, record);
+                self.refuse(RefusalReason::BookmarkCursorMissing, record);
             }
         }
     }

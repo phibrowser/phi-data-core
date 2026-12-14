@@ -759,7 +759,8 @@ struct CleanupHost {
     /// The host's next removal clears part of its artifacts and writes no
     /// receipt.
     partial: bool,
-    /// The host cannot answer these effects now.
+    /// The host cannot answer these effects now. With `"device key"` its
+    /// secret store cannot be read or written (ABI 1.67).
     unavailable: BTreeSet<&'static str>,
     /// The account-scoped device key of a deleted account is removed (ABI
     /// 1.50); before that it is `Host::key`.
@@ -1719,6 +1720,13 @@ impl Host {
             .unwrap();
     }
 
+    /// The host's secret store cannot be read or written now (ABI 1.67).
+    fn key_unavailable(&self, token: EffectToken) {
+        self.runtime
+            .complete_effect(self.handle, token, EffectResult::DeviceKeyUnavailable)
+            .unwrap();
+    }
+
     fn answer(&self, token: EffectToken, answer: HttpAnswer) {
         self.runtime
             .complete_effect(self.handle, token, EffectResult::Http(answer))
@@ -2209,6 +2217,44 @@ fn a_creation_that_the_end_of_the_mount_interrupted_continues_with_the_typed_cod
         assert_eq!(close(&host.runtime, host.handle).report, CloseReport::Clean);
         assert_eq!(bootstrap(&host.account), Some(Phase::RecoveryConfirmed));
     }
+}
+
+/// A secret store that cannot be read or written now (ABI 1.67) makes no
+/// keys and is not taken for a missing key: the first setup answers
+/// `DeviceKeyUnavailable`, nothing is sent or written, and the same work
+/// sent again makes the keys. A code sent while the store is unavailable
+/// confirms nothing, the keys keep waiting, and the code confirms them once
+/// the key can be read.
+#[test]
+fn a_secret_store_that_cannot_be_read_makes_no_keys_and_the_same_work_goes_on() {
+    let mut host = Host::new();
+    let ticket = host.create_keys();
+    let read = host.read_effect();
+    host.answer(read, host.service.read());
+    let key = host.key_effect(true);
+    host.key_unavailable(key);
+    assert_eq!(host.account_keys(ticket), AccountKeys::DeviceKeyUnavailable);
+    assert_eq!(host.take(ticket), None);
+    // Nothing follows: no request, no other effect, no write.
+    host.quiet();
+    assert!(host.revisions.is_empty());
+    // The same work again, with the store readable, makes the keys.
+    let first = host.code();
+    // The store is unavailable when the code comes back: the keys wait.
+    let ticket = host.confirm(&first);
+    let key = host.key_effect(false);
+    host.key_unavailable(key);
+    assert_eq!(host.recovery(ticket), Recovery::DeviceKeyUnavailable);
+    host.quiet();
+    let ticket = host.confirm_with_key(&first);
+    let (create, body) = host.create_effect();
+    let answer = host.service.create(&body);
+    host.answer(create, answer);
+    host.reads_back();
+    assert_eq!(host.recovery(ticket), Recovery::Confirmed);
+    host.quiet();
+    assert_eq!(close(&host.runtime, host.handle).report, CloseReport::Clean);
+    assert_eq!(bootstrap(&host.account), Some(Phase::RecoveryConfirmed));
 }
 
 #[test]

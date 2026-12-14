@@ -188,6 +188,22 @@ void ArgumentProbe() {
   assert(phi_core_planned_ids_v1(unknown_field.data(), unknown_field.size(), &out) ==
          PHI_CORE_INVALID_PAYLOAD);
   assert(phi_core_planned_ids_v1(query.data(), query.size(), &out) == PHI_CORE_INVALID_ARGUMENT);
+  // The public key of a device key (ABI 1.68): stateless, no mount. A key
+  // is 32 bytes. RFC 7748, section 6.1: Alice's private and public keys.
+  const Bytes alice = {0x77, 0x07, 0x6d, 0x0a, 0x73, 0x18, 0xa5, 0x7d, 0x3c, 0x16, 0xc1,
+                       0x72, 0x51, 0xb2, 0x66, 0x45, 0xdf, 0x4c, 0x2f, 0x87, 0xeb, 0xc0,
+                       0x99, 0x2a, 0xb1, 0x77, 0xfb, 0xa5, 0x1d, 0xb9, 0x2c, 0x2a};
+  const Bytes alice_public = {0x85, 0x20, 0xf0, 0x09, 0x89, 0x30, 0xa7, 0x54, 0x74, 0x8b, 0x7d,
+                              0xdc, 0xb4, 0x3e, 0xf7, 0x5a, 0x0d, 0xbf, 0x3a, 0x0d, 0x26, 0x38,
+                              0x1a, 0xf4, 0xeb, 0xa4, 0xa9, 0x8e, 0xaa, 0x9b, 0x4e, 0x6a};
+  assert(phi_core_device_public_key_v1(nullptr, 32, &out) == PHI_CORE_INVALID_ARGUMENT);
+  assert(phi_core_device_public_key_v1(alice.data(), 0, &out) == PHI_CORE_INVALID_ARGUMENT);
+  assert(phi_core_device_public_key_v1(alice.data(), 31, &out) == PHI_CORE_INVALID_ARGUMENT);
+  assert(phi_core_device_public_key_v1(alice.data(), alice.size(), nullptr) ==
+         PHI_CORE_INVALID_ARGUMENT);
+  assert(out.data == nullptr && out.len == 0);
+  assert(phi_core_device_public_key_v1(alice.data(), alice.size(), &out) == PHI_CORE_OK);
+  assert(Take(out) == alice_public);
   // An effect answer: EffectCompletion { token { mount 1, serial 1 },
   // space_hidden { outcome HIDDEN } }. The message is checked before the handle.
   const Bytes answer = {0x0a, 0x04, 0x08, 0x01, 0x10, 0x01, 0x1a, 0x02, 0x08, 0x01};
@@ -254,7 +270,7 @@ void ArgumentProbe() {
   assert(phi_core_info_v1(&info) == PHI_CORE_INVALID_ARGUMENT && info.data == owned);
   // CoreInfo starts with abi_major = 1 and the current abi_minor.
   const Bytes bytes = Take(info);
-  assert(bytes.size() > 4 && bytes[0] == 0x08 && bytes[1] == 1 && bytes[2] == 0x10 && bytes[3] == 66);
+  assert(bytes.size() > 4 && bytes[0] == 0x08 && bytes[1] == 1 && bytes[2] == 0x10 && bytes[3] == 69);
 }
 
 }  // namespace

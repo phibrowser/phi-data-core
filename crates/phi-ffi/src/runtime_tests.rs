@@ -134,7 +134,7 @@ fn the_abi_mounts_an_account_runs_work_and_closes_it() {
     let info = pb::CoreInfo::decode(&take(out)).unwrap();
     assert_eq!(
         (info.abi_major, info.abi_minor, info.host_schema),
-        (1, 66, 1)
+        (1, 69, 1)
     );
 
     let account = Account::new();
@@ -1167,7 +1167,23 @@ fn a_joined_account_unlocks_through_the_abi_and_the_key_enters_by_the_secret_cal
     assert_eq!(phi_core_begin_close_v1(handle, 0), OK);
     let closed = join(handle);
     assert_eq!(closed.report, pb::CloseReport::Clean);
-    assert_eq!(closed.undelivered.len(), 1);
+    // The report of the round that got no answer was not polled: it comes
+    // before `Closed`, which is last (2026-12-11).
+    assert!(
+        matches!(
+            closed.undelivered.as_slice(),
+            [
+                pb::Event {
+                    kind: Some(pb::EventKind::SyncReport(_))
+                },
+                pb::Event {
+                    kind: Some(pb::EventKind::Closed(_))
+                },
+            ]
+        ),
+        "{:?}",
+        closed.undelivered
+    );
     assert_eq!(secret(&key, &DEVICE_KEY), INVALID_HANDLE);
     // No file of the account holds the key.
     for entry in fs::read_dir(&account.0).unwrap() {
@@ -1931,4 +1947,120 @@ fn the_secret_calls_check_their_arguments_before_anything_is_read_or_written() {
         assert_eq!(phi_core_take_secret_v1(0, 1, &mut out), INVALID_HANDLE);
         assert!(out.data.is_null() && out.len == 0);
     }
+}
+
+/// The bytes of a hexadecimal text, for the vectors of RFC 7748.
+fn hex(text: &str) -> Vec<u8> {
+    (0..text.len())
+        .step_by(2)
+        .map(|at| u8::from_str_radix(&text[at..at + 2], 16).unwrap())
+        .collect()
+}
+
+/// The public key that `phi_core_device_public_key_v1` writes for a key, or
+/// the status of a refusal, which leaves the output unchanged.
+fn device_public_key(key: &[u8]) -> Result<Vec<u8>, u32> {
+    let mut out = PhiBuffer::default();
+    // SAFETY: a live slice of the given length and an exclusive zero output.
+    let status = unsafe { phi_core_device_public_key_v1(key.as_ptr(), key.len(), &mut out) };
+    if status == OK {
+        Ok(take(out))
+    } else {
+        assert!(out.data.is_null() && out.len == 0);
+        Err(status)
+    }
+}
+
+/// The public key of a device key (ABI 1.68) needs no mount and no handle:
+/// the process has none open here. The vectors are those of RFC 7748,
+/// section 6.1 (Alice and Bob); OpenSSL 3.6 and CryptoKit derived the same
+/// public keys from these private keys, and the same for the clamped form of
+/// Alice's key.
+#[test]
+fn the_public_key_of_a_device_key_follows_rfc_7748_and_needs_no_mount() {
+    let vectors = [
+        (
+            "77076d0a7318a57d3c16c17251b26645df4c2f87ebc0992ab177fba51db92c2a",
+            "8520f0098930a754748b7ddcb43ef75a0dbf3a0d26381af4eba4a98eaa9b4e6a",
+        ),
+        (
+            "5dab087e624a8a4b79e17f8b83800ee66f3bb1292618b6fd1c2f8b27ff88e0eb",
+            "de9edb7d7b7dc1b4d35b61c2ece435373f8343c85b78674dadfc7e146f882b4f",
+        ),
+    ];
+    for (private, public) in vectors {
+        assert_eq!(device_public_key(&hex(private)), Ok(hex(public)));
+    }
+    // Alice's key is not clamped (its first byte has the low bits set and its
+    // last byte the top bit): its clamped form has the same public key.
+    let clamped = "70076d0a7318a57d3c16c17251b26645df4c2f87ebc0992ab177fba51db92c6a";
+    assert_eq!(
+        device_public_key(&hex(clamped)),
+        device_public_key(&hex(vectors[0].0))
+    );
+    let mut by_hand = hex(vectors[0].0);
+    by_hand[0] &= 248;
+    by_hand[31] &= 127;
+    by_hand[31] |= 64;
+    assert_eq!(by_hand, hex(clamped));
+}
+
+/// The answer is the public key that the core itself derives from a device
+/// key and checks the host's public keys against: the same bytes as
+/// `DevicePrivateKey::public_key`, for the key of the joined test account and
+/// for others.
+#[test]
+fn the_public_key_of_a_device_key_is_the_one_the_core_derives() {
+    let mut keys = vec![DEVICE_KEY, [0; 32], [255; 32]];
+    keys.extend((1..=16u8).map(|seed| std::array::from_fn(|at| seed.wrapping_mul(31) ^ at as u8)));
+    for key in keys {
+        let derived = DevicePrivateKey::from_bytes(&key)
+            .unwrap()
+            .public_key()
+            .unwrap();
+        assert_eq!(device_public_key(&key), Ok(derived.as_bytes().to_vec()));
+    }
+}
+
+/// A key that is not 32 bytes, a null key and the output rules are refused
+/// before the key is read, and the output stays unchanged.
+#[test]
+fn the_public_key_call_checks_its_arguments() {
+    let key = DEVICE_KEY;
+    for len in [0, 1, 16, 31, 33, 64] {
+        let bytes = vec![7; len];
+        assert_eq!(device_public_key(&bytes), Err(INVALID_ARGUMENT), "{len}");
+    }
+    let mut out = PhiBuffer::default();
+    let mut occupied = PhiBuffer {
+        data: ptr::NonNull::<u8>::dangling().as_ptr(),
+        len: 1,
+    };
+    // SAFETY: every pointer is null or names a live range of at least the
+    // given length, and the outputs are exclusive; each call returns before
+    // it reads a key or writes an output.
+    unsafe {
+        assert_eq!(
+            phi_core_device_public_key_v1(ptr::null(), 32, &mut out),
+            INVALID_ARGUMENT
+        );
+        assert_eq!(
+            phi_core_device_public_key_v1(ptr::null(), 0, &mut out),
+            INVALID_ARGUMENT
+        );
+        assert_eq!(
+            phi_core_device_public_key_v1(key.as_ptr(), 0, &mut out),
+            INVALID_ARGUMENT
+        );
+        assert_eq!(
+            phi_core_device_public_key_v1(key.as_ptr(), key.len(), ptr::null_mut()),
+            INVALID_ARGUMENT
+        );
+        assert_eq!(
+            phi_core_device_public_key_v1(key.as_ptr(), key.len(), &mut occupied),
+            INVALID_ARGUMENT
+        );
+    }
+    assert!(out.data.is_null() && out.len == 0);
+    assert_eq!(occupied.len, 1);
 }

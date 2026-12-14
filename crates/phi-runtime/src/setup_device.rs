@@ -185,6 +185,10 @@ impl Session<'_, '_, '_> {
             (Step::Key { .. }, Answer::Result(EffectResult::DeviceKeyMissing)) => {
                 self.registration(ticket, DeviceRegistration::DeviceKeyMissing);
             }
+            // The secret store cannot be read now (ABI 1.67): nothing is sent.
+            (Step::Key { .. }, Answer::Result(EffectResult::DeviceKeyUnavailable)) => {
+                self.registration(ticket, DeviceRegistration::DeviceKeyUnavailable);
+            }
             (Step::Status { attempt, going }, Answer::Result(EffectResult::Http(response))) => {
                 self.device_listed(ticket, attempt, going, &response);
             }

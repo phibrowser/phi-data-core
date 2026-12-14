@@ -1210,39 +1210,75 @@ fn hex(bytes: [u8; 16]) -> String {
 /// with its counts, writes only the journal and leaves no target.
 #[test]
 fn a_refused_build_blocks_the_attempt_and_leaves_no_target() {
+    use phi_core::legacy_import::{RefusalReason as R, RefusedRecordKind as K};
     type Change = fn(&mut Vec<Record>);
-    let cases: [(RefusalClass, u64, Change); 7] = [
-        (RefusalClass::DanglingReference, 1, |r| {
-            tab(r, "bookmark").parent = Some(b"nothing".to_vec());
-            relink(r);
-        }),
-        (RefusalClass::WrongKind, 1, |r| {
-            tab(r, "bookmark").parent = Some(b"profile-guid".to_vec());
-            relink(r);
-        }),
-        (RefusalClass::FolderCycle, 2, |r| {
-            copy_tab(r, "folder", "cycle-a").parent = Some(b"cycle-b".to_vec());
-            copy_tab(r, "folder", "cycle-b").parent = Some(b"cycle-a".to_vec());
-            relink(r);
-        }),
-        (RefusalClass::DuplicateIdentity, 2, |r| {
-            tab(r, "bookmark").sync_id = Some("folder-sync-id".into())
-        }),
-        (RefusalClass::DefaultSpace, 1, |r| {
-            r.push(default_record(
-                "defaultSpaceId",
-                plist("default_space_missing"),
-            ))
-        }),
-        (RefusalClass::UnsupportedValue, 1, |r| {
-            tab(r, "pin-a").created_date = f64::INFINITY.to_bits()
-        }),
-        (RefusalClass::Unplaced, 1, |r| {
-            tab(r, "empty-bookmark").parent = None;
-            relink(r);
-        }),
+    type Detail = &'static [(R, K, u64)];
+    let cases: [(RefusalClass, u64, Detail, Change); 7] = [
+        (
+            RefusalClass::DanglingReference,
+            1,
+            &[(R::TabParentDangling, K::Bookmark, 1)],
+            |r| {
+                tab(r, "bookmark").parent = Some(b"nothing".to_vec());
+                relink(r);
+            },
+        ),
+        (
+            RefusalClass::WrongKind,
+            1,
+            &[(R::TabParentNotTab, K::Bookmark, 1)],
+            |r| {
+                tab(r, "bookmark").parent = Some(b"profile-guid".to_vec());
+                relink(r);
+            },
+        ),
+        (
+            RefusalClass::FolderCycle,
+            2,
+            &[(R::ParentCycle, K::Folder, 2)],
+            |r| {
+                copy_tab(r, "folder", "cycle-a").parent = Some(b"cycle-b".to_vec());
+                copy_tab(r, "folder", "cycle-b").parent = Some(b"cycle-a".to_vec());
+                relink(r);
+            },
+        ),
+        (
+            RefusalClass::DuplicateIdentity,
+            2,
+            &[
+                (R::BookmarkSyncIdDuplicate, K::Bookmark, 1),
+                (R::BookmarkSyncIdDuplicate, K::Folder, 1),
+            ],
+            |r| tab(r, "bookmark").sync_id = Some("folder-sync-id".into()),
+        ),
+        (
+            RefusalClass::DefaultSpace,
+            1,
+            &[(R::DefaultSpaceIdMissing, K::Default, 1)],
+            |r| {
+                r.push(default_record(
+                    "defaultSpaceId",
+                    plist("default_space_missing"),
+                ))
+            },
+        ),
+        (
+            RefusalClass::UnsupportedValue,
+            1,
+            &[(R::DateUnrepresentable, K::PinnedTab, 1)],
+            |r| tab(r, "pin-a").created_date = f64::INFINITY.to_bits(),
+        ),
+        (
+            RefusalClass::Unplaced,
+            1,
+            &[(R::BookmarkUnrooted, K::Bookmark, 1)],
+            |r| {
+                tab(r, "empty-bookmark").parent = None;
+                relink(r);
+            },
+        ),
     ];
-    for (class, count, change) in cases {
+    for (class, count, detail, change) in cases {
         let account = Account::new();
         let codec = Codec::default();
         let legacy = account.legacy_digests();
@@ -1273,7 +1309,19 @@ fn a_refused_build_blocks_the_attempt_and_leaves_no_target() {
             "{class:?}"
         );
         assert_eq!(status.build, None);
-        assert_eq!(account.status(), status);
+        // The detail (ABI 1.69) comes with the build's own answer and is not
+        // stored: a later status has the same attempt without it.
+        let answered: Vec<(R, K, u64)> = attempt
+            .refusal_detail
+            .iter()
+            .map(|d| (d.reason, d.record, d.count))
+            .collect();
+        assert_eq!(answered, detail, "{class:?}");
+        let mut stored = status.clone();
+        if let Some(attempt) = stored.attempt.as_mut() {
+            attempt.refusal_detail.clear();
+        }
+        assert_eq!(account.status(), stored);
         assert!(account.no_target(), "{class:?}");
         assert_eq!(account.legacy_digests(), legacy);
         assert!(staged.join(hex(FIRST)).exists());

@@ -96,6 +96,8 @@ pub enum BlockedReason {
 /// Why a build refuses an export, by class (M6-3): the planner's classes,
 /// stored in the journal by their codes.
 pub use phi_core::legacy_import::RefusalClass;
+/// The detail of a refusal (ABI 1.69): reason, record kind and count.
+pub use phi_core::legacy_import::{RefusalDetail, RefusalReason, RefusedRecordKind};
 fn refusal_class(code: i64) -> Result<RefusalClass, control::Error> {
     RefusalClass::from_code(code).ok_or(control::Error::InvalidControl)
 }
@@ -122,6 +124,11 @@ pub struct Attempt {
     pub verification_digest: Option<[u8; 32]>,
     /// With `Refused`: each refusal class and its count, in class order.
     pub refusals: Vec<(RefusalClass, u64)>,
+    /// Only in the status that the build which refused the export answers
+    /// (ABI 1.69): which rule refused which kind of record, by count (see
+    /// [`phi_core::legacy_import::Refusals`]). It is not stored, so a status
+    /// read from the journal has none; `refusals` stays the durable record.
+    pub refusal_detail: Vec<RefusalDetail>,
 }
 
 /// What a host can learn of an account's migration under its lock.
@@ -595,6 +602,7 @@ pub(crate) fn read_attempts(db: &Connection) -> Result<Vec<Attempt>, control::Er
                 .map(|digest| digest.try_into().map_err(invalid))
                 .transpose()?,
             refusals: Vec::new(),
+            refusal_detail: Vec::new(),
         });
     }
     let mut query = db.prepare(

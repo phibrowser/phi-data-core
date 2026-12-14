@@ -227,6 +227,43 @@ fn a_code_that_does_not_open_the_accounts_keys_joins_nothing() {
     assert_eq!(second.service.devices.len(), 2);
 }
 
+/// A secret store that cannot be read or written now (ABI 1.67): the join
+/// creates no key, asks the service nothing and stages nothing, and the
+/// same join sent again with the store readable joins.
+#[test]
+fn a_join_whose_secret_store_cannot_be_read_stages_nothing_and_can_be_sent_again() {
+    let (mut first, code) = Host::paired();
+    let mut second = Host::second(&mut first);
+    let devices = second.service.devices.clone();
+    let ticket = second.join(&code);
+    let key = second.key_effect(true);
+    second.key_unavailable(key);
+    assert!(matches!(
+        second.event(),
+        Event::Completed {
+            ticket: answered,
+            completion: Completion::Join(Join::DeviceKeyUnavailable),
+        } if answered == ticket
+    ));
+    second.quiet();
+    assert!(second.revisions.is_empty());
+    assert_eq!(second.service.devices, devices);
+    // Nothing is staged: the device has nothing to register.
+    let (asked, outcome) = second.registers_device();
+    assert!(asked.is_empty());
+    assert_eq!(outcome, DeviceRegistration::NothingToRegister);
+    let ticket = second.join(&code);
+    let key = second.key_effect(true);
+    second.give_key(key, OTHER_DEVICE_KEY);
+    let (asked, completion) = second.runs(ticket);
+    assert_eq!(asked, [ACCOUNT]);
+    assert!(
+        matches!(completion, Completion::Join(Join::Joined)),
+        "{completion:?}"
+    );
+    assert_eq!(second.revisions.len(), 1);
+}
+
 #[test]
 fn a_store_joins_only_an_account_that_has_keys_and_that_it_has_no_way_into() {
     // An account without keys, and answers that bring no keys.

@@ -3076,6 +3076,10 @@ fn the_unlock_its_status_its_effects_and_their_answers_use_the_reference_message
             "event_sync_device_key_missing",
             Event::Sync(SyncStatus::DeviceKeyMissing),
         ),
+        (
+            "event_sync_device_key_unavailable",
+            Event::Sync(SyncStatus::DeviceKeyUnavailable),
+        ),
         ("event_sync_stopped", Event::Sync(SyncStatus::Stopped)),
         (
             "event_effect_read_device_key",
@@ -3136,6 +3140,10 @@ fn the_unlock_its_status_its_effects_and_their_answers_use_the_reference_message
         (
             "effect_completion_device_key_missing",
             (token(5, 1), EffectResult::DeviceKeyMissing),
+        ),
+        (
+            "effect_completion_device_key_unavailable",
+            (token(5, 1), EffectResult::DeviceKeyUnavailable),
         ),
         (
             "effect_completion_http_response",
@@ -3271,11 +3279,22 @@ fn the_unlock_its_status_its_effects_and_their_answers_use_the_reference_message
     for status in [0, 99, 600, 65_535, 65_536, 65_736, u32::MAX] {
         assert_eq!(response(status), refused, "{status}");
     }
-    // The key is no member of any answer: the message has seventeen results
-    // (ABI 1.43 adds members 14 to 16, ABI 1.50 members 17 and 18), so
-    // member 19 is unknown.
+    // The key is no member of any answer: the message has eighteen results
+    // (ABI 1.43 adds members 14 to 16, ABI 1.50 members 17 and 18, ABI 1.67
+    // member 19, the unavailable secret store, which a core before it
+    // refused as below), so member 20 is unknown.
     assert_eq!(
         effect_completion(&[0x0a, 0x04, 0x08, 0x05, 0x10, 0x01, 0x9a, 0x01, 0x00]),
+        Ok((
+            EffectToken {
+                mount: 5,
+                serial: 1
+            },
+            EffectResult::DeviceKeyUnavailable
+        ))
+    );
+    assert_eq!(
+        effect_completion(&[0x0a, 0x04, 0x08, 0x05, 0x10, 0x01, 0xa2, 0x01, 0x00]),
         Err(Refusal::Malformed(DecodeError::UnknownField))
     );
 }
@@ -3516,6 +3535,11 @@ fn the_creation_of_the_account_keys_uses_the_reference_messages() {
         (45, "not_signed_in", AccountKeys::NotSignedIn),
         (46, "unavailable", AccountKeys::Unavailable),
         (47, "device_key_missing", AccountKeys::DeviceKeyMissing),
+        (
+            47,
+            "device_key_unavailable",
+            AccountKeys::DeviceKeyUnavailable,
+        ),
         (48, "busy", AccountKeys::Busy),
     ] {
         assert_eq!(
@@ -3532,6 +3556,7 @@ fn the_creation_of_the_account_keys_uses_the_reference_messages() {
         (55, "not_signed_in", Recovery::NotSignedIn),
         (56, "unavailable", Recovery::Unavailable),
         (57, "device_key_missing", Recovery::DeviceKeyMissing),
+        (57, "device_key_unavailable", Recovery::DeviceKeyUnavailable),
         (58, "device_key_changed", Recovery::DeviceKeyChanged),
         (59, "busy", Recovery::Busy),
     ] {
@@ -3637,6 +3662,11 @@ fn the_registration_of_the_device_uses_the_reference_messages() {
             68,
             "device_key_missing",
             DeviceRegistration::DeviceKeyMissing,
+        ),
+        (
+            68,
+            "device_key_unavailable",
+            DeviceRegistration::DeviceKeyUnavailable,
         ),
         (
             69,
@@ -3909,6 +3939,11 @@ fn the_pairing_uses_the_reference_messages() {
         (76, "not_signed_in", PairingReview::NotSignedIn),
         (77, "unavailable", PairingReview::Unavailable),
         (78, "device_key_missing", PairingReview::DeviceKeyMissing),
+        (
+            78,
+            "device_key_unavailable",
+            PairingReview::DeviceKeyUnavailable,
+        ),
         (79, "device_key_changed", PairingReview::DeviceKeyChanged),
         (80, "busy", PairingReview::Busy),
         (105, "profile_unresolved", PairingReview::ProfileUnresolved),
@@ -3929,6 +3964,7 @@ fn the_pairing_uses_the_reference_messages() {
         (86, "not_signed_in", Pairing::NotSignedIn),
         (87, "unavailable", Pairing::Unavailable),
         (88, "device_key_missing", Pairing::DeviceKeyMissing),
+        (88, "device_key_unavailable", Pairing::DeviceKeyUnavailable),
         (89, "device_key_changed", Pairing::DeviceKeyChanged),
         (90, "busy", Pairing::Busy),
         (103, "choices_incomplete", Pairing::ChoicesIncomplete),
@@ -4119,6 +4155,7 @@ fn the_join_with_the_recovery_code_uses_the_reference_messages() {
         (95, "not_signed_in", Join::NotSignedIn),
         (96, "unavailable", Join::Unavailable),
         (97, "device_key_missing", Join::DeviceKeyMissing),
+        (97, "device_key_unavailable", Join::DeviceKeyUnavailable),
         (98, "device_key_changed", Join::DeviceKeyChanged),
         (99, "busy", Join::Busy),
     ] {
@@ -6964,6 +7001,7 @@ fn the_migration_journal_messages_convert_both_ways() {
         target_uuid: None,
         refusals: Vec::new(),
         verification_digest: None,
+        refusal_detail: Vec::new(),
     };
     let legacy = |attempt| Status {
         authority: Some(AuthorityKind::Legacy),
@@ -6973,13 +7011,13 @@ fn the_migration_journal_messages_convert_both_ways() {
         build: None,
     };
     assert_eq!(
-        event(Event::Mount(MountStatus::Migration(Status {
+        event(Event::Mount(MountStatus::Migration(Box::new(Status {
             authority: None,
             legacy_source: false,
             attempt: None,
             export: None,
             build: None,
-        }))),
+        })))),
         reference("event_migration_session")
     );
     assert_eq!(
@@ -7133,6 +7171,70 @@ fn the_migration_journal_messages_convert_both_ways() {
         .collect();
     assert_eq!(codes.len(), 11);
     assert!(!codes.contains(&(pb::MigrationRefusalClass::Unspecified as i32)));
+    // ABI 1.69: the detail of a refused build crosses with its class, reason,
+    // record kind and count, in the order the core gives it.
+    {
+        use phi_store::migration::{RefusalDetail, RefusalReason, RefusedRecordKind};
+        let detail = |reason, record| RefusalDetail {
+            reason,
+            record,
+            count: 1,
+        };
+        assert_eq!(
+            event(completed(
+                14,
+                Completion::Migration(MigrationAnswer {
+                    mismatches: Vec::new(),
+                    outcome: MigrationOutcome::Done,
+                    status: Some(legacy(Attempt {
+                        stage: Stage::Blocked,
+                        prior_stage: Some(Stage::Sealed),
+                        blocked: Some(BlockedReason::Refused),
+                        refusals: vec![
+                            (phi_store::migration::RefusalClass::DanglingReference, 2),
+                            (phi_store::migration::RefusalClass::Unplaced, 1),
+                        ],
+                        refusal_detail: vec![
+                            detail(
+                                RefusalReason::TabParentDangling,
+                                RefusedRecordKind::Bookmark
+                            ),
+                            detail(
+                                RefusalReason::SplitPartnerMissing,
+                                RefusedRecordKind::PinnedTab,
+                            ),
+                            detail(RefusalReason::BookmarkUnrooted, RefusedRecordKind::Folder),
+                        ],
+                        ..sealed.clone()
+                    })),
+                })
+            )),
+            reference("event_completed_migration_refused_build_detail")
+        );
+        // Every reason and record kind has the schema's value of its own
+        // number and name, and its class is the schema's class.
+        for reason in RefusalReason::ALL.iter().copied() {
+            let converted = refusal_reason(reason);
+            assert_eq!(converted as i64, reason.code(), "{reason:?}");
+            assert_eq!(format!("{converted:?}"), format!("{reason:?}"));
+            assert_eq!(
+                format!("{:?}", refusal_class(reason.class())),
+                format!("{:?}", reason.class())
+            );
+        }
+        assert_eq!(
+            RefusalReason::ALL.len() as u64,
+            (1..)
+                .take_while(|n| pb::MigrationRefusalReason::from_number(*n).is_some())
+                .count() as u64
+        );
+        for kind in RefusedRecordKind::ALL {
+            let converted = refused_record_kind(kind);
+            assert_eq!(converted as i64, kind.code(), "{kind:?}");
+            assert_eq!(format!("{converted:?}"), format!("{kind:?}"));
+        }
+        assert_eq!(pb::MigrationRecordKind::from_number(12), None);
+    }
     // ABI 1.56 (M6-5): verification and activation.
     assert!(matches!(
         submission(&reference("submission_migration_verify_target")),
@@ -7368,6 +7470,7 @@ fn the_join_by_approval_uses_the_reference_messages() {
         ("not_signed_in", JoinApproval::NotSignedIn),
         ("unavailable", JoinApproval::Unavailable),
         ("device_key_missing", JoinApproval::DeviceKeyMissing),
+        ("device_key_unavailable", JoinApproval::DeviceKeyUnavailable),
         ("device_key_changed", JoinApproval::DeviceKeyChanged),
         ("busy", JoinApproval::Busy),
         ("nothing_staged", JoinApproval::NothingStaged),
@@ -7573,4 +7676,44 @@ fn the_name_answers_carry_the_device_only_mark() {
         assert!(native[0].device_only, "{name}");
         assert!(native[1..].iter().all(|p| !p.device_only), "{name}");
     }
+}
+
+/// The third answer to the device-key effects (ABI 1.67) and the answers
+/// that only it brings: the request to start over and the reduced status,
+/// whose other values no table above converts, against protoc's bytes. The
+/// two answers are distinct on the wire and in the runtime.
+#[test]
+fn the_unavailable_device_key_converts_to_its_own_reference_bytes() {
+    assert_eq!(
+        event(completed(
+            177,
+            Completion::StartOver(crate::StartOverState::DeviceKeyUnavailable)
+        )),
+        reference("event_completed_start_over_device_key_unavailable")
+    );
+    assert_eq!(
+        event(completed(
+            177,
+            Completion::StartOver(crate::StartOverState::DeviceKeyMissing)
+        )),
+        reference("event_completed_start_over_device_key_missing")
+    );
+    assert_eq!(
+        event(Event::SyncReport(crate::SyncReport {
+            last_success_ms: Some(1_700_000_000_000),
+            round_running: false,
+            problem: Some(crate::SyncProblem::DeviceKeyUnavailable),
+            failed_rounds: 0,
+            setup_required: false,
+        })),
+        reference("event_sync_report_device_key_unavailable")
+    );
+    assert_ne!(
+        reference("effect_completion_device_key_unavailable"),
+        reference("effect_completion_device_key_missing")
+    );
+    assert_ne!(
+        effect_completion(&reference("effect_completion_device_key_unavailable")),
+        effect_completion(&reference("effect_completion_device_key_missing"))
+    );
 }

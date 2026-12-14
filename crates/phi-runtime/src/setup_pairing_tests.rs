@@ -230,6 +230,14 @@ impl Host {
     /// Profiles and the two services does. Returns what it was asked for.
     fn does(&mut self, token: EffectToken, effect: Effect) -> Option<String> {
         match effect {
+            // A host whose secret store cannot be read or written now
+            // (ABI 1.67).
+            Effect::ReadDeviceKey | Effect::CreateDeviceKey
+                if self.cleanup.unavailable.contains(DEVICE) =>
+            {
+                self.key_unavailable(token);
+                Some(DEVICE.to_owned())
+            }
             // A host whose key is gone has none to read (M6-4).
             Effect::ReadDeviceKey if self.cleanup.missing_key => {
                 self.no_key(token);
@@ -1157,15 +1165,21 @@ fn answers_that_settle_nothing_end_a_review_or_a_pairing() {
             completion: Completion::PairingReview(PairingReview::Unavailable),
         } if answered == ticket
     ));
-    // The device key.
+    // The device key; a secret store that cannot be read now (ABI 1.67)
+    // has its own answer.
     for (key, expected) in [
         (None, PairingReview::DeviceKeyMissing),
-        (Some(OTHER_DEVICE_KEY), PairingReview::DeviceKeyChanged),
+        (Some(None), PairingReview::DeviceKeyUnavailable),
+        (
+            Some(Some(OTHER_DEVICE_KEY)),
+            PairingReview::DeviceKeyChanged,
+        ),
     ] {
         let ticket = host.review();
         let token = host.key_effect(false);
         match key {
-            Some(key) => host.give_key(token, key),
+            Some(Some(key)) => host.give_key(token, key),
+            Some(None) => host.key_unavailable(token),
             None => host.no_key(token),
         }
         match host.event() {

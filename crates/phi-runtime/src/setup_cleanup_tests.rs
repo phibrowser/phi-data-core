@@ -315,6 +315,58 @@ fn a_removal_or_reset_over_another_host_key_sends_nothing() {
     assert_eq!(answer.outcome, CleanupOutcome::DeviceRemoved);
 }
 
+/// A host whose secret store cannot be read now (ABI 1.67) at the key check
+/// of a removal or a reset: whether it holds the registration's key,
+/// another or none is not known, so nothing is staged, no rotation is made
+/// and nothing is sent. The work answers `Pending`, the old key stays, and
+/// nothing is journaled: the same work, once the store can be read, checks
+/// the key again and removes the device. A missing key, by contrast, is
+/// proof of absence: the removal goes on and its rotation makes the new key
+/// active over it (the coordinator's ruling B1).
+#[test]
+fn a_removal_or_reset_whose_key_cannot_be_read_stages_and_sends_nothing() {
+    let (_first, mut second) = two_devices();
+    let devices = second.service.devices.clone();
+    second.cleanup.unavailable.insert(KEY_READ);
+    for mode in [
+        CleanupMode::RemoveThisDevice,
+        CleanupMode::ResetAccountSyncData,
+    ] {
+        let (asked, answer) = second.cleans(mode);
+        assert_eq!(asked, [KEY_READ], "{mode:?}");
+        assert_eq!(
+            answer,
+            SyncCleanup {
+                mode,
+                outcome: CleanupOutcome::Pending,
+            }
+        );
+        assert!(second.service.revocations.is_empty(), "{mode:?}");
+        assert_eq!(second.service.resets, 0, "{mode:?}");
+        assert_eq!(second.service.devices, devices, "{mode:?}");
+        assert_eq!(second.key, OTHER_DEVICE_KEY, "{mode:?}");
+        assert!(second.cleanup.taken.is_empty(), "{mode:?}");
+        assert!(second.cleanup.staged.is_empty(), "{mode:?}");
+        assert!(second.cleanup.barriers.is_empty(), "{mode:?}");
+        assert!(!second.setup_is_required(), "{mode:?}");
+    }
+    // Nothing was journaled: the next work checks the key first again.
+    second.cleanup.unavailable.clear();
+    let (asked, answer) = second.cleans(CleanupMode::RemoveThisDevice);
+    assert_eq!(asked, [vec![KEY_READ], removal()].concat());
+    assert_eq!(answer.outcome, CleanupOutcome::DeviceRemoved);
+    assert_ne!(second.key, OTHER_DEVICE_KEY);
+
+    // The contrast: the same removal over a missing key goes on.
+    let (_first, mut second) = two_devices();
+    second.cleanup.missing_key = true;
+    let (asked, answer) = second.cleans(CleanupMode::RemoveThisDevice);
+    assert_eq!(asked, [vec![KEY_READ], removal()].concat());
+    assert_eq!(answer.outcome, CleanupOutcome::DeviceRemoved);
+    assert_eq!(second.service.revocations.len(), 1);
+    assert_eq!(second.cleanup.taken, [hex(&second.key)]);
+}
+
 #[test]
 fn a_reconfiguration_asks_the_service_nothing_and_keeps_the_device_key() {
     let (_first, mut second) = two_devices();

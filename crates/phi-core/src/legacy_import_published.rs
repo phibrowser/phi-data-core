@@ -224,7 +224,7 @@ impl<'a> Planner<'a> {
                         .or_else(|| entity(&cursor.server_payload))
                     else {
                         self.refuse_part(
-                            RefusalClass::SyncStateUnsupported,
+                            RefusalReason::BookmarkCursorPayloadUnreadable,
                             OwnedKind::Bookmarks.file(),
                         );
                         continue;
@@ -247,7 +247,7 @@ impl<'a> Planner<'a> {
                             out.tabs.insert(local, tab);
                         }
                         None => self.refuse_part(
-                            RefusalClass::SyncStateUnsupported,
+                            RefusalReason::BookmarkCursorStateUnsupported,
                             OwnedKind::Bookmarks.file(),
                         ),
                     }
@@ -260,7 +260,7 @@ impl<'a> Planner<'a> {
                         .or_else(|| entity(&cursor.server_payload))
                     else {
                         self.refuse_part(
-                            RefusalClass::SyncStateUnsupported,
+                            RefusalReason::PinCursorPayloadUnreadable,
                             OwnedKind::Pins.file(),
                         );
                         continue;
@@ -277,7 +277,7 @@ impl<'a> Planner<'a> {
                             out.tabs.insert(local, tab);
                         }
                         None => self.refuse_part(
-                            RefusalClass::SyncStateUnsupported,
+                            RefusalReason::PinCursorStateUnsupported,
                             OwnedKind::Pins.file(),
                         ),
                     }
@@ -290,7 +290,7 @@ impl<'a> Planner<'a> {
                         .or_else(|| entity(&cursor.server_payload))
                     else {
                         self.refuse_part(
-                            RefusalClass::SyncStateUnsupported,
+                            RefusalReason::RuleCursorPayloadUnreadable,
                             OwnedKind::UrlRules.file(),
                         );
                         continue;
@@ -306,7 +306,7 @@ impl<'a> Planner<'a> {
                             out.rules.insert(local, state);
                         }
                         None => self.refuse_part(
-                            RefusalClass::SyncStateUnsupported,
+                            RefusalReason::RuleCursorStateUnsupported,
                             OwnedKind::UrlRules.file(),
                         ),
                     }
@@ -343,7 +343,7 @@ impl<'a> Planner<'a> {
         let base = pending.clone().or_else(|| reconciled.clone());
         let Some(EntityKind::Profile(mut e)) = entity(&base) else {
             self.refuse_part(
-                RefusalClass::SyncStateUnsupported,
+                RefusalReason::ProfileCursorPayloadUnreadable,
                 crate::legacy_sync::SPACE_TABLE_KEY,
             );
             return (recorded, pending);
@@ -479,7 +479,7 @@ impl<'a> Planner<'a> {
                         rule_ms(row.updated_at).map(|ms| clock::edit_stamp(ms, base.updated_at_ms))
                     else {
                         self.refuse_part(
-                            RefusalClass::SyncStateUnsupported,
+                            RefusalReason::SpaceEditStampUnrepresentable,
                             crate::legacy_sync::SPACE_TABLE_KEY,
                         );
                         continue;

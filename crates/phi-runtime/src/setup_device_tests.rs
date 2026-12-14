@@ -599,6 +599,14 @@ fn a_device_registers_only_with_the_key_that_the_accounts_keys_were_made_for() {
         host.registration(ticket),
         DeviceRegistration::DeviceKeyMissing
     );
+    // A secret store that cannot be read now (ABI 1.67) has its own answer.
+    let ticket = host.register_as(NAME, PLATFORM);
+    let key = host.key_effect(false);
+    host.key_unavailable(key);
+    assert_eq!(
+        host.registration(ticket),
+        DeviceRegistration::DeviceKeyUnavailable
+    );
     let ticket = host.register_as(NAME, PLATFORM);
     let key = host.key_effect(false);
     host.give_key(key, OTHER_DEVICE_KEY);

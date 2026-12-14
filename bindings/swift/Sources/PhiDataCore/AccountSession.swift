@@ -161,9 +161,33 @@ public final class AccountSession: @unchecked Sendable {
 
     /// Sends the answer of the app to one effect. It throws
     /// `CoreStatusError.unknownEffect` when the effect was answered before or
-    /// the mount has closed.
+    /// the mount has closed. When it throws `CoreStatusError.tooLarge`, the
+    /// answer was refused and the effect is still unanswered: answer it again,
+    /// or the step that asked waits until the mount closes. For an `http`
+    /// effect, `completeHTTP(_:status:body:date:retryAfter:)` does this.
     public func completeEffect(_ completion: Phi_Host_V1_EffectCompletion) throws {
         try client.completeEffect(completion)
+    }
+
+    /// Answers an `http` effect with what came back from the sync service
+    /// (see `Phi_Host_V1_Effect.httpResponse`), or with `httpNoResponse()`
+    /// when nothing came back (`status` is `nil`). An answer that the core
+    /// refuses as too large (a body near or over `CoreInfo.maxMessageBytes`,
+    /// 16 MiB) is answered `httpNoResponse()` instead, so that the effect never
+    /// stays unanswered. It throws what `completeEffect(_:)` throws otherwise.
+    public func completeHTTP(
+        _ effect: Phi_Host_V1_Effect, status: Int?, body: Data = Data(),
+        date: String? = nil, retryAfter: String? = nil
+    ) throws {
+        guard let status else {
+            return try completeEffect(effect.httpNoResponse())
+        }
+        do {
+            try completeEffect(
+                effect.httpResponse(status: status, body: body, date: date, retryAfter: retryAfter))
+        } catch let error as CoreStatusError where error == .tooLarge {
+            try completeEffect(effect.httpNoResponse())
+        }
     }
 
     /// Answers a `readDeviceKey` or `createDeviceKey` effect with the device
@@ -440,7 +464,8 @@ public final class AccountSession: @unchecked Sendable {
     /// `streamBytes` and `streamEnded`, and `onStreamClosed`), whose hints
     /// for Chromium come to `onChromiumInvalidation`. Set
     /// the effect handler first: without one the session answers that the
-    /// app has no key.
+    /// app cannot read its secret store now (`deviceKeyUnavailable()`), and
+    /// the unlock ends with `deviceKeyUnavailable`.
     public func unlockSync() async throws -> Phi_Host_V1_SyncUnlockStart {
         var submission = Phi_Host_V1_Submission()
         submission.unlockSync.store = mounted.store
@@ -1754,8 +1779,8 @@ public final class AccountSession: @unchecked Sendable {
     /// `createBookmark.extraPanes`, `FolderBookmark.extraPanes` and
     /// `ExtraPanesPatch.setting(_:)`. The URL is taken as the second pane's
     /// is; an absent or empty title is none. Panes 3 and 4 need a second
-    /// pane, and a bookmark has at most two of them. They are device-local
-    /// under this schema: they never sync and have no image.
+    /// pane, and a bookmark has at most two of them. They sync with the
+    /// bookmark and have no image.
     public static func extraPane(
         url: Phi_Host_V1_UrlInput, title: String? = nil
     ) -> Phi_Host_V1_ExtraPane {
@@ -2124,14 +2149,32 @@ extension Phi_Host_V1_Effect {
         return completion
     }
 
-    /// `readDeviceKey`: the app has no private key for this device. The
-    /// unlock ends. `createDeviceKey`: the app has no key and could keep
-    /// none. The key itself is never an answer of this kind: it goes
-    /// through `AccountSession.completeEffect(_:deviceKey:)`.
+    /// `readDeviceKey`: the app read its secret store and it holds no
+    /// private key for this device. The unlock ends. `createDeviceKey`: the
+    /// app has no key and could keep none. Answer this only when the store
+    /// was read: a store that cannot be read now answers
+    /// `deviceKeyUnavailable()`. The key itself is never an answer of this
+    /// kind: it goes through `AccountSession.completeEffect(_:deviceKey:)`.
     public func deviceKeyMissing() -> Phi_Host_V1_EffectCompletion {
         var completion = Phi_Host_V1_EffectCompletion()
         completion.token = token
         completion.deviceKeyMissing = Phi_Host_V1_Empty()
+        return completion
+    }
+
+    /// `readDeviceKey` or `createDeviceKey` (ABI 1.67): the app cannot read
+    /// (for `createDeviceKey`: read and write) its secret store now, for
+    /// example because it is locked, so whether a key exists is not known,
+    /// and nothing was created. The core never takes this for a missing
+    /// key: it creates, replaces and sends nothing on it, and the step ends
+    /// with its own `deviceKeyUnavailable` answer (an unlock with
+    /// `SYNC_STATUS_DEVICE_KEY_UNAVAILABLE`); the app sends the work again
+    /// when the store can be read. Send it only to a core whose
+    /// `CoreClient.info().abiMinor` is 67 or more.
+    public func deviceKeyUnavailable() -> Phi_Host_V1_EffectCompletion {
+        var completion = Phi_Host_V1_EffectCompletion()
+        completion.token = token
+        completion.deviceKeyUnavailable = Phi_Host_V1_Empty()
         return completion
     }
 
@@ -2140,7 +2183,9 @@ extension Phi_Host_V1_Effect {
     /// (`HTTPURLResponse.value(forHTTPHeaderField:)`; `nil` when the answer
     /// has no such field). The app reads none of them; the core decides what
     /// they mean. Call it as soon as the answer arrived: the core takes the
-    /// time of the call as the time of the answer.
+    /// time of the call as the time of the answer. The core refuses an answer
+    /// over 16 MiB in all; `AccountSession.completeHTTP` then answers
+    /// `httpNoResponse()`.
     public func httpResponse(
         status: Int, body: Data, date: String? = nil, retryAfter: String? = nil
     ) -> Phi_Host_V1_EffectCompletion {
@@ -2501,8 +2546,8 @@ extension Phi_Host_V1_Effect {
     }
 
     /// The answer of an app that cannot do the work: it cannot observe the
-    /// Space, cannot tell whether the windows left, has no device key,
-    /// cannot send the request or open the stream, cannot read its Profile list, cannot say
+    /// Space, cannot tell whether the windows left, cannot read its secret
+    /// store, cannot send the request or open the stream, cannot read its Profile list, cannot say
     /// which names a new Profile cannot have, cannot compare the names of
     /// Profiles, cannot observe a Profile, or cannot say what became of the
     /// creation, the rename or the deletion of a Profile. For
@@ -2540,7 +2585,14 @@ extension Phi_Host_V1_Effect {
         case .hideSpace?:
             return spaceHidden(.unknown)
         case .readDeviceKey?, .createDeviceKey?:
-            return deviceKeyMissing()
+            // The app did not read its secret store, so it cannot say that
+            // the store holds no key: `deviceKeyMissing()` would be taken as
+            // proof that the key is gone, and the key check of a removal or
+            // a reset would make a new key active over one that exists. The
+            // binding ships with a core of its own ABI (1.67 or more), so
+            // this answer needs no version check (the owner's decision of
+            // 2026-12-11).
+            return deviceKeyUnavailable()
         case .http?:
             return httpNoResponse()
         case .observeProfiles?:
@@ -2556,8 +2608,9 @@ extension Phi_Host_V1_Effect {
 extension Phi_Host_V1_ExtraPanesPatch {
     /// Replaces panes 3 and 4 with one or two panes, in pane order. The
     /// bookmark needs a second pane after the edit; an empty list is
-    /// `invalidState` (use `clearing`). An edit of these panes alone is a
-    /// local change: it moves the row's revision and publishes nothing.
+    /// `invalidState` (use `clearing`). An edit of these panes, also alone,
+    /// syncs as an edit of the second pane does: it takes an edit stamp and
+    /// publishes the panes with the bookmark.
     public static func setting(_ panes: [Phi_Host_V1_ExtraPane]) -> Self {
         var patch = Self()
         patch.set.panes = panes

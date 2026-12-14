@@ -1,4 +1,4 @@
-//! Account runtime calls, ABI 1.66. Messages are `include/phi_host.proto`
+//! Account runtime calls, ABI 1.69. Messages are `include/phi_host.proto`
 //! version 1. This file only validates pointers and moves bytes; the runtime
 //! and the message conversion are safe code in `phi-runtime`.
 //!
@@ -129,6 +129,56 @@ pub unsafe extern "C" fn phi_core_planned_ids_v1(
                 OK
             }
             Err(error) => refusal(error),
+        }
+    })
+}
+
+/// Write the public key of a device private key (ABI 1.68): the 32 bytes of
+/// its X25519 public key, the form of the public-key fields of
+/// `device_key_rotation` (`expected_old`, `candidate`) and of
+/// `DeviceKeyRotationState`. The key is the 32 bytes that `read_device_key`
+/// is answered with; a scalar that is not clamped gives the public key of its
+/// clamped form, as RFC 7748 says. The call is stateless: it names no handle,
+/// needs no mount and keeps nothing. The core's copy of the key wipes itself
+/// before the call returns; the host keeps and wipes its own. A host may still
+/// derive the public key itself.
+/// INVALID_ARGUMENT for a null key, a key that is not 32 bytes, and the
+/// output rules of `phi_core_merge_v1`.
+///
+/// # Safety
+/// `private_key` is readable for `len` bytes and immutable until return.
+/// `out` follows the `phi_core_merge_v1` output contract. Errors leave it
+/// unchanged.
+// SAFETY: the symbol is reserved by this crate; ABI matches include/phi_core.h.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn phi_core_device_public_key_v1(
+    private_key: *const u8,
+    len: usize,
+    out: *mut PhiBuffer,
+) -> u32 {
+    // SAFETY: a non-null `out` is readable per the caller contract.
+    if out.is_null() || unsafe { !zero(out) } {
+        return INVALID_ARGUMENT;
+    }
+    // The length is checked before the range is borrowed.
+    if private_key.is_null() || len != 32 {
+        return INVALID_ARGUMENT;
+    }
+    guarded(|| {
+        // SAFETY: checked non-null for 32 bytes; the caller keeps the range
+        // readable and immutable for this call.
+        let bytes = unsafe { borrowed(private_key, len) };
+        // The copy wipes itself when it is dropped, at the end of this call.
+        let Ok(key) = DevicePrivateKey::from_bytes(bytes) else {
+            return INVALID_ARGUMENT;
+        };
+        match key.public_key() {
+            Ok(public) => {
+                // SAFETY: `out` is the caller's exclusive zero descriptor.
+                unsafe { emit(public.as_bytes().to_vec(), out) };
+                OK
+            }
+            Err(_) => INVALID_ARGUMENT,
         }
     })
 }

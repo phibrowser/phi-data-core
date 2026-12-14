@@ -719,7 +719,9 @@ fn close(runtime: &Runtime, handle: Handle) -> Closed {
     closed
 }
 
-/// The host took every event but the end of the mount.
+/// The host took every event but the end of the mount: `Closed`, and before
+/// it the report that the close leaves when it ended a round or the unlock,
+/// which says that no round runs any more.
 fn assert_only_the_end(closed: &Closed) {
     assert!(
         matches!(
@@ -727,7 +729,16 @@ fn assert_only_the_end(closed: &Closed) {
             [Event::Closed {
                 report: CloseReport::Clean,
                 error: None
-            }]
+            }] | [
+                Event::SyncReport(SyncReport {
+                    round_running: false,
+                    ..
+                }),
+                Event::Closed {
+                    report: CloseReport::Clean,
+                    error: None
+                }
+            ]
         ),
         "{:?}",
         closed.undelivered
@@ -800,6 +811,17 @@ fn a_joined_account_unlocks_its_device_and_its_domain_key_through_the_host() {
             .complete_effect_with_key(host.handle, list, device_key()),
         Err(Error::WrongEffectResult)
     );
+    // Nor does either answer about the device key (ABI 1.67 for the
+    // unavailable secret store); the request still waits.
+    for answer in [
+        EffectResult::DeviceKeyMissing,
+        EffectResult::DeviceKeyUnavailable,
+    ] {
+        assert_eq!(
+            host.runtime.complete_effect(host.handle, list, answer),
+            Err(Error::WrongEffectResult)
+        );
+    }
     host.quiet();
     assert_eq!(host.statuses, [SyncStatus::Unlocking]);
     host.answer(list, host.enrolled.devices("active"));
@@ -895,6 +917,52 @@ fn a_host_without_the_device_key_ends_the_unlock() {
             SyncStatus::Resolving,
             SyncStatus::Ready
         ]
+    );
+    host.close();
+}
+
+/// A host whose secret store cannot be read now (ABI 1.67) ends the unlock
+/// as a missing key does, but with its own status and problem: nothing is
+/// sent to the service, nothing is retried, and a new request reads the key
+/// again and unlocks as before.
+#[test]
+fn a_host_whose_secret_store_cannot_be_read_ends_the_unlock_with_its_own_status() {
+    let mut host = Host::joined();
+    reports();
+    let ticket = host.unlock();
+    let key = host.key_effect();
+    host.started(ticket, UnlockStart::Started);
+    host.runtime
+        .complete_effect(host.handle, key, EffectResult::DeviceKeyUnavailable)
+        .unwrap();
+    host.reaches(SyncStatus::DeviceKeyUnavailable);
+    // Nothing is sent to the service and nothing is retried.
+    host.advance(10 * EFFECT_TIMEOUT_MS);
+    host.quiet();
+    let report = reports().last().copied().expect("a reduced status");
+    assert_eq!(report.problem, Some(SyncProblem::DeviceKeyUnavailable));
+    assert!(!report.setup_required);
+    // A new request starts a new unlock, which asks for the key again; with
+    // the key it goes on as for any device that holds one.
+    host.unlock_with_key();
+    host.unlock_device();
+    let domain = host.request(&http::domain_key());
+    host.answer(domain, host.enrolled.domain_key());
+    host.resolve();
+    host.first_round();
+    assert_eq!(
+        host.statuses,
+        [
+            SyncStatus::Unlocking,
+            SyncStatus::DeviceKeyUnavailable,
+            SyncStatus::Unlocking,
+            SyncStatus::Resolving,
+            SyncStatus::Ready
+        ]
+    );
+    assert_ne!(
+        reports().last().and_then(|report| report.problem),
+        Some(SyncProblem::DeviceKeyUnavailable)
     );
     host.close();
 }
@@ -1182,19 +1250,24 @@ fn the_latest_status_that_nobody_took_is_handed_over_at_close() {
     let list = host.request(&http::list_devices());
     host.answer(list, HttpAnswer::NoResponse);
     // The host does not poll any more. An accepted answer runs before the
-    // close, and the status that it led to is among what the close hands
-    // over, after the ordered events.
+    // close, and the status and the report that it led to are among what
+    // the close hands over, before `Closed`, which is the last event.
     let closed = close(&host.runtime, host.handle);
     assert_eq!(closed.report, CloseReport::Clean);
     assert!(
         matches!(
             closed.undelivered.as_slice(),
             [
+                Event::Sync(SyncStatus::Waiting),
+                Event::SyncReport(SyncReport {
+                    problem: Some(SyncProblem::Offline),
+                    round_running: false,
+                    ..
+                }),
                 Event::Closed {
                     report: CloseReport::Clean,
                     error: None
-                },
-                Event::Sync(SyncStatus::Waiting)
+                }
             ]
         ),
         "{:?}",
@@ -1272,7 +1345,7 @@ fn a_request_that_is_withdrawn_before_the_host_took_it_is_not_delivered() {
         closed.undelivered
     );
     assert!(matches!(
-        closed.undelivered.first(),
+        closed.undelivered.last(),
         Some(Event::Closed {
             report: CloseReport::Clean,
             error: None
@@ -1806,4 +1879,102 @@ fn a_domain_key_is_created_bound_to_the_key_state_of_this_device() {
     host.first_round();
     host.quiet();
     host.close();
+}
+
+/// Waits, without polling, until `done` holds for the mount's shared state.
+fn until_shared(host: &Host, done: impl Fn(&Shared) -> bool) {
+    let mount = host.runtime.mount(host.handle).unwrap();
+    let deadline = Instant::now() + WAIT;
+    while !done(&mount.guard()) {
+        assert!(Instant::now() < deadline, "the mount did not get there");
+        std::thread::sleep(Duration::from_millis(1));
+    }
+}
+
+/// Every event that a host polls from now until the poll comes back empty.
+fn polled_to_the_end(runtime: &Runtime, handle: Handle) -> Vec<Event> {
+    let mut events = Vec::new();
+    while let Some(event) = runtime.poll(handle, Some(WAIT)).unwrap() {
+        events.push(event);
+    }
+    events
+}
+
+#[test]
+fn a_status_and_a_report_that_no_poll_took_come_before_closed_and_nothing_follows_it() {
+    let host = Host::joined();
+    host.runtime
+        .submit(host.handle, Work::Unlock { store: host.store })
+        .unwrap();
+    // The unlock announces its status; the host has not polled it yet.
+    until_shared(&host, |shared| {
+        shared.status.is_some() && shared.sync_report.is_some()
+    });
+    host.runtime.begin_close(host.handle, None).unwrap();
+    until_shared(&host, |shared| shared.report.is_some());
+    let events = polled_to_the_end(&host.runtime, host.handle);
+    let closed = events
+        .iter()
+        .position(|event| matches!(event, Event::Closed { .. }))
+        .expect("no Closed event");
+    assert_eq!(closed, events.len() - 1, "{events:?}");
+    assert!(
+        events[..closed]
+            .iter()
+            .any(|event| matches!(event, Event::Sync(_))),
+        "{events:?}"
+    );
+    assert!(
+        events[..closed]
+            .iter()
+            .any(|event| matches!(event, Event::SyncReport(_))),
+        "{events:?}"
+    );
+    assert!(matches!(
+        events[closed],
+        Event::Closed {
+            report: CloseReport::Clean,
+            error: None
+        }
+    ));
+    // The joined handle hands over nothing more.
+    let closed = host
+        .runtime
+        .join_close(host.handle, Some(WAIT))
+        .unwrap()
+        .unwrap();
+    assert!(closed.undelivered.is_empty(), "{:?}", closed.undelivered);
+}
+
+#[test]
+fn a_close_with_nothing_pending_ends_with_closed() {
+    let mut host = Host::joined();
+    host.quiet();
+    host.runtime.begin_close(host.handle, None).unwrap();
+    until_shared(&host, |shared| shared.report.is_some());
+    let events = polled_to_the_end(&host.runtime, host.handle);
+    let last = events.last().expect("no event");
+    assert!(
+        matches!(
+            last,
+            Event::Closed {
+                report: CloseReport::Clean,
+                error: None
+            }
+        ),
+        "{events:?}"
+    );
+    assert_eq!(
+        events
+            .iter()
+            .filter(|event| matches!(event, Event::Closed { .. }))
+            .count(),
+        1
+    );
+    assert!(
+        host.runtime
+            .poll(host.handle, Some(WAIT))
+            .unwrap()
+            .is_none()
+    );
 }

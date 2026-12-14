@@ -443,6 +443,16 @@ impl Session<'_, '_, '_> {
                 };
                 self.mount.completed(ticket, completion);
             }
+            // The secret store cannot be read now (ABI 1.67): nothing is
+            // read or written.
+            (Step::Key { asked }, Answer::Result(EffectResult::DeviceKeyUnavailable)) => {
+                let completion = if matches!(asked, Asked::Confirm(_)) {
+                    Completion::Pairing(Pairing::DeviceKeyUnavailable)
+                } else {
+                    Completion::PairingReview(PairingReview::DeviceKeyUnavailable)
+                };
+                self.mount.completed(ticket, completion);
+            }
             (Step::List { attempt, run }, Answer::Result(EffectResult::Http(answer))) => {
                 self.account_listed(ticket, attempt, run, &answer);
             }

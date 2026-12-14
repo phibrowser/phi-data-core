@@ -1225,8 +1225,8 @@ message SecondaryBookmark {
 
 // Pane 3 or 4 of a split bookmark (ABI 1.35). The URL is taken as the second
 // pane's URL is: a URL that CreateBookmark refuses for the second pane is
-// INVALID_URL. An absent or empty title is none. The panes are device-local
-// under this schema: they never sync, take no stamp and have no image.
+// INVALID_URL. An absent or empty title is none. The panes sync with the
+// bookmark: an edit of them takes an edit stamp. They have no image.
 message ExtraPane {
   UrlInput url = 1;
   optional string title = 2;
@@ -1409,10 +1409,11 @@ message EditBookmark {
   AssetPatch asset = 10;
   AssetPatch secondary_asset = 11;
   // Panes 3 and 4 (ABI 1.35). Clearing the second URL clears them too, and
-  // that dominates a `set` in the same edit. An edit of these panes alone is
-  // a local change: it moves the row's revision and publishes nothing. A host
-  // that knows only two panes leaves it absent and keeps the edit and its
-  // digest as they were.
+  // that dominates a `set` in the same edit. An edit of these panes, also
+  // alone, is synced as an edit of the second pane is: it takes an edit
+  // stamp, moves the bookmark's edit date and publishes the panes with the
+  // bookmark. A host that knows only two panes leaves it absent and keeps the
+  // edit and its digest as they were.
   ExtraPanesPatch extra_panes = 12;
 }
 
@@ -1871,6 +1872,10 @@ enum SyncProblem {
   // round can supply (for example an item that an import left without it).
   // The item stays on the device; the round is counted as failed (ABI 1.57).
   SYNC_PROBLEM_LOCAL_STATE_MISSING = 9;
+  // The host could not read its secret store, so whether this device has a
+  // private key is not known (ABI 1.67). Nothing is wrong with the key that
+  // the core can see; the host unlocks again when its store can be read.
+  SYNC_PROBLEM_DEVICE_KEY_UNAVAILABLE = 10;
 }
 
 // The core applied a requested Pin scope by itself (ABI 1.35): after the
@@ -1922,6 +1927,11 @@ enum SyncStatus {
   // The unlock ended without a result, because the store's enrollment changed
   // under it. Nothing is retried; UnlockSync decides anew.
   SYNC_STATUS_STOPPED = 8;
+  // The host answered that its secret store cannot be read now
+  // (device_key_unavailable, ABI 1.67). The unlock ended, and nothing of the
+  // device key was created, changed or sent. Nothing is retried until the
+  // host sends UnlockSync again, which reads the key anew.
+  SYNC_STATUS_DEVICE_KEY_UNAVAILABLE = 9;
 }
 
 // A writer advanced the view to `revision` and can have changed these
@@ -2137,15 +2147,23 @@ enum DeviceKeyRotationStep {
 // read_device_key: read the private key of this account's device from the
 // platform's secret store. The key is answered with
 // phi_core_complete_effect_secret_v1 and is never part of a message. A host
-// that has no key answers with EffectCompletion.device_key_missing. The core
-// sets no deadline for this effect: the host must answer it.
+// whose store was read and holds no key answers with
+// EffectCompletion.device_key_missing. A host whose store cannot be read now
+// (it is locked, or its service does not answer) answers with
+// EffectCompletion.device_key_unavailable (ABI 1.67), never with
+// device_key_missing: the core takes "missing" as the proof that the key is
+// gone, and the key check of RemoveThisDevice and ResetAccountSyncData then
+// makes a new key active over the absence. The core sets no deadline for this
+// effect: the host must answer it.
 
 // create_device_key: read the private key of this account's device as
 // read_device_key does, and when the platform's secret store has none, create
 // one and keep it there before answering. Reading and creating are one step
 // of the secret store: two answers never name two keys. The answers are those
-// of read_device_key; device_key_missing says that no key could be kept. The
-// core sets no deadline for this effect.
+// of read_device_key; device_key_missing says that the store was read, held
+// no key, and no key could be kept; device_key_unavailable (ABI 1.67) says
+// that the store could not be read (or written) now, and that nothing was
+// created. The core sets no deadline for this effect.
 
 // One request to the sync service. The host sends it to its sync host with
 // the account's bearer token, never answers a GET from a cache, sends a body
@@ -2325,7 +2343,9 @@ message EffectCompletion {
   oneof result {
     SpaceObserved space_observed = 2;
     SpaceHidden space_hidden = 3;
-    // The answer to read_device_key when the host has no key.
+    // The answer to read_device_key and create_device_key when the host's
+    // secret store was read and holds no key (for create_device_key: and no
+    // key could be kept).
     Empty device_key_missing = 4;
     HttpAnswer http = 5;
     NativeProfileList profiles = 6;
@@ -2341,6 +2361,18 @@ message EffectCompletion {
     DeviceKeyRotationState device_key_rotation = 16;
     DeviceKeyRemovalState device_key_removal = 17;
     AccountDataRemoval account_data_removal = 18;
+    // The answer to read_device_key and create_device_key when the host's
+    // secret store cannot be read (for create_device_key: read and written)
+    // now, so whether a key exists is not known; nothing was created
+    // (ABI 1.67). It is never taken for device_key_missing: the core
+    // creates, stages, activates and retires no device key on it and sends
+    // nothing to the sync service on the strength of it. The step that asked
+    // ends with its own DEVICE_KEY_UNAVAILABLE answer (a cleanup's key check:
+    // SYNC_CLEANUP_OUTCOME_PENDING), and the same work can be sent again. A
+    // host sends it only to a core whose CoreInfo.abi_minor is 67 or more:
+    // an older core refuses the completion (an unknown field), and the
+    // effect stays unanswered.
+    Empty device_key_unavailable = 19;
   }
 }
 
@@ -2680,7 +2712,13 @@ message HttpAnswer {
   oneof kind {
     HttpResponse response = 1;
     // Nothing came back: no connection, a timeout, or no token to send the
-    // request with.
+    // request with. Also the answer when the response is too large to hand
+    // over: the whole encoded EffectCompletion (the body with the token, the
+    // status, the header values and their framing) must fit in
+    // CoreInfo.max_message_bytes (16 MiB), and a larger one is refused with
+    // PHI_CORE_TOO_LARGE while the effect still waits. A host never
+    // truncates a body: it stops reading and answers no_response, which the
+    // core takes as no connection.
     Empty no_response = 2;
   }
 }
@@ -2941,11 +2979,28 @@ message MigrationAttempt {
   // From VERIFIED on: the target's logical digest when it was verified
   // (ABI 1.56); activation requires it.
   bytes verification_digest = 11;
+  // Only in the status of the answer to the `BuildTarget` step that refused
+  // the export (ABI 1.69): which rule refused which kind of record, each
+  // (class, reason, record kind) with its count, ordered by the class's, the
+  // reason's and the kind's numbers. A record is counted once per reason, so
+  // the counts of one class can add up to more than its `refusals` count.
+  // Not stored: a status read later carries `refusals` alone, and an older
+  // core never sends it. Reasons and kinds only, never a record's content.
+  repeated MigrationRefusalDetail refusal_details = 12;
 }
 
 message MigrationRefusalCount {
   MigrationRefusalClass class = 1;
   uint64 count = 2;
+}
+
+// The records that one rule refused, of one kind (ABI 1.69).
+message MigrationRefusalDetail {
+  // The reason's class, the same as in `MigrationAttempt.refusals`.
+  MigrationRefusalClass class = 1;
+  MigrationRefusalReason reason = 2;
+  MigrationRecordKind record = 3;
+  uint64 count = 4;
 }
 
 // Why a build refuses an export (ABI 1.55, M6-3). A refused export needs a
@@ -2975,6 +3030,300 @@ enum MigrationRefusalClass {
   MIGRATION_REFUSAL_CLASS_PIN_IDENTITY_DIVERGENT = 10;
   // Legacy sync state that the import cannot carry (ABI 1.58).
   MIGRATION_REFUSAL_CLASS_SYNC_STATE_UNSUPPORTED = 11;
+}
+
+// Which rule refused a record (ABI 1.69): one value per distinct rule of the
+// import's planner, each of exactly one class (named at the end of its
+// comment). Numbers are never reused; a later core may add values.
+enum MigrationRefusalReason {
+  MIGRATION_REFUSAL_REASON_UNSPECIFIED = 0;
+  // An entry of a Profile's `tabs` names no record. Class DANGLING_REFERENCE.
+  MIGRATION_REFUSAL_REASON_PROFILE_TABS_ENTRY_DANGLING = 1;
+  // A Tab's `profile` relationship names no record. Class DANGLING_REFERENCE.
+  MIGRATION_REFUSAL_REASON_TAB_PROFILE_DANGLING = 2;
+  // A Tab's `parent` names no record. Class DANGLING_REFERENCE.
+  MIGRATION_REFUSAL_REASON_TAB_PARENT_DANGLING = 3;
+  // An entry of a Tab's `children` names no record. Class DANGLING_REFERENCE.
+  MIGRATION_REFUSAL_REASON_TAB_CHILD_DANGLING = 4;
+  // A Space's `bookmarkRoot` names no record. Class DANGLING_REFERENCE.
+  MIGRATION_REFUSAL_REASON_SPACE_ROOT_DANGLING = 5;
+  // A Profile's `bookmarkRoot` names no record. Class DANGLING_REFERENCE.
+  MIGRATION_REFUSAL_REASON_PROFILE_ROOT_DANGLING = 6;
+  // A Space's `profileId` names no Profile. Class DANGLING_REFERENCE.
+  MIGRATION_REFUSAL_REASON_SPACE_PROFILE_MISSING = 7;
+  // A Tab's denormalized `profileId` names no Profile. Class DANGLING_REFERENCE.
+  MIGRATION_REFUSAL_REASON_TAB_PROFILE_ID_MISSING = 8;
+  // A Tab's `spaceId` names no Space (and is not `default-space`). Class
+  // DANGLING_REFERENCE.
+  MIGRATION_REFUSAL_REASON_TAB_SPACE_ID_MISSING = 9;
+  // A Tab's `splitPartnerGuid` names no Tab. Class DANGLING_REFERENCE.
+  MIGRATION_REFUSAL_REASON_SPLIT_PARTNER_MISSING = 10;
+  // A live URL rule's `spaceId` names no Space (and no reserved target). A
+  // deleted one is decided by `RuleTombstoneSpaceMissing` or dropped. Class
+  // DANGLING_REFERENCE.
+  MIGRATION_REFUSAL_REASON_RULE_SPACE_MISSING = 11;
+  // A legacy Profile mapping names a local Profile that the export does not
+  // hold, without a deletion intent for it. Class DANGLING_REFERENCE.
+  MIGRATION_REFUSAL_REASON_PROFILE_MAPPING_LOCAL_MISSING = 12;
+  // A legacy Space mapping names a local Space that the export does not hold.
+  // Class DANGLING_REFERENCE.
+  MIGRATION_REFUSAL_REASON_SPACE_MAPPING_LOCAL_MISSING = 13;
+  // An entry of a Profile's `tabs` names a record that is not a Tab. Class
+  // WRONG_KIND.
+  MIGRATION_REFUSAL_REASON_PROFILE_TABS_ENTRY_NOT_TAB = 14;
+  // A Profile's `tabs` names one Tab twice. Class WRONG_KIND.
+  MIGRATION_REFUSAL_REASON_PROFILE_TABS_ENTRY_REPEATED = 15;
+  // A Profile's `tabs` is not the set of Tabs whose `profile` is the Profile.
+  // Class WRONG_KIND.
+  MIGRATION_REFUSAL_REASON_PROFILE_TABS_MISMATCH = 16;
+  // A Tab's `profile` relationship names a record that is not a Profile. Class
+  // WRONG_KIND.
+  MIGRATION_REFUSAL_REASON_TAB_PROFILE_NOT_PROFILE = 17;
+  // A Tab's `profile` relationship and its denormalized `profileId` disagree.
+  // Class WRONG_KIND.
+  MIGRATION_REFUSAL_REASON_TAB_PROFILE_ID_DISAGREES = 18;
+  // A Tab's `parent` names a record that is not a Tab. Class WRONG_KIND.
+  MIGRATION_REFUSAL_REASON_TAB_PARENT_NOT_TAB = 19;
+  // An entry of a Tab's `children` names a record that is not a Tab. Class
+  // WRONG_KIND.
+  MIGRATION_REFUSAL_REASON_TAB_CHILD_NOT_TAB = 20;
+  // A Tab's `children` names one Tab twice. Class WRONG_KIND.
+  MIGRATION_REFUSAL_REASON_TAB_CHILDREN_ENTRY_REPEATED = 21;
+  // A Tab's `children` is not the set of Tabs whose `parent` is the Tab. Class
+  // WRONG_KIND.
+  MIGRATION_REFUSAL_REASON_TAB_CHILDREN_MISMATCH = 22;
+  // A Pin's split partner is not a Pin, or another row's partner is a Pin. Class
+  // WRONG_KIND.
+  MIGRATION_REFUSAL_REASON_SPLIT_PARTNER_KIND_MISMATCH = 23;
+  // A bookmark's or folder's parent is not a folder. Class WRONG_KIND.
+  MIGRATION_REFUSAL_REASON_BOOKMARK_PARENT_NOT_FOLDER = 24;
+  // A Pin has a parent. Class WRONG_KIND.
+  MIGRATION_REFUSAL_REASON_PIN_HAS_PARENT = 25;
+  // An open or other Tab row's parent is a bookmark, folder or Pin. Class
+  // WRONG_KIND.
+  MIGRATION_REFUSAL_REASON_TAB_PARENT_WRONG_KIND = 26;
+  // A Space's `bookmarkRoot` names a record that is not a Tab. Class WRONG_KIND.
+  MIGRATION_REFUSAL_REASON_SPACE_ROOT_NOT_TAB = 27;
+  // A Profile's `bookmarkRoot` names a record that is not a Tab. Class
+  // WRONG_KIND.
+  MIGRATION_REFUSAL_REASON_PROFILE_ROOT_NOT_TAB = 28;
+  // A root pointer (of a Space or a Profile) names a Tab that is not a folder
+  // without a parent. Class WRONG_KIND.
+  MIGRATION_REFUSAL_REASON_ROOT_NOT_TOP_LEVEL_FOLDER = 29;
+  // A Space's root belongs to another Profile or another Space. Class
+  // WRONG_KIND.
+  MIGRATION_REFUSAL_REASON_SPACE_ROOT_OTHER_PLACE = 30;
+  // A Profile's root belongs to another Profile. Class WRONG_KIND.
+  MIGRATION_REFUSAL_REASON_PROFILE_ROOT_OTHER_PROFILE = 31;
+  // A Profile's root lies in an ordinary Space that does not point to it, or in
+  // no Space. Class WRONG_KIND.
+  MIGRATION_REFUSAL_REASON_PROFILE_ROOT_OTHER_SPACE = 32;
+  // Folders, or open or other Tab rows, that contain themselves. Class
+  // FOLDER_CYCLE.
+  MIGRATION_REFUSAL_REASON_PARENT_CYCLE = 33;
+  // Two Profiles with one `profileId`. Class DUPLICATE_IDENTITY.
+  MIGRATION_REFUSAL_REASON_PROFILE_ID_DUPLICATE = 34;
+  // Two Profiles with one GUID. Class DUPLICATE_IDENTITY.
+  MIGRATION_REFUSAL_REASON_PROFILE_GUID_DUPLICATE = 35;
+  // Two Profiles with one sync ID. Class DUPLICATE_IDENTITY.
+  MIGRATION_REFUSAL_REASON_PROFILE_SYNC_ID_DUPLICATE = 36;
+  // Two Spaces with one `spaceId`. Class DUPLICATE_IDENTITY.
+  MIGRATION_REFUSAL_REASON_SPACE_ID_DUPLICATE = 37;
+  // Two Tabs with one GUID. Class DUPLICATE_IDENTITY.
+  MIGRATION_REFUSAL_REASON_TAB_GUID_DUPLICATE = 38;
+  // Two bookmarks or folders with one sync ID. Class DUPLICATE_IDENTITY.
+  MIGRATION_REFUSAL_REASON_BOOKMARK_SYNC_ID_DUPLICATE = 39;
+  // More than one data settings record. Class DUPLICATE_IDENTITY.
+  MIGRATION_REFUSAL_REASON_SETTINGS_RECORD_DUPLICATE = 40;
+  // Two roots of one ordinary Space. Class DUPLICATE_IDENTITY.
+  MIGRATION_REFUSAL_REASON_SPACE_ROOT_DUPLICATE = 41;
+  // Two live Pins of one owner whose lineages are one in the native lookup form.
+  // Class DUPLICATE_IDENTITY.
+  MIGRATION_REFUSAL_REASON_PIN_LINEAGE_DUPLICATE = 42;
+  // Two URL rules with one ID. Class DUPLICATE_IDENTITY.
+  MIGRATION_REFUSAL_REASON_RULE_ID_DUPLICATE = 43;
+  // Two spellings of one URL rule identity or merge partner that are canonically
+  // equal. Class DUPLICATE_IDENTITY.
+  MIGRATION_REFUSAL_REASON_RULE_IDENTITY_SPELLINGS = 44;
+  // Two URL rules with one sync ID. Class DUPLICATE_IDENTITY.
+  MIGRATION_REFUSAL_REASON_RULE_SYNC_ID_DUPLICATE = 45;
+  // A legacy Profile mapping with an empty global UUID. Class
+  // DUPLICATE_IDENTITY.
+  MIGRATION_REFUSAL_REASON_PROFILE_MAPPING_GLOBAL_EMPTY = 46;
+  // Two legacy Profile mappings with one global UUID. Class DUPLICATE_IDENTITY.
+  MIGRATION_REFUSAL_REASON_PROFILE_MAPPING_GLOBAL_DUPLICATE = 47;
+  // A legacy Space mapping with an empty global UUID. Class DUPLICATE_IDENTITY.
+  MIGRATION_REFUSAL_REASON_SPACE_MAPPING_GLOBAL_EMPTY = 48;
+  // Two legacy Space mappings with one global UUID. Class DUPLICATE_IDENTITY.
+  MIGRATION_REFUSAL_REASON_SPACE_MAPPING_GLOBAL_DUPLICATE = 49;
+  // Two legacy bookmark cursors claim one local row. Class DUPLICATE_IDENTITY.
+  MIGRATION_REFUSAL_REASON_BOOKMARK_CURSOR_CLAIM_DUPLICATE = 50;
+  // Two legacy Pin cursors claim one local row. Class DUPLICATE_IDENTITY.
+  MIGRATION_REFUSAL_REASON_PIN_CURSOR_CLAIM_DUPLICATE = 51;
+  // Two legacy URL rule cursors claim one local row. Class DUPLICATE_IDENTITY.
+  MIGRATION_REFUSAL_REASON_RULE_CURSOR_CLAIM_DUPLICATE = 52;
+  // Two roots of one Profile's default Space. Class DEFAULT_SPACE.
+  MIGRATION_REFUSAL_REASON_DEFAULT_SPACE_ROOT_DUPLICATE = 53;
+  // The account default `defaultSpaceId` names no Space. Class DEFAULT_SPACE.
+  MIGRATION_REFUSAL_REASON_DEFAULT_SPACE_ID_MISSING = 54;
+  // A date that the core cannot store (not finite or out of range). Class
+  // UNSUPPORTED_VALUE.
+  MIGRATION_REFUSAL_REASON_DATE_UNREPRESENTABLE = 55;
+  // An empty sync ID of a Profile, a Tab or a URL rule. Class UNSUPPORTED_VALUE.
+  MIGRATION_REFUSAL_REASON_SYNC_ID_EMPTY = 56;
+  // An empty Pin lineage. Class UNSUPPORTED_VALUE.
+  MIGRATION_REFUSAL_REASON_PIN_LINEAGE_EMPTY = 57;
+  // An empty URL rule merge partner. Class UNSUPPORTED_VALUE.
+  MIGRATION_REFUSAL_REASON_MERGE_PARTNER_EMPTY = 58;
+  // An empty `profileId`. Class UNSUPPORTED_VALUE.
+  MIGRATION_REFUSAL_REASON_PROFILE_ID_EMPTY = 59;
+  // An empty `spaceId`. Class UNSUPPORTED_VALUE.
+  MIGRATION_REFUSAL_REASON_SPACE_ID_EMPTY = 60;
+  // An empty Tab GUID. Class UNSUPPORTED_VALUE.
+  MIGRATION_REFUSAL_REASON_TAB_GUID_EMPTY = 61;
+  // An empty URL rule ID. Class UNSUPPORTED_VALUE.
+  MIGRATION_REFUSAL_REASON_RULE_ID_EMPTY = 62;
+  // A Pin scope value that the core does not know. Class UNSUPPORTED_VALUE.
+  MIGRATION_REFUSAL_REASON_PIN_SCOPE_UNKNOWN = 63;
+  // A bookmark's or folder's sync ID that the owned-ID guard refuses. Class
+  // UNSUPPORTED_VALUE.
+  MIGRATION_REFUSAL_REASON_BOOKMARK_SYNC_ID_INVALID = 64;
+  // A Pin without a lineage. Class UNSUPPORTED_VALUE.
+  MIGRATION_REFUSAL_REASON_PIN_LINEAGE_MISSING = 65;
+  // A Pin lineage that the native guard refuses. Class UNSUPPORTED_VALUE.
+  MIGRATION_REFUSAL_REASON_PIN_LINEAGE_INVALID = 66;
+  // A bookmark root with a sync ID. Class UNSUPPORTED_VALUE.
+  MIGRATION_REFUSAL_REASON_ROOT_HAS_SYNC_ID = 67;
+  // A URL rule target under `space.incognito` other than the bare one. Class
+  // UNSUPPORTED_VALUE.
+  MIGRATION_REFUSAL_REASON_RULE_TARGET_INCOGNITO_VARIANT = 68;
+  // A URL rule's sync ID that the owned-ID guard refuses. Class
+  // UNSUPPORTED_VALUE.
+  MIGRATION_REFUSAL_REASON_RULE_SYNC_ID_INVALID = 69;
+  // A URL rule's merge partner without a sync ID, refused by the owned-ID guard,
+  // or equal to the rule's own sync ID. Class UNSUPPORTED_VALUE.
+  MIGRATION_REFUSAL_REASON_RULE_MERGE_PARTNER_INVALID = 70;
+  // A never-published URL rule whose first-publication stamps cannot be derived
+  // from its dates. Class UNSUPPORTED_VALUE.
+  MIGRATION_REFUSAL_REASON_RULE_STAMP_UNREPRESENTABLE = 71;
+  // The account default `defaultSpaceId` is not text. Class UNSUPPORTED_VALUE.
+  MIGRATION_REFUSAL_REASON_DEFAULT_SPACE_ID_NOT_TEXT = 72;
+  // A never-published bookmark, folder or Pin whose stamps cannot be derived
+  // from its dates. Class UNSUPPORTED_VALUE.
+  MIGRATION_REFUSAL_REASON_UNPUBLISHED_TAB_STAMP_UNREPRESENTABLE = 73;
+  // A never-published Pin whose content intent the core's rules refuse. Class
+  // UNSUPPORTED_VALUE.
+  MIGRATION_REFUSAL_REASON_UNPUBLISHED_PIN_INTENT_REFUSED = 74;
+  // A never-published Space whose local state cannot be built from its row and
+  // its preferences. Class UNSUPPORTED_VALUE.
+  MIGRATION_REFUSAL_REASON_UNPUBLISHED_SPACE_STATE_REFUSED = 75;
+  // A device setting of a proven account whose value the setting does not
+  // accept. Class UNSUPPORTED_VALUE.
+  MIGRATION_REFUSAL_REASON_DEVICE_SETTING_VALUE_INVALID = 76;
+  // A bookmark or folder without a Profile or a Space. Class UNPLACED.
+  MIGRATION_REFUSAL_REASON_BOOKMARK_WITHOUT_PLACE = 77;
+  // A bookmark's or folder's Space belongs to another Profile. Class UNPLACED.
+  MIGRATION_REFUSAL_REASON_BOOKMARK_SPACE_OTHER_PROFILE = 78;
+  // A bookmark's or folder's parent folder is in another place. Class UNPLACED.
+  MIGRATION_REFUSAL_REASON_BOOKMARK_PARENT_OTHER_PLACE = 79;
+  // A bookmark or folder that no root reaches. Class UNPLACED.
+  MIGRATION_REFUSAL_REASON_BOOKMARK_UNROOTED = 80;
+  // A Pin with a Space but no Profile. Class UNPLACED.
+  MIGRATION_REFUSAL_REASON_PIN_SPACE_WITHOUT_PROFILE = 81;
+  // Under Space scope, a Pin's Space belongs to another Profile. Class UNPLACED.
+  MIGRATION_REFUSAL_REASON_PIN_SPACE_OTHER_PROFILE = 82;
+  // A dormant Pin outside a Profile owner under Space scope. Class UNPLACED.
+  MIGRATION_REFUSAL_REASON_DORMANT_PIN_MISPLACED = 83;
+  // An open or other Tab row with a Space but no Profile. Class UNPLACED.
+  MIGRATION_REFUSAL_REASON_TAB_SPACE_WITHOUT_PROFILE = 84;
+  // An open or other Tab row whose parent is in another place. Class UNPLACED.
+  MIGRATION_REFUSAL_REASON_TAB_PARENT_OTHER_PLACE = 85;
+  // The halves of a split pair differ in owner or dormancy, are one row, or are
+  // not reciprocal. Class UNPLACED.
+  MIGRATION_REFUSAL_REASON_SPLIT_PAIR_MISMATCH = 86;
+  // Two Pins name one split partner. Class UNPLACED.
+  MIGRATION_REFUSAL_REASON_SPLIT_PARTNER_SHARED = 87;
+  // A legacy Pin cursor key that is no Pin identity, or the legacy client's
+  // unresolved-owner placeholder. Class PIN_IDENTITY_DIVERGENT.
+  MIGRATION_REFUSAL_REASON_PIN_CURSOR_KEY_NOT_IDENTITY = 88;
+  // A legacy Pin cursor of an owner that this device does not map, with a
+  // baseline or a pending deletion. Class PIN_IDENTITY_DIVERGENT.
+  MIGRATION_REFUSAL_REASON_PIN_CURSOR_OWNER_UNMAPPED = 89;
+  // A legacy sync part that is not of the reviewed shape. Class
+  // SYNC_STATE_UNSUPPORTED.
+  MIGRATION_REFUSAL_REASON_SYNC_PART_MALFORMED = 90;
+  // A legacy sync part of a format version that is not the reviewed one. Class
+  // SYNC_STATE_UNSUPPORTED.
+  MIGRATION_REFUSAL_REASON_SYNC_PART_FORMAT_UNKNOWN = 91;
+  // File parts of one legacy sync file that do not join, or two entries of one
+  // defaults key. Class SYNC_STATE_UNSUPPORTED.
+  MIGRATION_REFUSAL_REASON_SYNC_PARTS_DISJOINT = 92;
+  // A bookmark or folder with a sync identity that no carried cursor claims.
+  // Class SYNC_STATE_UNSUPPORTED.
+  MIGRATION_REFUSAL_REASON_BOOKMARK_CURSOR_MISSING = 93;
+  // A legacy bookmark cursor whose pending deletion has a live row or no
+  // decision time. Class SYNC_STATE_UNSUPPORTED.
+  MIGRATION_REFUSAL_REASON_BOOKMARK_CURSOR_DELETE_INCONSISTENT = 94;
+  // A legacy Pin cursor whose pending deletion has a live row or no decision
+  // time. Class SYNC_STATE_UNSUPPORTED.
+  MIGRATION_REFUSAL_REASON_PIN_CURSOR_DELETE_INCONSISTENT = 95;
+  // A legacy URL rule cursor whose pending deletion has a live row or no
+  // decision time. Class SYNC_STATE_UNSUPPORTED.
+  MIGRATION_REFUSAL_REASON_RULE_CURSOR_DELETE_INCONSISTENT = 96;
+  // A legacy bookmark cursor whose baseline is not a bookmark entity. Class
+  // SYNC_STATE_UNSUPPORTED.
+  MIGRATION_REFUSAL_REASON_BOOKMARK_CURSOR_PAYLOAD_UNREADABLE = 97;
+  // A legacy bookmark cursor whose local state the core cannot carry. Class
+  // SYNC_STATE_UNSUPPORTED.
+  MIGRATION_REFUSAL_REASON_BOOKMARK_CURSOR_STATE_UNSUPPORTED = 98;
+  // A legacy Pin cursor whose baseline is not a Pin entity. Class
+  // SYNC_STATE_UNSUPPORTED.
+  MIGRATION_REFUSAL_REASON_PIN_CURSOR_PAYLOAD_UNREADABLE = 99;
+  // A legacy Pin cursor whose local state the core cannot carry. Class
+  // SYNC_STATE_UNSUPPORTED.
+  MIGRATION_REFUSAL_REASON_PIN_CURSOR_STATE_UNSUPPORTED = 100;
+  // A legacy URL rule cursor whose baseline is not a URL rule entity. Class
+  // SYNC_STATE_UNSUPPORTED.
+  MIGRATION_REFUSAL_REASON_RULE_CURSOR_PAYLOAD_UNREADABLE = 101;
+  // A legacy URL rule cursor whose local state the core cannot carry. Class
+  // SYNC_STATE_UNSUPPORTED.
+  MIGRATION_REFUSAL_REASON_RULE_CURSOR_STATE_UNSUPPORTED = 102;
+  // A legacy Profile cursor renamed here whose baseline is not a Profile entity.
+  // Class SYNC_STATE_UNSUPPORTED.
+  MIGRATION_REFUSAL_REASON_PROFILE_CURSOR_PAYLOAD_UNREADABLE = 103;
+  // A published Space changed here whose edit stamp cannot be derived from its
+  // date. Class SYNC_STATE_UNSUPPORTED.
+  MIGRATION_REFUSAL_REASON_SPACE_EDIT_STAMP_UNREPRESENTABLE = 104;
+  // A deleted URL rule whose `spaceId` names no Space while the account still
+  // awaits its deletion (a carried legacy cursor with a pending deletion): the
+  // Store publishes a rule's tombstone only from its row, which needs the Space,
+  // or from its own record of the Space's removal. Class DANGLING_REFERENCE.
+  MIGRATION_REFUSAL_REASON_RULE_TOMBSTONE_SPACE_MISSING = 105;
+}
+
+// The kind of a refused record (ABI 1.69). A record of the legacy Tab entity
+// is told by its type.
+enum MigrationRecordKind {
+  MIGRATION_RECORD_KIND_UNSPECIFIED = 0;
+  MIGRATION_RECORD_KIND_PROFILE = 1;
+  MIGRATION_RECORD_KIND_SPACE = 2;
+  MIGRATION_RECORD_KIND_URL_RULE = 3;
+  // The data settings record.
+  MIGRATION_RECORD_KIND_SETTINGS = 4;
+  // An account or device defaults entry.
+  MIGRATION_RECORD_KIND_DEFAULT = 5;
+  // A part of a legacy `sync/` file.
+  MIGRATION_RECORD_KIND_FILE_PART = 6;
+  // A Tab of type 2.
+  MIGRATION_RECORD_KIND_BOOKMARK = 7;
+  // A Tab of type 3.
+  MIGRATION_RECORD_KIND_FOLDER = 8;
+  // A Tab of type 1.
+  MIGRATION_RECORD_KIND_PINNED_TAB = 9;
+  // A Tab of type 0: an open tab that the legacy store keeps.
+  MIGRATION_RECORD_KIND_OPEN_TAB = 10;
+  // A Tab of another type.
+  MIGRATION_RECORD_KIND_OTHER_TAB = 11;
 }
 
 // The stages of the migration design's state machine. M6-1 writes QUIESCING
@@ -3736,6 +4085,10 @@ enum JoinOutcome {
   JOIN_OUTCOME_DEVICE_KEY_CHANGED = 8;
   // Another step of the setup waits for the host. This one did nothing.
   JOIN_OUTCOME_BUSY = 9;
+  // The host could not read (or write) its secret store now
+  // (device_key_unavailable, ABI 1.67). No key was created and nothing was
+  // staged or sent. Send the submission again when the store can be read.
+  JOIN_OUTCOME_DEVICE_KEY_UNAVAILABLE = 10;
 }
 
 // The answer to CancelPairing.
@@ -4352,6 +4705,11 @@ enum JoinApprovalOutcome {
   // The service bound the operation to other input and made no request for
   // it. The device can ask again.
   JOIN_APPROVAL_OUTCOME_REFUSED = 14;
+  // The host could not read (or write) its secret store now
+  // (device_key_unavailable, ABI 1.67). No key was created, and nothing was
+  // staged or sent; a request that the store holds stays as it was. Send the
+  // submission again when the store can be read.
+  JOIN_APPROVAL_OUTCOME_DEVICE_KEY_UNAVAILABLE = 15;
 }
 
 // The answer to ListJoinRequests (ABI 1.60).
@@ -4443,6 +4801,10 @@ enum StartOverOutcome {
   // The host holds no device key and created none.
   START_OVER_OUTCOME_DEVICE_KEY_MISSING = 20;
   START_OVER_OUTCOME_BUSY = 21;
+  // The host could not read (or write) its secret store now
+  // (device_key_unavailable, ABI 1.67). No key was created, and nothing was
+  // journaled or sent. Send the submission again when the store can be read.
+  START_OVER_OUTCOME_DEVICE_KEY_UNAVAILABLE = 22;
 }
 
 // A pending request to start sync over (ABI 1.61).
@@ -4926,6 +5288,10 @@ enum PairingReviewState {
   // A pairing of this store asked the host for a native Profile, and the
   // host says for good that it made none. That pairing cannot go on.
   PAIRING_REVIEW_STATE_PROFILE_NOT_CREATED = 12;
+  // The host could not read its secret store now (device_key_unavailable,
+  // ABI 1.67). Nothing was read or written. Review again when the store can
+  // be read.
+  PAIRING_REVIEW_STATE_DEVICE_KEY_UNAVAILABLE = 13;
 }
 
 // The answer to ConfirmPairing.
@@ -4985,6 +5351,10 @@ enum PairingOutcome {
   // that it was staged with: review and confirm those, or send CancelPairing
   // and review again. No review waits.
   PAIRING_OUTCOME_CHOICES_DIFFER = 15;
+  // The host could not read its secret store now (device_key_unavailable,
+  // ABI 1.67). Nothing was written; what the pairing created stays. Confirm
+  // again when the store can be read.
+  PAIRING_OUTCOME_DEVICE_KEY_UNAVAILABLE = 16;
 }
 
 // The answer to RegisterDevice.
@@ -5021,6 +5391,10 @@ enum DeviceRegistrationOutcome {
   DEVICE_REGISTRATION_OUTCOME_DEVICE_KEY_CHANGED = 9;
   // Another step of the setup waits for the host. This one did nothing.
   DEVICE_REGISTRATION_OUTCOME_BUSY = 10;
+  // The host could not read its secret store now (device_key_unavailable,
+  // ABI 1.67). Nothing was sent or written. Send the submission again when
+  // the store can be read.
+  DEVICE_REGISTRATION_OUTCOME_DEVICE_KEY_UNAVAILABLE = 11;
 }
 
 // The answer to CreateAccountKeys.
@@ -5056,6 +5430,11 @@ enum AccountKeysState {
   // The store holds this device's request to start sync over (ABI 1.64):
   // ReadStartOver says where it stands. Nothing was asked.
   ACCOUNT_KEYS_STATE_START_OVER_PENDING = 9;
+  // The host could not read (or write) its secret store now
+  // (device_key_unavailable, ABI 1.67). No key was created, nothing was sent
+  // that changes the account, and no keys wait in memory. Send the
+  // submission again when the store can be read.
+  ACCOUNT_KEYS_STATE_DEVICE_KEY_UNAVAILABLE = 10;
 }
 
 // The answer to ConfirmRecovery.
@@ -5087,6 +5466,10 @@ enum RecoveryOutcome {
   RECOVERY_OUTCOME_DEVICE_KEY_CHANGED = 8;
   // Another step of the setup waits for the host. This one did nothing.
   RECOVERY_OUTCOME_BUSY = 9;
+  // The host could not read its secret store now (device_key_unavailable,
+  // ABI 1.67). This attempt sent and wrote nothing, and keys that wait in
+  // memory still wait. Send the same code again when the store can be read.
+  RECOVERY_OUTCOME_DEVICE_KEY_UNAVAILABLE = 10;
 }
 
 // The answer to RequestSync.
@@ -5248,8 +5631,9 @@ message BookmarkRow {
   bool image_secondary = 15;
   int64 revision = 16;
   // Panes 3 and 4 of a split bookmark, in pane order (ABI 1.35); empty for
-  // a bookmark of one or two panes and for a folder. Device-local under this
-  // schema. ConvertedBookmark.extra_panes states their number.
+  // a bookmark of one or two panes and for a folder. They sync with the
+  // bookmark, so a row that another device edited arrives with its panes.
+  // ConvertedBookmark.extra_panes states their number.
   repeated ExtraPaneRow extra_panes = 17;
   // The browser that the bookmark or folder was imported from: 0 none (made
   // in Phi or arrived without one), 1 Chromium, 2 Safari, 3 Arc (ABI 1.35).
@@ -5264,7 +5648,7 @@ message BookmarkRow {
   int64 created_ms = 19;
   // When this device last wrote the row, in milliseconds since 1970 (ABI
   // 1.35): any command or landed change of the row, and the device-local
-  // writes (MarkRowSeen, SetRowImages, an edit of panes 3 and 4). It never
+  // writes (MarkRowSeen, SetRowImages). It never
   // syncs. A folder takes neither seen marks nor images. The Mac's export
   // writes a folder's as LAST_MODIFIED and no entry's, because a seen mark
   // moves an entry's.
@@ -5576,7 +5960,11 @@ enum CloseReport {
   CLOSE_REPORT_POISONED = 4;
 }
 
-// The worker ended. No event follows.
+// The worker ended. It is the last event of the mount, however the worker
+// ended (a close, a failed mount, a poisoned worker): the latest sync status
+// and SyncReport that no poll took come before it, and no event follows, so a
+// host may stop polling the mount here. A notice that asks for work on the
+// mount (chromium_keys_changed, start_over_notice) ends with it.
 message Closed {
   CloseReport report = 1;
   // The cause of an unclean close, when one was reported.

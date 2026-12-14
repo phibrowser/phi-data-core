@@ -33,6 +33,7 @@ fn quiescing(migration: [u8; 16], ordinal: i64, source: Source) -> Attempt {
         target_uuid: None,
         refusals: Vec::new(),
         verification_digest: None,
+        refusal_detail: Vec::new(),
     }
 }
 fn legacy(attempt: Option<Attempt>) -> Status {
@@ -73,7 +74,7 @@ impl Account {
 fn session(runtime: &Runtime, config: Config) -> (Handle, Status) {
     let handle = runtime.open(config).unwrap();
     match next(runtime, handle) {
-        Event::Mount(MountStatus::Migration(status)) => (handle, status),
+        Event::Mount(MountStatus::Migration(status)) => (handle, *status),
         other => panic!("{other:?}"),
     }
 }

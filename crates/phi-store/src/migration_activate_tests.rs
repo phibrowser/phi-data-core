@@ -489,6 +489,76 @@ fn a_never_synced_store_activates_with_every_visible_item_publishable() {
     assert_eq!(cursors, [(Some("active-rule".into()), false), (None, true)]);
 }
 
+/// A deleted rule whose Space the export does not hold (the legacy client
+/// keeps a deleted Space's rules until their tombstones are published, and
+/// for good on a store that never syncs): with no sync state nothing is owed
+/// to an account, so the rule is not imported, with or without a sync
+/// identity; the target verifies, activates and mounts with the other rule
+/// alone. A live rule of a missing Space stays refused.
+#[test]
+fn a_deleted_rule_of_a_missing_space_is_not_imported_from_a_store_without_sync_state() {
+    let moved = |identity: bool| {
+        let mut records = never_synced();
+        for record in records.iter_mut() {
+            if let Body::MacUrlRule(rule) = &mut record.body
+                && rule.id == "deleted-rule"
+            {
+                assert!(rule.deleted_date.is_some());
+                rule.space_id = "deleted-space".into();
+                if !identity {
+                    rule.sync_id = None;
+                }
+            }
+        }
+        records
+    };
+    for identity in [true, false] {
+        let account = Account::new();
+        let codec = Codec::default();
+        let digest = account.verified(&codec, moved(identity));
+        account.activate(digest).unwrap();
+        assert!(account.mounts(), "{identity}");
+        let db = Connection::open(account.data()).unwrap();
+        let rules: Vec<String> = db
+            .prepare("SELECT local_id FROM url_rules ORDER BY local_id")
+            .unwrap()
+            .query_map([], |r| r.get(0))
+            .unwrap()
+            .collect::<Result<_, _>>()
+            .unwrap();
+        assert_eq!(rules, ["active-rule"], "{identity}");
+        let cursors: Vec<(Option<String>, bool)> = db
+            .prepare("SELECT local_claim,deleted_before_publish FROM entity_cursors WHERE kind=5 ORDER BY identity")
+            .unwrap()
+            .query_map([], |r| Ok((r.get(0)?, r.get(1)?)))
+            .unwrap()
+            .collect::<Result<_, _>>()
+            .unwrap();
+        assert_eq!(cursors, [(Some("active-rule".into()), false)], "{identity}");
+    }
+    // The same rule live: refused, with no target.
+    let mut records = moved(true);
+    for record in records.iter_mut() {
+        if let Body::MacUrlRule(rule) = &mut record.body
+            && rule.id == "deleted-rule"
+        {
+            rule.deleted_date = None;
+        }
+    }
+    let account = Account::new();
+    let codec = Codec::default();
+    let export = account.sealed_export(&codec, records);
+    let attempt = account
+        .build(export.digest, TARGET, &codec)
+        .unwrap()
+        .attempt
+        .unwrap();
+    assert_eq!(attempt.stage, migration::Stage::Blocked);
+    assert!(attempt.refusal_detail.iter().any(|d| d.reason
+        == phi_core::legacy_import::RefusalReason::RuleSpaceMissing
+        && d.record == phi_core::legacy_import::RefusedRecordKind::UrlRule));
+}
+
 /// M6-4a: a target whose verifier-checked state was planted wrong is
 /// refused by name: a bookmark's content stamp, a rule's cursor.
 #[test]

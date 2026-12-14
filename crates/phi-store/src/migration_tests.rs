@@ -128,6 +128,7 @@ pub(crate) fn quiescing(migration: [u8; 16], ordinal: i64, source: Source) -> At
         target_uuid: None,
         verification_digest: None,
         refusals: Vec::new(),
+        refusal_detail: Vec::new(),
     }
 }
 pub(crate) fn legacy(attempt: Option<Attempt>) -> Status {

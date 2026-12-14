@@ -556,6 +556,38 @@ fn the_devices_own_pending_request_is_found_without_a_record() {
     }
 }
 
+/// A secret store that cannot be read or written now (ABI 1.67): neither a
+/// new request nor the search for the device's own pending request asks the
+/// service anything, journals or creates anything. Both answer
+/// `DeviceKeyUnavailable` (a missing key makes the search answer `None`),
+/// and the same work goes on once the key can be read.
+#[test]
+fn a_secret_store_that_cannot_be_read_asks_and_journals_nothing() {
+    let (mut first, _) = Host::paired();
+    let mut second = asker(&mut first, true);
+    second.cleanup.unavailable.insert("device key");
+    for read in [false, true] {
+        let (asked, answer) = if read {
+            second.reads_start_over()
+        } else {
+            second.starts_over()
+        };
+        assert_eq!(asked, ["device key"], "{read}");
+        assert_eq!(answer, StartOverState::DeviceKeyUnavailable, "{read}");
+    }
+    assert!(!second.request_held());
+    assert!(second.service.joins.resets.is_empty());
+    second.cleanup.unavailable.clear();
+    let (asked, answer) = second.starts_over();
+    let operation = second.asked_operation();
+    assert_eq!(asked, ["device key", PENDING, put_of(&operation).as_str()]);
+    assert!(
+        matches!(answer, StartOverState::Pending { .. }),
+        "{answer:?}"
+    );
+    assert!(second.request_held());
+}
+
 /// Without the host's flag nothing is offered and nothing is sent; with the
 /// flag, an instance without the routes answers the pending read with a
 /// bare 404 and nothing is journaled. The setup is as before in both. A

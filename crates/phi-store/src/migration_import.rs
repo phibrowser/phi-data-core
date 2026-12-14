@@ -73,7 +73,8 @@ const ROWS_SEQUENCE: i64 = HEADER_SEQUENCE + 1;
 ///
 /// At `Sealed` the staged export must be complete (`ExportIncomplete`
 /// otherwise). A refused export blocks the attempt and answers the status
-/// with the refusal counts; no target is written. At `Building` the build
+/// with the refusal counts and, in this answer only, their detail (ABI 1.69);
+/// no target is written. At `Building` the build
 /// resumes. Any other stage is `WrongStage`; another export digest is
 /// `ExportMismatch`; an abandoned or unknown attempt is `Stale`.
 pub fn build(
@@ -162,12 +163,20 @@ pub(crate) fn run_build(
         Err(_) if attempt.stage == Stage::Building => return Err(Error::StagingCorrupt),
         Err(refusals) => {
             let counts: Vec<(i64, i64)> = refusals
-                .0
+                .classes
                 .iter()
                 .map(|(class, count)| (class.code(), i64::try_from(*count).unwrap_or(i64::MAX)))
                 .collect();
             control.refuse_build(migration, &export_digest, &counts)?;
-            return read_status(&control, &directory, Some(data_path));
+            // The journal keeps the class counts; the detail (ABI 1.69) is
+            // answered once, with the status of this build, and not stored.
+            let mut status = read_status(&control, &directory, Some(data_path))?;
+            if let Some(attempt) = status.attempt.as_mut()
+                && attempt.migration == migration
+            {
+                attempt.refusal_detail = refusals.detail;
+            }
+            return Ok(status);
         }
     };
     // The legacy HLC maximum of a proven account raises the high water.

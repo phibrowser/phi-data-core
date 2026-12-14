@@ -173,6 +173,19 @@ impl Session<'_, '_, '_> {
         );
     }
 
+    /// The key check before a removal or a reset could not read the host's
+    /// secret store. Nothing was journaled: the work answers `Pending`, as
+    /// for a device list that did not come, and a join that ran this
+    /// cleanup first answers that the device key is unavailable.
+    fn key_check_unavailable(&mut self, ticket: Ticket, mode: CleanupMode) {
+        if let Some(after) = self.setup.join_after.take() {
+            self.setup.keys_after = false;
+            self.report_sync();
+            return self.join_refused(ticket, after.way(), Join::DeviceKeyUnavailable);
+        }
+        self.cleaned(ticket, mode, CleanupOutcome::Pending);
+    }
+
     fn cleanup_failed(&mut self, ticket: Ticket, error: data::Error) {
         self.setup.join_after = None;
         self.setup.keys_after = false;
@@ -786,6 +799,13 @@ impl Session<'_, '_, '_> {
             // over the absence (the coordinator's ruling B1 of 2026-12-03).
             (Step::KeyCheck { .. }, Answer::Result(EffectResult::DeviceKeyMissing)) => {
                 self.stage_and_advance(ticket, mode, true);
+            }
+            // The host's secret store cannot be read now (ABI 1.67): whether
+            // it holds the old key, another or none is not known, so nothing
+            // is staged, no rotation is made and nothing is sent. The old key
+            // stays, and the same work reads it again.
+            (Step::KeyCheck { .. }, Answer::Result(EffectResult::DeviceKeyUnavailable)) => {
+                self.key_check_unavailable(ticket, mode);
             }
             // The registry admits only an answer of the effect's kind.
             _ => self.cleanup_failed(ticket, data::Error::InvalidData),

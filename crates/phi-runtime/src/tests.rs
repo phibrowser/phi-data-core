@@ -970,6 +970,70 @@ fn cancel_removes_only_work_that_has_not_started() {
 }
 
 #[test]
+fn a_worker_that_fails_hands_out_its_last_status_and_report_before_closed() {
+    let account = Account::new();
+    let runtime = Runtime::new();
+    let mut config = account.fresh();
+    let (started, release) = gate(&mut config, Some(operation(9)));
+    let handle = runtime.open(config).unwrap();
+    ready(&runtime, handle);
+    let running = runtime.submit(handle, Work::Receipt(operation(9))).unwrap();
+    started.recv_timeout(WAIT).unwrap();
+    // A status, a report and a notice wait in their slots, as the unlock and
+    // the stream leave them, when the worker fails.
+    let report = SyncReport {
+        last_success_ms: None,
+        round_running: false,
+        problem: Some(SyncProblem::Offline),
+        failed_rounds: 1,
+        setup_required: false,
+    };
+    {
+        let mount = runtime.mount(handle).unwrap();
+        let mut shared = mount.guard();
+        shared.status = Some(SyncStatus::Waiting);
+        shared.sync_report = Some(report);
+        shared.start_over_notice = true;
+    }
+    release.send(()).unwrap();
+    // The host polls only after the worker has ended.
+    let mount = runtime.mount(handle).unwrap();
+    let deadline = Instant::now() + WAIT;
+    while mount.guard().report.is_none() {
+        assert!(Instant::now() < deadline, "the worker did not end");
+        std::thread::sleep(Duration::from_millis(1));
+    }
+    drop(mount);
+    let mut events = Vec::new();
+    while let Some(event) = runtime.poll(handle, Some(WAIT)).unwrap() {
+        if !mount_list(&event) {
+            events.push(event);
+        }
+    }
+    assert!(
+        matches!(
+            events.as_slice(),
+            [
+                Event::Completed {
+                    ticket,
+                    completion: Completion::Interrupted
+                },
+                Event::Sync(SyncStatus::Waiting),
+                Event::SyncReport(told),
+                Event::Closed {
+                    report: CloseReport::Poisoned,
+                    error: None
+                },
+            ] if *ticket == running && *told == report
+        ),
+        "{events:?}"
+    );
+    runtime.begin_close(handle, None).unwrap();
+    let closed = runtime.join_close(handle, Some(WAIT)).unwrap().unwrap();
+    assert!(closed.undelivered.is_empty());
+}
+
+#[test]
 fn a_panic_poisons_the_runtime_and_the_account_mounts_again() {
     let account = Account::new();
     let runtime = Runtime::new();

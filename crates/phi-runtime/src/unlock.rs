@@ -457,6 +457,19 @@ impl Session<'_, '_, '_> {
                     active.key = Some(key);
                 }
             }
+            // The host's secret store cannot be read now (ABI 1.67): whether
+            // the key exists is not known. The unlock ends as for a missing
+            // key, with its own status, and nothing of the key is created,
+            // changed or sent; a new request reads the key again. It is never
+            // taken for a missing key.
+            (Flight::Key, Answer::Result(EffectResult::DeviceKeyUnavailable)) => {
+                self.end_unlock();
+                self.announce_startup();
+                self.announce_sync(SyncStatus::DeviceKeyUnavailable);
+                return None;
+            }
+            // The registry admits only an answer of the device key's kind:
+            // the key, its absence, or the store's unavailability above.
             (Flight::Key, _) => {
                 // Without its key the device cannot be checked at all.
                 self.end_unlock();

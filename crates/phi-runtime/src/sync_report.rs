@@ -148,6 +148,7 @@ impl Session<'_, '_, '_> {
                 Some(SyncStatus::NeedsJoin) => Some(SyncProblem::DeviceRemoved),
                 Some(SyncStatus::NotSignedIn) => Some(SyncProblem::NotSignedIn),
                 Some(SyncStatus::DeviceKeyMissing) => Some(SyncProblem::DeviceKeyMissing),
+                Some(SyncStatus::DeviceKeyUnavailable) => Some(SyncProblem::DeviceKeyUnavailable),
                 Some(SyncStatus::Waiting) => {
                     Some(tracker.pass_problem.unwrap_or(SyncProblem::UnnamedFailure))
                 }

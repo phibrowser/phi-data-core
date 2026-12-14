@@ -66,8 +66,10 @@ pub enum Error {
 }
 
 /// The frozen service's gzip guard emits this envelope before invoking the
-/// command handler. Generic proxy/Echo 413 responses are deliberately excluded.
-/// This says nothing about earlier attempts of the same immutable request.
+/// command handler. It tells the typed rejection apart from a generic
+/// proxy/Echo 413; the Store splits a first-attempt commit batch on either
+/// (2026-12-11) and keeps a typed body as its evidence unchanged. This says
+/// nothing about earlier attempts of the same immutable request.
 pub fn service_size_rejection(status: u16, body: &[u8]) -> bool {
     if status != 413 || body.len() > 8192 {
         return false;

@@ -237,6 +237,7 @@ impl Session<'_, '_, '_> {
                 Join::Busy => crate::StartOverState::Busy,
                 Join::NotSignedIn => crate::StartOverState::NotSignedIn,
                 Join::Unavailable => crate::StartOverState::Unavailable,
+                Join::DeviceKeyUnavailable => crate::StartOverState::DeviceKeyUnavailable,
                 _ => crate::StartOverState::NotJoinable,
             };
             return self.mount.completed(ticket, Completion::StartOver(answer));
@@ -245,6 +246,7 @@ impl Session<'_, '_, '_> {
             Join::Busy => JoinApproval::Busy,
             Join::NotSignedIn => JoinApproval::NotSignedIn,
             Join::Unavailable => JoinApproval::Unavailable,
+            Join::DeviceKeyUnavailable => JoinApproval::DeviceKeyUnavailable,
             _ => JoinApproval::NotJoinable,
         };
         self.mount
@@ -333,6 +335,11 @@ impl Session<'_, '_, '_> {
             ) => self.joining(ticket, &name, &platform, code, key),
             (Step::Key { .. }, Answer::Result(EffectResult::DeviceKeyMissing)) => {
                 self.join(ticket, Join::DeviceKeyMissing);
+            }
+            // The secret store cannot be read or written now (ABI 1.67):
+            // nothing is created, staged or sent, and the code is wiped.
+            (Step::Key { .. }, Answer::Result(EffectResult::DeviceKeyUnavailable)) => {
+                self.join(ticket, Join::DeviceKeyUnavailable);
             }
             (
                 Step::Account {

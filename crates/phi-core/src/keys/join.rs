@@ -4,11 +4,13 @@
 //! Reviewed against the Mac client `461fd42d` (`KeyEnvelopeAPIClient`:
 //! `listPendingJoinRequests`, `getJoinRequest`, `approveJoinRequest`,
 //! `denyJoinRequest`; byte-identical at Mac `52a6f6e2`) and sync-service
-//! `8c5b3d8`, the release that staging and production run by the service's
-//! delivery record (`internal/transport/keys_handler.go`). The reference is
-//! `compatibility/join-request-http.json`: what the unchanged Mac client sends
-//! and how it reads each answer. The operation-bound request of the asking
-//! device, `PUT /keys/v1/join-operations/{operation_uuid}`, is not in the Mac
+//! `8c5b3d8`, the release that production ran from 2026-10-26
+//! (`internal/transport/keys_handler.go`); staging and production run later
+//! releases now, which the service's deployment repository names. The
+//! reference is `compatibility/join-request-http.json`: what the unchanged
+//! Mac client sends and how it reads each answer. The operation-bound
+//! request of the asking device,
+//! `PUT /keys/v1/join-operations/{operation_uuid}`, is not in the Mac
 //! client; it follows the [S1 contract](../../../../docs/approval-recovery.md).
 //!
 //! One service table holds the requests of both kinds: a request that a
@@ -25,11 +27,11 @@
 //!   128 bytes) makes no request: the Mac client puts any ID into the path.
 //! - The exact read also reads `operation_cancelled` (the asking device's
 //!   latch; absent from an older service) and, on all reads, `expires_at`,
-//!   the effective expiry that service main adds (not deployed at
-//!   `8c5b3d8`); the Mac client reads neither.
+//!   the effective expiry that the service adds after `8c5b3d8` (in
+//!   production since `ef28853`, 2026-12-01); the Mac client reads neither.
 //! - A refusal of the approve is named by its code where the service names
-//!   one: `409` is no longer pending, `403 not_enrolled` (service main) is an
-//!   approver that the service does not take.
+//!   one: `409` is no longer pending, `403 not_enrolled` (the service since
+//!   `ef28853` as well) is an approver that the service does not take.
 //!
 //! This module builds and reads bytes. It approves nothing: the runtime and
 //! the Store decide what an answer means.

@@ -850,6 +850,9 @@ pub enum AccountKeys {
     Unavailable,
     /// The host has no private key for this device and created none.
     DeviceKeyMissing,
+    /// The host could not read or write its secret store now (ABI 1.67).
+    /// No key was created and nothing was sent; no keys wait in memory.
+    DeviceKeyUnavailable,
     /// Another step of the setup waits for the host. This one did nothing.
     Busy,
     /// The store holds this device's request to start sync over (ABI
@@ -1072,6 +1075,9 @@ pub enum DeviceRegistration {
     Unavailable,
     /// The host has no private key for this device.
     DeviceKeyMissing,
+    /// The host could not read its secret store now (ABI 1.67). Nothing
+    /// was sent or written.
+    DeviceKeyUnavailable,
     /// The host's private key is not the one that the account's keys were
     /// made for.
     DeviceKeyChanged,
@@ -1216,6 +1222,9 @@ pub enum PairingReview {
     Unavailable,
     /// The host has no private key for this device.
     DeviceKeyMissing,
+    /// The host could not read its secret store now (ABI 1.67). Nothing
+    /// was read or written.
+    DeviceKeyUnavailable,
     /// The host's private key is not the one that the account's keys were
     /// made for.
     DeviceKeyChanged,
@@ -1280,6 +1289,9 @@ pub enum Pairing {
     Unavailable,
     /// The host has no private key for this device.
     DeviceKeyMissing,
+    /// The host could not read its secret store now (ABI 1.67). Nothing
+    /// was written; what the pairing created stays.
+    DeviceKeyUnavailable,
     /// The host's private key is not the one that the account's keys were
     /// made for.
     DeviceKeyChanged,
@@ -1905,6 +1917,9 @@ pub enum JoinApproval {
     NotSignedIn,
     Unavailable,
     DeviceKeyMissing,
+    /// The host could not read or write its secret store now (ABI 1.67):
+    /// nothing was created, staged or sent.
+    DeviceKeyUnavailable,
     DeviceKeyChanged,
     Busy,
     /// [`Work::CheckJoinApproval`]: no request waits.
@@ -2051,6 +2066,9 @@ pub enum StartOverState {
     NotSignedIn,
     Unavailable,
     DeviceKeyMissing,
+    /// The host could not read or write its secret store now (ABI 1.67):
+    /// nothing was created, journaled or sent.
+    DeviceKeyUnavailable,
     Busy,
 }
 
@@ -2094,6 +2112,9 @@ pub enum Join {
     Unavailable,
     /// The host has no private key for this device and created none.
     DeviceKeyMissing,
+    /// The host could not read or write its secret store now (ABI 1.67).
+    /// No key was created and nothing was staged or sent.
+    DeviceKeyUnavailable,
     /// The host's private key is not the one that a join of this store was
     /// staged for.
     DeviceKeyChanged,
@@ -2122,6 +2143,9 @@ pub enum Recovery {
     Unavailable,
     /// The host has no private key for this device.
     DeviceKeyMissing,
+    /// The host could not read its secret store now (ABI 1.67). This
+    /// attempt sent and wrote nothing; keys that wait in memory still wait.
+    DeviceKeyUnavailable,
     /// The host's private key is not the one that the keys were made for.
     /// New keys that only waited in memory are dropped.
     DeviceKeyChanged,
@@ -2164,6 +2188,9 @@ pub enum SyncProblem {
     DeviceRemoved,
     /// The host has no private key for this device.
     DeviceKeyMissing,
+    /// The host could not read its secret store, so whether this device
+    /// has a private key is not known (ABI 1.67).
+    DeviceKeyUnavailable,
     /// The account was reset elsewhere: this store must be set up again.
     ResetRequired,
     /// A round or a pass of the unlock failed for a reason that this device
@@ -2251,6 +2278,10 @@ pub enum SyncStatus {
     NotSignedIn,
     /// The host has no private key for this device. Nothing is retried.
     DeviceKeyMissing,
+    /// The host could not read its secret store now (ABI 1.67). The unlock
+    /// ended with nothing of the key created, changed or sent; nothing is
+    /// retried until a new request.
+    DeviceKeyUnavailable,
     /// The unlock ended without a result: the store's enrollment changed
     /// under it. Nothing is retried; a new request decides anew.
     Stopped,
@@ -2317,7 +2348,8 @@ pub enum Effect {
     /// Read the private key of this account's device from the platform's
     /// secret store. The key itself is answered through
     /// [`Runtime::complete_effect_with_key`], never as an ordinary result;
-    /// its absence is [`EffectResult::DeviceKeyMissing`].
+    /// its absence is [`EffectResult::DeviceKeyMissing`], and a secret store
+    /// that cannot be read now is [`EffectResult::DeviceKeyUnavailable`].
     ReadDeviceKey,
     /// Send one request to the sync service with the account's token.
     /// Answer: [`EffectResult::Http`].
@@ -2328,7 +2360,9 @@ pub enum Effect {
     /// Read the private key of this account's device as `ReadDeviceKey`
     /// does, and when the platform's secret store has none, create one and
     /// keep it there first. The answers are those of `ReadDeviceKey`;
-    /// [`EffectResult::DeviceKeyMissing`] says that no key could be kept.
+    /// [`EffectResult::DeviceKeyMissing`] says that no key could be kept,
+    /// and [`EffectResult::DeviceKeyUnavailable`] that the store could not
+    /// be read or written now and nothing was created.
     CreateDeviceKey,
     /// Say which of these names the host's creation of a native Profile
     /// would refuse, with each of the `reserved` names counted as taken, and
@@ -2541,6 +2575,10 @@ pub enum EffectResult {
     SpaceObserved(space_deletion::Observation),
     SpaceHidden(space_deletion::Outcome),
     DeviceKeyMissing,
+    /// The host's secret store cannot be read (or written) now: whether a
+    /// key exists is not known, and nothing was created (ABI 1.67). Never
+    /// taken for [`EffectResult::DeviceKeyMissing`].
+    DeviceKeyUnavailable,
     Http(HttpAnswer),
     /// The complete native Profile list, or `None` when the host cannot
     /// read it. A list that cannot be read is never an empty list.
@@ -2624,7 +2662,7 @@ impl EffectResult {
         match self {
             Self::SpaceObserved(_) => EffectKind::ObserveSpace,
             Self::SpaceHidden(_) => EffectKind::HideSpace,
-            Self::DeviceKeyMissing => EffectKind::DeviceKey,
+            Self::DeviceKeyMissing | Self::DeviceKeyUnavailable => EffectKind::DeviceKey,
             Self::Http(_) => EffectKind::Http,
             Self::Profiles(_) => EffectKind::Profiles,
             Self::ProfileNames(_) => EffectKind::ProfileNames,
@@ -2759,7 +2797,7 @@ pub enum MountStatus {
     /// A migration session holds the account lock and takes
     /// [`Work::Migration`] (M6-1, ABI 1.53). The status is the account's as
     /// the session began.
-    Migration(migration::Status),
+    Migration(Box<migration::Status>),
 }
 
 #[derive(Debug)]
@@ -3349,9 +3387,9 @@ impl Runtime {
                 .unwrap_or_else(PoisonError::into_inner)
                 .0;
         };
-        let mut undelivered: Vec<Event> = shared.events.drain(..).collect();
-        undelivered.extend(shared.status.take().map(Event::Sync));
-        undelivered.extend(shared.progress.take());
+        // The worker's end queued the latest status and report before
+        // `Closed` and emptied every slot, so the ordered queue holds all.
+        let undelivered: Vec<Event> = shared.events.drain(..).collect();
         drop(shared);
         // Retire the handle before joining, so a concurrent caller sees one
         // answer. Only the caller that clears the slot joins the thread.

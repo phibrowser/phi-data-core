@@ -2570,6 +2570,39 @@ fn a_join_over_a_revoked_device_that_the_service_lost_is_refused() {
     assert_eq!(a.leaf_titles(), ["InWork", "One"]);
 }
 
+/// A revoked device whose secret store cannot be read at the key check of
+/// the removal that its join runs first (ABI 1.67): nothing is revoked,
+/// staged or rotated, the join answers `DeviceKeyUnavailable`, and the
+/// same join, once the store can be read, removes the device and joins with
+/// a new key.
+#[test]
+fn a_join_over_a_revoked_device_whose_key_cannot_be_read_sends_nothing() {
+    let (mut a, _b, code) = account(false, false);
+    let id = device_id(a.key);
+    for device in a.service.devices.iter_mut() {
+        if device["device_key_id"] == id.as_str() {
+            device["status"] = "revoked".into();
+        }
+    }
+    a.remount();
+    a.unlocks_any();
+    assert_eq!(a.statuses.last(), Some(&SyncStatus::NeedsJoin));
+    let old = a.key;
+    a.cleanup.unavailable.insert("device key");
+    let (asked, outcome) = a.joins(&code);
+    assert_eq!(outcome, Join::DeviceKeyUnavailable, "{asked:?}");
+    assert_eq!(asked, ["device key"]);
+    assert!(a.service.revocations.is_empty());
+    assert!(a.cleanup.taken.is_empty() && a.cleanup.staged.is_empty());
+    assert_eq!(a.key, old);
+    assert_eq!(a.stage(), SetupStage::Revoked);
+    a.cleanup.unavailable.clear();
+    let (asked, outcome) = a.joins(&code);
+    assert_eq!(outcome, Join::Joined, "{asked:?}");
+    assert_eq!(a.service.revocations.len(), 1);
+    assert_ne!(a.key, old);
+}
+
 #[path = "setup_cleanup_admission_tests.rs"]
 mod admission;
 #[path = "setup_confine_tests.rs"]

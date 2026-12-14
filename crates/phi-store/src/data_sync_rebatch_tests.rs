@@ -171,8 +171,237 @@ fn first_attempt_size_rejection_preserves_exact_children_order_and_restart_evide
     assert_eq!(retained(&store, 180).artifact.record(), &original);
 }
 
+/// Generic 413 answers of the kinds a proxy or the service's raw body limit
+/// gives: no body, an HTML page, a JSON envelope with another code, and the
+/// Echo limit's own envelope (`compatibility/sync-transport.json`, `raw-over`).
+fn generic_rejections() -> Vec<Vec<u8>> {
+    vec![
+        Vec::new(),
+        b"<html><body><h1>413 Request Entity Too Large</h1></body></html>".to_vec(),
+        br#"{"code":"payload_too_large","httpStatus":413,"message":"too large","requestId":"r"}"#
+            .to_vec(),
+        br#"{"message":"Request Entity Too Large"}"#.to_vec(),
+    ]
+}
+fn generic_evidence(j: &journal::Journal, body: &[u8]) -> Vec<u8> {
+    [
+        b"phi-sync-rebatch-generic-413-v1\0".as_slice(),
+        &j.artifact.record().request_digest,
+        body,
+    ]
+    .concat()
+}
+fn answer(
+    store: &mut Store<'_, '_>,
+    attempt: publish::Attempt,
+    status: u16,
+    body: &[u8],
+) -> Result<publish::Progress, Error> {
+    store.finish_sync_commit(
+        attempt,
+        HttpResponse {
+            headers: &[],
+            received: ReceivedAt::default(),
+            status,
+            body,
+        },
+    )
+}
+
 #[test]
-fn generic_rejections_single_entries_and_earlier_unknown_attempts_do_not_split() {
+fn any_first_attempt_413_splits_and_every_entry_that_fits_is_committed() {
+    for body in generic_rejections() {
+        let f = Fixture::new();
+        let mut lock = locking::AccountLock::acquire(&f.dir).unwrap();
+        let mut control = ControlStore::open(&mut lock, &f.identity).unwrap();
+        let mut store = Store::open(&mut control, &f.path).unwrap();
+        let (private, proof) = paired(&mut store);
+        let (h, _) = setup(&mut store, &private, &proof, false, 4);
+        let a = issue(&mut store, &h, &private, 180);
+        let original = retained(&store, 180);
+        assert_eq!(
+            reject(&mut store, a, &body).unwrap(),
+            publish::Progress::RetryLater
+        );
+        let root = retained(&store, 180);
+        assert_eq!(root.status, journal::Status::Rebatched);
+        assert_eq!(root.artifact.record(), original.artifact.record());
+        // The exact answer is kept, framed and bound to this request.
+        assert_eq!(root.response, Some(generic_evidence(&original, &body)));
+        let split = children(&store, original.artifact.record().context.batch);
+        assert_eq!(split.len(), 2);
+        let entries = &original.artifact.record().entries;
+        assert_eq!(split[0].artifact.record().entries, entries[..2]);
+        assert_eq!(split[1].artifact.record().entries, entries[2..]);
+        drop(store);
+        let mut store = Store::open(&mut control, &f.path).unwrap();
+        let proof = fresh(&mut store, &private);
+        let h = resume(&mut store, &private, &proof);
+        for child in &split {
+            let a = issue(&mut store, &h, &private, 181);
+            assert_eq!(a.body(), child.artifact.request().body());
+            assert_eq!(
+                complete(&mut store, a, &results(child, 1, 20)),
+                publish::Progress::Accepted
+            );
+        }
+        assert!(
+            children(&store, original.artifact.record().context.batch)
+                .iter()
+                .all(|c| c.status == journal::Status::Processed)
+        );
+        drop(store);
+        let store = Store::open(&mut control, &f.path).unwrap();
+        rebatch::validate(&store.db, &retained(&store, 180)).unwrap();
+    }
+}
+
+#[test]
+fn a_single_entry_that_still_gets_a_413_ends_oversized_after_the_others_went_out() {
+    let f = Fixture::new();
+    let mut lock = locking::AccountLock::acquire(&f.dir).unwrap();
+    let mut control = ControlStore::open(&mut lock, &f.identity).unwrap();
+    let mut store = Store::open(&mut control, &f.path).unwrap();
+    let (private, proof) = paired(&mut store);
+    let (h, _) = setup(&mut store, &private, &proof, false, 4);
+    let a = issue(&mut store, &h, &private, 180);
+    let root = retained(&store, 180).artifact.into_record();
+    reject(&mut store, a, b"").unwrap();
+    let halves = children(&store, root.context.batch);
+    // The left half fits and is committed.
+    let h = resume(&mut store, &private, &proof);
+    let a = issue(&mut store, &h, &private, 181);
+    assert_eq!(a.body(), halves[0].artifact.request().body());
+    assert_eq!(
+        complete(&mut store, a, &results(&halves[0], 1, 20)),
+        publish::Progress::Accepted
+    );
+    // The right half does not, and splits again.
+    let a = issue(&mut store, &h, &private, 182);
+    assert_eq!(a.body(), halves[1].artifact.request().body());
+    assert_eq!(
+        reject(&mut store, a, b"<html>413</html>").unwrap(),
+        publish::Progress::RetryLater
+    );
+    let quarters = children(&store, halves[1].artifact.record().context.batch);
+    let h = resume(&mut store, &private, &proof);
+    let a = issue(&mut store, &h, &private, 183);
+    assert_eq!(a.body(), quarters[0].artifact.request().body());
+    assert_eq!(
+        complete(&mut store, a, &results(&quarters[0], 1, 21)),
+        publish::Progress::Accepted
+    );
+    // A batch of one that still gets a 413 is held as before: no split, and
+    // the splitting ends there.
+    let a = issue(&mut store, &h, &private, 184);
+    assert_eq!(a.body(), quarters[1].artifact.request().body());
+    assert_eq!(
+        reject(&mut store, a, b"").unwrap(),
+        publish::Progress::Blocked(publish::Block::Oversized)
+    );
+    let last = journal::read(&store.db, quarters[1].artifact.record().context.batch)
+        .unwrap()
+        .unwrap();
+    assert_eq!(last.status, journal::Status::Oversized);
+    assert!(children(&store, last.artifact.record().context.batch).is_empty());
+    let processed: i64 = store
+        .db
+        .query_row(
+            "SELECT count(*) FROM prepared_commits c JOIN prepared_batches b USING(batch_uuid) WHERE b.status=2 AND c.kind=2",
+            [],
+            |r| r.get(0),
+        )
+        .unwrap();
+    assert_eq!(processed, 3);
+    drop(store);
+    let store = Store::open(&mut control, &f.path).unwrap();
+    rebatch::validate(&store.db, &retained(&store, 180)).unwrap();
+    assert_eq!(
+        journal::read(&store.db, quarters[1].artifact.record().context.batch)
+            .unwrap()
+            .unwrap()
+            .status,
+        journal::Status::Oversized
+    );
+}
+
+#[test]
+fn a_413_to_every_attempt_ends_at_a_single_held_entry_within_the_depth_bound() {
+    let f = Fixture::new();
+    let mut lock = locking::AccountLock::acquire(&f.dir).unwrap();
+    let mut control = ControlStore::open(&mut lock, &f.identity).unwrap();
+    let mut store = Store::open(&mut control, &f.path).unwrap();
+    let (private, proof) = paired(&mut store);
+    let (mut h, _) = setup(&mut store, &private, &proof, false, 25);
+    settle_initial_settings(&mut store, &h, &private);
+    let mut attempts = 0;
+    loop {
+        attempts += 1;
+        assert!(attempts <= 6, "the splitting did not end");
+        let a = issue(
+            &mut store,
+            &h,
+            &private,
+            if attempts == 1 { 180 } else { 181 },
+        );
+        match reject(&mut store, a, b"").unwrap() {
+            publish::Progress::RetryLater => h = resume(&mut store, &private, &proof),
+            publish::Progress::Blocked(publish::Block::Oversized) => break,
+            other => panic!("{other:?}"),
+        }
+    }
+    // 25, 12, 6, 3 and 1 entries, then the one entry is held.
+    assert_eq!(attempts, 5);
+    let count = |store: &Store<'_, '_>, status: u8| -> i64 {
+        store
+            .db
+            .query_row(
+                "SELECT count(*) FROM prepared_batches WHERE status=?",
+                [status],
+                |r| r.get(0),
+            )
+            .unwrap()
+    };
+    assert_eq!(count(&store, 5), 4);
+    assert_eq!(count(&store, 3), 1);
+    // Nothing is sent again: the held entry blocks its section, as before.
+    let h = resume(&mut store, &private, &proof);
+    assert!(matches!(
+        store
+            .prepare_sync_next(
+                store.token(),
+                &h,
+                OperationId::from_bytes([182; 16]),
+                &private
+            )
+            .unwrap(),
+        Preparation::Blocked(publish::Block::Oversized)
+    ));
+}
+
+#[test]
+fn other_4xx_answers_split_nothing_and_hold_nothing() {
+    for status in [400, 401, 404, 409, 411, 415, 422, 429] {
+        let f = Fixture::new();
+        let mut lock = locking::AccountLock::acquire(&f.dir).unwrap();
+        let mut control = ControlStore::open(&mut lock, &f.identity).unwrap();
+        let mut store = Store::open(&mut control, &f.path).unwrap();
+        let (private, proof) = paired(&mut store);
+        let (h, _) = setup(&mut store, &private, &proof, false, 4);
+        let a = issue(&mut store, &h, &private, 180);
+        let progress = answer(&mut store, a, status, &rejection());
+        assert!(
+            matches!(progress, Ok(publish::Progress::RetryLater) | Err(_)),
+            "{status}: {progress:?}"
+        );
+        let root = retained(&store, 180);
+        assert_eq!(root.status, journal::Status::OutcomeUnknown, "{status}");
+        assert!(children(&store, root.artifact.record().context.batch).is_empty());
+    }
+}
+
+#[test]
+fn single_entries_and_earlier_unknown_attempts_do_not_split() {
     for scenario in 0..4 {
         let f = Fixture::new();
         let mut lock = locking::AccountLock::acquire(&f.dir).unwrap();
@@ -184,10 +413,10 @@ fn generic_rejections_single_entries_and_earlier_unknown_attempts_do_not_split()
             &private,
             &proof,
             false,
-            if scenario == 0 { 1 } else { 2 },
+            if scenario < 2 { 1 } else { 2 },
         );
         let mut a = issue(&mut store, &h, &private, 180);
-        if scenario == 3 {
+        if scenario >= 2 {
             store
                 .finish_sync_commit(
                     a,
@@ -202,10 +431,11 @@ fn generic_rejections_single_entries_and_earlier_unknown_attempts_do_not_split()
             let h = resume(&mut store, &private, &proof);
             a = issue(&mut store, &h, &private, 181);
         }
-        let body = match scenario {
-            1 => br#"{"message":"Request Entity Too Large"}"#.to_vec(),
-            2 => b"malformed".to_vec(),
-            _ => rejection(),
+        // A typed and a generic 413 alike.
+        let body = if scenario % 2 == 0 {
+            rejection()
+        } else {
+            br#"{"message":"Request Entity Too Large"}"#.to_vec()
         };
         assert_eq!(
             reject(&mut store, a, &body).unwrap(),
@@ -565,4 +795,224 @@ fn unsent_children_of_a_retired_device_are_preserved_but_rebuilt_under_current_a
     drop(store);
     let store = Store::open(&mut control, &f.path).unwrap();
     rebatch::validate(&store.db, &retained(&store, 180)).unwrap();
+}
+
+/// The state that a core before the split on any 413 (2026-12-11) wrote for
+/// a 413 that was not the service's typed rejection: the journal kept
+/// `Oversized` with the answer, in the lifecycle transaction of the old
+/// `finish_sync_commit_step`, and the round ended there.
+fn held_as_before(store: &mut Store<'_, '_>, batch: BatchId, body: &[u8]) {
+    let mut j = journal::read(&store.db, batch).unwrap().unwrap();
+    assert_eq!(j.status, journal::Status::OutcomeUnknown);
+    let attempt = j.attempt;
+    j.response = Some(body.to_vec());
+    j.status = journal::Status::Oversized;
+    store
+        .commit_lifecycle_as(
+            read::Families::NONE,
+            |db| journal::save(db, &j, journal::Status::OutcomeUnknown, attempt, |_| Ok(())),
+            |_| Ok(()),
+        )
+        .unwrap();
+}
+
+/// The review of 2026-12-11: a device whose older core held a batch of four
+/// after a generic 413 sent nothing again after the upgrade. The first round
+/// that works on the section now splits it as a split at response time
+/// would have, and all four entries go out in their order.
+#[test]
+fn a_batch_that_an_older_core_held_after_a_generic_413_is_split_and_sent() {
+    for body in generic_rejections() {
+        let f = Fixture::new();
+        let mut lock = locking::AccountLock::acquire(&f.dir).unwrap();
+        let mut control = ControlStore::open(&mut lock, &f.identity).unwrap();
+        let mut store = Store::open(&mut control, &f.path).unwrap();
+        let (private, proof) = paired(&mut store);
+        let (h, _) = setup(&mut store, &private, &proof, false, 4);
+        issue(&mut store, &h, &private, 180);
+        let original = retained(&store, 180);
+        let batch = original.artifact.record().context.batch;
+        held_as_before(&mut store, batch, &body);
+        drop(store);
+        // The upgraded core mounts the old state as it is.
+        let mut store = Store::open(&mut control, &f.path).unwrap();
+        assert_eq!(retained(&store, 180).status, journal::Status::Oversized);
+        let proof = fresh(&mut store, &private);
+        let h = resume(&mut store, &private, &proof);
+        let a = issue(&mut store, &h, &private, 181);
+        // Split without a request, with the evidence of a split at response
+        // time, and the left half is the first request.
+        let root = retained(&store, 180);
+        assert_eq!(root.status, journal::Status::Rebatched);
+        assert_eq!(root.artifact.record(), original.artifact.record());
+        assert_eq!(root.response, Some(generic_evidence(&original, &body)));
+        let split = children(&store, batch);
+        assert_eq!(split.len(), 2);
+        let entries = &original.artifact.record().entries;
+        assert_eq!(split[0].artifact.record().entries, entries[..2]);
+        assert_eq!(split[1].artifact.record().entries, entries[2..]);
+        assert_eq!(a.body(), split[0].artifact.request().body());
+        assert_eq!(
+            complete(&mut store, a, &results(&split[0], 1, 20)),
+            publish::Progress::Accepted
+        );
+        // A second round sends the right half.
+        let h = resume(&mut store, &private, &proof);
+        let a = issue(&mut store, &h, &private, 182);
+        assert_eq!(a.body(), split[1].artifact.request().body());
+        assert_eq!(
+            complete(&mut store, a, &results(&split[1], 1, 20)),
+            publish::Progress::Accepted
+        );
+        assert!(
+            children(&store, batch)
+                .iter()
+                .all(|c| c.status == journal::Status::Processed)
+        );
+        drop(store);
+        // The result mounts, and the lineage validates.
+        let store = Store::open(&mut control, &f.path).unwrap();
+        rebatch::validate(&store.db, &retained(&store, 180)).unwrap();
+    }
+}
+
+/// What a split at response time would not split stays held after the
+/// upgrade too: a batch of one, and a batch whose 413 followed an earlier
+/// uncertain attempt. Nothing is split, and a remount changes nothing.
+#[test]
+fn an_older_hold_of_a_single_entry_or_after_an_unknown_attempt_stays_held() {
+    for after_unknown in [false, true] {
+        let f = Fixture::new();
+        let mut lock = locking::AccountLock::acquire(&f.dir).unwrap();
+        let mut control = ControlStore::open(&mut lock, &f.identity).unwrap();
+        let mut store = Store::open(&mut control, &f.path).unwrap();
+        let (private, proof) = paired(&mut store);
+        let (h, _) = setup(
+            &mut store,
+            &private,
+            &proof,
+            false,
+            if after_unknown { 2 } else { 1 },
+        );
+        let a = issue(&mut store, &h, &private, 180);
+        if after_unknown {
+            answer(&mut store, a, 500, b"unknown").unwrap();
+            let h = resume(&mut store, &private, &proof);
+            issue(&mut store, &h, &private, 181);
+            assert_eq!(retained(&store, 180).attempt, 2);
+        }
+        let batch = retained(&store, 180).artifact.record().context.batch;
+        held_as_before(&mut store, batch, b"<html>413</html>");
+        drop(store);
+        for _ in 0..2 {
+            let mut store = Store::open(&mut control, &f.path).unwrap();
+            let proof = fresh(&mut store, &private);
+            let h = resume(&mut store, &private, &proof);
+            settle_initial_settings(&mut store, &h, &private);
+            let mut blocked = None;
+            for _ in 0..128 {
+                match store
+                    .prepare_sync_next(
+                        store.token(),
+                        &h,
+                        OperationId::from_bytes([182; 16]),
+                        &private,
+                    )
+                    .unwrap()
+                {
+                    Preparation::Blocked(publish::Block::MetadataPending) => {
+                        store
+                            .materialize_sync_spaces(store.token(), &h, 1000)
+                            .unwrap();
+                    }
+                    other => {
+                        blocked = Some(other);
+                        break;
+                    }
+                }
+            }
+            assert!(
+                matches!(
+                    blocked,
+                    Some(Preparation::Blocked(publish::Block::Oversized))
+                ),
+                "{after_unknown}: {blocked:?}"
+            );
+            let root = retained(&store, 180);
+            assert_eq!(root.status, journal::Status::Oversized);
+            assert!(children(&store, batch).is_empty());
+        }
+    }
+}
+
+/// The split of an older hold has one transaction: a failure at any of its
+/// writes leaves the held journal as it was, and the store mounts and
+/// finishes in a later round.
+#[test]
+fn a_failed_split_of_an_older_hold_leaves_it_held_and_a_later_round_finishes() {
+    for failure in (0..11).map(Failure::SyncRebatch) {
+        let f = Fixture::new();
+        let mut lock = locking::AccountLock::acquire(&f.dir).unwrap();
+        let mut control = ControlStore::open(&mut lock, &f.identity).unwrap();
+        let mut store = Store::open(&mut control, &f.path).unwrap();
+        let (private, proof) = paired(&mut store);
+        let (h, _) = setup(&mut store, &private, &proof, false, 4);
+        issue(&mut store, &h, &private, 180);
+        let batch = retained(&store, 180).artifact.record().context.batch;
+        held_as_before(&mut store, batch, b"");
+        drop(store);
+        let mut store = Store::open(&mut control, &f.path).unwrap();
+        let proof = fresh(&mut store, &private);
+        let h = resume(&mut store, &private, &proof);
+        settle_initial_settings(&mut store, &h, &private);
+        store.failure = Some(failure);
+        let mut failed = false;
+        for _ in 0..128 {
+            match store.prepare_sync_next(
+                store.token(),
+                &h,
+                OperationId::from_bytes([181; 16]),
+                &private,
+            ) {
+                Err(_) => {
+                    failed = true;
+                    break;
+                }
+                Ok(Preparation::Blocked(publish::Block::MetadataPending)) => {
+                    store
+                        .materialize_sync_spaces(store.token(), &h, 1000)
+                        .unwrap();
+                }
+                Ok(other) => panic!("{failure:?}: {other:?}"),
+            }
+        }
+        assert!(failed, "{failure:?}");
+        store.failure = None;
+        drop(store);
+        let mut store = Store::open(&mut control, &f.path).unwrap();
+        assert_eq!(retained(&store, 180).status, journal::Status::Oversized);
+        assert!(children(&store, batch).is_empty(), "{failure:?}");
+        let proof = fresh(&mut store, &private);
+        let h = resume(&mut store, &private, &proof);
+        for op in [182, 183] {
+            let a = issue(&mut store, &h, &private, op);
+            let child = children(&store, batch)
+                .into_iter()
+                .find(|c| c.artifact.request().body() == a.body())
+                .unwrap();
+            assert_eq!(
+                complete(&mut store, a, &results(&child, 1, 20)),
+                publish::Progress::Accepted,
+                "{failure:?}"
+            );
+        }
+        drop(store);
+        let store = Store::open(&mut control, &f.path).unwrap();
+        rebatch::validate(&store.db, &retained(&store, 180)).unwrap();
+        assert!(
+            children(&store, batch)
+                .iter()
+                .all(|c| c.status == journal::Status::Processed)
+        );
+    }
 }

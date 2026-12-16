@@ -240,7 +240,11 @@ fn capture(db: &Connection, store: StoreId, view: StoreRevision) -> Result<Vec<V
 /// The Profiles and Spaces that a conversion converts into and out of. A
 /// device-only Profile (`scope=1`) and its Spaces are left out: their Pins
 /// stay as they are, are never folded into the account's App Pins, and get no
-/// copies (`docs/sync-design.md`, "Device-only Profiles").
+/// copies (`docs/sync-design.md`, "Device-only Profiles"). A hidden Space is
+/// left out as well (2026-12-13): it is deleted and waits for its purge, so
+/// it gets no copies, and the gate admits a conversion only when it holds no
+/// Pin row to convert. A conversion recorded before never listed one, because
+/// the gate then refused while any Space was hidden.
 fn inventory(db: &Connection) -> Result<Inventory, Error> {
     budget::inventory(db)?;
     let mut q = db.prepare("SELECT local_id FROM profiles WHERE scope=0 ORDER BY local_id")?;
@@ -248,7 +252,7 @@ fn inventory(db: &Connection) -> Result<Inventory, Error> {
         .query_map([], |r| r.get::<_, String>(0))?
         .map(|r| LocalProfileId::new(r?).map_err(invalid))
         .collect::<Result<Vec<_>, Error>>()?;
-    let mut q = db.prepare("SELECT local_id,profile_id FROM spaces WHERE profile_id IN (SELECT local_id FROM profiles WHERE scope=0) ORDER BY local_id")?;
+    let mut q = db.prepare("SELECT local_id,profile_id FROM spaces WHERE visibility=0 AND profile_id IN (SELECT local_id FROM profiles WHERE scope=0) ORDER BY local_id")?;
     let spaces = q
         .query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)))?
         .map(|r| {
@@ -268,6 +272,10 @@ fn inventory(db: &Connection) -> Result<Inventory, Error> {
 // mapping, Spaces and Pins stay, so the conversion converts its Pins like
 // those of any other Profile, and nothing of it is published until it returns
 // (`owner_available` of the Pin publication).
+// A hidden Space holds the conversion only while it still holds a Pin row
+// (`pin_scope::HIDDEN_SPACE_WITH_PINS`, 2026-12-13). Before, every hidden
+// Space held it until its purge, also the empty shell that a local deletion
+// leaves for the retention period.
 fn runtime_clear(db: &Connection, allow_known_pending: bool) -> Result<bool, Error> {
     match pins::retired_history::preflight(db) {
         Err(Error::UnsupportedState) => return Ok(false),
@@ -299,7 +307,7 @@ fn runtime_clear(db: &Connection, allow_known_pending: bool) -> Result<bool, Err
     if pin_scope::unknown_kind::held_during_choice(db)? {
         return Ok(false);
     }
-    Ok(!db.query_row("SELECT EXISTS(SELECT 1 FROM prepared_commits c JOIN prepared_batches b ON b.batch_uuid=c.batch_uuid WHERE c.kind=4 AND b.status IN(0,1,3)) OR EXISTS(SELECT 1 FROM prepared_dependencies d JOIN prepared_batches b ON b.batch_uuid=d.batch_uuid WHERE d.dependency_kind=4 AND b.status IN(0,1,3)) OR EXISTS(SELECT 1 FROM unreadable_arrivals WHERE (inferred_kind=4 AND disposition NOT IN(4,10) AND NOT (reason=3 AND disposition=2) AND NOT (?1 AND reason=3 AND disposition=0) AND NOT (reason=6 AND disposition=0)) OR (inferred_kind IS NULL AND disposition=0 AND reason<>2)) OR EXISTS(SELECT 1 FROM pin_identity_repairs WHERE status IN(0,1)) OR EXISTS(SELECT 1 FROM profiles WHERE availability=1) OR EXISTS(SELECT 1 FROM spaces WHERE visibility<>0)",[empty || allow_known_pending],|r|r.get::<_,bool>(0))?)
+    Ok(!db.query_row(&format!("SELECT EXISTS(SELECT 1 FROM prepared_commits c JOIN prepared_batches b ON b.batch_uuid=c.batch_uuid WHERE c.kind=4 AND b.status IN(0,1,3)) OR EXISTS(SELECT 1 FROM prepared_dependencies d JOIN prepared_batches b ON b.batch_uuid=d.batch_uuid WHERE d.dependency_kind=4 AND b.status IN(0,1,3)) OR EXISTS(SELECT 1 FROM unreadable_arrivals WHERE (inferred_kind=4 AND disposition NOT IN(4,10) AND NOT (reason=3 AND disposition=2) AND NOT (?1 AND reason=3 AND disposition=0) AND NOT (reason=6 AND disposition=0)) OR (inferred_kind IS NULL AND disposition=0 AND reason<>2)) OR EXISTS(SELECT 1 FROM pin_identity_repairs WHERE status IN(0,1)) OR EXISTS(SELECT 1 FROM profiles WHERE availability=1) OR {}",pin_scope::HIDDEN_SPACE_WITH_PINS),[empty || allow_known_pending],|r|r.get::<_,bool>(0))?)
 }
 fn blocked() -> Error {
     Error::UnsupportedState

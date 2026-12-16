@@ -81,7 +81,7 @@ fn every_reference_case_decodes_and_encodes_to_the_reference_bytes() {
         CoreInfo {
             abi_major: 1,
             abi_minor: 69,
-            core_version: "0.6.0".into(),
+            core_version: "0.6.1".into(),
             host_schema: 1,
             data_schema: 13,
             max_message_bytes: 16_777_216,

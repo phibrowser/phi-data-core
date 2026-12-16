@@ -2,6 +2,8 @@
 mod budget;
 #[path = "data_pin_scope_default_tests.rs"]
 mod default_tests;
+#[path = "data_pin_scope_deleted_space_tests.rs"]
+mod deleted_space;
 #[path = "data_pin_scope_deletion_history_tests.rs"]
 mod deletion_history;
 #[path = "data_pin_scope_follower_tests.rs"]

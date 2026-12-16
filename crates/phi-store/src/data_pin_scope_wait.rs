@@ -25,6 +25,8 @@ pub enum Dependency {
     /// no conversion.
     ProfileAvailability,
     /// Space lifecycle owner: confirmed hide/removal/retention completes.
+    /// Only a hidden Space that still holds a Pin row (2026-12-13); the
+    /// empty shell of a deleted Space holds no conversion.
     SpaceAvailability,
     /// Mapping owner: an explicit confirmed Profile/Space mapping becomes usable.
     OwnerMapping,
@@ -65,6 +67,7 @@ pub(super) fn capture(
     case: Option<OperationId>,
 ) -> Result<Vec<Dependency>, Error> {
     use Dependency::*;
+    let hidden_space = format!("SELECT {}", super::super::HIDDEN_SPACE_WITH_PINS);
     let mut result = Vec::new();
     // Fixed-size category set; no unbounded allocation of user rows or payloads.
     for (reason, sql) in [
@@ -88,10 +91,7 @@ pub(super) fn capture(
             ProfileAvailability,
             "SELECT EXISTS(SELECT 1 FROM profiles WHERE availability=1)",
         ),
-        (
-            SpaceAvailability,
-            "SELECT EXISTS(SELECT 1 FROM spaces WHERE visibility<>0)",
-        ),
+        (SpaceAvailability, hidden_space.as_str()),
         (
             OwnerMapping,
             "SELECT EXISTS(SELECT 1 FROM tab_rows t WHERE t.row_kind=3 AND ((t.pin_owner_kind=1 AND NOT EXISTS(SELECT 1 FROM profile_mappings m WHERE m.local_id=t.pin_owner_id)) OR (t.pin_owner_kind=2 AND t.space_ref_kind<>0 AND NOT EXISTS(SELECT 1 FROM space_mappings m WHERE m.local_ref_kind=1 AND m.local_ref_id=t.space_id))))",

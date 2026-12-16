@@ -26,6 +26,15 @@ pub(crate) mod physical_repair;
 #[path = "data_pin_scope_remote.rs"]
 pub(super) mod remote;
 
+/// SQL: a hidden Space still holds a Pin row, live or dormant. Such a Space
+/// holds the conversion, because converting would copy hidden data into
+/// another scope; its purge removes the rows and ends the hold. A hidden Space
+/// without a Pin row (every Space that this device deleted, whose deletion
+/// removed its rows, and a Space hidden by an account tombstone that held no
+/// Pin) holds nothing: the conversion leaves it out of its inventory, as it
+/// will after the purge. The gate and the wait category share this text.
+pub(super) const HIDDEN_SPACE_WITH_PINS: &str = "EXISTS(SELECT 1 FROM spaces s JOIN tab_rows t ON t.row_kind=3 AND t.pin_owner_kind=2 AND t.pin_owner_id=s.local_id WHERE s.visibility<>0)";
+
 #[derive(Clone, Copy)]
 pub(super) struct View {
     revision: i64,

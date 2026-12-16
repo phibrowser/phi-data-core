@@ -364,9 +364,11 @@ fn held_ledger(db: &Connection) -> Vec<Vec<rusqlite::types::Value>> {
 
 /// Item 1(i) under the hold rule (owner decision 2026-10-30): a dead-Space Pin
 /// arrival during a pending choice is held raw with no kind-27 discard. The
-/// held ledger survives reopen. After the Space lifecycle owner's retention
-/// purge, Apply (or, separately, Cancel) ends the hold; the next ordinary page
-/// discards it once under the stable-scope policy and a replay never recreates it.
+/// held ledger survives reopen. Apply (or, separately, Cancel) ends the hold
+/// while the Space is still hidden: a hidden Space without a Pin row holds no
+/// conversion (2026-12-13; until then Apply waited for the Space's retention
+/// purge). The next ordinary page discards the arrival once under the
+/// stable-scope policy and a replay never recreates it.
 #[test]
 fn accept_g2_dead_space_arrival_is_held_until_apply_or_cancel_then_discarded_once() {
     for (target, cancel) in [
@@ -432,32 +434,17 @@ fn accept_g2_dead_space_arrival_is_held_until_apply_or_cancel_then_discarded_onc
                 Outcome::Changed(_)
             ));
         } else {
-            let blocked = store
+            // The hidden Space holds no Pin row, so it holds no conversion
+            // (2026-12-13; before, the follower waited with
+            // `SpaceAvailability` until the Space's purge, which
+            // `hidden_owner_hold` still witnesses for a hidden Space that
+            // holds a Pin). The held arrival stays raw through Apply.
+            let progress = store
                 .follow_pin_scope_at(store.token(), 0, Trigger::Wake, Some(date()))
                 .unwrap();
-            let Progress::Waiting(w) = &blocked else {
-                panic!("{blocked:?}")
-            };
-            assert!(
-                w.dependencies
-                    .contains(&crate::data::pin_scope::follower::Dependency::SpaceAvailability)
-            );
-            // Real owner event: Space retention purge. The held arrival stays raw.
-            let h = super::empty_round(&mut store, &private, &proof);
-            assert_eq!(
-                store
-                    .sweep_sync_space_retention(store.token(), &h, 1001 + RETENTION_MS)
-                    .unwrap()
-                    .purged,
-                1
-            );
             assert_eq!(count(&store.db, k27), 0);
             assert_eq!(count(&store.db, held), 1);
-            // Same pending choice, same monotonic time: a lifecycle commit must
-            // cause immediate re-evaluation, not the old backoff timer.
-            let progress = store
-                .follow_pin_scope_at(store.token(), 1, Trigger::Wake, Some(date()))
-                .unwrap();
+            assert_eq!(held_ledger(&store.db), ledger);
             assert!(matches!(progress, Progress::Applied { .. }), "{progress:?}");
         }
         assert!(

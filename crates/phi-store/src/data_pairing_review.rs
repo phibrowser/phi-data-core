@@ -366,15 +366,22 @@ fn fingerprint_filtered(
     h.finalize().into()
 }
 impl Store<'_, '_> {
+    /// `made` are the native Profiles that the guard's own lease made since
+    /// the confirmation. Any other creation is a change.
     pub(super) fn validate_pairing_guard(
         &self,
         token: MountToken,
         guard: &Guard,
+        made: &[Effect],
     ) -> Result<(), Error> {
         self.ready(token)?;
         self.validate_domain_read(&guard.permit)?;
+        let mut creations = guard.creations.clone();
+        creations.extend_from_slice(made);
+        // The order in which the Store reads its creations.
+        creations.sort_by_key(|creation| creation.effect);
         if local::State::capture(&self.db)? != guard.state
-            || native_profiles::unmaterialized(&self.db)? != guard.creations
+            || native_profiles::unmaterialized(&self.db)? != creations
         {
             return Err(refusal(Refusal::Changed));
         }

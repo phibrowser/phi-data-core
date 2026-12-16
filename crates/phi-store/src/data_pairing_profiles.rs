@@ -544,6 +544,17 @@ impl Store<'_, '_> {
             self.pairing_session
                 .native_receipts
                 .insert(record.effect.effect);
+            // The answer to a dispatch, not to a lookup. A new review retires
+            // the attempt, so the lease is the one that dispatched it.
+            if attempt.authorization.is_some()
+                && let Some(lease) = self
+                    .pairing_session
+                    .lease
+                    .as_mut()
+                    .filter(|lease| lease.parent == record.effect.parent)
+            {
+                lease.made.push(record.effect.clone());
+            }
         }
         Ok(record.effect)
     }

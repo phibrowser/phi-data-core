@@ -264,12 +264,12 @@ fn a_pairing_makes_a_native_profile_for_each_chosen_profile_of_the_account() {
         second.pairs(Some(creating(&[&work, &play]))),
         refused(Pairing::ChoicesIncomplete)
     );
-    // Each creation takes a round of review and confirmation: with three,
-    // one confirmation runs more rounds than a pairing without them may.
+    // The three are made in one round of review and confirmation, and one
+    // more round shows them.
     let (asked, outcome) = second.pairs(Some(creating(&[&work, &play, &rest])));
     assert_eq!(outcome, Pairing::Paired);
     assert_eq!((count(&asked, NAMES), count(&asked, MAKE)), (3, 3));
-    assert_eq!(count(&asked, NATIVES), 7);
+    assert_eq!(count(&asked, NATIVES), 3);
     let mut made: Vec<_> = second.natives.as_deref().unwrap()[1..]
         .iter()
         .map(|profile| profile.name.as_str())
@@ -280,6 +280,188 @@ fn a_pairing_makes_a_native_profile_for_each_chosen_profile_of_the_account() {
     assert_eq!(second.made.len(), 3);
     assert_eq!(second.service.profiles.len(), 4);
     assert_eq!(second.profile_rows().len(), 4);
+}
+
+/// Reading the whole account again after each creation makes an account with
+/// many Profiles take thousands of requests to pair a device. The requests
+/// grow with the Profiles and not with their square.
+#[test]
+fn the_requests_of_a_pairing_grow_with_the_profiles_that_it_makes() {
+    for profiles in [3, 12] {
+        let names: Vec<_> = (0..profiles)
+            .map(|index| match index {
+                0 => ("Default".to_owned(), "Person 1".to_owned()),
+                _ => (format!("Profile {index}"), format!("Name {index}")),
+            })
+            .collect();
+        let names: Vec<_> = names
+            .iter()
+            .map(|(id, name)| (id.as_str(), name.as_str()))
+            .collect();
+        let (mut first, code) = Host::paired_with(&names);
+        let mut second = Host::joined(&mut first, &code, &[("Default", "Me")]);
+        let view = second.views();
+        let wanted: Vec<_> = names[1..]
+            .iter()
+            .map(|(_, name)| named(&view, name))
+            .collect();
+        let (asked, outcome) = second.pairs(Some(creating(&wanted.iter().collect::<Vec<_>>())));
+        assert_eq!(outcome, Pairing::Paired);
+        // Three readings of the account, and three passes over the keys of
+        // the pairing, however many Profiles are made.
+        assert_eq!(count(&asked, PROFILES), 3);
+        assert_eq!(count(&asked, PROFILE_KEY), 6 * profiles);
+        assert_eq!(count(&asked, NATIVES), 3);
+        assert_eq!(count(&asked, NAMES), profiles - 1);
+        // The creations follow each other, after the last name.
+        let begins = asked.iter().position(|request| request == MAKE).unwrap();
+        assert!(
+            asked[begins..begins + profiles - 1]
+                .iter()
+                .all(|request| request == MAKE)
+        );
+        assert_eq!(count(&asked[begins + profiles - 1..], NAMES), 0);
+        assert_eq!(count(&asked, MAKE), profiles - 1);
+        assert_eq!(second.made.len(), profiles - 1);
+        assert_eq!(second.profile_rows().len(), profiles);
+    }
+}
+
+#[test]
+fn profiles_of_one_name_get_different_names_before_any_of_them_is_made() {
+    let (mut first, code) = Host::paired_with(&[
+        ("Default", "Person 1"),
+        ("Profile 1", "Work"),
+        ("Profile 2", "Work"),
+    ]);
+    let mut second = Host::joined(&mut first, &code, &[("Default", "Me")]);
+    let view = second.views();
+    let wanted: Vec<_> = view
+        .account_profiles
+        .iter()
+        .filter(|profile| profile.creatable)
+        .map(|profile| &profile.id)
+        .collect();
+    assert_eq!(wanted.len(), 2);
+    assert_eq!(second.pairs(Some(creating(&wanted))).1, Pairing::Paired);
+    // The host's list did not hold the first one when it was asked about the
+    // second: the Store's reservation keeps the names apart.
+    assert_eq!(second.checked[1].1, ["Work"]);
+    let made: Vec<_> = second.natives.as_deref().unwrap()[1..]
+        .iter()
+        .map(|profile| profile.name.as_str())
+        .collect();
+    assert_eq!(made, ["Work", "Work (2)"]);
+}
+
+/// How the second creation of three ends.
+#[derive(Clone, Copy, Debug)]
+enum Second {
+    /// The host makes none, for good.
+    Refused,
+    /// The host makes the Profile, and its answer says nothing.
+    Silent,
+    /// The mount ends before the host answers; the host makes the Profile.
+    Unmounted,
+}
+
+#[test]
+fn a_pairing_that_ends_between_its_creations_goes_on_without_making_one_twice() {
+    for second_ends in [Second::Refused, Second::Silent, Second::Unmounted] {
+        let (mut first, code) = Host::paired_with(&[
+            ("Default", "Person 1"),
+            ("Profile 1", "Work"),
+            ("Profile 2", "Play"),
+            ("Profile 3", "Rest"),
+        ]);
+        let mut second = Host::joined(&mut first, &code, &[("Default", "Me")]);
+        let view = second.views();
+        let all = ["Work", "Play", "Rest"].map(|name| named(&view, name));
+        let ticket = second.confirm_with(creating(&all.iter().collect::<Vec<_>>()));
+        let mut makes = 0;
+        let outcome = loop {
+            match second.event() {
+                Event::Effect { token, effect } => {
+                    if let Effect::CreateProfile {
+                        creation,
+                        name,
+                        lookup: false,
+                    } = &effect
+                    {
+                        makes += 1;
+                        match second_ends {
+                            _ if makes != 2 => {}
+                            Second::Refused => second.making = Making::Refuses,
+                            Second::Silent => second.making = Making::MakesInSilence,
+                            Second::Unmounted => {
+                                second.remount();
+                                second.makes_profile(*creation, name);
+                                second.check_device();
+                                break Pairing::ProfileUnresolved;
+                            }
+                        }
+                    }
+                    second.does(token, effect);
+                }
+                Event::Completed {
+                    ticket: answered,
+                    completion: Completion::Pairing(outcome),
+                } if answered == ticket => break outcome,
+                other => panic!("{other:?}"),
+            }
+        };
+        // Nothing is made after the creation that did not end well.
+        assert_eq!(makes, 2, "{second_ends:?}");
+        let expected = match second_ends {
+            Second::Refused => {
+                assert_eq!(outcome, Pairing::ProfileNotCreated);
+                assert_eq!(second.cancels(), PairingCancellation::Cancelled);
+                1
+            }
+            Second::Silent | Second::Unmounted => {
+                assert_eq!(outcome, Pairing::ProfileUnresolved);
+                2
+            }
+        };
+        assert_eq!(second.made.len(), expected, "{second_ends:?}");
+
+        // The next review shows what was made as Profiles of the device,
+        // each proposed for the Profile of the account that it was made for,
+        // and the next confirmation makes the others.
+        let view = second.views();
+        assert_eq!(view.profiles.len(), 1 + expected);
+        let stands: Vec<_> = view
+            .profiles
+            .iter()
+            .map(|profile| match &profile.proposal {
+                ProfileChoice::Remote(remote) => remote.clone(),
+                other => panic!("{other:?}"),
+            })
+            .collect();
+        let rest: Vec<_> = all.iter().filter(|id| !stands.contains(id)).collect();
+        assert_eq!(rest.len(), 3 - expected);
+        let choices = PairingChoices {
+            profiles: view
+                .profiles
+                .iter()
+                .map(|profile| (profile.id.clone(), profile.proposal.clone()))
+                .collect(),
+            ..creating(&rest)
+        };
+        let (asked, outcome) = second.pairs(Some(choices));
+        assert_eq!(outcome, Pairing::Paired, "{second_ends:?}");
+        assert_eq!(count(&asked, MAKE), 3 - expected);
+        assert_eq!(second.made.len(), 3);
+        let mut names: Vec<_> = second
+            .profile_rows()
+            .into_iter()
+            .map(|(_, name)| name.unwrap())
+            .collect();
+        names.sort_unstable();
+        assert_eq!(names, ["Me", "Play", "Rest", "Work"]);
+        // The Profiles of the account are the ones that it had.
+        assert_eq!(second.service.profiles.len(), 4);
+    }
 }
 
 #[test]

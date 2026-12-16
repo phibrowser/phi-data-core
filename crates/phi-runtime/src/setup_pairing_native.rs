@@ -8,12 +8,16 @@
 //! This module carries its steps to the host and the answers back.
 //!
 //! A creation changes the host's Profile list, which the user's confirmation
-//! was made for. So after each one the account is read and reviewed again,
-//! with the new Profile adopting the Profile of the account that it was made
-//! for, and the Store wants a fresh answer of the host for every Profile that
-//! the pairing made before it prepares the keys again. A creation whose
-//! answer never came is asked about before anything else, because the host's
-//! list can hold a Profile that the Store has no proof of.
+//! was made for. So a round first reads every key and chooses every name
+//! against the confirmed list, then makes the Profiles one after the other,
+//! and after the last one the account is read and reviewed again, once, with
+//! each new Profile adopting the Profile of the account that it was made for.
+//! A reading of the account is one request for each of its Profiles: a round
+//! for each creation made the requests grow with the square of the Profiles.
+//! The Store wants a fresh answer of the host for every Profile that the
+//! pairing made before it prepares the keys again. A creation whose answer
+//! never came is asked about before anything else, because the host's list
+//! can hold a Profile that the Store has no proof of.
 //!
 //! A pairing that is cancelled leaves its creations behind: one without an
 //! answer is still asked about, and a Profile that it made is a Profile of
@@ -50,8 +54,10 @@ pub(in super::super) enum Then {
         next: Box<Proven>,
         rest: Vec<EffectId>,
     },
-    /// The Profile is made for a Profile of the account whose key was read.
-    Create { run: Run },
+    /// A creation that had no answer is settled during a round.
+    Settle { run: Run },
+    /// The Profiles of the round are made, one after the other.
+    Create { run: Run, rest: Vec<EffectId> },
 }
 /// What follows the proof of the Profiles that pairings made.
 pub(in super::super) enum Proven {
@@ -68,7 +74,7 @@ impl Then {
     pub(super) fn confirming(&self) -> bool {
         match self {
             Self::Begin { asked, .. } => matches!(asked, Asked::Confirm(_)),
-            Self::Prove { .. } | Self::Create { .. } => true,
+            Self::Prove { .. } | Self::Settle { .. } | Self::Create { .. } => true,
         }
     }
 
@@ -76,7 +82,9 @@ impl Then {
     pub(super) fn preview(&self) -> Option<&pairing_preview::Handle> {
         match self {
             Self::Begin { .. } => None,
-            Self::Prove { run, .. } | Self::Create { run } => Some(&run.preview),
+            Self::Prove { run, .. } | Self::Settle { run } | Self::Create { run, .. } => {
+                Some(&run.preview)
+            }
         }
     }
 }
@@ -232,8 +240,8 @@ impl Session<'_, '_, '_> {
     }
 
     /// The key of a Profile of the account that the user chose to have on
-    /// this device was read: its native Profile is made, unless an earlier
-    /// round made it.
+    /// this device was read: the name of its native Profile is chosen, unless
+    /// an earlier round did. It is made after the last key is read.
     pub(super) fn native_child(
         &mut self,
         ticket: Ticket,
@@ -267,19 +275,22 @@ impl Session<'_, '_, '_> {
                         self.setup_wait(
                             ticket,
                             effect,
-                            SetupStep::from(Step::Names { attempt, run }),
+                            SetupStep::from(Step::Names {
+                                attempt,
+                                run,
+                                children,
+                            }),
                         );
                     }
                     Err(error) => self.pairing_failed(ticket, &run, error),
                 }
             }
-            Some(Stage::Prepared) => self.create_native(ticket, run, effect),
-            Some(Stage::Pending) => self.look_up(ticket, effect, Then::Create { run }),
-            Some(Stage::Created) => {
-                children.ordinal += 1;
-                children.creates = 0;
-                self.next_child(ticket, run, children);
+            Some(Stage::Prepared) => {
+                children.natives.push(effect);
+                self.child_done(ticket, run, children);
             }
+            Some(Stage::Pending) => self.look_up(ticket, effect, Then::Settle { run }),
+            Some(Stage::Created) => self.child_done(ticket, run, children),
             Some(Stage::NotCreated) => {
                 self.confirmation_ended(ticket, &run, Pairing::ProfileNotCreated);
             }
@@ -287,12 +298,14 @@ impl Session<'_, '_, '_> {
     }
 
     /// The host said which names it would refuse: the Store chooses the
-    /// name, and the Profile is made.
+    /// name. Its list is the confirmed one, because no Profile of the round
+    /// is made before the last name is chosen.
     pub(super) fn names_answered(
         &mut self,
         ticket: Ticket,
         attempt: native_profiles::NamesAttempt,
         run: Run,
+        mut children: Children,
         names: Option<ProfileNames>,
     ) {
         let Some(names) = names else {
@@ -322,7 +335,10 @@ impl Session<'_, '_, '_> {
         );
         self.announce_setup();
         match prepared {
-            Ok(effect) => self.create_native(ticket, run, effect.effect),
+            Ok(effect) => {
+                children.natives.push(effect.effect);
+                self.child_done(ticket, run, children);
+            }
             // The host's list is not the one that the user confirmed.
             Err(data::Error::PairingReview(pairing_review::Refusal::InventoryMismatch)) => {
                 self.confirmation_ended(ticket, &run, Pairing::ChoicesRequired);
@@ -331,13 +347,18 @@ impl Session<'_, '_, '_> {
         }
     }
 
-    /// Records the one dispatch of a creation, and asks the host to make the
-    /// Profile.
-    fn create_native(&mut self, ticket: Ticket, run: Run, effect: EffectId) {
+    /// Makes the next Profile of the round: records the one dispatch of its
+    /// creation, and asks the host to make it. After the last one the host's
+    /// list holds more than the one that the user confirmed: the account is
+    /// read and reviewed again. `rest` is in reverse order.
+    pub(super) fn create_natives(&mut self, ticket: Ticket, run: Run, mut rest: Vec<EffectId>) {
+        let Some(effect) = rest.pop() else {
+            return self.recheck(ticket, run);
+        };
         let issued = self.store.issue_pairing_profile_create(self.token, effect);
         self.announce_setup();
         match issued {
-            Ok(attempt) => self.ask_native(ticket, attempt, Then::Create { run }),
+            Ok(attempt) => self.ask_native(ticket, attempt, Then::Create { run, rest }),
             Err(error) => self.pairing_failed(ticket, &run, error),
         }
     }
@@ -390,9 +411,11 @@ impl Session<'_, '_, '_> {
                     rest,
                 } => self.settle_next(ticket, asked, key, proof, domain, rest),
                 Then::Prove { run, next, rest } => self.prove_next(ticket, run, *next, rest),
-                // The host's list holds a Profile more than the one that the
-                // user confirmed: the account is read and reviewed again.
-                Then::Create { run } => self.recheck(ticket, run),
+                // The answer to a lookup does not continue the Store's
+                // permission to create: the account is read and reviewed
+                // again first.
+                Then::Settle { run } => self.recheck(ticket, run),
+                Then::Create { run, rest } => self.create_natives(ticket, run, rest),
             },
             Stage::NotCreated => self.native_ended(
                 ticket,

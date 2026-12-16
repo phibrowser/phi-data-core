@@ -219,6 +219,78 @@ fn parallel_name_queries_must_observe_each_others_core_reservations() {
     drop(store);
     Store::open(&mut control, &f.path).unwrap();
 }
+/// Several Profiles are made under one confirmation: what its own creations
+/// made does not end the lease for the next one. Another change does, and
+/// neither a name nor the completion is taken from a confirmation that does
+/// not show the Profiles.
+#[test]
+fn creations_of_one_confirmation_follow_each_other_and_no_other_change_passes() {
+    for change in ["none", "another creation", "local"] {
+        let f = Fixture::new();
+        let mut lock = locking::AccountLock::acquire(&f.dir).unwrap();
+        let mut control = ControlStore::open(&mut lock, &f.identity).unwrap();
+        let mut store = Store::open(&mut control, &f.path).unwrap();
+        let (a, context) = ready_with_count(&mut store, 3);
+        let first = store.finish_pairing_profile_names(a, names()).unwrap();
+        let b = store
+            .issue_pairing_profile_names(store.token(), parent(), 2, "Profile")
+            .unwrap();
+        let mut reply = names();
+        reply.unavailable[1] = true;
+        let second = store.finish_pairing_profile_names(b, reply).unwrap();
+        let create = store
+            .issue_pairing_profile_create(store.token(), first.effect)
+            .unwrap();
+        store
+            .finish_pairing_profile_effect(
+                create,
+                Outcome::Created(LocalProfileId::new("made-1".into()).unwrap()),
+            )
+            .unwrap();
+        match change {
+            // A creation that this lease did not dispatch.
+            "another creation" => {
+                store.pairing_session.lease.as_mut().unwrap().made.clear();
+            }
+            "local" => {
+                store
+                    .db
+                    .execute("UPDATE profiles SET guid='changed'", [])
+                    .unwrap();
+            }
+            _ => {}
+        }
+        let before = f.scan();
+        let create = store.issue_pairing_profile_create(store.token(), second.effect);
+        if change != "none" {
+            assert_eq!(
+                create.unwrap_err(),
+                Error::PairingReview(pairing_review::Refusal::Changed),
+                "{change}"
+            );
+            assert_eq!(f.scan(), before);
+            continue;
+        }
+        store
+            .finish_pairing_profile_effect(
+                create.unwrap(),
+                Outcome::Created(LocalProfileId::new("made-2".into()).unwrap()),
+            )
+            .unwrap();
+        // Every Profile is made and proven, and the confirmation is still
+        // the one that does not show them.
+        let before = f.scan();
+        assert_eq!(
+            store
+                .complete_pairing(store.token(), parent(), &context.private)
+                .unwrap_err(),
+            Error::PairingReview(pairing_review::Refusal::Changed)
+        );
+        assert_eq!(f.scan(), before);
+        drop(store);
+        Store::open(&mut control, &f.path).unwrap();
+    }
+}
 fn prepared(store: &mut Store<'_, '_>) -> phi_core::ids::EffectId {
     let a = ready_names(store);
     let result = store.finish_pairing_profile_names(a, names()).unwrap();

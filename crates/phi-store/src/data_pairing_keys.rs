@@ -13,6 +13,11 @@ pub(in crate::data) struct Lease {
     pub(in crate::data) parent: OperationId,
     pub(in crate::data) guard: Guard,
     pub(in crate::data) remote: pairing_preview::AccountPreview,
+    /// The native Profiles that creations dispatched under this lease made.
+    /// They are what the user confirmed, so they do not end the lease for the
+    /// next creation. The completion does not read them: it wants a
+    /// confirmation whose own evidence holds every Profile.
+    pub(in crate::data) made: Vec<native_profiles::Effect>,
 }
 #[derive(Default)]
 pub(in crate::data) struct Session {
@@ -188,6 +193,7 @@ impl Store<'_, '_> {
             parent: operation,
             guard: confirmed.guard,
             remote: confirmed.remote,
+            made: Vec::new(),
         });
         Ok(next.public)
     }
@@ -362,7 +368,7 @@ impl Store<'_, '_> {
             .as_ref()
             .filter(|l| l.parent == parent)
             .ok_or(Error::RecoveryRequired)?;
-        self.validate_pairing_guard(token, &lease.guard)
+        self.validate_pairing_guard(token, &lease.guard, &lease.made)
     }
     pub(super) fn cancel_pairing_keys_or_intent(
         &mut self,

@@ -13,7 +13,7 @@ impl Host {
     }
 
     /// Cancels the staged pairing. The work asks nothing of the host.
-    fn cancels(&mut self) -> PairingCancellation {
+    pub(super) fn cancels(&mut self) -> PairingCancellation {
         let ticket = self.cancel();
         match self.runs(ticket) {
             (asked, Completion::PairingCancellation(outcome)) => {

@@ -38,7 +38,7 @@ use crate::{
 };
 use phi_core::{
     commands::{NativeProfileName, SpaceRef},
-    ids::{LocalProfileId, OperationId, ProfileUuid, StoreId},
+    ids::{EffectId, LocalProfileId, OperationId, ProfileUuid, StoreId},
     keys::{DevicePrivateKey, DevicePublicKey, http},
     pairing::{profiles, spaces},
     sync::http as transport,
@@ -59,10 +59,9 @@ use native::{Proven, Then};
 pub(super) use replace::Step as ReplaceStep;
 
 /// The rounds of review and confirmation that one `ConfirmPairing` runs at
-/// most, besides one for each native Profile that it makes: the one that the
-/// user confirmed, the one that shows the Profiles which the first
-/// registered, and one more for a create that an earlier work left without
-/// an answer.
+/// most: the one that the user confirmed, the one that shows the Profiles
+/// which the first registered with the service and made on the device, and
+/// one more for a create that an earlier work left without an answer.
 const ROUNDS: u8 = 3;
 /// The creates of one Profile key that one work sends at most.
 const KEY_CREATES: u8 = 2;
@@ -124,6 +123,7 @@ pub(super) enum Step {
     Names {
         attempt: pairing::native_profiles::NamesAttempt,
         run: Run,
+        children: Children,
     },
     /// The making of a native Profile of this pairing, or the question what
     /// became of one.
@@ -202,6 +202,9 @@ pub(super) struct Children {
     created: bool,
     /// The creates that went out for the Profile at `ordinal`.
     creates: u8,
+    /// The native Profiles that are made when the pass ends: their keys are
+    /// read and their names are chosen.
+    natives: Vec<EffectId>,
     /// The settling pass: the confirmation under which the keys are prepared
     /// again when the pass ends. The reads of the pass do not consume it.
     confirmation: Option<pairing_review::Confirmation>,
@@ -484,8 +487,15 @@ impl Session<'_, '_, '_> {
                 },
                 Answer::Result(EffectResult::Http(answer)),
             ) => self.child_written(ticket, attempt, run, children, &answer),
-            (Step::Names { attempt, run }, Answer::Result(EffectResult::ProfileNames(names))) => {
-                self.names_answered(ticket, attempt, run, names);
+            (
+                Step::Names {
+                    attempt,
+                    run,
+                    children,
+                },
+                Answer::Result(EffectResult::ProfileNames(names)),
+            ) => {
+                self.names_answered(ticket, attempt, run, children, names);
             }
             (
                 Step::Native { attempt, then },
@@ -1288,6 +1298,7 @@ impl Session<'_, '_, '_> {
                     pass: Pass::Settle,
                     created: false,
                     creates: 0,
+                    natives: Vec::new(),
                     confirmation: Some(confirmation),
                 },
             ),
@@ -1339,6 +1350,7 @@ impl Session<'_, '_, '_> {
                     pass: Pass::Prepare,
                     created: false,
                     creates: 0,
+                    natives: Vec::new(),
                     confirmation: None,
                 },
             ),
@@ -1353,8 +1365,9 @@ impl Session<'_, '_, '_> {
 
     /// Reads the key of the next Profile of the pairing. After the last one
     /// of the settling pass the keys are prepared again; after the last one
-    /// of the preparing pass the pairing is completed, or reviewed once more
-    /// when a key was created since the confirmation.
+    /// of the preparing pass the native Profiles are made, and the pairing is
+    /// completed, or reviewed once more when a Profile was made or a key was
+    /// created since the confirmation.
     fn next_child(&mut self, ticket: Ticket, run: Run, mut children: Children) {
         let Some(step) = children.parent.profile_step(children.ordinal) else {
             return match (children.pass, children.confirmation.take()) {
@@ -1372,6 +1385,10 @@ impl Session<'_, '_, '_> {
                     );
                 }
                 (Pass::Settle, None) => self.pairing_failed(ticket, &run, data::Error::InvalidData),
+                (Pass::Prepare, _) if !children.natives.is_empty() => {
+                    children.natives.reverse();
+                    self.create_natives(ticket, run, children.natives);
+                }
                 (Pass::Prepare, _) if children.created => self.recheck(ticket, run),
                 // Every key is read. The Profiles that the pairing made are
                 // proven once more, and the pairing is completed.
@@ -1439,7 +1456,7 @@ impl Session<'_, '_, '_> {
             // The settling pass only reads: what a key needs is done after
             // the keys are prepared again.
             // The key of a Profile that gets a native Profile on this
-            // device is read: the Profile is made next.
+            // device is read: the name of the Profile is chosen next.
             (key_effects::Phase::Ready, Pass::Prepare) if step.native_effect.is_some() => {
                 match step.native_effect {
                     Some(effect) => self.native_child(ticket, run, children, effect),
@@ -1447,9 +1464,7 @@ impl Session<'_, '_, '_> {
                 }
             }
             (_, Pass::Settle) | (key_effects::Phase::Ready, Pass::Prepare) => {
-                children.ordinal += 1;
-                children.creates = 0;
-                self.next_child(ticket, run, children);
+                self.child_done(ticket, run, children);
             }
             // The account has no key for this Profile: the key that the
             // Store made for it is created.
@@ -1487,6 +1502,13 @@ impl Session<'_, '_, '_> {
         }
     }
 
+    /// Goes on with the Profile after the one at `ordinal`.
+    fn child_done(&mut self, ticket: Ticket, run: Run, mut children: Children) {
+        children.ordinal += 1;
+        children.creates = 0;
+        self.next_child(ticket, run, children);
+    }
+
     /// The service answered the create of the key of one Profile of the
     /// pairing.
     fn child_written(
@@ -1522,17 +1544,13 @@ impl Session<'_, '_, '_> {
         }
     }
 
-    /// A key was created or a native Profile was made since the
+    /// Keys were created or native Profiles were made since the
     /// confirmation. The Store completes only when a confirmed reading of
     /// the account shows the Profile, and a native Profile changes the list
     /// that the user confirmed, so the account is read and reviewed once
     /// more.
     fn recheck(&mut self, ticket: Ticket, run: Run) {
-        let made = run
-            .choices
-            .as_ref()
-            .map_or(0, |choices| choices.create.len());
-        if usize::from(run.rounds) >= usize::from(ROUNDS) + made {
+        if run.rounds >= ROUNDS {
             return self.pairing_unavailable(ticket, &run);
         }
         let Run {

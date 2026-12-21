@@ -305,6 +305,7 @@ pub(super) fn apply(
     input.adopted = adopted.merges;
     input.adopted_field_writes = adopted.field_writes;
     let mut plan = landing::plan(&input).map_err(|_| Error::RecoveryRequired)?;
+    local_delete::land_equal_baselines(&mut plan, &cursors)?;
     local_delete::enforce_deleted_destination(&mut plan, &input.deleted_subtree)?;
     local_delete::recreate_timestamp_only(&mut plan, &cursors)?;
     let mut physical = materialization::Input {

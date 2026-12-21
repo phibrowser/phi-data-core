@@ -100,6 +100,18 @@ pub struct CursorRow {
     pub deleted_before_publish: bool,
 }
 
+/// A bookmark cursor that the import carries for a row whose create the
+/// legacy client may have sent (see `owned_cursors`): a claim without a
+/// server association, payload or pending deletion.
+pub fn awaiting(c: &CursorRow) -> bool {
+    c.kind == KIND_BOOKMARK
+        && c.local_claim.is_some()
+        && c.server_id.is_none()
+        && c.server_payload.is_none()
+        && c.reconciled_payload.is_none()
+        && !c.pending_delete
+}
+
 /// The sync rows of a target whose export carries legacy sync state.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct SyncPlan {
@@ -164,6 +176,51 @@ fn unmapped_owner_key(key: &str) -> bool {
     })
 }
 
+/// Whether the pending deletion of this cursor is never sent. The legacy client
+/// (`publishOwnedKind` in `PhiSyncEngine.swift`) sends none that already holds
+/// its date, and ends one locally that names no server row or no version. The
+/// core sends none without a baseline, which the legacy client always has when
+/// it decides a deletion: the item would stay deleted here and live in the
+/// account. One without any association and baseline is no contradiction: the
+/// core ends it locally as well.
+pub(crate) fn never_sent(cursor: &OwnedCursor) -> bool {
+    let unassociated = cursor.entity_id.is_empty() && cursor.version == 0;
+    let complete =
+        !cursor.entity_id.is_empty() && cursor.version != 0 && cursor.reconciled.is_some();
+    cursor.deleted_at_ms.is_some()
+        || !(complete || (unassociated && cursor.reconciled.is_none() && cursor.server.is_none()))
+}
+
+/// The earliest time at which the pending deletion of this cursor can have been
+/// decided: not before the newest edit of the entity that the device had agreed
+/// on with the account. With an earlier time the replay of the unchanged entity
+/// would look like a newer edit that cancels the deletion (A9). Without a
+/// baseline it is the earliest stamp.
+/// The server's copy does not count: it can be newer than the decision.
+pub(crate) fn earliest_decision(cursor: &OwnedCursor) -> i64 {
+    use crate::merge;
+    use crate::wire::{EntityKind, Message, PhiEntity, value};
+    let agreed = cursor
+        .reconciled
+        .as_deref()
+        .and_then(|raw| PhiEntity::decode(raw).ok())
+        .and_then(|entity| entity.kind);
+    match agreed {
+        Some(EntityKind::Bookmark(b)) => {
+            merge::bookmark_location_stamp(&b).max(merge::bookmark_content_stamp(&b))
+        }
+        Some(EntityKind::PinTab(p)) => {
+            merge::pin_location_stamp(&p).max(merge::pin_content_stamp(&p))
+        }
+        // As the landing of the rules compares.
+        Some(EntityKind::UrlRule(r)) => value(&r.host)
+            .updated_at_ms
+            .max(value(&r.target_space_uuid).updated_at_ms),
+        _ => 1,
+    }
+    .max(1)
+}
+
 fn some(id: &str) -> Option<String> {
     (!id.is_empty()).then(|| id.to_owned())
 }
@@ -182,6 +239,30 @@ impl<'a> Planner<'a> {
     pub(super) fn refuse_part(&mut self, reason: RefusalReason, name: &str) {
         if let Some(record) = self.sync_record(name) {
             self.refuse(reason, record);
+        }
+    }
+
+    /// [`Self::refuse_part`] for one entry of the part, named by its key.
+    pub(super) fn refuse_entry(&mut self, reason: RefusalReason, name: &str, key: &str) {
+        self.refuse_part(reason, name);
+        self.entries
+            .insert((reason, name.to_owned(), key.to_owned()));
+    }
+
+    /// [`Self::refuse_entry`] for a carried owned cursor.
+    pub(super) fn refuse_cursor(
+        &mut self,
+        reason: RefusalReason,
+        kind: OwnedKind,
+        cursor: &CursorRow,
+    ) {
+        match self
+            .cursor_keys
+            .get(&(cursor.kind, cursor.identity.clone()))
+            .cloned()
+        {
+            Some(key) => self.refuse_entry(reason, kind.file(), &key),
+            None => self.refuse_part(reason, kind.file()),
         }
     }
 
@@ -238,7 +319,7 @@ impl<'a> Planner<'a> {
                     !cleanup
                         && state.local_reset.is_none()
                         && e.version == legacy_sync::ENROLLMENT_VERSION
-                        && !e.device_key_id.is_empty()
+                        && legacy_sync::device_key_id(&e.device_key_id)
                         && e.recovery_confirmation_required == Some(true)
                 })
                 .and(enrollment);
@@ -331,7 +412,7 @@ impl<'a> Planner<'a> {
         let active = matches!(form, Form::Active { .. });
         let mut published: BTreeSet<String> = cursors
             .iter()
-            .filter(|c| matches!(c.kind, KIND_BOOKMARK | KIND_PIN | KIND_RULE))
+            .filter(|c| matches!(c.kind, KIND_BOOKMARK | KIND_PIN | KIND_RULE) && !awaiting(c))
             .filter_map(|c| c.local_claim.clone())
             .collect();
         // A deleted rule whose deletion waits for publication is published,
@@ -396,13 +477,14 @@ impl<'a> Planner<'a> {
         let mut seen = BTreeSet::new();
         for (local, global) in map {
             if global.is_empty() || !seen.insert(global.clone()) {
-                self.refuse_part(
+                self.refuse_entry(
                     if global.is_empty() {
                         RefusalReason::ProfileMappingGlobalEmpty
                     } else {
                         RefusalReason::ProfileMappingGlobalDuplicate
                     },
                     legacy_sync::PROFILE_MAPPINGS_KEY,
+                    local,
                 );
                 continue;
             }
@@ -410,9 +492,10 @@ impl<'a> Planner<'a> {
                 // The local Profile of a deletion that waits for publication
                 // is gone already: its mapping is evidence only (C7).
                 if !intended(state, global, local) {
-                    self.refuse_part(
+                    self.refuse_entry(
                         RefusalReason::ProfileMappingLocalMissing,
                         legacy_sync::PROFILE_MAPPINGS_KEY,
+                        local,
                     );
                 }
                 continue;
@@ -430,20 +513,22 @@ impl<'a> Planner<'a> {
         let mut seen = BTreeSet::new();
         for (local, global) in map {
             if global.is_empty() || !seen.insert(global.clone()) {
-                self.refuse_part(
+                self.refuse_entry(
                     if global.is_empty() {
                         RefusalReason::SpaceMappingGlobalEmpty
                     } else {
                         RefusalReason::SpaceMappingGlobalDuplicate
                     },
                     legacy_sync::SPACE_MAPPINGS_KEY,
+                    local,
                 );
                 continue;
             }
             if !spaces.iter().any(|s| &s.local_id == local) {
-                self.refuse_part(
+                self.refuse_entry(
                     RefusalReason::SpaceMappingLocalMissing,
                     legacy_sync::SPACE_MAPPINGS_KEY,
+                    local,
                 );
                 continue;
             }
@@ -507,14 +592,16 @@ impl<'a> Planner<'a> {
                             // again; one with a baseline or a pending deletion, or
                             // a key that is no identity, stays refused.
                             if !unmapped_owner_key(key) {
-                                self.refuse_part(
+                                self.refuse_entry(
                                     RefusalReason::PinCursorKeyNotIdentity,
                                     kind.file(),
+                                    key,
                                 );
                             } else if !inbound_work_only(cursor) {
-                                self.refuse_part(
+                                self.refuse_entry(
                                     RefusalReason::PinCursorOwnerUnmapped,
                                     kind.file(),
+                                    key,
                                 );
                             }
                             continue;
@@ -530,7 +617,7 @@ impl<'a> Planner<'a> {
                         OwnedKind::Pins => RefusalReason::PinCursorClaimDuplicate,
                         OwnedKind::UrlRules => RefusalReason::RuleCursorClaimDuplicate,
                     };
-                    self.refuse_part(reason, kind.file());
+                    self.refuse_entry(reason, kind.file(), key);
                     continue;
                 }
                 if claim.is_none() && !cursor.pending_delete {
@@ -542,15 +629,20 @@ impl<'a> Planner<'a> {
                 // A pending deletion is carried as the core's own local
                 // deletion leaves it: no claim, its decision stamp, and the
                 // deletion's record (`migration_import::write_sync`). A live
-                // row under a pending deletion, or a deletion without its
-                // decision, is a state that the core cannot hold.
-                if cursor.pending_delete && (claim.is_some() || cursor.delete_decided_at_ms == 0) {
+                // row under a pending deletion, or a deletion whose decision
+                // has no usable time, is a state that the core cannot hold. One
+                // that is never sent is not carried either.
+                if cursor.pending_delete
+                    && (claim.is_some()
+                        || cursor.delete_decided_at_ms < earliest_decision(cursor)
+                        || never_sent(cursor))
+                {
                     let reason = match kind {
                         OwnedKind::Bookmarks => RefusalReason::BookmarkCursorDeleteInconsistent,
                         OwnedKind::Pins => RefusalReason::PinCursorDeleteInconsistent,
                         OwnedKind::UrlRules => RefusalReason::RuleCursorDeleteInconsistent,
                     };
-                    self.refuse_part(reason, kind.file());
+                    self.refuse_entry(reason, kind.file(), key);
                     continue;
                 }
                 if kind == OwnedKind::UrlRules
@@ -561,6 +653,8 @@ impl<'a> Planner<'a> {
                 {
                     deleted_rules.insert(row.local_id.clone(), cursor.delete_decided_at_ms);
                 }
+                self.cursor_keys
+                    .insert((code, identity.clone()), key.clone());
                 out.push(CursorRow {
                     kind: code,
                     identity,
@@ -581,7 +675,8 @@ impl<'a> Planner<'a> {
                         .as_ref()
                         .map(|l| l.as_bytes().to_vec()),
                     pending_delete: cursor.pending_delete,
-                    delete_decided_at: (cursor.delete_decided_at_ms != 0)
+                    // The legacy client reads it only of a pending deletion.
+                    delete_decided_at: (cursor.pending_delete && cursor.delete_decided_at_ms != 0)
                         .then_some(cursor.delete_decided_at_ms),
                     delete_rejections: cursor.delete_reject_rounds,
                     rekey_rejections: cursor.rekey_reject_rounds.unwrap_or(0),
@@ -597,16 +692,65 @@ impl<'a> Planner<'a> {
             .filter(|c| c.kind == KIND_BOOKMARK)
             .filter_map(|c| c.local_claim.as_deref())
             .collect();
+        // Such a row is carried as the core's own bookmark whose create was
+        // sent and whose answer is unknown (`data_sync_bookmark_claims`):
+        // its identity, a claimed cursor with the containing Space's identity
+        // as its owner and, written by the build, the row's projection as the
+        // outbound. Nothing is published before the full replay; the replay
+        // lands the account's entity of that identity on the row, and one that
+        // the account does not hold is published as a create of that identity,
+        // as the legacy client's next snapshot publishes it (import as shown,
+        // the implementer's design). A row whose Space has no global identity,
+        // or whose parent folder has none, stays refused; the normalization then drops its identity.
+        let mut awaiting = Vec::new();
+        let by_id: BTreeMap<&str, &TabRow> = tabs
+            .iter()
+            .flatten()
+            .map(|t| (t.local_id.as_str(), t))
+            .collect();
         let records = self.tabs.clone();
         for tab in tabs.iter().flatten() {
             if matches!(tab.row_kind, 1 | 2)
-                && tab.sync_uuid.is_some()
+                && let Some(identity) = &tab.sync_uuid
                 && !claims.contains(tab.local_id.as_str())
                 && let Some((record, _)) = records.iter().find(|(_, t)| t.guid == tab.local_id)
             {
-                self.refuse(RefusalReason::BookmarkCursorMissing, record);
+                let owner = match &tab.space {
+                    Some(SpaceRef::Default) => Some(DEFAULT_SPACE.to_owned()),
+                    Some(SpaceRef::Space(id)) => space_mappings
+                        .iter()
+                        .find(|(_, local, _)| local == id.as_str())
+                        .map(|(_, _, global)| global.clone()),
+                    None => None,
+                };
+                // The projection names the parent folder's identity, unless
+                // the parent is the root.
+                let owner = owner.filter(|_| {
+                    tab.parent_id.as_deref().is_none_or(|parent| {
+                        by_id
+                            .get(parent)
+                            .is_some_and(|p| p.parent_id.is_none() || p.sync_uuid.is_some())
+                    })
+                });
+                match owner {
+                    Some(owner)
+                        if !out.iter().any(|c| {
+                            c.kind == KIND_BOOKMARK && c.identity == identity.as_bytes()
+                        }) =>
+                    {
+                        awaiting.push(CursorRow {
+                            kind: KIND_BOOKMARK,
+                            identity: identity.as_bytes().to_vec(),
+                            local_claim: Some(tab.local_id.clone()),
+                            owner_uuid: Some(owner),
+                            ..CursorRow::default()
+                        });
+                    }
+                    _ => self.refuse(RefusalReason::BookmarkCursorMissing, record),
+                }
             }
         }
+        out.extend(awaiting);
     }
 
     /// The core's Pin identity (`pin_key` tuple, version 1) of the legacy

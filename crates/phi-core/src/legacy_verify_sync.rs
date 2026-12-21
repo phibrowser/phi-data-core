@@ -16,6 +16,9 @@ use crate::wire::{EntityKind, Message, PhiEntity};
 /// A wildcard cell of an expected row: any value that [`outbound_ok`]
 /// accepts.
 pub(super) const ANY_OUTBOUND: &str = "\u{0}any outbound";
+/// The outbound of a carried create whose answer is unknown: present, an
+/// entity of the cursor's kind.
+pub(super) const AWAITING_OUTBOUND: &str = "\u{0}awaiting outbound";
 
 pub(super) struct Expect {
     pub active: bool,
@@ -71,7 +74,7 @@ pub(super) fn expect(records: &[Record]) -> Option<Expect> {
     let enrollment = state.enrollment.as_ref();
     let paired = enrollment.is_some_and(|e| {
         e.version == 1
-            && !e.device_key_id.is_empty()
+            && legacy_sync::device_key_id(&e.device_key_id)
             && e.paired
             && e.recovery_confirmation_required != Some(true)
     });
@@ -92,7 +95,7 @@ pub(super) fn expect(records: &[Record]) -> Option<Expect> {
         && state.local_reset.is_none()
         && enrollment.is_some_and(|e| {
             e.version == 1
-                && !e.device_key_id.is_empty()
+                && legacy_sync::device_key_id(&e.device_key_id)
                 && e.recovery_confirmation_required == Some(true)
         });
     let mut out = Expect {
@@ -292,7 +295,7 @@ pub(super) fn expect(records: &[Record]) -> Option<Expect> {
                 ("pending_delete", Cell::Integer(i64::from(c.pending_delete))),
                 (
                     "delete_decided_at",
-                    if c.delete_decided_at_ms != 0 {
+                    if c.pending_delete && c.delete_decided_at_ms != 0 {
                         Cell::Integer(c.delete_decided_at_ms)
                     } else {
                         Cell::Null
@@ -309,6 +312,53 @@ pub(super) fn expect(records: &[Record]) -> Option<Expect> {
             }
             out.cursors.push(r);
         }
+    }
+    // A bookmark or folder with a sync identity that no carried cursor
+    // claims is carried as a create whose answer is unknown: a claimed
+    // cursor with the containing Space's identity as its owner, no server
+    // association and the row's projection as its outbound (import as shown).
+    let claimed: BTreeSet<Cell> = out
+        .cursors
+        .iter()
+        .filter(|r| r.get("kind") == Some(&Cell::Integer(3)))
+        .filter_map(|r| r.get("local_claim").cloned())
+        .collect();
+    for record in records {
+        let Body::MacTab(t) = &record.body else {
+            continue;
+        };
+        let (true, Some(id)) = (matches!(t.kind, 2 | 3), &t.sync_id) else {
+            continue;
+        };
+        if claimed.contains(&Cell::Text(t.guid.clone())) {
+            continue;
+        }
+        let owner = match t.space_id.as_deref() {
+            Some("default-space") => Some("default-space".to_owned()),
+            Some(local) => spaces.get(local).cloned(),
+            None => None,
+        };
+        let Some(owner) = owner else { continue };
+        out.cursors.push(row(&[
+            ("kind", Cell::Integer(3)),
+            ("identity", Cell::Blob(id.as_bytes().to_vec())),
+            ("server_id", Cell::Null),
+            ("server_version", Cell::Integer(0)),
+            ("server_payload", Cell::Null),
+            ("reconciled_payload", Cell::Null),
+            ("server_provenance", Cell::Null),
+            ("reconciled_provenance", Cell::Null),
+            ("comparison_version", Cell::Integer(1)),
+            ("deleted_at_ms", Cell::Null),
+            ("local_claim", Cell::Text(t.guid.clone())),
+            ("owner_uuid", Cell::Blob(owner.into_bytes())),
+            ("pending_partner_lineage", Cell::Null),
+            ("pending_delete", Cell::Integer(0)),
+            ("delete_decided_at", Cell::Null),
+            ("delete_rejections", Cell::Integer(0)),
+            ("rekey_rejections", Cell::Integer(0)),
+            ("pending_outbound", Cell::Text(AWAITING_OUTBOUND.into())),
+        ]));
     }
     if let Some(table) = &state.spaces {
         out.had = [

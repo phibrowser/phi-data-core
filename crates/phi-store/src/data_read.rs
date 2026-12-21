@@ -220,6 +220,10 @@ pub struct Pin {
     /// The Pin's custom icon, the host's storage value (ABI 1.37); `None`
     /// when it has none (`"default"` in the column). Device-local.
     pub icon: Option<String>,
+    /// The title that the row holds in place of `title` for the host's search
+    /// (ABI 1.70), as a bookmark's; a Pin has one only from the import of a
+    /// legacy store. Device-local.
+    pub override_title: Option<String>,
 }
 
 /// A requested scope that is neither applied nor cancelled. `transition` and
@@ -513,7 +517,7 @@ fn pins(db: &Connection, scope: Scope) -> Result<Vec<Pin>, Error> {
     let mut query = db.prepare(
         "SELECT local_id,profile_id,space_ref_kind,space_id,pin_owner_id,title,url,needs_metadata,split_partner,layout,local_index,last_seen,\
          0,0,revision,split_anchor,split_slot,\
-         created_at,updated_at,icon \
+         created_at,updated_at,icon,override_title \
          FROM tab_rows WHERE row_kind=3 AND pin_dormant=0 AND pin_owner_kind=?",
     )?;
     let mut rows = query.query([kind])?;
@@ -576,6 +580,7 @@ fn pins(db: &Connection, scope: Scope) -> Result<Vec<Pin>, Error> {
                 updated_ms: date_ms(row.get(18)?)?,
                 icon: Some(row.get::<_, String>(19)?)
                     .filter(|icon| !icon.is_empty() && icon != pin_icon::NO_PIN_ICON),
+                override_title: row.get(20)?,
             },
         ));
         if let (Some(anchor), Some(slot)) = (
@@ -772,6 +777,31 @@ fn rules(db: &Connection) -> Result<Vec<Rule>, Error> {
         })
     })
     .collect()
+}
+
+/// What the Spaces, Pins, Bookmarks and Rules families show, read with the
+/// queries of [`Store::read`] in one transaction of `db`: the read of an
+/// import's target before a mount exists, for the comparison of what is
+/// shown (`docs/import-as-shown.md`). The default Space role is not part of
+/// it.
+pub(crate) struct Shown {
+    pub(crate) strip: Vec<Space>,
+    pub(crate) scope: Scope,
+    pub(crate) pins: Vec<Pin>,
+    pub(crate) bookmarks: Vec<Bookmark>,
+    pub(crate) rules: Vec<Rule>,
+}
+
+pub(crate) fn shown(db: &Connection) -> Result<Shown, Error> {
+    let transaction = db.unchecked_transaction()?;
+    let scope = pin_scope::current(&transaction)?.actual;
+    Ok(Shown {
+        strip: strip(&transaction)?,
+        scope,
+        pins: pins(&transaction, scope)?,
+        bookmarks: bookmarks(&transaction)?,
+        rules: rules(&transaction)?,
+    })
 }
 
 impl Store<'_, '_> {

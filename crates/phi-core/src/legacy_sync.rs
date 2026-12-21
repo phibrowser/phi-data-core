@@ -16,9 +16,14 @@
 //! and `PhiProfileDeletionIntents.swift`. A key that the Swift decoder requires
 //! is required here; an optional key may be absent or `null`. Unlike Swift,
 //! which ignores unknown keys, a key that the reviewed shape does not have is
-//! refused: it is state of a newer client that the import cannot carry. A
-//! format version other than the reviewed one is refused too, where the
-//! legacy client would discard the table and replay. Data members are
+//! refused: it is state of a newer client that the import cannot carry (the
+//! normalization removes such a key with [`prune`] and keeps the part). A
+//! format version other than the reviewed one is refused too. The legacy
+//! client discards only an older one and replays; the normalization takes a
+//! newer one for the reviewed one ([`reviewed_format`]), as that client does.
+//! An object that names one key twice is refused as well: that client reads the
+//! first of the two, which the normalization keeps ([`first_of_repeated`]).
+//! Data members are
 //! standard base64 with padding (`JSONEncoder`'s default), never decoded
 //! further here. Nothing in these shapes is a secret.
 use crate::legacy_export::{Body, DefaultsDomain, FileKind, Record};
@@ -40,6 +45,16 @@ pub const PROFILE_MAPPINGS_KEY: &str = "sync.profileGlobalUuids";
 pub const ENROLLMENT_KEY: &str = "sync.pairingEnrollment";
 pub const LOCAL_RESET_KEY: &str = "sync.pairingLocalReset";
 pub const DELETION_INTENTS_KEY: &str = "sync.profileDeletionIntents";
+
+/// Every account defaults key of the legacy sync state.
+pub const ACCOUNT_KEYS: [&str; 6] = [
+    SPACE_TABLE_KEY,
+    SPACE_MAPPINGS_KEY,
+    PROFILE_MAPPINGS_KEY,
+    ENROLLMENT_KEY,
+    LOCAL_RESET_KEY,
+    DELETION_INTENTS_KEY,
+];
 
 /// `PhiOwnedItemTable.currentFormatVersion`.
 pub const OWNED_FORMAT: i64 = 1;
@@ -297,10 +312,18 @@ impl Enrollment {
     /// says paired for the key that it names.
     pub fn paired(&self) -> bool {
         self.version == ENROLLMENT_VERSION
-            && !self.device_key_id.is_empty()
+            && device_key_id(&self.device_key_id)
             && self.paired
             && self.recovery_confirmation_required != Some(true)
     }
+}
+
+/// Whether `id` is a device key's ID as the legacy client makes it: the
+/// unpadded base64url text of 16 bytes (22 characters, the last one carrying
+/// two bits only). A record that names any other ID matches no device key, so
+/// the legacy client reads the device as not set up.
+pub fn device_key_id(id: &str) -> bool {
+    id.len() == 22 && crate::keys::reset::valid_device_id(id) && id.ends_with(['A', 'Q', 'g', 'w'])
 }
 
 /// `SyncPairingLocalResetMarker`.
@@ -393,6 +416,340 @@ pub fn read(records: &[Record]) -> Result<State, Error> {
     Ok(state)
 }
 
+/// The keys of one JSON object of a legacy sync part, for [`prune`].
+enum Shape {
+    /// Any value.
+    Leaf,
+    /// An object whose keys are data.
+    Map(&'static Shape),
+    List(&'static Shape),
+    /// An object with the reviewed keys; an omitted shape is a leaf.
+    Object(&'static [&'static str], &'static [(&'static str, Shape)]),
+}
+
+const OWNED_CURSOR_KEYS: &[&str] = &[
+    "entityId",
+    "version",
+    "reconciled",
+    "server",
+    "ownerUuid",
+    "pendingApply",
+    "pendingServer",
+    "pendingOwnerUuid",
+    "parkedForScope",
+    "parkReason",
+    "pendingTombstone",
+    "pendingPartnerLineage",
+    "pendingDelete",
+    "deleteDecidedAtMs",
+    "deleteRejectRounds",
+    "rekeyRejectRounds",
+    "deletedAtMs",
+];
+const MARKER_KEYS: &[&str] = &[
+    "formatVersion",
+    "marker",
+    "storeBirthday",
+    "removalPending",
+    "requiresReconfiguration",
+    "resetOperationId",
+];
+const SPACE_CURSOR_KEYS: &[&str] = &[
+    "entityId",
+    "version",
+    "reconciled",
+    "server",
+    "pendingApply",
+    "pendingProjection",
+    "heldProfileUuid",
+    "heldForLocalProfileId",
+    "pendingDelete",
+    "deleteRejectRounds",
+    "pendingTombstone",
+    "deletedAtMs",
+    "hidden",
+    "refusedAtMs",
+    "purgedAtMs",
+];
+const PROFILE_CURSOR_KEYS: &[&str] = &[
+    "entityId",
+    "version",
+    "reconciled",
+    "server",
+    "pendingApply",
+    "pendingProjection",
+    "localNameAtBaseline",
+    "convergedLocalName",
+    "pendingDelete",
+    "deleteRejectRounds",
+    "pendingTombstone",
+    "tombstoneDeferRounds",
+    "firstDeferredAtMs",
+    "deletedAtMs",
+    "deletedBeforePublish",
+    "purgedAtMs",
+];
+const TOMBSTONE_KEYS: &[&str] = &["clientTagHash", "entityId", "version"];
+const SPACE_TABLE_KEYS: &[&str] = &[
+    "formatVersion",
+    "cursors",
+    "drainInProgress",
+    "hasDrainedFullReplay",
+    "hadRecords",
+    "spaceSectionEnabled",
+    "markerMovedWhileGateShut",
+    "lastEnrollmentReplayToken",
+    "didReplayForEmptyTable",
+    "lastDrainedBirthday",
+    "unreadableTagHashes",
+    "bookmarksHadRecords",
+    "pinsHadRecords",
+    "urlRulesHadRecords",
+    "bookmarksReplayedForEmptyTable",
+    "pinsReplayedForEmptyTable",
+    "urlRulesReplayedForEmptyTable",
+    "profilesReplayedForEmptyTable",
+    "profileCursors",
+    "unmatchedTombstones",
+    "inboundAcceptanceVersion",
+];
+const ENROLLMENT_KEYS: &[&str] = &[
+    "version",
+    "deviceKeyID",
+    "paired",
+    "recoveryConfirmationRequired",
+    "spaceReplayToken",
+];
+const LOCAL_RESET_KEYS: &[&str] = &["v", "deviceKeyID", "deleteProfileIds", "startedAtMs"];
+
+const OWNED_TABLE: Shape = Shape::Object(
+    &["formatVersion", "cursors"],
+    &[(
+        "cursors",
+        Shape::Map(&Shape::Object(OWNED_CURSOR_KEYS, &[])),
+    )],
+);
+const SPACE_TABLE: Shape = Shape::Object(
+    SPACE_TABLE_KEYS,
+    &[
+        (
+            "cursors",
+            Shape::Map(&Shape::Object(SPACE_CURSOR_KEYS, &[])),
+        ),
+        (
+            "profileCursors",
+            Shape::Map(&Shape::Object(PROFILE_CURSOR_KEYS, &[])),
+        ),
+        (
+            "unmatchedTombstones",
+            Shape::List(&Shape::Object(TOMBSTONE_KEYS, &[])),
+        ),
+    ],
+);
+
+/// Removes from `value`, the JSON of the sync part `name`, every key that the
+/// reviewed shape does not have, as the legacy client's decoder ignores it;
+/// answers whether there was one. What the part says stays: a setup that has
+/// to be done again, above all, is not lost with the part.
+pub fn prune(name: &str, value: &mut serde_json::Value) -> bool {
+    fn walk(shape: &Shape, value: &mut serde_json::Value) -> bool {
+        let mut changed = false;
+        match (shape, value) {
+            (Shape::Map(inner), serde_json::Value::Object(map)) => {
+                for child in map.values_mut() {
+                    changed |= walk(inner, child);
+                }
+            }
+            (Shape::List(inner), serde_json::Value::Array(list)) => {
+                for child in list {
+                    changed |= walk(inner, child);
+                }
+            }
+            (Shape::Object(keys, shapes), serde_json::Value::Object(map)) => {
+                let before = map.len();
+                map.retain(|key, _| keys.contains(&key.as_str()));
+                changed = map.len() != before;
+                for (key, inner) in *shapes {
+                    if let Some(child) = map.get_mut(*key) {
+                        changed |= walk(inner, child);
+                    }
+                }
+            }
+            _ => {}
+        }
+        changed
+    }
+    let shape = match name {
+        MARKER_FILE => Shape::Object(MARKER_KEYS, &[]),
+        SPACE_TABLE_KEY => SPACE_TABLE,
+        ENROLLMENT_KEY => Shape::Object(ENROLLMENT_KEYS, &[]),
+        LOCAL_RESET_KEY => Shape::Object(LOCAL_RESET_KEYS, &[]),
+        name if OWNED_FILES.contains(&name) => OWNED_TABLE,
+        // The dictionaries: every key is data.
+        _ => Shape::Leaf,
+    };
+    walk(&shape, value)
+}
+
+/// Sets the format version of `value`, the JSON of the sync part `name`, to
+/// the reviewed one when it names a newer one; answers whether it did. The
+/// legacy client discards older formats only (`formatVersion >=
+/// currentFormatVersion` in each of its loaders).
+pub fn reviewed_format(name: &str, value: &mut serde_json::Value) -> bool {
+    let reviewed = match name {
+        MARKER_FILE => MARKER_FORMAT,
+        SPACE_TABLE_KEY => SPACE_TABLE_FORMAT,
+        name if OWNED_FILES.contains(&name) => OWNED_FORMAT,
+        _ => return false,
+    };
+    let Some(format) = value.get_mut("formatVersion") else {
+        return false;
+    };
+    let newer = format
+        .as_number()
+        .and_then(integer)
+        .is_some_and(|f| f > reviewed);
+    if newer {
+        *format = reviewed.into();
+    }
+    newer
+}
+
+/// The members of `marker.json` that say that sync has to be set up again
+/// (`PhiSyncMarkerFile`). A marker without a required setup has none of them:
+/// the encoder leaves out a member that is not set.
+pub const SETUP_FLAGS: [&str; 3] = [
+    "removalPending",
+    "requiresReconfiguration",
+    "resetOperationId",
+];
+
+/// The [`SETUP_FLAGS`] that the marker `bytes`, which could not be read as the
+/// reviewed shape, may set. In doubt a flag is set: a setup that is asked for
+/// once more costs less than sync that goes on without it. The legacy decoder
+/// reads more than this one (UTF-16, a trailing comma, a repeated key, loose
+/// base64, text that is no UTF-8), so bytes that are no JSON here are searched
+/// for the names, in plain and in escaped spelling: a letter of a JSON string
+/// is written as itself or as `\uXXXX`, in no other way.
+pub fn setup_flags(bytes: &[u8]) -> Vec<&'static str> {
+    let value = match parse(bytes) {
+        Some((value, false)) => Some(value),
+        _ => None,
+    };
+    // UTF-16 and UTF-32 text of these names is their ASCII with zeros between.
+    let text: Vec<u8> = bytes.iter().copied().filter(|b| *b != 0).collect();
+    let text = unescaped(&text);
+    SETUP_FLAGS
+        .into_iter()
+        .filter(|flag| match &value {
+            Some(value) => value
+                .get(flag)
+                .is_some_and(|v| !v.is_null() && *v != serde_json::Value::Bool(false)),
+            None => text.windows(flag.len()).any(|w| w == flag.as_bytes()),
+        })
+        .collect()
+}
+
+/// `text` with each `\uXXXX` of an ASCII character replaced by it. An escaped
+/// backslash before a `u` is not told apart: that can only find a name more.
+fn unescaped(text: &[u8]) -> Vec<u8> {
+    let mut out = Vec::with_capacity(text.len());
+    let mut at = 0;
+    while at < text.len() {
+        let code = text[at..]
+            .strip_prefix(b"\\u")
+            .and_then(|rest| rest.get(..4))
+            .filter(|digits| digits.iter().all(u8::is_ascii_hexdigit))
+            .and_then(|digits| std::str::from_utf8(digits).ok())
+            .and_then(|digits| u8::from_str_radix(digits, 16).ok())
+            .filter(u8::is_ascii);
+        match code {
+            Some(c) => {
+                out.push(c);
+                at += 6;
+            }
+            None => {
+                out.push(text[at]);
+                at += 1;
+            }
+        }
+    }
+    out
+}
+
+/// The JSON `bytes` as the legacy client's decoder reads them: of a key that
+/// one object names twice the first counts (`serde_json` takes the last).
+/// `None` when they are no JSON.
+pub fn first_of_repeated(bytes: &[u8]) -> Option<serde_json::Value> {
+    parse(bytes).map(|(value, _)| value)
+}
+
+/// Whether an object in the JSON `bytes` names one key twice. Bytes that are
+/// no JSON do not.
+pub fn repeats_a_key(bytes: &[u8]) -> bool {
+    parse(bytes).is_some_and(|(_, repeated)| repeated)
+}
+
+/// [`first_of_repeated`], with whether a key was repeated.
+fn parse(bytes: &[u8]) -> Option<(serde_json::Value, bool)> {
+    use serde_json::Value;
+    struct Reader<'a>(&'a std::cell::Cell<bool>);
+    impl<'de> serde::de::DeserializeSeed<'de> for Reader<'_> {
+        type Value = Value;
+        fn deserialize<D: Deserializer<'de>>(self, d: D) -> Result<Value, D::Error> {
+            d.deserialize_any(self)
+        }
+    }
+    impl<'de> serde::de::Visitor<'de> for Reader<'_> {
+        type Value = Value;
+        fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            f.write_str("JSON")
+        }
+        fn visit_bool<E>(self, v: bool) -> Result<Value, E> {
+            Ok(v.into())
+        }
+        fn visit_i64<E>(self, v: i64) -> Result<Value, E> {
+            Ok(v.into())
+        }
+        fn visit_u64<E>(self, v: u64) -> Result<Value, E> {
+            Ok(v.into())
+        }
+        fn visit_f64<E>(self, v: f64) -> Result<Value, E> {
+            Ok(v.into())
+        }
+        fn visit_str<E>(self, v: &str) -> Result<Value, E> {
+            Ok(v.into())
+        }
+        fn visit_unit<E>(self) -> Result<Value, E> {
+            Ok(Value::Null)
+        }
+        fn visit_seq<A: serde::de::SeqAccess<'de>>(self, mut seq: A) -> Result<Value, A::Error> {
+            let mut out = Vec::new();
+            while let Some(value) = seq.next_element_seed(Reader(self.0))? {
+                out.push(value);
+            }
+            Ok(Value::Array(out))
+        }
+        fn visit_map<A: serde::de::MapAccess<'de>>(self, mut map: A) -> Result<Value, A::Error> {
+            let mut out = serde_json::Map::new();
+            while let Some(key) = map.next_key::<String>()? {
+                let value = map.next_value_seed(Reader(self.0))?;
+                if out.contains_key(&key) {
+                    self.0.set(true);
+                } else {
+                    out.insert(key, value);
+                }
+            }
+            Ok(Value::Object(out))
+        }
+    }
+    let repeated = std::cell::Cell::new(false);
+    let mut json = serde_json::Deserializer::from_slice(bytes);
+    let value = serde::de::DeserializeSeed::deserialize(Reader(&repeated), &mut json).ok()?;
+    json.end().ok()?;
+    Some((value, repeated.get()))
+}
+
 /// Decodes the bytes of one `sync.pairingEnrollment` value (the JSON that
 /// the account's defaults entry holds), as [`read`] does.
 pub fn enrollment(bytes: &[u8]) -> Result<Enrollment, Error> {
@@ -448,6 +805,12 @@ fn account(records: &[Record], key: &'static str) -> Result<Option<Vec<u8>>, Err
 }
 
 fn json<'a, T: Deserialize<'a>>(bytes: &'a [u8], part: &'static str) -> Result<T, Error> {
+    // A repeated key of a dictionary would pass the decoder, which keeps its
+    // last value: the legacy client reads the first, and of two cursors of one
+    // item they could be a live one and a deletion.
+    if repeats_a_key(bytes) {
+        return Err(Error::Malformed(part));
+    }
     serde_json::from_slice(bytes).map_err(|_| Error::Malformed(part))
 }
 

@@ -1116,7 +1116,14 @@ pub fn verify(
                         Cell::Null
                     });
             let wildcard = wanted == Cell::Text(sync::ANY_OUTBOUND.to_owned());
-            if wildcard {
+            if wanted == Cell::Text(sync::AWAITING_OUTBOUND.to_owned()) {
+                // The row's projection: an entity of the cursor's kind.
+                if *actual == Cell::Null
+                    || !sync::outbound_ok(expected.get("kind").unwrap_or(&Cell::Null), actual)
+                {
+                    v.miss("entity_cursors", column);
+                }
+            } else if wildcard {
                 if !sync::outbound_ok(expected.get("kind").unwrap_or(&Cell::Null), actual) {
                     v.miss("entity_cursors", column);
                 }

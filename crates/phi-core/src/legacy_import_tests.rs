@@ -84,7 +84,7 @@ fn the_import_map_covers_exactly_the_reflected_inventory() {
 #[test]
 fn refusal_reason_and_record_kind_codes_are_stable() {
     let codes: Vec<i64> = RefusalReason::ALL.iter().map(|r| r.code()).collect();
-    assert_eq!(codes, (1..=105).collect::<Vec<i64>>());
+    assert_eq!(codes, (1..=108).collect::<Vec<i64>>());
     for reason in RefusalReason::ALL.iter().copied() {
         assert_eq!(RefusalReason::from_code(reason.code()), Some(reason));
         // Exactly one class, and one of the known classes.
@@ -98,7 +98,7 @@ fn refusal_reason_and_record_kind_codes_are_stable() {
         );
     }
     assert_eq!(RefusalReason::from_code(0), None);
-    assert_eq!(RefusalReason::from_code(106), None);
+    assert_eq!(RefusalReason::from_code(109), None);
     // The classes that this build never raises have no reason.
     let without: Vec<RefusalClass> = RefusalClass::ALL
         .into_iter()

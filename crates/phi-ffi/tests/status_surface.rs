@@ -625,6 +625,17 @@
 //! content, an identity or a path; it is answered once, with the status of
 //! the build that refused, and not stored. It counts no held input, names no
 //! Pin and says nothing about a round, so the rule holds.
+//!
+//! Revisited for the dispositions of a build (ABI 1.70, 2026-12-15; the
+//! design is the implementer's). Three messages were added, the attempt's
+//! `MigrationDisposition`, with the enumeration `MigrationDispositionAction`,
+//! and `MigrationShownComparison` with `MigrationShownDifference`, which
+//! counts differences by a surface and a kind and is answered once, with the
+//! status of the verification; no `bytes` member and no call was added. A disposition names a rule, a record
+//! kind, an action and a count, never a record's content, an identity or a
+//! path; it is answered once, with the status of the build, and not stored.
+//! It counts no held input, names no Pin and says nothing about a round, so
+//! the rule holds.
 
 const EXPORTED: [&str; 21] = [
     "phi_core_abi_version",
@@ -655,7 +666,7 @@ const EXPORTED: [&str; 21] = [
 /// input, and none carries a secret. The read model has six families: Profiles, Spaces, Pins, Bookmarks,
 /// Rules and Settings. The Pins family lists materialized Pins of the actual
 /// scope only.
-const HOST_MESSAGES: [&str; 339] = [
+const HOST_MESSAGES: [&str; 342] = [
     "CoreInfo",
     "OpenRequest",
     "Submission",
@@ -866,6 +877,9 @@ const HOST_MESSAGES: [&str; 339] = [
     "MigrationAttempt",
     "MigrationRefusalCount",
     "MigrationRefusalDetail",
+    "MigrationDisposition",
+    "MigrationShownComparison",
+    "MigrationShownDifference",
     "MigrationAnswer",
     "MigrationMismatch",
     "LegacyExportManifest",

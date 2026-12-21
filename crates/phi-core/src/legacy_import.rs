@@ -778,6 +778,18 @@ refusal_reasons! {
     /// deletion): the Store publishes a rule's tombstone only from its row,
     /// which needs the Space, or from its own record of the Space's removal.
     RuleTombstoneSpaceMissing = 105, DanglingReference;
+    /// Bookmarks or folders of one folder with equal indices, which the core
+    /// would order other than the legacy sidebar did. Never a refusal: only
+    /// the normalization reports it (import as shown).
+    SiblingIndexTie = 106, WrongKind;
+    /// An extra pane of a split bookmark with an empty title, which the
+    /// legacy client showed without a title. Never a refusal: only the
+    /// normalization reports it (import as shown).
+    SplitPaneTitleEmpty = 107, UnsupportedValue;
+    /// Pins whose split links or member lists disagree with each other,
+    /// which the legacy grid still grouped by its own reading. Never a
+    /// refusal: only the normalization reports it (import as shown).
+    SplitMembersInconsistent = 108, DanglingReference;
 }
 
 /// The kind of a refused record (ABI 1.69). Codes are stable and never
@@ -1127,7 +1139,7 @@ pub struct Plan {
 const DEFAULT_SPACE: &str = "default-space";
 const KIOSK: &str = "__phi_kiosk__";
 const INCOGNITO: &str = "space.incognito";
-const SETTINGS_ID: &str = "browser-data-settings";
+pub(crate) const SETTINGS_ID: &str = "browser-data-settings";
 
 /// Plan the target of a complete export whose manifest is `manifest` and
 /// whose records, every chunk in index order, are `records`.
@@ -1153,6 +1165,29 @@ pub fn plan_at(
     records: &[Record],
     context: Context<'_>,
 ) -> Result<Plan, Refusals> {
+    faults_at(manifest, records, context).map_err(|(refusals, _)| refusals)
+}
+
+/// Where the refusals of [`plan_at`] fall, for the normalization
+/// ([`crate::legacy_normalize`]), which repairs the export until none is
+/// left.
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct Faults {
+    /// `(reason, record handle)`, once per record and reason.
+    pub records: BTreeSet<(RefusalReason, Vec<u8>)>,
+    /// `(reason, sync part, entry key)`: an entry of a legacy sync part (a
+    /// cursor of an owned cursor file by its key, a mapping by its local ID,
+    /// a Profile cursor of the Space table by its UUID, a Space by its local
+    /// ID). The part's record is in `records` as well.
+    pub entries: BTreeSet<(RefusalReason, String, String)>,
+}
+
+/// [`plan_at`] with the place of each refusal.
+pub fn faults_at(
+    manifest: &Manifest,
+    records: &[Record],
+    context: Context<'_>,
+) -> Result<Plan, (Refusals, Faults)> {
     let mut planner = Planner::new(manifest, records);
     planner.now = context.now;
     planner.account = context.account.map(str::to_owned);
@@ -1225,6 +1260,11 @@ struct Planner<'a> {
     /// Deleted URL rules whose `spaceId` names no Space, by local ID: the
     /// legacy client keeps such rows after the user deleted their Space.
     orphan_rules: BTreeMap<String, &'a Record>,
+    /// The entries of legacy sync parts that a refusal names (see
+    /// [`Faults::entries`]).
+    entries: BTreeSet<(RefusalReason, String, String)>,
+    /// The legacy key of each carried owned cursor, by `(kind, identity)`.
+    cursor_keys: BTreeMap<(i64, Vec<u8>), String>,
 }
 
 fn date(bits: u64) -> Option<LocalTimestamp> {
@@ -1257,6 +1297,8 @@ impl<'a> Planner<'a> {
             broken: BTreeSet::new(),
             named_roots: BTreeSet::new(),
             orphan_rules: BTreeMap::new(),
+            entries: BTreeSet::new(),
+            cursor_keys: BTreeMap::new(),
         };
         for record in records {
             let reference = match &record.body {
@@ -1402,7 +1444,7 @@ impl<'a> Planner<'a> {
         }
     }
 
-    fn run(mut self) -> Result<Plan, Refusals> {
+    fn run(mut self) -> Result<Plan, (Refusals, Faults)> {
         let profile_index = self.unique_profiles();
         let space_index = self.unique_spaces(&profile_index);
         let tab_index = self.unique_tabs();
@@ -1484,10 +1526,21 @@ impl<'a> Planner<'a> {
                     })
                     .count += 1;
             }
-            return Err(Refusals {
-                classes: counts,
-                detail: detail.into_values().collect(),
-            });
+            let faults = Faults {
+                records: self
+                    .detail
+                    .keys()
+                    .map(|(reason, handle)| (*reason, handle.to_vec()))
+                    .collect(),
+                entries: self.entries,
+            };
+            return Err((
+                Refusals {
+                    classes: counts,
+                    detail: detail.into_values().collect(),
+                },
+                faults,
+            ));
         }
         let mut tabs: Vec<TabRow> = tabs.into_iter().flatten().collect();
         tabs.sort_by(|a, b| a.local_id.cmp(&b.local_id));
@@ -1717,6 +1770,13 @@ impl<'a> Planner<'a> {
         let tabs = self.tabs.clone();
         let mut rows = Vec::new();
         let mut assets = Vec::new();
+        let none = BTreeSet::new();
+        let mut owned: BTreeMap<&[u8], BTreeSet<usize>> = BTreeMap::new();
+        for (index, (_, t)) in tabs.iter().enumerate() {
+            if let Some(parent) = t.parent.as_deref() {
+                owned.entry(parent).or_default().insert(index);
+            }
+        }
         for (index, (record, tab)) in tabs.iter().enumerate() {
             self.record_extensions(record);
             let row_kind = match tab.kind {
@@ -1782,13 +1842,8 @@ impl<'a> Planner<'a> {
                     self.refuse(RefusalReason::TabChildrenEntryRepeated, record);
                 }
             }
-            let owned: BTreeSet<usize> = tabs
-                .iter()
-                .enumerate()
-                .filter(|(_, (_, t))| t.parent.as_deref() == Some(record.handle.as_slice()))
-                .map(|(i, _)| i)
-                .collect();
-            if listed != owned {
+            let owned = owned.get(record.handle.as_slice()).unwrap_or(&none);
+            if &listed != owned {
                 self.refuse(RefusalReason::TabChildrenMismatch, record);
             }
             let sync_id = self.identity(record, &tab.sync_id, RefusalReason::SyncIdEmpty);

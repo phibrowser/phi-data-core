@@ -17,9 +17,12 @@
 //!    with the header (`prepared`, the migration UUID, no manifest digest) and
 //!    the schema history.
 //! 4. One transaction with every row, whose last write sets
-//!    `store_meta.imported_manifest_digest` to the export digest: its presence
-//!    marks a complete build.
-//! 5. The file closed and flushed, and its directory flushed.
+//!    `store_meta.imported_manifest_digest` to the export digest. The file is
+//!    closed. It is not a complete build yet.
+//! 5. The check that the store mounts with its sync state (below). A target
+//!    that passes is accepted: its `storage_commit_sequence` is raised to
+//!    the rows' commit, which marks a complete build. The file closed and
+//!    flushed, and its directory flushed.
 //!
 //! A build repeated at `Building` takes the recorded target UUID, not the
 //! caller's. A build file whose header names this account, the recorded target,
@@ -29,6 +32,12 @@
 //! which is read and checked again every time. The planner is deterministic,
 //! so every build of one export writes the same rows.
 //!
+//! Sync state that the target would not mount with is left out and the target
+//! written again, in the fixed order of `SyncKept`; the recorded build and its
+//! target UUID stay. A target is complete only once it is accepted, so a crash
+//! in between leaves an incomplete build: the status says so, no host verifies
+//! it, and the next build starts again.
+//!
 //! The target holds no logical stamp, rank, cursor, mapping, setting
 //! register, receipt, journal or host effect: the sync state is M6-4. A target
 //! with a bookmark's or rule's sync identity, or a deleted rule, is therefore
@@ -37,6 +46,7 @@
 use crate::{
     activation,
     control::Identity,
+    data,
     locking::AccountLock,
     migration::{
         Attempt, Error, Refusal, Stage, Status, Step, control_missing, interruption, read_status,
@@ -49,6 +59,7 @@ use crate::{
 };
 use phi_core::legacy_export::Decoder;
 use phi_core::legacy_import::{self, BUILD_REVISION, Plan, PreferenceValue};
+use phi_core::legacy_normalize::{SyncKept, normalize_keeping};
 use rusqlite::{
     Connection, OpenFlags, OptionalExtension, Transaction, TransactionBehavior, params,
 };
@@ -98,6 +109,13 @@ pub fn build(
     )
 }
 
+#[cfg(test)]
+thread_local! {
+    /// Tests of the planner's refusal behind the normalization (the
+    /// backstop): the build plans the sealed export as it is.
+    pub(crate) static RAW_BUILD: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn run_build(
     lock: &mut AccountLock,
@@ -144,72 +162,146 @@ pub(crate) fn run_build(
             target
         }
     };
-    let (manifest, records) = migration_export::staged_records(&directory, &attempt, decoder)?;
-    // The declared stamp `t` of ruling R6 (M6-4): the core clock, drawn once
-    // for this build and raised above every stamp the control has seen.
-    let wall = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map_or(0, |d| i64::try_from(d.as_millis()).unwrap_or(i64::MAX));
-    // Only an export with legacy sync state has fields that take it.
-    let synced = phi_core::legacy_sync::read(&records).is_ok_and(|s| s.any());
-    let now = if synced { control.reserve(wall, 0)? } else { 0 };
-    let context = legacy_import::Context {
-        now,
-        account: Some(identity.storage()),
+    let (sealed_manifest, sealed) =
+        migration_export::staged_records(&directory, &attempt, decoder)?;
+    // Import as shown: the build plans the normalized copy of the sealed
+    // export, which stays unchanged (`phi_core::legacy_normalize`). Sync state
+    // that the target would not mount with is left out step by step, so that
+    // it never costs the user the rows (`SyncKept`).
+    let synced = |records: &[phi_core::legacy_export::Record]| {
+        phi_core::legacy_sync::read(records).is_ok_and(|s| s.any())
     };
-    let plan = match legacy_import::plan_at(&manifest, &records, context) {
-        Ok(plan) => plan,
-        // A recorded build was planned from these checked bytes before.
-        Err(_) if attempt.stage == Stage::Building => return Err(Error::StagingCorrupt),
-        Err(refusals) => {
-            let counts: Vec<(i64, i64)> = refusals
-                .classes
-                .iter()
-                .map(|(class, count)| (class.code(), i64::try_from(*count).unwrap_or(i64::MAX)))
-                .collect();
-            control.refuse_build(migration, &export_digest, &counts)?;
-            // The journal keeps the class counts; the detail (ABI 1.69) is
-            // answered once, with the status of this build, and not stored.
-            let mut status = read_status(&control, &directory, Some(data_path))?;
-            if let Some(attempt) = status.attempt.as_mut()
-                && attempt.migration == migration
-            {
-                attempt.refusal_detail = refusals.detail;
+    let mut recorded = attempt.stage == Stage::Building;
+    let mut now = 0;
+    let mut dispositions = Vec::new();
+    for kept in SyncKept::ALL {
+        #[cfg_attr(not(test), allow(unused_mut))]
+        let mut normalized =
+            normalize_keeping(&sealed_manifest, &sealed, Some(identity.storage()), kept);
+        #[cfg(test)]
+        if RAW_BUILD.with(std::cell::Cell::get) {
+            normalized.manifest = sealed_manifest.clone();
+            normalized.records = sealed.clone();
+            normalized.dispositions.clear();
+        }
+        let (manifest, records) = (&normalized.manifest, &normalized.records);
+        // The declared stamp `t` of ruling R6 (M6-4): the core clock, drawn
+        // once for this build and raised above every stamp the control has
+        // seen. Only an export with legacy sync state has fields that take it.
+        let carries = synced(records);
+        if carries && now == 0 {
+            let wall = std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map_or(0, |d| i64::try_from(d.as_millis()).unwrap_or(i64::MAX));
+            now = control.reserve(wall, 0)?;
+        }
+        let context = legacy_import::Context {
+            now: if carries { now } else { 0 },
+            account: Some(identity.storage()),
+        };
+        let plan = match legacy_import::plan_at(manifest, records, context) {
+            Ok(plan) => plan,
+            Err(_) if kept != SyncKept::All => continue,
+            // A recorded build was planned from these checked bytes before.
+            Err(_) if recorded => return Err(Error::StagingCorrupt),
+            Err(refusals) => {
+                let counts: Vec<(i64, i64)> = refusals
+                    .classes
+                    .iter()
+                    .map(|(class, count)| (class.code(), i64::try_from(*count).unwrap_or(i64::MAX)))
+                    .collect();
+                control.refuse_build(migration, &export_digest, &counts)?;
+                // The journal keeps the class counts; the detail (ABI 1.69) is
+                // answered once, with the status of this build, and not stored.
+                let mut status = read_status(&control, &directory, Some(data_path))?;
+                if let Some(attempt) = status.attempt.as_mut()
+                    && attempt.migration == migration
+                {
+                    attempt.refusal_detail = refusals.detail;
+                    attempt.dispositions = normalized.dispositions;
+                }
+                return Ok(status);
             }
-            return Ok(status);
+        };
+        // The legacy HLC maximum of a proven account raises the high water.
+        if let Some(high) = plan.settings.high_water {
+            control.observe(high)?;
         }
-    };
-    // The legacy HLC maximum of a proven account raises the high water.
-    if let Some(high) = plan.settings.high_water {
-        control.observe(high)?;
-    }
-    if attempt.stage == Stage::Sealed {
-        control.start_build(migration, &export_digest, target)?;
-        if halt == Some(Step::BuildJournal) {
-            return Err(interruption());
+        if !recorded {
+            control.start_build(migration, &export_digest, target)?;
+            recorded = true;
+            if halt == Some(Step::BuildJournal) {
+                return Err(interruption());
+            }
         }
-    }
-    remove_target(&directory, &building)?;
-    let security = control.state()?.security_generation;
-    write(
-        &directory,
-        &building,
-        identity,
-        target,
-        migration,
-        &export_digest,
-        &plan,
-        security,
-        halt,
-    )?;
-    let attempt = migration_export::current(&control, migration)?;
-    if !complete(&building, identity, &attempt)? {
-        return Err(Error::RecoveryRequired);
+        remove_target(&directory, &building)?;
+        let security = control.state()?.security_generation;
+        let last = !carries || kept == SyncKept::Nothing;
+        let written = write(
+            &building,
+            identity,
+            target,
+            migration,
+            &export_digest,
+            &plan,
+            security,
+            halt,
+        )?;
+        if !written {
+            if last {
+                return Err(Error::Target);
+            }
+            continue;
+        }
+        if !last && sync_refused(&building, records, security)? {
+            continue;
+        }
+        accept(&directory, &building)?;
+        let attempt = migration_export::current(&control, migration)?;
+        if !complete(&building, identity, &attempt)? {
+            return Err(Error::RecoveryRequired);
+        }
+        dispositions = normalized.dispositions;
+        break;
     }
     if halt == Some(Step::TargetBuilt) {
         return Err(interruption());
     }
-    read_status(&control, &directory, Some(data_path))
+    let mut status = read_status(&control, &directory, Some(data_path))?;
+    if let Some(attempt) = status.attempt.as_mut()
+        && attempt.migration == migration
+    {
+        attempt.dispositions = dispositions;
+    }
+    Ok(status)
+}
+
+/// Whether the mount, or the publication of a visible item, would refuse the
+/// complete target `building` of `records` for the values that it holds. A
+/// check that could not run is no refusal: the verification names its error.
+fn sync_refused(
+    building: &Path,
+    records: &[phi_core::legacy_export::Record],
+    security: i64,
+) -> Result<bool, Error> {
+    let refused = |error: &data::Error| {
+        matches!(
+            error,
+            data::Error::InvalidData | data::Error::UnsupportedState
+        )
+    };
+    let db = crate::migration_activate::read_only(building)?;
+    if let Err(error) = data::validate_domain(&db, security) {
+        return Ok(refused(&error));
+    }
+    drop(db);
+    let withheld = phi_core::legacy_verify::withheld_spaces(records);
+    Ok(
+        match data::import_gate::unpublishable(building, &withheld) {
+            Ok(counts) => counts.iter().any(|c| *c > 0),
+            Err(error) => refused(&error),
+        },
+    )
 }
 
 /// Whether the build file `building` holds the complete target of `attempt`
@@ -249,10 +341,11 @@ pub(crate) fn complete(
             Option<Vec<u8>>,
             i64,
             i64,
+            i64,
         );
         let header: Option<Header> = db
             .query_row(
-                "SELECT store_uuid,backend_identity,account_storage_id,migration_uuid,imported_manifest_digest,state,activation_sequence FROM store_meta WHERE singleton=1",
+                "SELECT store_uuid,backend_identity,account_storage_id,migration_uuid,imported_manifest_digest,state,activation_sequence,storage_commit_sequence FROM store_meta WHERE singleton=1",
                 [],
                 |r| {
                     Ok((
@@ -263,6 +356,7 @@ pub(crate) fn complete(
                         r.get(4)?,
                         r.get(5)?,
                         r.get(6)?,
+                        r.get(7)?,
                     ))
                 },
             )
@@ -275,6 +369,7 @@ pub(crate) fn complete(
                 && h.4.as_deref() == Some(&digest[..])
                 && h.5 == 0
                 && h.6 == activation::INITIAL_SEQUENCE
+                && h.7 == ROWS_SEQUENCE
         }))
     })();
     Ok(checked.unwrap_or(false))
@@ -302,7 +397,6 @@ pub(crate) fn remove_target(directory: &Path, building: &Path) -> Result<(), Err
 
 #[allow(clippy::too_many_arguments)]
 fn write(
-    directory: &Path,
     building: &Path,
     identity: &Identity,
     target: [u8; 16],
@@ -311,28 +405,14 @@ fn write(
     plan: &Plan,
     security: i64,
     halt: Option<Step>,
-) -> Result<(), Error> {
+) -> Result<bool, Error> {
     let file = OpenOptions::new()
         .write(true)
         .create_new(true)
         .open(building)?;
     file.sync_all()?;
     drop(file);
-    let mut db = Connection::open_with_flags(
-        building,
-        OpenFlags::SQLITE_OPEN_READ_WRITE
-            | OpenFlags::SQLITE_OPEN_NOFOLLOW
-            | OpenFlags::SQLITE_OPEN_NO_MUTEX
-            | OpenFlags::SQLITE_OPEN_PRIVATE_CACHE,
-    )
-    .map_err(sqlite)?;
-    // A rollback journal keeps the finished build in one file.
-    db.execute_batch(
-        "PRAGMA trusted_schema=OFF; PRAGMA journal_mode=DELETE; PRAGMA synchronous=FULL; PRAGMA foreign_keys=ON;",
-    )
-    .map_err(sqlite)?;
-    #[cfg(target_vendor = "apple")]
-    db.execute_batch("PRAGMA fullfsync=ON;").map_err(sqlite)?;
+    let mut db = writable(building)?;
     schema::create_data(&mut db).map_err(|_| Error::RecoveryRequired)?;
     let tx = db
         .transaction_with_behavior(TransactionBehavior::Immediate)
@@ -363,10 +443,16 @@ fn write(
     let tx = db
         .transaction_with_behavior(TransactionBehavior::Immediate)
         .map_err(sqlite)?;
-    rows(&tx, plan, export_digest, migration, security).map_err(sqlite)?;
+    if let Err(error) = rows(&tx, plan, export_digest, migration, security) {
+        // A value that the schema or the Store's own writers refuse, and not
+        // a file that could not be written.
+        let value = matches!(&error, rusqlite::Error::UserFunctionError(_))
+            || error.sqlite_error_code() == Some(rusqlite::ErrorCode::ConstraintViolation);
+        return if value { Ok(false) } else { Err(sqlite(error)) };
+    }
     tx.execute(
-        "UPDATE store_meta SET view_revision=?,storage_commit_sequence=?,imported_manifest_digest=? WHERE singleton=1",
-        params![BUILD_REVISION, ROWS_SEQUENCE, &export_digest[..]],
+        "UPDATE store_meta SET view_revision=?,imported_manifest_digest=? WHERE singleton=1",
+        params![BUILD_REVISION, &export_digest[..]],
     )
     .map_err(sqlite)?;
     tx.commit().map_err(sqlite)?;
@@ -377,9 +463,44 @@ fn write(
     if activation::any_sidecar(building)? {
         return Err(Error::RecoveryRequired);
     }
+    Ok(true)
+}
+
+/// Marks the written target `building` as the complete build (see the
+/// module), then flushes it and its directory.
+fn accept(directory: &Path, building: &Path) -> Result<(), Error> {
+    let db = writable(building)?;
+    db.execute(
+        "UPDATE store_meta SET storage_commit_sequence=? WHERE singleton=1",
+        [ROWS_SEQUENCE],
+    )
+    .map_err(sqlite)?;
+    db.close().map_err(|(_, error)| sqlite(error))?;
+    if activation::any_sidecar(building)? {
+        return Err(Error::RecoveryRequired);
+    }
     fs::File::open(building)?.sync_all()?;
     fs::File::open(directory)?.sync_all()?;
     Ok(())
+}
+
+fn writable(building: &Path) -> Result<Connection, Error> {
+    let db = Connection::open_with_flags(
+        building,
+        OpenFlags::SQLITE_OPEN_READ_WRITE
+            | OpenFlags::SQLITE_OPEN_NOFOLLOW
+            | OpenFlags::SQLITE_OPEN_NO_MUTEX
+            | OpenFlags::SQLITE_OPEN_PRIVATE_CACHE,
+    )
+    .map_err(sqlite)?;
+    // A rollback journal keeps the finished build in one file.
+    db.execute_batch(
+        "PRAGMA trusted_schema=OFF; PRAGMA journal_mode=DELETE; PRAGMA synchronous=FULL; PRAGMA foreign_keys=ON;",
+    )
+    .map_err(sqlite)?;
+    #[cfg(target_vendor = "apple")]
+    db.execute_batch("PRAGMA fullfsync=ON;").map_err(sqlite)?;
+    Ok(db)
 }
 
 fn sqlite(_: rusqlite::Error) -> Error {
@@ -606,6 +727,10 @@ pub(crate) fn write_sync(
             ],
         )?;
     }
+    // After the rows, the mappings and every cursor: the projection of a
+    // carried create whose answer is unknown names its parent's and Space's
+    // identities.
+    crate::data::stage_awaiting_bookmark_outbound(tx).map_err(user)?;
     Ok(())
 }
 

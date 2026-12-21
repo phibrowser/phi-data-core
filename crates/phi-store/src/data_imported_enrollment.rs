@@ -193,11 +193,7 @@ pub(super) fn decode(evidence: &[u8]) -> Result<(Record, [u8; 3]), Error> {
 /// names it and its replay token. That the record says paired is checked
 /// only for the active stage (`stage_imported`).
 fn check(e: &ImportedEnrollment) -> Result<(), Error> {
-    // The canonical unpadded base64url text of 16 bytes: 22 characters of
-    // the alphabet, the last one carrying two bits only.
-    if e.device_key_id.len() != 22
-        || !phi_core::keys::reset::valid_device_id(&e.device_key_id)
-        || !e.device_key_id.ends_with(['A', 'Q', 'g', 'w'])
+    if !phi_core::legacy_sync::device_key_id(&e.device_key_id)
         || e.legacy_record.len() > wire::MAX_MESSAGE_BYTES / 2
     {
         return Err(Error::InvalidData);

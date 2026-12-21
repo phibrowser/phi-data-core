@@ -129,6 +129,17 @@ pub struct Attempt {
     /// [`phi_core::legacy_import::Refusals`]). It is not stored, so a status
     /// read from the journal has none; `refusals` stays the durable record.
     pub refusal_detail: Vec<RefusalDetail>,
+    /// Only in the status that the build which ran answers (ABI 1.70): what
+    /// the normalization of the export did (import as shown), by reason,
+    /// record kind and action (see [`phi_core::legacy_normalize`]). Like
+    /// `refusal_detail` it is not stored; the normalization is a pure
+    /// function of the sealed export, so it can be computed again.
+    pub dispositions: Vec<phi_core::legacy_normalize::Disposition>,
+    /// Only in the status that the verification which ran answers (ABI 1.70):
+    /// how what the target shows differs from what the legacy client showed
+    /// (see [`crate::migration_shown`]); `None` when the comparison could not
+    /// be completed. Not stored, and never a reason to refuse.
+    pub shown: Option<Box<phi_core::legacy_shown::compare::Differences>>,
 }
 
 /// What a host can learn of an account's migration under its lock.
@@ -291,7 +302,7 @@ pub(crate) enum Step {
     BuildJournal,
     /// The target file has its schema and header; no row is written.
     TargetFile,
-    /// The rows are committed; the file is not closed or flushed.
+    /// The rows are committed; the target is not accepted, so not complete.
     TargetRows,
     /// The target is complete and flushed; the answer is lost.
     TargetBuilt,
@@ -603,6 +614,8 @@ pub(crate) fn read_attempts(db: &Connection) -> Result<Vec<Attempt>, control::Er
                 .transpose()?,
             refusals: Vec::new(),
             refusal_detail: Vec::new(),
+            dispositions: Vec::new(),
+            shown: None,
         });
     }
     let mut query = db.prepare(

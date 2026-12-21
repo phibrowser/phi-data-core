@@ -125,6 +125,17 @@ fn stored(db: &Connection, id: &str, pane: u32) -> Result<Option<LocalAsset>, Er
     .transpose()
 }
 
+/// One pane of a row as `read_row_images` answers it. The comparison of an
+/// import's target reads it the same way before a mount exists
+/// (`crate::migration_shown`).
+pub(crate) fn pane_image(db: &Connection, id: &str, pane: u32) -> Result<PaneImage, Error> {
+    Ok(match stored(db, id, pane)? {
+        None => PaneImage::Absent,
+        Some(image) if size(&image) > MAX_SENT_IMAGE_BYTES => PaneImage::TooLarge,
+        Some(image) => PaneImage::Image(image),
+    })
+}
+
 fn size(asset: &LocalAsset) -> usize {
     match asset {
         LocalAsset::Encoded(bytes) | LocalAsset::Bgra { bytes, .. } => bytes.len(),
@@ -338,16 +349,11 @@ impl Store<'_, '_> {
                 Some((1 | 3, revision)) => {
                     let mut bytes = 0;
                     let mut pane = |pane| -> Result<PaneImage, Error> {
-                        Ok(match stored(&transaction, row.as_str(), pane)? {
-                            None => PaneImage::Absent,
-                            Some(image) if size(&image) > MAX_SENT_IMAGE_BYTES => {
-                                PaneImage::TooLarge
-                            }
-                            Some(image) => {
-                                bytes += size(&image);
-                                PaneImage::Image(image)
-                            }
-                        })
+                        let image = pane_image(&transaction, row.as_str(), pane)?;
+                        if let PaneImage::Image(image) = &image {
+                            bytes += size(image);
+                        }
+                        Ok(image)
                     };
                     let panes = [pane(0)?, pane(1)?];
                     if sent + bytes > MAX_ANSWER_IMAGE_BYTES {

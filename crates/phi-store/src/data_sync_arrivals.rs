@@ -341,6 +341,13 @@ pub(super) fn apply(
     plan: &Plan,
     declared: &std::cell::Cell<read::Families>,
 ) -> Result<(), Error> {
+    legacy_baseline::yield_to(
+        db,
+        plan.entries
+            .iter()
+            .filter(|a| a.ordinal < plan.received_count)
+            .map(|a| &a.entity),
+    )?;
     let mut detached = std::collections::BTreeSet::new();
     let mut q = db.prepare(
         "SELECT kind,identity FROM entity_cursors WHERE kind IN (1,2,3,4,5,6) AND server_payload IS NULL",

@@ -9,7 +9,9 @@
 //! every Profile and Space, an identity and a claiming cursor for every
 //! unpublished bookmark and folder, as a first publication proposes them),
 //! and then each family's own projection runs on each visible item. A
-//! projection that the Store would skip or refuse is counted by family.
+//! projection that the Store would skip or refuse is counted by family. A
+//! URL rule that routes to the Kiosk window is not an item of the gate: the
+//! Store publishes none (the kiosk has no account owner).
 use super::*;
 use std::path::Path;
 
@@ -120,8 +122,12 @@ pub(crate) fn unpublishable(
             counts[2] += 1;
         }
     }
+    // A rule that routes to the Kiosk window (target kind 2) has no account
+    // owner: the Store never publishes it, its own creates included, and the
+    // legacy client never did, although both give it a sync identity. Its
+    // skipped projection is the design and is not counted.
     let rules: Vec<String> = tx
-        .prepare("SELECT local_id FROM url_rules WHERE deleted_at IS NULL AND sync_uuid IS NOT NULL ORDER BY local_id")?
+        .prepare("SELECT local_id FROM url_rules WHERE deleted_at IS NULL AND sync_uuid IS NOT NULL AND target_kind<>2 ORDER BY local_id")?
         .query_map([], |r| r.get(0))?
         .collect::<Result<_, _>>()?;
     for id in &rules {

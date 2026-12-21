@@ -10,6 +10,7 @@ pub mod migration;
 pub mod migration_activate;
 pub mod migration_export;
 pub mod migration_import;
+pub mod migration_shown;
 pub mod pin_allocations;
 pub mod pin_evidence;
 mod pin_matches;

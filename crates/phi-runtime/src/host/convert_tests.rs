@@ -1772,6 +1772,7 @@ fn reads_snapshots_and_changes_use_the_reference_messages() {
         created_ms: 0,
         updated_ms: 0,
         icon: None,
+        override_title: None,
     };
     // A read request names its family; an unspecified family is refused.
     for (name, family) in [
@@ -2103,6 +2104,22 @@ fn reads_snapshots_and_changes_use_the_reference_messages() {
                         last_seen_ms: Some(1_763_337_600_123),
                         images: [false, false],
                         revision: 0,
+                        ..pin("pin-1", pins::Owner::Profile(profile("Default")), "A")
+                    }],
+                },
+            ),
+        ),
+        (
+            "event_completed_snapshot_pins_override",
+            snapshot(
+                17,
+                4,
+                Content::Pins {
+                    scope: Scope::Profile,
+                    generation: Generation::new(2).unwrap(),
+                    pending: None,
+                    pins: vec![Pin {
+                        override_title: Some("Mine".into()),
                         ..pin("pin-1", pins::Owner::Profile(profile("Default")), "A")
                     }],
                 },
@@ -7002,6 +7019,8 @@ fn the_migration_journal_messages_convert_both_ways() {
         refusals: Vec::new(),
         verification_digest: None,
         refusal_detail: Vec::new(),
+        dispositions: Vec::new(),
+        shown: None,
     };
     let legacy = |attempt| Status {
         authority: Some(AuthorityKind::Legacy),
@@ -7234,6 +7253,110 @@ fn the_migration_journal_messages_convert_both_ways() {
             assert_eq!(format!("{converted:?}"), format!("{kind:?}"));
         }
         assert_eq!(pb::MigrationRecordKind::from_number(12), None);
+    }
+    // ABI 1.70: the dispositions of a build cross with their reason, record
+    // kind, action and count, in the order the core gives them.
+    {
+        use phi_core::legacy_normalize::{Action, Disposition};
+        use phi_store::migration::{RefusalReason, RefusedRecordKind};
+        let disposition = |reason, record, action, count| Disposition {
+            reason,
+            record,
+            action,
+            count,
+        };
+        assert_eq!(
+            event(completed(
+                13,
+                Completion::Migration(MigrationAnswer {
+                    mismatches: Vec::new(),
+                    outcome: MigrationOutcome::Done,
+                    status: Some(Status {
+                        build: Some(phi_store::migration::BuildProgress {
+                            target: [9; 16],
+                            complete: true,
+                        }),
+                        ..legacy(Attempt {
+                            stage: Stage::Building,
+                            target_uuid: Some([9; 16]),
+                            dispositions: vec![
+                                disposition(
+                                    RefusalReason::TabParentDangling,
+                                    RefusedRecordKind::Bookmark,
+                                    Action::Repaired,
+                                    2,
+                                ),
+                                disposition(
+                                    RefusalReason::RuleSpaceMissing,
+                                    RefusedRecordKind::UrlRule,
+                                    Action::DroppedAlthoughShown,
+                                    1,
+                                ),
+                                disposition(
+                                    RefusalReason::SplitMembersInconsistent,
+                                    RefusedRecordKind::PinnedTab,
+                                    Action::Repaired,
+                                    3,
+                                ),
+                            ],
+                            ..sealed.clone()
+                        })
+                    }),
+                })
+            )),
+            reference("event_completed_migration_build_dispositions")
+        );
+        // Every action has the schema's value of its own number and name.
+        for action in Action::ALL {
+            let converted =
+                pb::MigrationDispositionAction::from_number(action.code() as u64).unwrap();
+            assert_eq!(format!("{converted:?}"), format!("{action:?}"));
+        }
+        assert_eq!(pb::MigrationDispositionAction::from_number(6), None);
+    }
+    // ABI 1.70: the comparison of what is shown crosses with its surfaces and
+    // kinds, and a comparison without a difference is not an absent one.
+    {
+        use phi_core::legacy_shown::{Kind, Shown, Space, Surface, compare};
+        let none = Shown::default();
+        let one = Shown {
+            spaces: vec![Space::default()],
+            ..Shown::default()
+        };
+        for (shown, expected) in [
+            (None, None),
+            (Some(compare(&none, &none)), Some(Vec::new())),
+            (
+                Some(compare(&none, &one)),
+                Some(vec![pb::MigrationShownDifference {
+                    surface: pb::MigrationShownSurface::Space,
+                    kind: pb::MigrationShownDifferenceKind::Extra,
+                    count: 1,
+                }]),
+            ),
+        ] {
+            let status = migration_status(&legacy(Attempt {
+                stage: Stage::Verified,
+                shown: shown.map(Box::new),
+                ..sealed.clone()
+            }));
+            assert_eq!(
+                status
+                    .attempt
+                    .unwrap()
+                    .shown_comparison
+                    .map(|c| c.differences),
+                expected
+            );
+        }
+        for surface in Surface::ALL {
+            let converted = pb::MigrationShownSurface::from_number(surface.code()).unwrap();
+            assert_eq!(format!("{converted:?}"), format!("{surface:?}"));
+        }
+        for kind in Kind::ALL {
+            let converted = pb::MigrationShownDifferenceKind::from_number(kind.code()).unwrap();
+            assert_eq!(format!("{converted:?}"), format!("{kind:?}"));
+        }
     }
     // ABI 1.56 (M6-5): verification and activation.
     assert!(matches!(

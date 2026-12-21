@@ -80,8 +80,8 @@ fn every_reference_case_decodes_and_encodes_to_the_reference_bytes() {
         "core_info",
         CoreInfo {
             abi_major: 1,
-            abi_minor: 69,
-            core_version: "0.6.2".into(),
+            abi_minor: 70,
+            core_version: "0.7.0".into(),
             host_schema: 1,
             data_schema: 13,
             max_message_bytes: 16_777_216,
@@ -1739,6 +1739,29 @@ fn every_reference_case_decodes_and_encodes_to_the_reference_bytes() {
                     title: "A".into(),
                     url: "https://a.test".into(),
                     last_seen_ms: Some(1_763_337_600_123),
+                    ..PinRow::default()
+                }],
+            })),
+        ),
+    );
+    // ABI 1.70: the override title of an imported Pin.
+    cases.check(
+        "event_completed_snapshot_pins_override",
+        snapshot(
+            17,
+            4,
+            SnapshotContent::Pins(Box::new(PinsSnapshot {
+                scope: PinScope::Profile,
+                scope_generation: 2,
+                pending: None,
+                pins: vec![PinRow {
+                    id: "pin-1".into(),
+                    owner: Some(PinOwner {
+                        kind: Some(PinOwnerKind::Profile("Default".into())),
+                    }),
+                    title: "A".into(),
+                    url: "https://a.test".into(),
+                    override_title: Some("Mine".into()),
                     ..PinRow::default()
                 }],
             })),
@@ -5840,6 +5863,8 @@ fn every_reference_case_decodes_and_encodes_to_the_reference_bytes() {
             target_uuid: Vec::new(),
             refusals: Vec::new(),
             refusal_details: Vec::new(),
+            dispositions: Vec::new(),
+            shown_comparison: None,
             verification_digest: Vec::new(),
         }),
         export: None,
@@ -5878,6 +5903,8 @@ fn every_reference_case_decodes_and_encodes_to_the_reference_bytes() {
                         target_uuid: Vec::new(),
                         refusals: Vec::new(),
                         refusal_details: Vec::new(),
+                        dispositions: Vec::new(),
+                        shown_comparison: None,
                         verification_digest: Vec::new(),
                     }),
                     export: None,
@@ -5948,6 +5975,8 @@ fn every_reference_case_decodes_and_encodes_to_the_reference_bytes() {
         target_uuid: Vec::new(),
         refusals: Vec::new(),
         refusal_details: Vec::new(),
+        dispositions: Vec::new(),
+        shown_comparison: None,
         verification_digest: Vec::new(),
     };
     cases.check(
@@ -6067,6 +6096,8 @@ fn every_reference_case_decodes_and_encodes_to_the_reference_bytes() {
         target_uuid: vec![9; 16],
         refusals: Vec::new(),
         refusal_details: Vec::new(),
+        dispositions: Vec::new(),
+        shown_comparison: None,
         verification_digest: vec![6; 32],
     };
     for (name, ticket, authority, stage) in [
@@ -6165,6 +6196,8 @@ fn every_reference_case_decodes_and_encodes_to_the_reference_bytes() {
         target_uuid,
         refusals,
         refusal_details: Vec::new(),
+        dispositions: Vec::new(),
+        shown_comparison: None,
         verification_digest: Vec::new(),
     };
     let answered = |ticket, attempt, build| {
@@ -6276,11 +6309,116 @@ fn every_reference_case_decodes_and_encodes_to_the_reference_bytes() {
             None,
         ),
     );
-    // Every reason and record kind has its number, and none is unspecified.
-    for number in 1..=105 {
+    // ABI 1.70: a build that normalized its export answers what it did.
+    let disposition = |reason, record, action, count| MigrationDisposition {
+        reason,
+        record,
+        action,
+        count,
+    };
+    cases.check(
+        "event_completed_migration_build_dispositions",
+        answered(
+            13,
+            MigrationAttempt {
+                dispositions: vec![
+                    disposition(
+                        MigrationRefusalReason::TabParentDangling,
+                        MigrationRecordKind::Bookmark,
+                        MigrationDispositionAction::Repaired,
+                        2,
+                    ),
+                    disposition(
+                        MigrationRefusalReason::RuleSpaceMissing,
+                        MigrationRecordKind::UrlRule,
+                        MigrationDispositionAction::DroppedAlthoughShown,
+                        1,
+                    ),
+                    disposition(
+                        MigrationRefusalReason::SplitMembersInconsistent,
+                        MigrationRecordKind::PinnedTab,
+                        MigrationDispositionAction::Repaired,
+                        3,
+                    ),
+                ],
+                ..attempt_at(
+                    MigrationStage::Building,
+                    MigrationStage::Unspecified,
+                    MigrationBlockedReason::Unspecified,
+                    vec![9; 16],
+                    Vec::new(),
+                )
+            },
+            Some(MigrationBuild {
+                target: vec![9; 16],
+                complete: true,
+            }),
+        ),
+    );
+    // ABI 1.70: a verification answers how the target differs from what the
+    // legacy client showed; no difference is an empty comparison.
+    let verified = attempt_at(
+        MigrationStage::Verified,
+        MigrationStage::Unspecified,
+        MigrationBlockedReason::Unspecified,
+        vec![9; 16],
+        Vec::new(),
+    );
+    cases.check(
+        "event_completed_migration_verified_shown",
+        answered(
+            14,
+            MigrationAttempt {
+                verification_digest: vec![6; 32],
+                shown_comparison: Some(MigrationShownComparison {
+                    differences: vec![
+                        MigrationShownDifference {
+                            surface: MigrationShownSurface::Space,
+                            kind: MigrationShownDifferenceKind::Extra,
+                            count: 1,
+                        },
+                        MigrationShownDifference {
+                            surface: MigrationShownSurface::Rule,
+                            kind: MigrationShownDifferenceKind::Missing,
+                            count: 2,
+                        },
+                    ],
+                }),
+                ..verified.clone()
+            },
+            None,
+        ),
+    );
+    cases.check(
+        "event_completed_migration_verified_shown_same",
+        answered(
+            15,
+            MigrationAttempt {
+                verification_digest: vec![6; 32],
+                shown_comparison: Some(MigrationShownComparison::default()),
+                ..verified
+            },
+            None,
+        ),
+    );
+    for number in 1..=5 {
+        assert!(MigrationShownSurface::from_number(number).is_some());
+    }
+    assert_eq!(MigrationShownSurface::from_number(6), None);
+    for number in 1..=4 {
+        assert!(MigrationShownDifferenceKind::from_number(number).is_some());
+    }
+    assert_eq!(MigrationShownDifferenceKind::from_number(5), None);
+    // Every reason, record kind and action has its number, and none is
+    // unspecified.
+    for number in 1..=108 {
         assert!(MigrationRefusalReason::from_number(number).is_some());
     }
-    assert_eq!(MigrationRefusalReason::from_number(106), None);
+    assert_eq!(MigrationRefusalReason::from_number(109), None);
+    for number in 1..=5 {
+        assert!(MigrationDispositionAction::from_number(number).is_some());
+    }
+    assert_eq!(MigrationDispositionAction::from_number(6), None);
     for number in 1..=11 {
         assert!(MigrationRecordKind::from_number(number).is_some());
     }

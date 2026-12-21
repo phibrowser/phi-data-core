@@ -41,7 +41,7 @@ impl Account {
         self.build(export.digest, TARGET, codec).unwrap();
         export
     }
-    fn verify(&self, export: &Export, codec: &Codec) -> Result<Status, Error> {
+    pub(crate) fn verify(&self, export: &Export, codec: &Codec) -> Result<Status, Error> {
         verify(
             &mut self.lock(),
             &identity(),
@@ -259,14 +259,21 @@ fn the_verifier_names_each_planted_fault() {
     }
 }
 
+/// Damage of the target that the verifier does not compare and the mount
+/// refuses. No export makes such a target (import as shown).
+fn unmountable(account: &Account) {
+    let db = Connection::open(account.building()).unwrap();
+    db.execute("UPDATE store_meta SET view_revision=0", [])
+        .unwrap();
+}
+
 #[test]
 fn a_target_that_would_not_mount_stays_before_activation() {
     let account = Account::new();
     let codec = Codec::default();
     let legacy_before = account.legacy_digests();
-    // Bookmark and rule sync identities and a deleted rule need the sync
-    // state of M6-4: the target holds the fields but would not mount.
-    let export = account.built(&codec, wide_records());
+    let export = account.built(&codec, mountable());
+    unmountable(&account);
     assert_eq!(
         account.verify(&export, &codec),
         Err(Error::NotMountable(MountRefusal::InvalidData))
@@ -536,7 +543,9 @@ fn a_deleted_rule_of_a_missing_space_is_not_imported_from_a_store_without_sync_s
             .unwrap();
         assert_eq!(cursors, [(Some("active-rule".into()), false)], "{identity}");
     }
-    // The same rule live: refused, with no target.
+    // The same rule live: the legacy editor lists it as "Target Space
+    // unavailable" and never routes it; the Store holds no rule without its
+    // Space, so it is dropped although shown, and counted (import as shown).
     let mut records = moved(true);
     for record in records.iter_mut() {
         if let Body::MacUrlRule(rule) = &mut record.body
@@ -553,10 +562,66 @@ fn a_deleted_rule_of_a_missing_space_is_not_imported_from_a_store_without_sync_s
         .unwrap()
         .attempt
         .unwrap();
-    assert_eq!(attempt.stage, migration::Stage::Blocked);
-    assert!(attempt.refusal_detail.iter().any(|d| d.reason
+    assert_eq!(attempt.stage, migration::Stage::Building);
+    assert!(attempt.dispositions.iter().any(|d| d.reason
         == phi_core::legacy_import::RefusalReason::RuleSpaceMissing
-        && d.record == phi_core::legacy_import::RefusedRecordKind::UrlRule));
+        && d.record == phi_core::legacy_import::RefusedRecordKind::UrlRule
+        && d.action == phi_core::legacy_normalize::Action::DroppedAlthoughShown
+        && d.count == 1));
+    let verified = account.verify(&export, &codec).unwrap().attempt.unwrap();
+    assert_eq!(verified.stage, migration::Stage::Verified);
+}
+
+/// A live rule that routes to the Kiosk window. The legacy client mints a
+/// sync identity for every rule at its insertion, the kiosk rules included,
+/// and never publishes a kiosk rule, whose target no account Space names;
+/// the Store holds such a rule as the device's own in the same way
+/// (`data_rule_projection.rs`: the kiosk has no account owner). The gate
+/// does not count it, in a store that never synced and in one that carries
+/// sync state: the target verifies, activates and mounts with the rule.
+#[test]
+fn a_kiosk_rule_with_a_sync_identity_passes_the_gate() {
+    for synced in [false, true] {
+        let to_kiosk = |records: &mut Vec<Record>| {
+            for record in records.iter_mut() {
+                if let Body::MacUrlRule(rule) = &mut record.body
+                    && rule.id == "active-rule"
+                {
+                    assert!(rule.deleted_date.is_none());
+                    rule.sync_id
+                        .get_or_insert("4c1e2a3b-0000-4000-8000-000000000002".into());
+                    rule.space_id = "__phi_kiosk__".into();
+                }
+            }
+        };
+        let records = if synced {
+            sync_tests::synced_records(true, to_kiosk)
+        } else {
+            let mut records = never_synced();
+            to_kiosk(&mut records);
+            records
+        };
+        let account = Account::new();
+        let codec = Codec::default();
+        let digest = account.verified(&codec, records);
+        account.activate(digest).unwrap();
+        assert!(account.mounts(), "{synced}");
+        let db = Connection::open(account.data()).unwrap();
+        let rule: (i64, Option<String>, bool) = db
+            .query_row(
+                "SELECT target_kind,space_id,sync_uuid IS NOT NULL FROM url_rules WHERE local_id='active-rule' AND deleted_at IS NULL",
+                [],
+                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+            )
+            .unwrap();
+        assert_eq!(rule, (2, None, true), "{synced}");
+        // The rule stands as a kiosk rule that the Store made itself: its
+        // state is whole, so no round is reported as blocked on it.
+        assert!(
+            !crate::data::sync::publish::local_state::missing(&db).unwrap(),
+            "{synced}"
+        );
+    }
 }
 
 /// M6-4a: a target whose verifier-checked state was planted wrong is
@@ -610,8 +675,9 @@ fn a_changed_source_after_an_aborted_attempt_activates_with_its_own_digest() {
     use crate::migration_import::tests::export_of;
     let account = Account::new();
     let codec = Codec::default();
-    // The first attempt waits: its bookmarks carry sync identities (M6-4).
-    let waiting = account.built(&codec, wide_records());
+    // The first attempt waits: its target would not mount.
+    let waiting = account.built(&codec, mountable());
+    unmountable(&account);
     match account.verify(&waiting, &codec) {
         Err(Error::NotMountable(_)) => {}
         other => panic!("{other:?}"),
@@ -701,4 +767,4 @@ fn a_changed_source_after_an_aborted_attempt_activates_with_its_own_digest() {
 }
 
 #[path = "migration_sync_tests.rs"]
-mod sync_tests;
+pub(crate) mod sync_tests;

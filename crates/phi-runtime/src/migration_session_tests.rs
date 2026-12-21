@@ -34,6 +34,8 @@ fn quiescing(migration: [u8; 16], ordinal: i64, source: Source) -> Attempt {
         refusals: Vec::new(),
         verification_digest: None,
         refusal_detail: Vec::new(),
+        dispositions: Vec::new(),
+        shown: None,
     }
 }
 fn legacy(attempt: Option<Attempt>) -> Status {
@@ -380,13 +382,14 @@ fn a_session_stages_an_export_that_resumes_and_reads_back_field_for_field() {
 /// refused, a complete one is built into a target whose UUID the core draws,
 /// a repeated build after the target file was lost rebuilds it under the same
 /// UUID, the status survives a reopen and a mount, and the abort removes the
-/// target. A second account whose export names a missing parent is refused
-/// with its counts and no target file.
+/// target. A second account whose export names a missing parent is built
+/// as the legacy client showed it (import as shown, ABI 1.70): the build
+/// answers the repair as a disposition and refuses nothing.
 #[test]
-fn a_session_builds_the_target_and_a_refused_export_writes_none() {
+fn a_session_builds_the_target_and_a_malformed_export_as_shown() {
     use crate::host::export::tests::{FixtureExport, fixture_export_unsynced, fixture_export_with};
     use phi_core::legacy_export::Body;
-    use phi_store::migration::{BlockedReason, BuildProgress, RefusalClass};
+    use phi_store::migration::BuildProgress;
 
     let runtime = Runtime::new();
     let submit = |handle: Handle, export: &FixtureExport, chunks: std::ops::Range<usize>| {
@@ -461,8 +464,13 @@ fn a_session_builds_the_target_and_a_refused_export_writes_none() {
     );
     assert!(target_file.exists());
     assert!(!account.directory.join("data.sqlite").exists());
-    // Repeated, the build answers the same target.
-    assert_eq!(build(handle, &export).status, Some(status.clone()));
+    // Repeated, the build answers the same target; only the answer that
+    // built it names the dispositions (the fixture's identities have no
+    // sync state).
+    let mut kept = status.clone();
+    let dispositions = std::mem::take(&mut kept.attempt.as_mut().unwrap().dispositions);
+    assert!(!dispositions.is_empty());
+    assert_eq!(build(handle, &export).status, Some(kept.clone()));
     end(&runtime, handle);
 
     // The target file is lost: the next build rebuilds it under the same UUID.
@@ -478,7 +486,7 @@ fn a_session_builds_the_target_and_a_refused_export_writes_none() {
     );
     assert_eq!(build(handle, &export).status, Some(status.clone()));
     end(&runtime, handle);
-    assert_eq!(required(&runtime, account.config()), Some(status));
+    assert_eq!(required(&runtime, account.config()), Some(kept));
 
     // The abort removes the target and blocks the attempt for good.
     let (handle, _) = session(&runtime, account.migration());
@@ -496,9 +504,9 @@ fn a_session_builds_the_target_and_a_refused_export_writes_none() {
     end(&runtime, handle);
     assert!(account.no_target());
 
-    // A refused export: a Tab whose parent names no record.
+    // A malformed export: a Tab whose parent names no record.
     let account = Account::new();
-    let refused_export = fixture_export_with(FIRST, [1; 32], 4, |records| {
+    let malformed_export = fixture_export_with(FIRST, [1; 32], 4, |records| {
         let tab = records
             .iter_mut()
             .find_map(|record| match &mut record.body {
@@ -510,33 +518,21 @@ fn a_session_builds_the_target_and_a_refused_export_writes_none() {
     });
     let (handle, _) = session(&runtime, account.migration());
     migration_step(&runtime, handle, begin(FIRST, mac(1)));
-    submit(handle, &refused_export, 0..refused_export.chunks.len());
-    let refused = build(handle, &refused_export);
-    assert_eq!(refused.outcome, MigrationOutcome::Done);
-    let attempt = refused.status.unwrap().attempt.unwrap();
-    assert_eq!(
-        (
-            attempt.stage,
-            attempt.prior_stage,
-            attempt.blocked,
-            attempt.abandoned
-        ),
-        (
-            Stage::Blocked,
-            Some(Stage::Sealed),
-            Some(BlockedReason::Refused),
-            false
-        )
-    );
+    submit(handle, &malformed_export, 0..malformed_export.chunks.len());
+    let built = build(handle, &malformed_export);
+    assert_eq!(built.outcome, MigrationOutcome::Done);
+    let attempt = built.status.unwrap().attempt.unwrap();
+    assert_eq!(attempt.stage, Stage::Building);
+    assert!(attempt.refusals.is_empty());
     assert!(
-        attempt
-            .refusals
-            .iter()
-            .any(|(class, count)| *class == RefusalClass::DanglingReference && *count >= 1)
+        attempt.dispositions.iter().any(|d| d.reason
+            == phi_core::legacy_import::RefusalReason::TabParentDangling
+            && d.action == phi_core::legacy_normalize::Action::Repaired),
+        "{:?}",
+        attempt.dispositions
     );
-    assert_eq!(attempt.target_uuid, None);
+    assert!(attempt.target_uuid.is_some());
     end(&runtime, handle);
-    assert!(account.no_target());
 }
 
 /// Verification and activation of M6-5 through the session (ABI 1.56): a

@@ -8,7 +8,7 @@
 extern "C" {
 #endif
 
-// ABI 1.69. Two groups of calls share the buffer and status conventions below.
+// ABI 1.70. Two groups of calls share the buffer and status conventions below.
 //
 // Stateless helpers (merge, reset operation): an experimental group.
 // It does not open a store or authorize publication.

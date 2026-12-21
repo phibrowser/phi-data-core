@@ -8,11 +8,14 @@ use super::*;
 /// crash window, refused as `SyncStateUnsupported`).
 #[test]
 fn a_synced_store_without_one_part_imports_or_is_refused_by_class() {
+    // Without its bookmark cursors a synced store imports as shown: each
+    // bookmark with a sync identity is carried as a create whose answer is
+    // unknown (import as shown).
     for (drop, refused) in [
         ("pins-cursors.json", false),
         ("sync.phiSpaces", false),
         ("sync.profileGlobalUuids", false),
-        ("bookmarks-cursors.json", true),
+        ("bookmarks-cursors.json", false),
     ] {
         let account = Account::new();
         let codec = Codec::default();
@@ -504,6 +507,8 @@ fn inbound_work_of_an_unmapped_owner_imports_and_divergence_stays_refused() {
         );
     }
     for (name, key, cursor) in &refused {
+        // The planner refuses the divergent cursor (the backstop) ...
+        crate::migration_import::RAW_BUILD.with(|raw| raw.set(true));
         let account = Account::new();
         let codec = Codec::default();
         let export = account.sealed_export(&codec, records_with(name, key, cursor));
@@ -512,12 +517,28 @@ fn inbound_work_of_an_unmapped_owner_imports_and_divergence_stays_refused() {
             .unwrap()
             .attempt
             .unwrap();
+        crate::migration_import::RAW_BUILD.with(|raw| raw.set(false));
         assert_eq!(attempt.stage, Stage::Blocked, "{key:?}");
         assert!(
             attempt
                 .refusals
                 .iter()
                 .any(|(c, _)| *c == phi_core::legacy_import::RefusalClass::PinIdentityDivergent),
+            "{key:?}"
+        );
+        // ... and the normalization drops it (import as shown): no Pin of
+        // this device stands behind it, the replay delivers the account's.
+        let account = Account::new();
+        let digest = account.verified(&codec, records_with(name, key, cursor));
+        account.activate(digest).unwrap();
+        assert!(account.mounts(), "{key:?}");
+        let db = Connection::open(account.data()).unwrap();
+        assert_eq!(
+            one::<i64>(
+                &db,
+                "SELECT count(*) FROM entity_cursors WHERE server_id='e-unmapped'"
+            ),
+            0,
             "{key:?}"
         );
     }
@@ -750,3 +771,6 @@ fn the_device_settings_follow_their_proven_account_or_stay_evidence() {
         count
     );
 }
+
+#[path = "migration_normalize_tests.rs"]
+mod normalize_tests;

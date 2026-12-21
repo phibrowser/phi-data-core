@@ -2987,6 +2987,20 @@ message MigrationAttempt {
   // Not stored: a status read later carries `refusals` alone, and an older
   // core never sends it. Reasons and kinds only, never a record's content.
   repeated MigrationRefusalDetail refusal_details = 12;
+  // Only in the status of the answer to the `BuildTarget` step (ABI 1.70):
+  // what the import's normalization did to the export so that the target
+  // shows what the legacy client showed, each (reason, record kind, action)
+  // with its count, ordered by the reason's, the kind's and the action's
+  // numbers. Empty for a healthy export. Not stored: a status read later
+  // carries none, and an older core never sends it. Reasons, kinds and
+  // actions only, never a record's content.
+  repeated MigrationDisposition dispositions = 13;
+  // Only in the status of the answer to the `VerifyTarget` step that moved the
+  // attempt to `VERIFIED` (ABI 1.70): the comparison of what the legacy client
+  // showed, computed from the sealed export by its own selection rules, with
+  // what the verified target shows. Absent when it was not made or could not
+  // be completed. It never blocks the import. Not stored.
+  MigrationShownComparison shown_comparison = 14;
 }
 
 message MigrationRefusalCount {
@@ -3001,6 +3015,70 @@ message MigrationRefusalDetail {
   MigrationRefusalReason reason = 2;
   MigrationRecordKind record = 3;
   uint64 count = 4;
+}
+
+// What the import's normalization did to the records of one rule and kind
+// (ABI 1.70).
+message MigrationDisposition {
+  // The rule that the record did not meet, the same numbers as a refusal's.
+  MigrationRefusalReason reason = 1;
+  MigrationRecordKind record = 2;
+  MigrationDispositionAction action = 3;
+  uint64 count = 4;
+}
+
+// What the import's normalization did with a record (ABI 1.70).
+enum MigrationDispositionAction {
+  MIGRATION_DISPOSITION_ACTION_UNSPECIFIED = 0;
+  // Dropped; the legacy client did not show it.
+  MIGRATION_DISPOSITION_ACTION_DROPPED_NOT_SHOWN = 1;
+  // Imported the way the legacy client showed it.
+  MIGRATION_DISPOSITION_ACTION_REPAIRED = 2;
+  // Its sync bookkeeping was dropped; the content stays.
+  MIGRATION_DISPOSITION_ACTION_BOOKKEEPING_DROPPED = 3;
+  // Dropped although the legacy client showed it: the core cannot hold it.
+  MIGRATION_DISPOSITION_ACTION_DROPPED_ALTHOUGH_SHOWN = 4;
+  // A deletion that the account still awaited was given up.
+  MIGRATION_DISPOSITION_ACTION_PENDING_DELETION_GIVEN_UP = 5;
+}
+
+// What the target shows other than the legacy client did (ABI 1.70).
+message MigrationShownComparison {
+  // Ordered by the surface's and the kind's numbers, each once and with a
+  // count above zero; empty when both show the same. Counts only, never an
+  // item's content.
+  repeated MigrationShownDifference differences = 1;
+}
+
+message MigrationShownDifference {
+  MigrationShownSurface surface = 1;
+  MigrationShownDifferenceKind kind = 2;
+  uint64 count = 3;
+}
+
+// A surface of the comparison of what is shown (ABI 1.70).
+enum MigrationShownSurface {
+  MIGRATION_SHOWN_SURFACE_UNSPECIFIED = 0;
+  MIGRATION_SHOWN_SURFACE_SPACE = 1;
+  // A bookmark or folder of a Space's tree.
+  MIGRATION_SHOWN_SURFACE_BOOKMARK = 2;
+  MIGRATION_SHOWN_SURFACE_PIN = 3;
+  // A split in the Pin grid, counted as one item.
+  MIGRATION_SHOWN_SURFACE_SPLIT = 4;
+  MIGRATION_SHOWN_SURFACE_RULE = 5;
+}
+
+// How a shown item differs (ABI 1.70).
+enum MigrationShownDifferenceKind {
+  MIGRATION_SHOWN_DIFFERENCE_KIND_UNSPECIFIED = 0;
+  // The legacy client showed it and the target does not.
+  MIGRATION_SHOWN_DIFFERENCE_KIND_MISSING = 1;
+  // The target shows it and the legacy client did not.
+  MIGRATION_SHOWN_DIFFERENCE_KIND_EXTRA = 2;
+  // Shown by both with other content.
+  MIGRATION_SHOWN_DIFFERENCE_KIND_CONTENT = 3;
+  // Shown by both at another place or in another order.
+  MIGRATION_SHOWN_DIFFERENCE_KIND_PLACE = 4;
 }
 
 // Why a build refuses an export (ABI 1.55, M6-3). A refused export needs a
@@ -3299,6 +3377,16 @@ enum MigrationRefusalReason {
   // Store publishes a rule's tombstone only from its row, which needs the Space,
   // or from its own record of the Space's removal. Class DANGLING_REFERENCE.
   MIGRATION_REFUSAL_REASON_RULE_TOMBSTONE_SPACE_MISSING = 105;
+  // The following never refuse; only a disposition names them (ABI 1.70).
+  // Bookmarks or folders of one folder with equal indices that the legacy
+  // sidebar ordered by their creation. Class WRONG_KIND.
+  MIGRATION_REFUSAL_REASON_SIBLING_INDEX_TIE = 106;
+  // An extra pane of a split bookmark with an empty title. Class
+  // UNSUPPORTED_VALUE.
+  MIGRATION_REFUSAL_REASON_SPLIT_PANE_TITLE_EMPTY = 107;
+  // Pins whose split links or member lists disagree, which the legacy grid
+  // grouped by its own reading. Class DANGLING_REFERENCE.
+  MIGRATION_REFUSAL_REASON_SPLIT_MEMBERS_INCONSISTENT = 108;
 }
 
 // The kind of a refused record (ABI 1.69). A record of the legacy Tab entity
@@ -5599,6 +5687,10 @@ message PinRow {
   // The Pin's custom icon (SetPinIcon, ABI 1.37), the icon picker's storage
   // value. Absent: none, show the favicon. Device-local.
   optional string icon = 15;
+  // The row's override title (ABI 1.70), which the host's address bar search
+  // reads in place of `title`; the Pin grid shows `title`. Only a Pin of an
+  // imported legacy store has one. Absent: none. Device-local.
+  optional string override_title = 16;
 }
 
 // Every bookmark tree that has a root: the roots in owner order, each followed

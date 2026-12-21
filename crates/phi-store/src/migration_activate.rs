@@ -48,9 +48,11 @@ use crate::{
     migration::{
         Attempt, Error, MountRefusal, Refusal, Stage, Status, Step, interruption, read_status,
     },
-    migration_export, migration_import, schema, snapshot, verification,
+    migration_export, migration_import, migration_shown, schema, snapshot, verification,
 };
 use phi_core::legacy_export::Decoder;
+use phi_core::legacy_normalize::SyncKept;
+use phi_core::legacy_shown;
 use phi_core::legacy_verify::{self, Cell, Dump, Row};
 use rusqlite::{Connection, OpenFlags, types::ValueRef};
 use std::{fs, path::Path};
@@ -84,14 +86,39 @@ pub fn verify(
     if !migration_import::complete(&building, identity, &attempt)? {
         return Err(Error::Refused(Refusal::BuildIncomplete));
     }
-    let (_, records) = migration_export::staged_records(&directory, &attempt, decoder)?;
+    let (manifest, sealed) = migration_export::staged_records(&directory, &attempt, decoder)?;
+    // The build planned the normalized copy of the sealed export (import as
+    // shown); the verification checks the target against the same copy.
+    let normalized = |kept| {
+        phi_core::legacy_normalize::normalize_keeping(
+            &manifest,
+            &sealed,
+            Some(identity.storage()),
+            kept,
+        )
+        .records
+    };
+    let mut records = normalized(SyncKept::All);
     let security = control.state()?.security_generation;
     {
         let db = read_only(&building)?;
         let dump = dump(&db)?;
         let mismatches = legacy_verify::verify(&records, &dump, migration, export_digest);
         if !mismatches.is_empty() {
-            return Err(Error::Unverified(mismatches));
+            // The build may have left sync state out that does not mount: the
+            // target is then exactly the copy of one of its later steps.
+            let step = phi_core::legacy_sync::read(&records)
+                .is_ok_and(|s| s.any())
+                .then(|| {
+                    SyncKept::ALL[1..].iter().map(|k| normalized(*k)).find(|r| {
+                        legacy_verify::verify(r, &dump, migration, export_digest).is_empty()
+                    })
+                })
+                .flatten();
+            match step {
+                Some(step) => records = step,
+                None => return Err(Error::Unverified(mismatches)),
+            }
         }
         data::validate_domain(&db, security).map_err(|error| {
             Error::NotMountable(match error {
@@ -128,8 +155,33 @@ pub fn verify(
     if observed.store_uuid() != target {
         return Err(Error::RecoveryRequired);
     }
+    let shown = shown_differences(&building, &sealed);
     control.verify_build(migration, target, &observed.digest())?;
-    read_status(&control, &directory, Some(data_path))
+    let mut status = read_status(&control, &directory, Some(data_path))?;
+    if let Some(attempt) = status.attempt.as_mut()
+        && attempt.migration == migration
+    {
+        attempt.shown = shown.map(Box::new);
+    }
+    Ok(status)
+}
+
+/// How what the target `building` shows differs from what the legacy client
+/// showed of the sealed export, by counts (`docs/import-as-shown.md`). It is a
+/// report and never blocks: a comparison that fails, or that panics on an
+/// export which no test foresaw, is no comparison.
+fn shown_differences(
+    building: &Path,
+    sealed: &[phi_core::legacy_export::Record],
+) -> Option<legacy_shown::compare::Differences> {
+    std::panic::catch_unwind(|| {
+        let db = read_only(building).ok()?;
+        let new = migration_shown::of_target(&db).ok()?;
+        let old = legacy_shown::export::from_export(sealed);
+        Some(legacy_shown::compare(&old, &new))
+    })
+    .ok()
+    .flatten()
 }
 
 /// Activate the verified target of attempt `migration`, whose verification
@@ -245,7 +297,7 @@ fn retain(
     Ok(())
 }
 
-fn read_only(path: &Path) -> Result<Connection, Error> {
+pub(crate) fn read_only(path: &Path) -> Result<Connection, Error> {
     let db = Connection::open_with_flags(
         path,
         OpenFlags::SQLITE_OPEN_READ_ONLY

@@ -220,12 +220,18 @@ impl<'a> Planner<'a> {
                     let Some(row) = by_id.get(local.as_str()) else {
                         continue;
                     };
+                    if sync::awaiting(&cursor) {
+                        // A create whose answer is unknown: the row keeps the
+                        // state of a create.
+                        continue;
+                    }
                     let Some(EntityKind::Bookmark(b)) = entity(&cursor.reconciled_payload)
                         .or_else(|| entity(&cursor.server_payload))
                     else {
-                        self.refuse_part(
+                        self.refuse_cursor(
                             RefusalReason::BookmarkCursorPayloadUnreadable,
-                            OwnedKind::Bookmarks.file(),
+                            OwnedKind::Bookmarks,
+                            &cursor,
                         );
                         continue;
                     };
@@ -246,9 +252,10 @@ impl<'a> Planner<'a> {
                             plan.cursors[index].pending_outbound = pending;
                             out.tabs.insert(local, tab);
                         }
-                        None => self.refuse_part(
+                        None => self.refuse_cursor(
                             RefusalReason::BookmarkCursorStateUnsupported,
-                            OwnedKind::Bookmarks.file(),
+                            OwnedKind::Bookmarks,
+                            &cursor,
                         ),
                     }
                 }
@@ -259,9 +266,10 @@ impl<'a> Planner<'a> {
                     let Some(EntityKind::PinTab(p)) = entity(&cursor.reconciled_payload)
                         .or_else(|| entity(&cursor.server_payload))
                     else {
-                        self.refuse_part(
+                        self.refuse_cursor(
                             RefusalReason::PinCursorPayloadUnreadable,
-                            OwnedKind::Pins.file(),
+                            OwnedKind::Pins,
+                            &cursor,
                         );
                         continue;
                     };
@@ -276,9 +284,10 @@ impl<'a> Planner<'a> {
                         Some(tab) => {
                             out.tabs.insert(local, tab);
                         }
-                        None => self.refuse_part(
+                        None => self.refuse_cursor(
                             RefusalReason::PinCursorStateUnsupported,
-                            OwnedKind::Pins.file(),
+                            OwnedKind::Pins,
+                            &cursor,
                         ),
                     }
                 }
@@ -289,9 +298,10 @@ impl<'a> Planner<'a> {
                     let Some(EntityKind::UrlRule(r)) = entity(&cursor.reconciled_payload)
                         .or_else(|| entity(&cursor.server_payload))
                     else {
-                        self.refuse_part(
+                        self.refuse_cursor(
                             RefusalReason::RuleCursorPayloadUnreadable,
-                            OwnedKind::UrlRules.file(),
+                            OwnedKind::UrlRules,
+                            &cursor,
                         );
                         continue;
                     };
@@ -305,9 +315,10 @@ impl<'a> Planner<'a> {
                         Some(state) => {
                             out.rules.insert(local, state);
                         }
-                        None => self.refuse_part(
+                        None => self.refuse_cursor(
                             RefusalReason::RuleCursorStateUnsupported,
-                            OwnedKind::UrlRules.file(),
+                            OwnedKind::UrlRules,
+                            &cursor,
                         ),
                     }
                 }
@@ -321,8 +332,10 @@ impl<'a> Planner<'a> {
     /// The local name at the baseline of a Profile's cursor and its outbound
     /// projection; see [`Self::metadata_state`]. `name` is the Profile's
     /// current name, `pending` the carried `pendingProjection`.
+    #[allow(clippy::too_many_arguments)]
     fn profile_name(
         &mut self,
+        key: &str,
         cursor: &crate::legacy_sync::ProfileCursor,
         reconciled: &Option<Vec<u8>>,
         pending: Option<Vec<u8>>,
@@ -342,9 +355,10 @@ impl<'a> Planner<'a> {
         };
         let base = pending.clone().or_else(|| reconciled.clone());
         let Some(EntityKind::Profile(mut e)) = entity(&base) else {
-            self.refuse_part(
+            self.refuse_entry(
                 RefusalReason::ProfileCursorPayloadUnreadable,
                 crate::legacy_sync::SPACE_TABLE_KEY,
+                key,
             );
             return (recorded, pending);
         };
@@ -423,6 +437,7 @@ impl<'a> Planner<'a> {
                 });
                 let (baseline_name, outbound) = match (cursor, name) {
                     (Some(c), Some(name)) => self.profile_name(
+                        &identity,
                         c,
                         &plan.cursors[index].reconciled_payload,
                         pending.clone(),
@@ -478,9 +493,10 @@ impl<'a> Planner<'a> {
                     let Some(stamp) =
                         rule_ms(row.updated_at).map(|ms| clock::edit_stamp(ms, base.updated_at_ms))
                     else {
-                        self.refuse_part(
+                        self.refuse_entry(
                             RefusalReason::SpaceEditStampUnrepresentable,
                             crate::legacy_sync::SPACE_TABLE_KEY,
+                            &row.local_id,
                         );
                         continue;
                     };

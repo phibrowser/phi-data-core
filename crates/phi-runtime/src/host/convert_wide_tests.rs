@@ -705,6 +705,7 @@ fn the_rows_the_id_changes_and_the_follower_event_use_the_reference_messages() {
         created_ms: 1_763_337_600_000,
         updated_ms: 1_763_337_600_500,
         icon: None,
+        override_title: None,
     };
     assert_eq!(
         snapshot(

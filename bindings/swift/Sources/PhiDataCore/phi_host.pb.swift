@@ -1268,6 +1268,177 @@ public nonisolated enum Phi_Host_V1_MigrationAuthority: SwiftProtobuf.Enum, Swif
 
 }
 
+/// What the import's normalization did with a record (ABI 1.70).
+public nonisolated enum Phi_Host_V1_MigrationDispositionAction: SwiftProtobuf.Enum, Swift.CaseIterable {
+  public typealias RawValue = Int
+  case unspecified // = 0
+
+  /// Dropped; the legacy client did not show it.
+  case droppedNotShown // = 1
+
+  /// Imported the way the legacy client showed it.
+  case repaired // = 2
+
+  /// Its sync bookkeeping was dropped; the content stays.
+  case bookkeepingDropped // = 3
+
+  /// Dropped although the legacy client showed it: the core cannot hold it.
+  case droppedAlthoughShown // = 4
+
+  /// A deletion that the account still awaited was given up.
+  case pendingDeletionGivenUp // = 5
+  case UNRECOGNIZED(Int)
+
+  public init() {
+    self = .unspecified
+  }
+
+  public init?(rawValue: Int) {
+    switch rawValue {
+    case 0: self = .unspecified
+    case 1: self = .droppedNotShown
+    case 2: self = .repaired
+    case 3: self = .bookkeepingDropped
+    case 4: self = .droppedAlthoughShown
+    case 5: self = .pendingDeletionGivenUp
+    default: self = .UNRECOGNIZED(rawValue)
+    }
+  }
+
+  public var rawValue: Int {
+    switch self {
+    case .unspecified: return 0
+    case .droppedNotShown: return 1
+    case .repaired: return 2
+    case .bookkeepingDropped: return 3
+    case .droppedAlthoughShown: return 4
+    case .pendingDeletionGivenUp: return 5
+    case .UNRECOGNIZED(let i): return i
+    }
+  }
+
+  // The compiler won't synthesize support with the UNRECOGNIZED case.
+  public static let allCases: [Phi_Host_V1_MigrationDispositionAction] = [
+    .unspecified,
+    .droppedNotShown,
+    .repaired,
+    .bookkeepingDropped,
+    .droppedAlthoughShown,
+    .pendingDeletionGivenUp,
+  ]
+
+}
+
+/// A surface of the comparison of what is shown (ABI 1.70).
+public nonisolated enum Phi_Host_V1_MigrationShownSurface: SwiftProtobuf.Enum, Swift.CaseIterable {
+  public typealias RawValue = Int
+  case unspecified // = 0
+  case space // = 1
+
+  /// A bookmark or folder of a Space's tree.
+  case bookmark // = 2
+  case pin // = 3
+
+  /// A split in the Pin grid, counted as one item.
+  case split // = 4
+  case rule // = 5
+  case UNRECOGNIZED(Int)
+
+  public init() {
+    self = .unspecified
+  }
+
+  public init?(rawValue: Int) {
+    switch rawValue {
+    case 0: self = .unspecified
+    case 1: self = .space
+    case 2: self = .bookmark
+    case 3: self = .pin
+    case 4: self = .split
+    case 5: self = .rule
+    default: self = .UNRECOGNIZED(rawValue)
+    }
+  }
+
+  public var rawValue: Int {
+    switch self {
+    case .unspecified: return 0
+    case .space: return 1
+    case .bookmark: return 2
+    case .pin: return 3
+    case .split: return 4
+    case .rule: return 5
+    case .UNRECOGNIZED(let i): return i
+    }
+  }
+
+  // The compiler won't synthesize support with the UNRECOGNIZED case.
+  public static let allCases: [Phi_Host_V1_MigrationShownSurface] = [
+    .unspecified,
+    .space,
+    .bookmark,
+    .pin,
+    .split,
+    .rule,
+  ]
+
+}
+
+/// How a shown item differs (ABI 1.70).
+public nonisolated enum Phi_Host_V1_MigrationShownDifferenceKind: SwiftProtobuf.Enum, Swift.CaseIterable {
+  public typealias RawValue = Int
+  case unspecified // = 0
+
+  /// The legacy client showed it and the target does not.
+  case missing // = 1
+
+  /// The target shows it and the legacy client did not.
+  case extra // = 2
+
+  /// Shown by both with other content.
+  case content // = 3
+
+  /// Shown by both at another place or in another order.
+  case place // = 4
+  case UNRECOGNIZED(Int)
+
+  public init() {
+    self = .unspecified
+  }
+
+  public init?(rawValue: Int) {
+    switch rawValue {
+    case 0: self = .unspecified
+    case 1: self = .missing
+    case 2: self = .extra
+    case 3: self = .content
+    case 4: self = .place
+    default: self = .UNRECOGNIZED(rawValue)
+    }
+  }
+
+  public var rawValue: Int {
+    switch self {
+    case .unspecified: return 0
+    case .missing: return 1
+    case .extra: return 2
+    case .content: return 3
+    case .place: return 4
+    case .UNRECOGNIZED(let i): return i
+    }
+  }
+
+  // The compiler won't synthesize support with the UNRECOGNIZED case.
+  public static let allCases: [Phi_Host_V1_MigrationShownDifferenceKind] = [
+    .unspecified,
+    .missing,
+    .extra,
+    .content,
+    .place,
+  ]
+
+}
+
 /// Why a build refuses an export (ABI 1.55, M6-3). A refused export needs a
 /// repair before it can be imported.
 public nonisolated enum Phi_Host_V1_MigrationRefusalClass: SwiftProtobuf.Enum, Swift.CaseIterable {
@@ -1740,6 +1911,19 @@ public nonisolated enum Phi_Host_V1_MigrationRefusalReason: SwiftProtobuf.Enum, 
   /// Store publishes a rule's tombstone only from its row, which needs the Space,
   /// or from its own record of the Space's removal. Class DANGLING_REFERENCE.
   case ruleTombstoneSpaceMissing // = 105
+
+  /// The following never refuse; only a disposition names them (ABI 1.70).
+  /// Bookmarks or folders of one folder with equal indices that the legacy
+  /// sidebar ordered by their creation. Class WRONG_KIND.
+  case siblingIndexTie // = 106
+
+  /// An extra pane of a split bookmark with an empty title. Class
+  /// UNSUPPORTED_VALUE.
+  case splitPaneTitleEmpty // = 107
+
+  /// Pins whose split links or member lists disagree, which the legacy grid
+  /// grouped by its own reading. Class DANGLING_REFERENCE.
+  case splitMembersInconsistent // = 108
   case UNRECOGNIZED(Int)
 
   public init() {
@@ -1854,6 +2038,9 @@ public nonisolated enum Phi_Host_V1_MigrationRefusalReason: SwiftProtobuf.Enum, 
     case 103: self = .profileCursorPayloadUnreadable
     case 104: self = .spaceEditStampUnrepresentable
     case 105: self = .ruleTombstoneSpaceMissing
+    case 106: self = .siblingIndexTie
+    case 107: self = .splitPaneTitleEmpty
+    case 108: self = .splitMembersInconsistent
     default: self = .UNRECOGNIZED(rawValue)
     }
   }
@@ -1966,6 +2153,9 @@ public nonisolated enum Phi_Host_V1_MigrationRefusalReason: SwiftProtobuf.Enum, 
     case .profileCursorPayloadUnreadable: return 103
     case .spaceEditStampUnrepresentable: return 104
     case .ruleTombstoneSpaceMissing: return 105
+    case .siblingIndexTie: return 106
+    case .splitPaneTitleEmpty: return 107
+    case .splitMembersInconsistent: return 108
     case .UNRECOGNIZED(let i): return i
     }
   }
@@ -2078,6 +2268,9 @@ public nonisolated enum Phi_Host_V1_MigrationRefusalReason: SwiftProtobuf.Enum, 
     .profileCursorPayloadUnreadable,
     .spaceEditStampUnrepresentable,
     .ruleTombstoneSpaceMissing,
+    .siblingIndexTie,
+    .splitPaneTitleEmpty,
+    .splitMembersInconsistent,
   ]
 
 }
@@ -13981,11 +14174,35 @@ public nonisolated struct Phi_Host_V1_MigrationAttempt: Sendable {
   /// core never sends it. Reasons and kinds only, never a record's content.
   public var refusalDetails: [Phi_Host_V1_MigrationRefusalDetail] = []
 
+  /// Only in the status of the answer to the `BuildTarget` step (ABI 1.70):
+  /// what the import's normalization did to the export so that the target
+  /// shows what the legacy client showed, each (reason, record kind, action)
+  /// with its count, ordered by the reason's, the kind's and the action's
+  /// numbers. Empty for a healthy export. Not stored: a status read later
+  /// carries none, and an older core never sends it. Reasons, kinds and
+  /// actions only, never a record's content.
+  public var dispositions: [Phi_Host_V1_MigrationDisposition] = []
+
+  /// Only in the status of the answer to the `VerifyTarget` step that moved the
+  /// attempt to `VERIFIED` (ABI 1.70): the comparison of what the legacy client
+  /// showed, computed from the sealed export by its own selection rules, with
+  /// what the verified target shows. Absent when it was not made or could not
+  /// be completed. It never blocks the import. Not stored.
+  public var shownComparison: Phi_Host_V1_MigrationShownComparison {
+    get {_shownComparison ?? Phi_Host_V1_MigrationShownComparison()}
+    set {_shownComparison = newValue}
+  }
+  /// Returns true if `shownComparison` has been explicitly set.
+  public var hasShownComparison: Bool {self._shownComparison != nil}
+  /// Clears the value of `shownComparison`. Subsequent reads from it will return its default value.
+  public mutating func clearShownComparison() {self._shownComparison = nil}
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
 
   fileprivate var _source: Phi_Host_V1_MigrationSource? = nil
+  fileprivate var _shownComparison: Phi_Host_V1_MigrationShownComparison? = nil
 }
 
 public nonisolated struct Phi_Host_V1_MigrationRefusalCount: Sendable {
@@ -14014,6 +14231,59 @@ public nonisolated struct Phi_Host_V1_MigrationRefusalDetail: Sendable {
   public var reason: Phi_Host_V1_MigrationRefusalReason = .unspecified
 
   public var record: Phi_Host_V1_MigrationRecordKind = .unspecified
+
+  public var count: UInt64 = 0
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+}
+
+/// What the import's normalization did to the records of one rule and kind
+/// (ABI 1.70).
+public nonisolated struct Phi_Host_V1_MigrationDisposition: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  /// The rule that the record did not meet, the same numbers as a refusal's.
+  public var reason: Phi_Host_V1_MigrationRefusalReason = .unspecified
+
+  public var record: Phi_Host_V1_MigrationRecordKind = .unspecified
+
+  public var action: Phi_Host_V1_MigrationDispositionAction = .unspecified
+
+  public var count: UInt64 = 0
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+}
+
+/// What the target shows other than the legacy client did (ABI 1.70).
+public nonisolated struct Phi_Host_V1_MigrationShownComparison: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  /// Ordered by the surface's and the kind's numbers, each once and with a
+  /// count above zero; empty when both show the same. Counts only, never an
+  /// item's content.
+  public var differences: [Phi_Host_V1_MigrationShownDifference] = []
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+}
+
+public nonisolated struct Phi_Host_V1_MigrationShownDifference: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var surface: Phi_Host_V1_MigrationShownSurface = .unspecified
+
+  public var kind: Phi_Host_V1_MigrationShownDifferenceKind = .unspecified
 
   public var count: UInt64 = 0
 
@@ -17483,65 +17753,86 @@ public nonisolated struct Phi_Host_V1_PendingPinScope: Sendable {
   public init() {}
 }
 
-public nonisolated struct Phi_Host_V1_PinRow: Sendable {
+public nonisolated struct Phi_Host_V1_PinRow: @unchecked Sendable {
   // SwiftProtobuf.Message conformance is added in an extension below. See the
   // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
   // methods supported on all messages.
 
-  public var id: String = String()
+  public var id: String {
+    get {_storage._id}
+    set {_uniqueStorage()._id = newValue}
+  }
 
   public var owner: Phi_Host_V1_PinOwner {
-    get {_owner ?? Phi_Host_V1_PinOwner()}
-    set {_owner = newValue}
+    get {_storage._owner ?? Phi_Host_V1_PinOwner()}
+    set {_uniqueStorage()._owner = newValue}
   }
   /// Returns true if `owner` has been explicitly set.
-  public var hasOwner: Bool {self._owner != nil}
+  public var hasOwner: Bool {_storage._owner != nil}
   /// Clears the value of `owner`. Subsequent reads from it will return its default value.
-  public mutating func clearOwner() {self._owner = nil}
+  public mutating func clearOwner() {_uniqueStorage()._owner = nil}
 
-  public var title: String = String()
+  public var title: String {
+    get {_storage._title}
+    set {_uniqueStorage()._title = newValue}
+  }
 
-  public var url: String = String()
+  public var url: String {
+    get {_storage._url}
+    set {_uniqueStorage()._url = newValue}
+  }
 
-  public var needsMetadata: Bool = false
+  public var needsMetadata: Bool {
+    get {_storage._needsMetadata}
+    set {_uniqueStorage()._needsMetadata = newValue}
+  }
 
   /// The split partner, a Pin of the same owner.
   public var partner: String {
-    get {_partner ?? String()}
-    set {_partner = newValue}
+    get {_storage._partner ?? String()}
+    set {_uniqueStorage()._partner = newValue}
   }
   /// Returns true if `partner` has been explicitly set.
-  public var hasPartner: Bool {self._partner != nil}
+  public var hasPartner: Bool {_storage._partner != nil}
   /// Clears the value of `partner`. Subsequent reads from it will return its default value.
-  public mutating func clearPartner() {self._partner = nil}
+  public mutating func clearPartner() {_uniqueStorage()._partner = nil}
 
   public var layout: String {
-    get {_layout ?? String()}
-    set {_layout = newValue}
+    get {_storage._layout ?? String()}
+    set {_uniqueStorage()._layout = newValue}
   }
   /// Returns true if `layout` has been explicitly set.
-  public var hasLayout: Bool {self._layout != nil}
+  public var hasLayout: Bool {_storage._layout != nil}
   /// Clears the value of `layout`. Subsequent reads from it will return its default value.
-  public mutating func clearLayout() {self._layout = nil}
+  public mutating func clearLayout() {_uniqueStorage()._layout = nil}
 
   /// When the user last opened the Pin on this device (MarkRowSeen), in
   /// milliseconds since 1970. Absent: never. Device-local.
   public var lastSeenMs: Int64 {
-    get {_lastSeenMs ?? 0}
-    set {_lastSeenMs = newValue}
+    get {_storage._lastSeenMs ?? 0}
+    set {_uniqueStorage()._lastSeenMs = newValue}
   }
   /// Returns true if `lastSeenMs` has been explicitly set.
-  public var hasLastSeenMs: Bool {self._lastSeenMs != nil}
+  public var hasLastSeenMs: Bool {_storage._lastSeenMs != nil}
   /// Clears the value of `lastSeenMs`. Subsequent reads from it will return its default value.
-  public mutating func clearLastSeenMs() {self._lastSeenMs = nil}
+  public mutating func clearLastSeenMs() {_uniqueStorage()._lastSeenMs = nil}
 
   /// Whether each pane holds an image (ReadRowImages has the bytes), and the
   /// row's revision, the tag of its images. Device-local.
-  public var imagePrimary: Bool = false
+  public var imagePrimary: Bool {
+    get {_storage._imagePrimary}
+    set {_uniqueStorage()._imagePrimary = newValue}
+  }
 
-  public var imageSecondary: Bool = false
+  public var imageSecondary: Bool {
+    get {_storage._imageSecondary}
+    set {_uniqueStorage()._imageSecondary = newValue}
+  }
 
-  public var revision: Int64 = 0
+  public var revision: Int64 {
+    get {_storage._revision}
+    set {_uniqueStorage()._revision = newValue}
+  }
 
   /// The members of the Pin's split of three or four panes, in pane order
   /// (the order the split shows them, left to right), this Pin included; every
@@ -17550,42 +17841,59 @@ public nonisolated struct Phi_Host_V1_PinRow: Sendable {
   /// is not the order of the rows: the snapshot lists Pins by index, then ID
   /// (grid order). Device-local: under this schema the members sync as Pins
   /// alone.
-  public var panes: [String] = []
+  public var panes: [String] {
+    get {_storage._panes}
+    set {_uniqueStorage()._panes = newValue}
+  }
 
   /// When the Pin was created, in milliseconds since 1970 (ABI 1.35): the
   /// time of the command that created it on this device, or the creation time
   /// that a Pin of another device arrived with (the earliest that the account
   /// knows). The copy that a transfer to another owner made keeps it. 0: none
   /// is known. The Mac's bookmark HTML export writes it as ADD_DATE.
-  public var createdMs: Int64 = 0
+  public var createdMs: Int64 {
+    get {_storage._createdMs}
+    set {_uniqueStorage()._createdMs = newValue}
+  }
 
   /// When this device last wrote the row, in milliseconds since 1970 (ABI
   /// 1.35): a command or a landed change that wrote the row, and the
   /// device-local writes (MarkRowSeen, SetRowImages, SetPinIcon since ABI
   /// 1.37, a split or layout change). It is not a time of the content alone and
   /// never syncs.
-  public var updatedMs: Int64 = 0
+  public var updatedMs: Int64 {
+    get {_storage._updatedMs}
+    set {_uniqueStorage()._updatedMs = newValue}
+  }
 
   /// The Pin's custom icon (SetPinIcon, ABI 1.37), the icon picker's storage
   /// value. Absent: none, show the favicon. Device-local.
   public var icon: String {
-    get {_icon ?? String()}
-    set {_icon = newValue}
+    get {_storage._icon ?? String()}
+    set {_uniqueStorage()._icon = newValue}
   }
   /// Returns true if `icon` has been explicitly set.
-  public var hasIcon: Bool {self._icon != nil}
+  public var hasIcon: Bool {_storage._icon != nil}
   /// Clears the value of `icon`. Subsequent reads from it will return its default value.
-  public mutating func clearIcon() {self._icon = nil}
+  public mutating func clearIcon() {_uniqueStorage()._icon = nil}
+
+  /// The row's override title (ABI 1.70), which the host's address bar search
+  /// reads in place of `title`; the Pin grid shows `title`. Only a Pin of an
+  /// imported legacy store has one. Absent: none. Device-local.
+  public var overrideTitle: String {
+    get {_storage._overrideTitle ?? String()}
+    set {_uniqueStorage()._overrideTitle = newValue}
+  }
+  /// Returns true if `overrideTitle` has been explicitly set.
+  public var hasOverrideTitle: Bool {_storage._overrideTitle != nil}
+  /// Clears the value of `overrideTitle`. Subsequent reads from it will return its default value.
+  public mutating func clearOverrideTitle() {_uniqueStorage()._overrideTitle = nil}
 
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
 
-  fileprivate var _owner: Phi_Host_V1_PinOwner? = nil
-  fileprivate var _partner: String? = nil
-  fileprivate var _layout: String? = nil
-  fileprivate var _lastSeenMs: Int64? = nil
-  fileprivate var _icon: String? = nil
+  fileprivate var _storage = _StorageClass.defaultInstance
 }
 
 /// Every bookmark tree that has a root: the roots in owner order, each followed
@@ -18597,12 +18905,24 @@ nonisolated extension Phi_Host_V1_MigrationAuthority: SwiftProtobuf._ProtoNamePr
   public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0MIGRATION_AUTHORITY_UNSPECIFIED\0\u{1}MIGRATION_AUTHORITY_NONE\0\u{1}MIGRATION_AUTHORITY_LEGACY\0\u{1}MIGRATION_AUTHORITY_CORE\0")
 }
 
+nonisolated extension Phi_Host_V1_MigrationDispositionAction: SwiftProtobuf._ProtoNameProviding {
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0MIGRATION_DISPOSITION_ACTION_UNSPECIFIED\0\u{1}MIGRATION_DISPOSITION_ACTION_DROPPED_NOT_SHOWN\0\u{1}MIGRATION_DISPOSITION_ACTION_REPAIRED\0\u{1}MIGRATION_DISPOSITION_ACTION_BOOKKEEPING_DROPPED\0\u{1}MIGRATION_DISPOSITION_ACTION_DROPPED_ALTHOUGH_SHOWN\0\u{1}MIGRATION_DISPOSITION_ACTION_PENDING_DELETION_GIVEN_UP\0")
+}
+
+nonisolated extension Phi_Host_V1_MigrationShownSurface: SwiftProtobuf._ProtoNameProviding {
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0MIGRATION_SHOWN_SURFACE_UNSPECIFIED\0\u{1}MIGRATION_SHOWN_SURFACE_SPACE\0\u{1}MIGRATION_SHOWN_SURFACE_BOOKMARK\0\u{1}MIGRATION_SHOWN_SURFACE_PIN\0\u{1}MIGRATION_SHOWN_SURFACE_SPLIT\0\u{1}MIGRATION_SHOWN_SURFACE_RULE\0")
+}
+
+nonisolated extension Phi_Host_V1_MigrationShownDifferenceKind: SwiftProtobuf._ProtoNameProviding {
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0MIGRATION_SHOWN_DIFFERENCE_KIND_UNSPECIFIED\0\u{1}MIGRATION_SHOWN_DIFFERENCE_KIND_MISSING\0\u{1}MIGRATION_SHOWN_DIFFERENCE_KIND_EXTRA\0\u{1}MIGRATION_SHOWN_DIFFERENCE_KIND_CONTENT\0\u{1}MIGRATION_SHOWN_DIFFERENCE_KIND_PLACE\0")
+}
+
 nonisolated extension Phi_Host_V1_MigrationRefusalClass: SwiftProtobuf._ProtoNameProviding {
   public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0MIGRATION_REFUSAL_CLASS_UNSPECIFIED\0\u{1}MIGRATION_REFUSAL_CLASS_DANGLING_REFERENCE\0\u{1}MIGRATION_REFUSAL_CLASS_WRONG_KIND\0\u{1}MIGRATION_REFUSAL_CLASS_FOLDER_CYCLE\0\u{1}MIGRATION_REFUSAL_CLASS_DUPLICATE_IDENTITY\0\u{1}MIGRATION_REFUSAL_CLASS_DEFAULT_SPACE\0\u{1}MIGRATION_REFUSAL_CLASS_UNSUPPORTED_VALUE\0\u{1}MIGRATION_REFUSAL_CLASS_UNPLACED\0\u{1}MIGRATION_REFUSAL_CLASS_PROFILE_DELETION_IN_PROGRESS\0\u{1}MIGRATION_REFUSAL_CLASS_PIN_SCOPE_MIGRATION_PENDING\0\u{1}MIGRATION_REFUSAL_CLASS_PIN_IDENTITY_DIVERGENT\0\u{1}MIGRATION_REFUSAL_CLASS_SYNC_STATE_UNSUPPORTED\0")
 }
 
 nonisolated extension Phi_Host_V1_MigrationRefusalReason: SwiftProtobuf._ProtoNameProviding {
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0MIGRATION_REFUSAL_REASON_UNSPECIFIED\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_TABS_ENTRY_DANGLING\0\u{1}MIGRATION_REFUSAL_REASON_TAB_PROFILE_DANGLING\0\u{1}MIGRATION_REFUSAL_REASON_TAB_PARENT_DANGLING\0\u{1}MIGRATION_REFUSAL_REASON_TAB_CHILD_DANGLING\0\u{1}MIGRATION_REFUSAL_REASON_SPACE_ROOT_DANGLING\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_ROOT_DANGLING\0\u{1}MIGRATION_REFUSAL_REASON_SPACE_PROFILE_MISSING\0\u{1}MIGRATION_REFUSAL_REASON_TAB_PROFILE_ID_MISSING\0\u{1}MIGRATION_REFUSAL_REASON_TAB_SPACE_ID_MISSING\0\u{1}MIGRATION_REFUSAL_REASON_SPLIT_PARTNER_MISSING\0\u{1}MIGRATION_REFUSAL_REASON_RULE_SPACE_MISSING\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_MAPPING_LOCAL_MISSING\0\u{1}MIGRATION_REFUSAL_REASON_SPACE_MAPPING_LOCAL_MISSING\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_TABS_ENTRY_NOT_TAB\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_TABS_ENTRY_REPEATED\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_TABS_MISMATCH\0\u{1}MIGRATION_REFUSAL_REASON_TAB_PROFILE_NOT_PROFILE\0\u{1}MIGRATION_REFUSAL_REASON_TAB_PROFILE_ID_DISAGREES\0\u{1}MIGRATION_REFUSAL_REASON_TAB_PARENT_NOT_TAB\0\u{1}MIGRATION_REFUSAL_REASON_TAB_CHILD_NOT_TAB\0\u{1}MIGRATION_REFUSAL_REASON_TAB_CHILDREN_ENTRY_REPEATED\0\u{1}MIGRATION_REFUSAL_REASON_TAB_CHILDREN_MISMATCH\0\u{1}MIGRATION_REFUSAL_REASON_SPLIT_PARTNER_KIND_MISMATCH\0\u{1}MIGRATION_REFUSAL_REASON_BOOKMARK_PARENT_NOT_FOLDER\0\u{1}MIGRATION_REFUSAL_REASON_PIN_HAS_PARENT\0\u{1}MIGRATION_REFUSAL_REASON_TAB_PARENT_WRONG_KIND\0\u{1}MIGRATION_REFUSAL_REASON_SPACE_ROOT_NOT_TAB\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_ROOT_NOT_TAB\0\u{1}MIGRATION_REFUSAL_REASON_ROOT_NOT_TOP_LEVEL_FOLDER\0\u{1}MIGRATION_REFUSAL_REASON_SPACE_ROOT_OTHER_PLACE\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_ROOT_OTHER_PROFILE\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_ROOT_OTHER_SPACE\0\u{1}MIGRATION_REFUSAL_REASON_PARENT_CYCLE\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_ID_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_GUID_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_SYNC_ID_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_SPACE_ID_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_TAB_GUID_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_BOOKMARK_SYNC_ID_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_SETTINGS_RECORD_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_SPACE_ROOT_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_PIN_LINEAGE_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_RULE_ID_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_RULE_IDENTITY_SPELLINGS\0\u{1}MIGRATION_REFUSAL_REASON_RULE_SYNC_ID_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_MAPPING_GLOBAL_EMPTY\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_MAPPING_GLOBAL_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_SPACE_MAPPING_GLOBAL_EMPTY\0\u{1}MIGRATION_REFUSAL_REASON_SPACE_MAPPING_GLOBAL_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_BOOKMARK_CURSOR_CLAIM_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_PIN_CURSOR_CLAIM_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_RULE_CURSOR_CLAIM_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_DEFAULT_SPACE_ROOT_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_DEFAULT_SPACE_ID_MISSING\0\u{1}MIGRATION_REFUSAL_REASON_DATE_UNREPRESENTABLE\0\u{1}MIGRATION_REFUSAL_REASON_SYNC_ID_EMPTY\0\u{1}MIGRATION_REFUSAL_REASON_PIN_LINEAGE_EMPTY\0\u{1}MIGRATION_REFUSAL_REASON_MERGE_PARTNER_EMPTY\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_ID_EMPTY\0\u{1}MIGRATION_REFUSAL_REASON_SPACE_ID_EMPTY\0\u{1}MIGRATION_REFUSAL_REASON_TAB_GUID_EMPTY\0\u{1}MIGRATION_REFUSAL_REASON_RULE_ID_EMPTY\0\u{1}MIGRATION_REFUSAL_REASON_PIN_SCOPE_UNKNOWN\0\u{1}MIGRATION_REFUSAL_REASON_BOOKMARK_SYNC_ID_INVALID\0\u{1}MIGRATION_REFUSAL_REASON_PIN_LINEAGE_MISSING\0\u{1}MIGRATION_REFUSAL_REASON_PIN_LINEAGE_INVALID\0\u{1}MIGRATION_REFUSAL_REASON_ROOT_HAS_SYNC_ID\0\u{1}MIGRATION_REFUSAL_REASON_RULE_TARGET_INCOGNITO_VARIANT\0\u{1}MIGRATION_REFUSAL_REASON_RULE_SYNC_ID_INVALID\0\u{1}MIGRATION_REFUSAL_REASON_RULE_MERGE_PARTNER_INVALID\0\u{1}MIGRATION_REFUSAL_REASON_RULE_STAMP_UNREPRESENTABLE\0\u{1}MIGRATION_REFUSAL_REASON_DEFAULT_SPACE_ID_NOT_TEXT\0\u{1}MIGRATION_REFUSAL_REASON_UNPUBLISHED_TAB_STAMP_UNREPRESENTABLE\0\u{1}MIGRATION_REFUSAL_REASON_UNPUBLISHED_PIN_INTENT_REFUSED\0\u{1}MIGRATION_REFUSAL_REASON_UNPUBLISHED_SPACE_STATE_REFUSED\0\u{1}MIGRATION_REFUSAL_REASON_DEVICE_SETTING_VALUE_INVALID\0\u{1}MIGRATION_REFUSAL_REASON_BOOKMARK_WITHOUT_PLACE\0\u{1}MIGRATION_REFUSAL_REASON_BOOKMARK_SPACE_OTHER_PROFILE\0\u{1}MIGRATION_REFUSAL_REASON_BOOKMARK_PARENT_OTHER_PLACE\0\u{1}MIGRATION_REFUSAL_REASON_BOOKMARK_UNROOTED\0\u{1}MIGRATION_REFUSAL_REASON_PIN_SPACE_WITHOUT_PROFILE\0\u{1}MIGRATION_REFUSAL_REASON_PIN_SPACE_OTHER_PROFILE\0\u{1}MIGRATION_REFUSAL_REASON_DORMANT_PIN_MISPLACED\0\u{1}MIGRATION_REFUSAL_REASON_TAB_SPACE_WITHOUT_PROFILE\0\u{1}MIGRATION_REFUSAL_REASON_TAB_PARENT_OTHER_PLACE\0\u{1}MIGRATION_REFUSAL_REASON_SPLIT_PAIR_MISMATCH\0\u{1}MIGRATION_REFUSAL_REASON_SPLIT_PARTNER_SHARED\0\u{1}MIGRATION_REFUSAL_REASON_PIN_CURSOR_KEY_NOT_IDENTITY\0\u{1}MIGRATION_REFUSAL_REASON_PIN_CURSOR_OWNER_UNMAPPED\0\u{1}MIGRATION_REFUSAL_REASON_SYNC_PART_MALFORMED\0\u{1}MIGRATION_REFUSAL_REASON_SYNC_PART_FORMAT_UNKNOWN\0\u{1}MIGRATION_REFUSAL_REASON_SYNC_PARTS_DISJOINT\0\u{1}MIGRATION_REFUSAL_REASON_BOOKMARK_CURSOR_MISSING\0\u{1}MIGRATION_REFUSAL_REASON_BOOKMARK_CURSOR_DELETE_INCONSISTENT\0\u{1}MIGRATION_REFUSAL_REASON_PIN_CURSOR_DELETE_INCONSISTENT\0\u{1}MIGRATION_REFUSAL_REASON_RULE_CURSOR_DELETE_INCONSISTENT\0\u{1}MIGRATION_REFUSAL_REASON_BOOKMARK_CURSOR_PAYLOAD_UNREADABLE\0\u{1}MIGRATION_REFUSAL_REASON_BOOKMARK_CURSOR_STATE_UNSUPPORTED\0\u{1}MIGRATION_REFUSAL_REASON_PIN_CURSOR_PAYLOAD_UNREADABLE\0\u{1}MIGRATION_REFUSAL_REASON_PIN_CURSOR_STATE_UNSUPPORTED\0\u{1}MIGRATION_REFUSAL_REASON_RULE_CURSOR_PAYLOAD_UNREADABLE\0\u{1}MIGRATION_REFUSAL_REASON_RULE_CURSOR_STATE_UNSUPPORTED\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_CURSOR_PAYLOAD_UNREADABLE\0\u{1}MIGRATION_REFUSAL_REASON_SPACE_EDIT_STAMP_UNREPRESENTABLE\0\u{1}MIGRATION_REFUSAL_REASON_RULE_TOMBSTONE_SPACE_MISSING\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0MIGRATION_REFUSAL_REASON_UNSPECIFIED\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_TABS_ENTRY_DANGLING\0\u{1}MIGRATION_REFUSAL_REASON_TAB_PROFILE_DANGLING\0\u{1}MIGRATION_REFUSAL_REASON_TAB_PARENT_DANGLING\0\u{1}MIGRATION_REFUSAL_REASON_TAB_CHILD_DANGLING\0\u{1}MIGRATION_REFUSAL_REASON_SPACE_ROOT_DANGLING\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_ROOT_DANGLING\0\u{1}MIGRATION_REFUSAL_REASON_SPACE_PROFILE_MISSING\0\u{1}MIGRATION_REFUSAL_REASON_TAB_PROFILE_ID_MISSING\0\u{1}MIGRATION_REFUSAL_REASON_TAB_SPACE_ID_MISSING\0\u{1}MIGRATION_REFUSAL_REASON_SPLIT_PARTNER_MISSING\0\u{1}MIGRATION_REFUSAL_REASON_RULE_SPACE_MISSING\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_MAPPING_LOCAL_MISSING\0\u{1}MIGRATION_REFUSAL_REASON_SPACE_MAPPING_LOCAL_MISSING\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_TABS_ENTRY_NOT_TAB\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_TABS_ENTRY_REPEATED\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_TABS_MISMATCH\0\u{1}MIGRATION_REFUSAL_REASON_TAB_PROFILE_NOT_PROFILE\0\u{1}MIGRATION_REFUSAL_REASON_TAB_PROFILE_ID_DISAGREES\0\u{1}MIGRATION_REFUSAL_REASON_TAB_PARENT_NOT_TAB\0\u{1}MIGRATION_REFUSAL_REASON_TAB_CHILD_NOT_TAB\0\u{1}MIGRATION_REFUSAL_REASON_TAB_CHILDREN_ENTRY_REPEATED\0\u{1}MIGRATION_REFUSAL_REASON_TAB_CHILDREN_MISMATCH\0\u{1}MIGRATION_REFUSAL_REASON_SPLIT_PARTNER_KIND_MISMATCH\0\u{1}MIGRATION_REFUSAL_REASON_BOOKMARK_PARENT_NOT_FOLDER\0\u{1}MIGRATION_REFUSAL_REASON_PIN_HAS_PARENT\0\u{1}MIGRATION_REFUSAL_REASON_TAB_PARENT_WRONG_KIND\0\u{1}MIGRATION_REFUSAL_REASON_SPACE_ROOT_NOT_TAB\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_ROOT_NOT_TAB\0\u{1}MIGRATION_REFUSAL_REASON_ROOT_NOT_TOP_LEVEL_FOLDER\0\u{1}MIGRATION_REFUSAL_REASON_SPACE_ROOT_OTHER_PLACE\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_ROOT_OTHER_PROFILE\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_ROOT_OTHER_SPACE\0\u{1}MIGRATION_REFUSAL_REASON_PARENT_CYCLE\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_ID_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_GUID_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_SYNC_ID_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_SPACE_ID_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_TAB_GUID_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_BOOKMARK_SYNC_ID_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_SETTINGS_RECORD_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_SPACE_ROOT_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_PIN_LINEAGE_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_RULE_ID_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_RULE_IDENTITY_SPELLINGS\0\u{1}MIGRATION_REFUSAL_REASON_RULE_SYNC_ID_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_MAPPING_GLOBAL_EMPTY\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_MAPPING_GLOBAL_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_SPACE_MAPPING_GLOBAL_EMPTY\0\u{1}MIGRATION_REFUSAL_REASON_SPACE_MAPPING_GLOBAL_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_BOOKMARK_CURSOR_CLAIM_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_PIN_CURSOR_CLAIM_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_RULE_CURSOR_CLAIM_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_DEFAULT_SPACE_ROOT_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_DEFAULT_SPACE_ID_MISSING\0\u{1}MIGRATION_REFUSAL_REASON_DATE_UNREPRESENTABLE\0\u{1}MIGRATION_REFUSAL_REASON_SYNC_ID_EMPTY\0\u{1}MIGRATION_REFUSAL_REASON_PIN_LINEAGE_EMPTY\0\u{1}MIGRATION_REFUSAL_REASON_MERGE_PARTNER_EMPTY\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_ID_EMPTY\0\u{1}MIGRATION_REFUSAL_REASON_SPACE_ID_EMPTY\0\u{1}MIGRATION_REFUSAL_REASON_TAB_GUID_EMPTY\0\u{1}MIGRATION_REFUSAL_REASON_RULE_ID_EMPTY\0\u{1}MIGRATION_REFUSAL_REASON_PIN_SCOPE_UNKNOWN\0\u{1}MIGRATION_REFUSAL_REASON_BOOKMARK_SYNC_ID_INVALID\0\u{1}MIGRATION_REFUSAL_REASON_PIN_LINEAGE_MISSING\0\u{1}MIGRATION_REFUSAL_REASON_PIN_LINEAGE_INVALID\0\u{1}MIGRATION_REFUSAL_REASON_ROOT_HAS_SYNC_ID\0\u{1}MIGRATION_REFUSAL_REASON_RULE_TARGET_INCOGNITO_VARIANT\0\u{1}MIGRATION_REFUSAL_REASON_RULE_SYNC_ID_INVALID\0\u{1}MIGRATION_REFUSAL_REASON_RULE_MERGE_PARTNER_INVALID\0\u{1}MIGRATION_REFUSAL_REASON_RULE_STAMP_UNREPRESENTABLE\0\u{1}MIGRATION_REFUSAL_REASON_DEFAULT_SPACE_ID_NOT_TEXT\0\u{1}MIGRATION_REFUSAL_REASON_UNPUBLISHED_TAB_STAMP_UNREPRESENTABLE\0\u{1}MIGRATION_REFUSAL_REASON_UNPUBLISHED_PIN_INTENT_REFUSED\0\u{1}MIGRATION_REFUSAL_REASON_UNPUBLISHED_SPACE_STATE_REFUSED\0\u{1}MIGRATION_REFUSAL_REASON_DEVICE_SETTING_VALUE_INVALID\0\u{1}MIGRATION_REFUSAL_REASON_BOOKMARK_WITHOUT_PLACE\0\u{1}MIGRATION_REFUSAL_REASON_BOOKMARK_SPACE_OTHER_PROFILE\0\u{1}MIGRATION_REFUSAL_REASON_BOOKMARK_PARENT_OTHER_PLACE\0\u{1}MIGRATION_REFUSAL_REASON_BOOKMARK_UNROOTED\0\u{1}MIGRATION_REFUSAL_REASON_PIN_SPACE_WITHOUT_PROFILE\0\u{1}MIGRATION_REFUSAL_REASON_PIN_SPACE_OTHER_PROFILE\0\u{1}MIGRATION_REFUSAL_REASON_DORMANT_PIN_MISPLACED\0\u{1}MIGRATION_REFUSAL_REASON_TAB_SPACE_WITHOUT_PROFILE\0\u{1}MIGRATION_REFUSAL_REASON_TAB_PARENT_OTHER_PLACE\0\u{1}MIGRATION_REFUSAL_REASON_SPLIT_PAIR_MISMATCH\0\u{1}MIGRATION_REFUSAL_REASON_SPLIT_PARTNER_SHARED\0\u{1}MIGRATION_REFUSAL_REASON_PIN_CURSOR_KEY_NOT_IDENTITY\0\u{1}MIGRATION_REFUSAL_REASON_PIN_CURSOR_OWNER_UNMAPPED\0\u{1}MIGRATION_REFUSAL_REASON_SYNC_PART_MALFORMED\0\u{1}MIGRATION_REFUSAL_REASON_SYNC_PART_FORMAT_UNKNOWN\0\u{1}MIGRATION_REFUSAL_REASON_SYNC_PARTS_DISJOINT\0\u{1}MIGRATION_REFUSAL_REASON_BOOKMARK_CURSOR_MISSING\0\u{1}MIGRATION_REFUSAL_REASON_BOOKMARK_CURSOR_DELETE_INCONSISTENT\0\u{1}MIGRATION_REFUSAL_REASON_PIN_CURSOR_DELETE_INCONSISTENT\0\u{1}MIGRATION_REFUSAL_REASON_RULE_CURSOR_DELETE_INCONSISTENT\0\u{1}MIGRATION_REFUSAL_REASON_BOOKMARK_CURSOR_PAYLOAD_UNREADABLE\0\u{1}MIGRATION_REFUSAL_REASON_BOOKMARK_CURSOR_STATE_UNSUPPORTED\0\u{1}MIGRATION_REFUSAL_REASON_PIN_CURSOR_PAYLOAD_UNREADABLE\0\u{1}MIGRATION_REFUSAL_REASON_PIN_CURSOR_STATE_UNSUPPORTED\0\u{1}MIGRATION_REFUSAL_REASON_RULE_CURSOR_PAYLOAD_UNREADABLE\0\u{1}MIGRATION_REFUSAL_REASON_RULE_CURSOR_STATE_UNSUPPORTED\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_CURSOR_PAYLOAD_UNREADABLE\0\u{1}MIGRATION_REFUSAL_REASON_SPACE_EDIT_STAMP_UNREPRESENTABLE\0\u{1}MIGRATION_REFUSAL_REASON_RULE_TOMBSTONE_SPACE_MISSING\0\u{1}MIGRATION_REFUSAL_REASON_SIBLING_INDEX_TIE\0\u{1}MIGRATION_REFUSAL_REASON_SPLIT_PANE_TITLE_EMPTY\0\u{1}MIGRATION_REFUSAL_REASON_SPLIT_MEMBERS_INCONSISTENT\0")
 }
 
 nonisolated extension Phi_Host_V1_MigrationRecordKind: SwiftProtobuf._ProtoNameProviding {
@@ -30676,7 +30996,7 @@ nonisolated extension Phi_Host_V1_MigrationExport: SwiftProtobuf.Message, SwiftP
 
 nonisolated extension Phi_Host_V1_MigrationAttempt: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".MigrationAttempt"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}migration\0\u{1}ordinal\0\u{1}source\0\u{1}stage\0\u{3}prior_stage\0\u{1}blocked\0\u{1}abandoned\0\u{3}export_digest\0\u{3}target_uuid\0\u{1}refusals\0\u{3}verification_digest\0\u{3}refusal_details\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}migration\0\u{1}ordinal\0\u{1}source\0\u{1}stage\0\u{3}prior_stage\0\u{1}blocked\0\u{1}abandoned\0\u{3}export_digest\0\u{3}target_uuid\0\u{1}refusals\0\u{3}verification_digest\0\u{3}refusal_details\0\u{1}dispositions\0\u{3}shown_comparison\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -30696,6 +31016,8 @@ nonisolated extension Phi_Host_V1_MigrationAttempt: SwiftProtobuf.Message, Swift
       case 10: try { try decoder.decodeRepeatedMessageField(value: &self.refusals) }()
       case 11: try { try decoder.decodeSingularBytesField(value: &self.verificationDigest) }()
       case 12: try { try decoder.decodeRepeatedMessageField(value: &self.refusalDetails) }()
+      case 13: try { try decoder.decodeRepeatedMessageField(value: &self.dispositions) }()
+      case 14: try { try decoder.decodeSingularMessageField(value: &self._shownComparison) }()
       default: break
       }
     }
@@ -30742,6 +31064,12 @@ nonisolated extension Phi_Host_V1_MigrationAttempt: SwiftProtobuf.Message, Swift
     if !self.refusalDetails.isEmpty {
       try visitor.visitRepeatedMessageField(value: self.refusalDetails, fieldNumber: 12)
     }
+    if !self.dispositions.isEmpty {
+      try visitor.visitRepeatedMessageField(value: self.dispositions, fieldNumber: 13)
+    }
+    try { if let v = self._shownComparison {
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 14)
+    } }()
     try unknownFields.traverse(visitor: &visitor)
   }
 
@@ -30758,6 +31086,8 @@ nonisolated extension Phi_Host_V1_MigrationAttempt: SwiftProtobuf.Message, Swift
     if lhs.refusals != rhs.refusals {return false}
     if lhs.verificationDigest != rhs.verificationDigest {return false}
     if lhs.refusalDetails != rhs.refusalDetails {return false}
+    if lhs.dispositions != rhs.dispositions {return false}
+    if lhs._shownComparison != rhs._shownComparison {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }
@@ -30837,6 +31167,121 @@ nonisolated extension Phi_Host_V1_MigrationRefusalDetail: SwiftProtobuf.Message,
     if lhs.`class` != rhs.`class` {return false}
     if lhs.reason != rhs.reason {return false}
     if lhs.record != rhs.record {return false}
+    if lhs.count != rhs.count {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Phi_Host_V1_MigrationDisposition: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".MigrationDisposition"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}reason\0\u{1}record\0\u{1}action\0\u{1}count\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularEnumField(value: &self.reason) }()
+      case 2: try { try decoder.decodeSingularEnumField(value: &self.record) }()
+      case 3: try { try decoder.decodeSingularEnumField(value: &self.action) }()
+      case 4: try { try decoder.decodeSingularUInt64Field(value: &self.count) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    if self.reason != .unspecified {
+      try visitor.visitSingularEnumField(value: self.reason, fieldNumber: 1)
+    }
+    if self.record != .unspecified {
+      try visitor.visitSingularEnumField(value: self.record, fieldNumber: 2)
+    }
+    if self.action != .unspecified {
+      try visitor.visitSingularEnumField(value: self.action, fieldNumber: 3)
+    }
+    if self.count != 0 {
+      try visitor.visitSingularUInt64Field(value: self.count, fieldNumber: 4)
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Phi_Host_V1_MigrationDisposition, rhs: Phi_Host_V1_MigrationDisposition) -> Bool {
+    if lhs.reason != rhs.reason {return false}
+    if lhs.record != rhs.record {return false}
+    if lhs.action != rhs.action {return false}
+    if lhs.count != rhs.count {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Phi_Host_V1_MigrationShownComparison: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".MigrationShownComparison"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}differences\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeRepeatedMessageField(value: &self.differences) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    if !self.differences.isEmpty {
+      try visitor.visitRepeatedMessageField(value: self.differences, fieldNumber: 1)
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Phi_Host_V1_MigrationShownComparison, rhs: Phi_Host_V1_MigrationShownComparison) -> Bool {
+    if lhs.differences != rhs.differences {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Phi_Host_V1_MigrationShownDifference: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".MigrationShownDifference"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}surface\0\u{1}kind\0\u{1}count\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularEnumField(value: &self.surface) }()
+      case 2: try { try decoder.decodeSingularEnumField(value: &self.kind) }()
+      case 3: try { try decoder.decodeSingularUInt64Field(value: &self.count) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    if self.surface != .unspecified {
+      try visitor.visitSingularEnumField(value: self.surface, fieldNumber: 1)
+    }
+    if self.kind != .unspecified {
+      try visitor.visitSingularEnumField(value: self.kind, fieldNumber: 2)
+    }
+    if self.count != 0 {
+      try visitor.visitSingularUInt64Field(value: self.count, fieldNumber: 3)
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Phi_Host_V1_MigrationShownDifference, rhs: Phi_Host_V1_MigrationShownDifference) -> Bool {
+    if lhs.surface != rhs.surface {return false}
+    if lhs.kind != rhs.kind {return false}
     if lhs.count != rhs.count {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
@@ -36791,103 +37236,174 @@ nonisolated extension Phi_Host_V1_PendingPinScope: SwiftProtobuf.Message, SwiftP
 
 nonisolated extension Phi_Host_V1_PinRow: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".PinRow"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}id\0\u{1}owner\0\u{1}title\0\u{1}url\0\u{3}needs_metadata\0\u{1}partner\0\u{1}layout\0\u{3}last_seen_ms\0\u{3}image_primary\0\u{3}image_secondary\0\u{1}revision\0\u{1}panes\0\u{3}created_ms\0\u{3}updated_ms\0\u{1}icon\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}id\0\u{1}owner\0\u{1}title\0\u{1}url\0\u{3}needs_metadata\0\u{1}partner\0\u{1}layout\0\u{3}last_seen_ms\0\u{3}image_primary\0\u{3}image_secondary\0\u{1}revision\0\u{1}panes\0\u{3}created_ms\0\u{3}updated_ms\0\u{1}icon\0\u{3}override_title\0")
+
+  fileprivate class _StorageClass {
+    var _id: String = String()
+    var _owner: Phi_Host_V1_PinOwner? = nil
+    var _title: String = String()
+    var _url: String = String()
+    var _needsMetadata: Bool = false
+    var _partner: String? = nil
+    var _layout: String? = nil
+    var _lastSeenMs: Int64? = nil
+    var _imagePrimary: Bool = false
+    var _imageSecondary: Bool = false
+    var _revision: Int64 = 0
+    var _panes: [String] = []
+    var _createdMs: Int64 = 0
+    var _updatedMs: Int64 = 0
+    var _icon: String? = nil
+    var _overrideTitle: String? = nil
+
+      // This property is used as the initial default value for new instances of the type.
+      // The type itself is protecting the reference to its storage via CoW semantics.
+      // This will force a copy to be made of this reference when the first mutation occurs;
+      // hence, it is safe to mark this as `nonisolated(unsafe)`.
+      static nonisolated(unsafe) let defaultInstance = _StorageClass()
+
+    private init() {}
+
+    init(copying source: _StorageClass) {
+      _id = source._id
+      _owner = source._owner
+      _title = source._title
+      _url = source._url
+      _needsMetadata = source._needsMetadata
+      _partner = source._partner
+      _layout = source._layout
+      _lastSeenMs = source._lastSeenMs
+      _imagePrimary = source._imagePrimary
+      _imageSecondary = source._imageSecondary
+      _revision = source._revision
+      _panes = source._panes
+      _createdMs = source._createdMs
+      _updatedMs = source._updatedMs
+      _icon = source._icon
+      _overrideTitle = source._overrideTitle
+    }
+  }
+
+  fileprivate mutating func _uniqueStorage() -> _StorageClass {
+    if !isKnownUniquelyReferenced(&_storage) {
+      _storage = _StorageClass(copying: _storage)
+    }
+    return _storage
+  }
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
-    while let fieldNumber = try decoder.nextFieldNumber() {
-      // The use of inline closures is to circumvent an issue where the compiler
-      // allocates stack space for every case branch when no optimizations are
-      // enabled. https://github.com/apple/swift-protobuf/issues/1034
-      switch fieldNumber {
-      case 1: try { try decoder.decodeSingularStringField(value: &self.id) }()
-      case 2: try { try decoder.decodeSingularMessageField(value: &self._owner) }()
-      case 3: try { try decoder.decodeSingularStringField(value: &self.title) }()
-      case 4: try { try decoder.decodeSingularStringField(value: &self.url) }()
-      case 5: try { try decoder.decodeSingularBoolField(value: &self.needsMetadata) }()
-      case 6: try { try decoder.decodeSingularStringField(value: &self._partner) }()
-      case 7: try { try decoder.decodeSingularStringField(value: &self._layout) }()
-      case 8: try { try decoder.decodeSingularInt64Field(value: &self._lastSeenMs) }()
-      case 9: try { try decoder.decodeSingularBoolField(value: &self.imagePrimary) }()
-      case 10: try { try decoder.decodeSingularBoolField(value: &self.imageSecondary) }()
-      case 11: try { try decoder.decodeSingularInt64Field(value: &self.revision) }()
-      case 12: try { try decoder.decodeRepeatedStringField(value: &self.panes) }()
-      case 13: try { try decoder.decodeSingularInt64Field(value: &self.createdMs) }()
-      case 14: try { try decoder.decodeSingularInt64Field(value: &self.updatedMs) }()
-      case 15: try { try decoder.decodeSingularStringField(value: &self._icon) }()
-      default: break
+    _ = _uniqueStorage()
+    try withExtendedLifetime(_storage) { (_storage: _StorageClass) in
+      while let fieldNumber = try decoder.nextFieldNumber() {
+        // The use of inline closures is to circumvent an issue where the compiler
+        // allocates stack space for every case branch when no optimizations are
+        // enabled. https://github.com/apple/swift-protobuf/issues/1034
+        switch fieldNumber {
+        case 1: try { try decoder.decodeSingularStringField(value: &_storage._id) }()
+        case 2: try { try decoder.decodeSingularMessageField(value: &_storage._owner) }()
+        case 3: try { try decoder.decodeSingularStringField(value: &_storage._title) }()
+        case 4: try { try decoder.decodeSingularStringField(value: &_storage._url) }()
+        case 5: try { try decoder.decodeSingularBoolField(value: &_storage._needsMetadata) }()
+        case 6: try { try decoder.decodeSingularStringField(value: &_storage._partner) }()
+        case 7: try { try decoder.decodeSingularStringField(value: &_storage._layout) }()
+        case 8: try { try decoder.decodeSingularInt64Field(value: &_storage._lastSeenMs) }()
+        case 9: try { try decoder.decodeSingularBoolField(value: &_storage._imagePrimary) }()
+        case 10: try { try decoder.decodeSingularBoolField(value: &_storage._imageSecondary) }()
+        case 11: try { try decoder.decodeSingularInt64Field(value: &_storage._revision) }()
+        case 12: try { try decoder.decodeRepeatedStringField(value: &_storage._panes) }()
+        case 13: try { try decoder.decodeSingularInt64Field(value: &_storage._createdMs) }()
+        case 14: try { try decoder.decodeSingularInt64Field(value: &_storage._updatedMs) }()
+        case 15: try { try decoder.decodeSingularStringField(value: &_storage._icon) }()
+        case 16: try { try decoder.decodeSingularStringField(value: &_storage._overrideTitle) }()
+        default: break
+        }
       }
     }
   }
 
   public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
-    // The use of inline closures is to circumvent an issue where the compiler
-    // allocates stack space for every if/case branch local when no optimizations
-    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
-    // https://github.com/apple/swift-protobuf/issues/1182
-    if !self.id.isEmpty {
-      try visitor.visitSingularStringField(value: self.id, fieldNumber: 1)
+    try withExtendedLifetime(_storage) { (_storage: _StorageClass) in
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every if/case branch local when no optimizations
+      // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+      // https://github.com/apple/swift-protobuf/issues/1182
+      if !_storage._id.isEmpty {
+        try visitor.visitSingularStringField(value: _storage._id, fieldNumber: 1)
+      }
+      try { if let v = _storage._owner {
+        try visitor.visitSingularMessageField(value: v, fieldNumber: 2)
+      } }()
+      if !_storage._title.isEmpty {
+        try visitor.visitSingularStringField(value: _storage._title, fieldNumber: 3)
+      }
+      if !_storage._url.isEmpty {
+        try visitor.visitSingularStringField(value: _storage._url, fieldNumber: 4)
+      }
+      if _storage._needsMetadata != false {
+        try visitor.visitSingularBoolField(value: _storage._needsMetadata, fieldNumber: 5)
+      }
+      try { if let v = _storage._partner {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 6)
+      } }()
+      try { if let v = _storage._layout {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 7)
+      } }()
+      try { if let v = _storage._lastSeenMs {
+        try visitor.visitSingularInt64Field(value: v, fieldNumber: 8)
+      } }()
+      if _storage._imagePrimary != false {
+        try visitor.visitSingularBoolField(value: _storage._imagePrimary, fieldNumber: 9)
+      }
+      if _storage._imageSecondary != false {
+        try visitor.visitSingularBoolField(value: _storage._imageSecondary, fieldNumber: 10)
+      }
+      if _storage._revision != 0 {
+        try visitor.visitSingularInt64Field(value: _storage._revision, fieldNumber: 11)
+      }
+      if !_storage._panes.isEmpty {
+        try visitor.visitRepeatedStringField(value: _storage._panes, fieldNumber: 12)
+      }
+      if _storage._createdMs != 0 {
+        try visitor.visitSingularInt64Field(value: _storage._createdMs, fieldNumber: 13)
+      }
+      if _storage._updatedMs != 0 {
+        try visitor.visitSingularInt64Field(value: _storage._updatedMs, fieldNumber: 14)
+      }
+      try { if let v = _storage._icon {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 15)
+      } }()
+      try { if let v = _storage._overrideTitle {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 16)
+      } }()
     }
-    try { if let v = self._owner {
-      try visitor.visitSingularMessageField(value: v, fieldNumber: 2)
-    } }()
-    if !self.title.isEmpty {
-      try visitor.visitSingularStringField(value: self.title, fieldNumber: 3)
-    }
-    if !self.url.isEmpty {
-      try visitor.visitSingularStringField(value: self.url, fieldNumber: 4)
-    }
-    if self.needsMetadata != false {
-      try visitor.visitSingularBoolField(value: self.needsMetadata, fieldNumber: 5)
-    }
-    try { if let v = self._partner {
-      try visitor.visitSingularStringField(value: v, fieldNumber: 6)
-    } }()
-    try { if let v = self._layout {
-      try visitor.visitSingularStringField(value: v, fieldNumber: 7)
-    } }()
-    try { if let v = self._lastSeenMs {
-      try visitor.visitSingularInt64Field(value: v, fieldNumber: 8)
-    } }()
-    if self.imagePrimary != false {
-      try visitor.visitSingularBoolField(value: self.imagePrimary, fieldNumber: 9)
-    }
-    if self.imageSecondary != false {
-      try visitor.visitSingularBoolField(value: self.imageSecondary, fieldNumber: 10)
-    }
-    if self.revision != 0 {
-      try visitor.visitSingularInt64Field(value: self.revision, fieldNumber: 11)
-    }
-    if !self.panes.isEmpty {
-      try visitor.visitRepeatedStringField(value: self.panes, fieldNumber: 12)
-    }
-    if self.createdMs != 0 {
-      try visitor.visitSingularInt64Field(value: self.createdMs, fieldNumber: 13)
-    }
-    if self.updatedMs != 0 {
-      try visitor.visitSingularInt64Field(value: self.updatedMs, fieldNumber: 14)
-    }
-    try { if let v = self._icon {
-      try visitor.visitSingularStringField(value: v, fieldNumber: 15)
-    } }()
     try unknownFields.traverse(visitor: &visitor)
   }
 
   public static func ==(lhs: Phi_Host_V1_PinRow, rhs: Phi_Host_V1_PinRow) -> Bool {
-    if lhs.id != rhs.id {return false}
-    if lhs._owner != rhs._owner {return false}
-    if lhs.title != rhs.title {return false}
-    if lhs.url != rhs.url {return false}
-    if lhs.needsMetadata != rhs.needsMetadata {return false}
-    if lhs._partner != rhs._partner {return false}
-    if lhs._layout != rhs._layout {return false}
-    if lhs._lastSeenMs != rhs._lastSeenMs {return false}
-    if lhs.imagePrimary != rhs.imagePrimary {return false}
-    if lhs.imageSecondary != rhs.imageSecondary {return false}
-    if lhs.revision != rhs.revision {return false}
-    if lhs.panes != rhs.panes {return false}
-    if lhs.createdMs != rhs.createdMs {return false}
-    if lhs.updatedMs != rhs.updatedMs {return false}
-    if lhs._icon != rhs._icon {return false}
+    if lhs._storage !== rhs._storage {
+      let storagesAreEqual: Bool = withExtendedLifetime((lhs._storage, rhs._storage)) { (_args: (_StorageClass, _StorageClass)) in
+        let _storage = _args.0
+        let rhs_storage = _args.1
+        if _storage._id != rhs_storage._id {return false}
+        if _storage._owner != rhs_storage._owner {return false}
+        if _storage._title != rhs_storage._title {return false}
+        if _storage._url != rhs_storage._url {return false}
+        if _storage._needsMetadata != rhs_storage._needsMetadata {return false}
+        if _storage._partner != rhs_storage._partner {return false}
+        if _storage._layout != rhs_storage._layout {return false}
+        if _storage._lastSeenMs != rhs_storage._lastSeenMs {return false}
+        if _storage._imagePrimary != rhs_storage._imagePrimary {return false}
+        if _storage._imageSecondary != rhs_storage._imageSecondary {return false}
+        if _storage._revision != rhs_storage._revision {return false}
+        if _storage._panes != rhs_storage._panes {return false}
+        if _storage._createdMs != rhs_storage._createdMs {return false}
+        if _storage._updatedMs != rhs_storage._updatedMs {return false}
+        if _storage._icon != rhs_storage._icon {return false}
+        if _storage._overrideTitle != rhs_storage._overrideTitle {return false}
+        return true
+      }
+      if !storagesAreEqual {return false}
+    }
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }

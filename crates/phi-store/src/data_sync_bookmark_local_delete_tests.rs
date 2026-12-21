@@ -278,6 +278,43 @@ fn a_later_remote_tombstone_settles_a_parked_local_delete_without_recreating_it(
     Store::open(&mut control, &f.path).unwrap();
 }
 
+/// A deletion with a decision older than the entity (a clock that ran behind,
+/// or a legacy store) is cancelled by an arrival of the unchanged entity: its
+/// row is made again and the page, with everything else on it, lands.
+#[test]
+fn an_unchanged_arrival_that_cancels_a_deletion_lands_the_page() {
+    let f = Fixture::new();
+    let mut lock = locking::AccountLock::acquire(&f.dir).unwrap();
+    let mut control = ControlStore::open(&mut lock, &f.identity).unwrap();
+    let mut store = Store::open(&mut control, &f.path).unwrap();
+    let (private, proof) = paired(&mut store);
+    let h = begin(&mut store, &private, &proof);
+    let restore = bookmark("restore", "", false, 100);
+    let live = page(b"live", true, &[arrival(1, &space()), arrival(1, &restore)]);
+    finish(&mut store, &h, &private, &live).unwrap();
+    remove(&mut store, "restore", 219);
+    store
+        .db
+        .execute(
+            "UPDATE entity_cursors SET delete_decided_at=1 WHERE pending_delete=1",
+            [],
+        )
+        .unwrap();
+    let replay = page(
+        b"replay",
+        false,
+        &[
+            arrival(2, &restore),
+            arrival(2, &bookmark("other", "", false, 101)),
+        ],
+    );
+    finish(&mut store, &h, &private, &replay).unwrap();
+    let rows: i64 = store.db.query_row("SELECT count(*) FROM tab_rows t JOIN entity_cursors c ON c.identity=t.sync_uuid AND c.local_claim=t.local_id WHERE c.pending_delete=0 AND c.delete_decided_at IS NULL AND c.identity IN(CAST('restore' AS BLOB),CAST('other' AS BLOB))",[],|r|r.get(0)).unwrap();
+    assert_eq!(rows, 2);
+    drop(store);
+    Store::open(&mut control, &f.path).unwrap();
+}
+
 #[test]
 fn delete_cancellation_checks_the_effective_parent_inside_or_outside_this_pages_deleted_subtree() {
     for outside in [false, true] {

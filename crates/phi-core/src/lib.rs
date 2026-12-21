@@ -10,6 +10,8 @@ pub mod legacy_agent_profiles;
 pub mod legacy_export;
 pub mod legacy_import;
 pub mod legacy_metadata;
+pub mod legacy_normalize;
+pub mod legacy_shown;
 pub mod legacy_stamp;
 pub mod legacy_sync;
 pub mod legacy_verify;

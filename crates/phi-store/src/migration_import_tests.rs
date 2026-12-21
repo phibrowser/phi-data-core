@@ -200,7 +200,7 @@ impl Account {
             codec,
         )
     }
-    fn halted_build(&self, digest: [u8; 32], codec: &Codec, step: Step) {
+    pub(crate) fn halted_build(&self, digest: [u8; 32], codec: &Codec, step: Step) {
         let result = run_build(
             &mut self.lock(),
             &identity(),
@@ -414,7 +414,7 @@ fn default_record(key: &str, value: Vec<u8>) -> Record {
     }
 }
 
-fn tab<'r>(records: &'r mut [Record], handle: &str) -> &'r mut MacTab {
+pub(crate) fn tab<'r>(records: &'r mut [Record], handle: &str) -> &'r mut MacTab {
     records
         .iter_mut()
         .find_map(|r| match &mut r.body {
@@ -426,7 +426,7 @@ fn tab<'r>(records: &'r mut [Record], handle: &str) -> &'r mut MacTab {
 
 /// Recomputes `ProfileModel.tabs` and `TabDataModel.children` from each
 /// Tab's `profile` and `parent`, as the legacy store keeps them.
-fn relink(records: &mut [Record]) {
+pub(crate) fn relink(records: &mut [Record]) {
     type Links = (Vec<u8>, Option<Vec<u8>>, Option<Vec<u8>>);
     let tabs: Vec<Links> = records
         .iter()
@@ -457,7 +457,7 @@ fn relink(records: &mut [Record]) {
     }
 }
 
-fn copy_tab<'r>(records: &'r mut Vec<Record>, like: &str, guid: &str) -> &'r mut MacTab {
+pub(crate) fn copy_tab<'r>(records: &'r mut Vec<Record>, like: &str, guid: &str) -> &'r mut MacTab {
     let mut copy = records
         .iter()
         .find(|r| r.handle == like.as_bytes())
@@ -930,6 +930,18 @@ fn witness(db: &Connection, records: &[Record], digest: &[u8; 32]) -> usize {
 
 // ---------------------------------------------------------------------------
 
+/// What the build imports of a store whose identities have no sync state.
+fn without_lost_identities(mut records: Vec<Record>) -> Vec<Record> {
+    for record in records.iter_mut() {
+        match &mut record.body {
+            Body::MacTab(t) if t.kind != 1 => t.sync_id = None,
+            Body::MacUrlRule(rule) => rule.merge_partner_sync_id = None,
+            _ => {}
+        }
+    }
+    records
+}
+
 #[test]
 fn a_build_imports_every_field_of_the_reference_store() {
     let account = Account::new();
@@ -951,10 +963,16 @@ fn a_build_imports_every_field_of_the_reference_store() {
             complete: true
         })
     );
-    assert_eq!(account.status(), status);
+    // The store's identities have no sync state: they are dropped, and only
+    // the answer of the build names them.
+    assert_eq!(attempt.dispositions.iter().map(|d| d.count).sum::<u64>(), 3);
+    let mut kept = status.clone();
+    kept.attempt.as_mut().unwrap().dispositions.clear();
+    assert_eq!(account.status(), kept);
     let db = account.target();
     // Every property of every record: 2 Profiles and 2 Spaces of 7 and 9,
     // 11 Tabs of 31, 2 rules of 13 and the settings' 2.
+    let records = without_lost_identities(records);
     assert_eq!(
         witness(&db, &records, &export.digest),
         2 * 7 + 2 * 9 + 11 * 31 + 2 * 13 + 2
@@ -1074,11 +1092,11 @@ fn a_build_imports_every_field_of_the_reference_store() {
     .unwrap();
 }
 
-/// No fresh stamp, tombstone, outbound work or identity: the sync and
-/// lifecycle tables are empty, and no stamp column is set beyond the state
-/// of never-published items (M6-4a). The reference store's bookmarks and
-/// rules carry sync identities, so they get none; its Pins and Spaces never
-/// synced, so they get the state of a create.
+/// No tombstone, outbound work or identity of the import's own: the sync and
+/// lifecycle tables are empty but for the cursor of the one rule deleted
+/// before its publication, and every bookmark, folder, Pin and rule has the
+/// state of a create (M6-4a), since the identities that the reference store
+/// holds have no sync state and are dropped.
 #[test]
 fn a_build_writes_no_stamp_tombstone_outbound_work_or_identity() {
     let account = Account::new();
@@ -1091,7 +1109,6 @@ fn a_build_writes_no_stamp_tombstone_outbound_work_or_identity() {
         "allocator_state",
         "profile_mappings",
         "space_mappings",
-        "entity_cursors",
         "live_rejections",
         "pin_identity_repairs",
         "pin_repair_candidates",
@@ -1119,11 +1136,11 @@ fn a_build_writes_no_stamp_tombstone_outbound_work_or_identity() {
     for (table, condition) in [
         (
             "tab_rows",
-            "(row_kind<>3 AND (content_stamp IS NOT NULL OR location_stamp IS NOT NULL OR rank IS NOT NULL OR content_intent IS NOT NULL)) OR (row_kind=3 AND (content_stamp IS NULL OR location_stamp<>0 OR rank IS NULL OR content_intent IS NULL)) OR pin_projection_seed IS NOT NULL OR revision<>1",
+            "(row_kind IN (1,2) AND (sync_uuid IS NOT NULL OR content_stamp IS NULL OR location_stamp IS NULL OR content_intent IS NOT NULL OR (rank IS NULL) <> (local_id IN (SELECT root_id FROM bookmark_roots)))) OR (row_kind=3 AND (content_stamp IS NULL OR location_stamp<>0 OR rank IS NULL OR content_intent IS NULL)) OR pin_projection_seed IS NOT NULL OR revision<>1",
         ),
         (
             "url_rules",
-            "content_stamp IS NOT NULL OR target_stamp IS NOT NULL OR delete_decided_at IS NOT NULL OR rank IS NOT NULL OR revision<>1",
+            "(content_stamp IS NULL) <> (sync_uuid IS NULL) OR (target_stamp IS NULL) <> (sync_uuid IS NULL) OR (delete_decided_at IS NULL) <> (deleted_at IS NULL) OR (rank IS NULL) <> (sync_uuid IS NULL OR deleted_at IS NOT NULL) OR revision<>1",
         ),
         ("profiles", "availability<>0 OR revision<>1"),
         ("spaces", "visibility<>0 OR revision<>1"),
@@ -1144,6 +1161,11 @@ fn a_build_writes_no_stamp_tombstone_outbound_work_or_identity() {
             "{table}"
         );
     }
+    assert_eq!(
+        count("SELECT count(*) FROM entity_cursors WHERE kind=5 AND deleted_before_publish=1"),
+        1
+    );
+    assert_eq!(count("SELECT count(*) FROM entity_cursors"), 1);
     // Every date is a source date (tag 2).
     assert_eq!(
         count(
@@ -1159,10 +1181,10 @@ fn a_build_writes_no_stamp_tombstone_outbound_work_or_identity() {
     );
 }
 
-/// The Store's own admission over the target: a store without sync
-/// identities passes the mount's domain validation (Pins, units, the Pin
-/// scope state, roots, the forest, rules, preferences and temporary rows);
-/// with them it does not, until the sync state (M6-4) gives each its cursor.
+/// The Store's own admission over the target: a store without sync state
+/// passes the mount's domain validation (Pins, units, the Pin scope state,
+/// roots, the forest, rules, preferences and temporary rows), without sync
+/// identities and with leftover ones, which the import drops.
 #[test]
 fn the_target_passes_the_mounts_own_domain_validation_without_sync_state() {
     let without = || {
@@ -1180,7 +1202,7 @@ fn the_target_passes_the_mounts_own_domain_validation_without_sync_state() {
         }
         records
     };
-    for (records, admitted) in [(without(), true), (wide_records(), false)] {
+    for records in [without(), wide_records()] {
         let account = Account::new();
         let codec = Codec::default();
         let export = account.sealed_export(&codec, records);
@@ -1195,10 +1217,7 @@ fn the_target_passes_the_mounts_own_domain_validation_without_sync_state() {
             .unwrap();
         assert_eq!(units, 3);
         let result = crate::data::validate_local_subset(&db);
-        assert_eq!(result.is_ok(), admitted, "{result:?}");
-        if !admitted {
-            assert!(matches!(result, Err(crate::data::Error::InvalidData)));
-        }
+        assert!(result.is_ok(), "{result:?}");
     }
 }
 
@@ -1279,6 +1298,54 @@ fn a_refused_build_blocks_the_attempt_and_leaves_no_target() {
         ),
     ];
     for (class, count, detail, change) in cases {
+        // Import as shown: the normalization repairs each of these exports,
+        // which builds, verifies and reports what it did ...
+        {
+            let account = Account::new();
+            let codec = Codec::default();
+            let mut records = fixture_records();
+            change(&mut records);
+            // The reference store's identities without sync state build a
+            // target that the mount refuses (a known limit, see
+            // `the_target_passes_the_mounts_own_domain_validation_without_sync_state`).
+            let stripped = class != RefusalClass::DuplicateIdentity;
+            for record in records.iter_mut().filter(|_| stripped) {
+                match &mut record.body {
+                    Body::MacTab(t) => t.sync_id = None,
+                    Body::MacUrlRule(rule) => {
+                        rule.sync_id = None;
+                        rule.merge_partner_sync_id = None;
+                        rule.deleted_date = None;
+                    }
+                    _ => {}
+                }
+            }
+            let export = account.sealed_export(&codec, records);
+            let attempt = account
+                .build(export.digest, TARGET, &codec)
+                .unwrap()
+                .attempt
+                .unwrap();
+            assert_eq!(attempt.stage, Stage::Building, "{class:?}");
+            for (reason, _, _) in detail {
+                assert!(
+                    attempt.dispositions.iter().any(|d| d.reason == *reason),
+                    "{class:?} {:?}",
+                    attempt.dispositions
+                );
+            }
+            if stripped {
+                let verified = account
+                    .verify(&export, &codec)
+                    .unwrap_or_else(|e| panic!("{class:?} {e:?} {:?}", attempt.dispositions))
+                    .attempt
+                    .unwrap();
+                assert_eq!(verified.stage, Stage::Verified, "{class:?}");
+            }
+        }
+        // ... and the planner behind it still refuses the sealed export (the
+        // backstop), which this build plans as it is.
+        crate::migration_import::RAW_BUILD.with(|raw| raw.set(true));
         let account = Account::new();
         let codec = Codec::default();
         let legacy = account.legacy_digests();
@@ -1343,6 +1410,7 @@ fn a_refused_build_blocks_the_attempt_and_leaves_no_target() {
             (Some(BlockedReason::Refused), true, vec![(class, count)])
         );
         assert!(!staged.join(hex(FIRST)).exists());
+        crate::migration_import::RAW_BUILD.with(|raw| raw.set(false));
     }
 }
 
@@ -1455,7 +1523,7 @@ fn every_interruption_of_a_build_resumes_or_rebuilds_to_one_target() {
         account.halted_build(export.digest, &codec, step);
         let status = account.status();
         assert_eq!(status.attempt.unwrap().stage, Stage::Building, "{step:?}");
-        let complete = matches!(step, Step::TargetRows | Step::TargetBuilt);
+        let complete = step == Step::TargetBuilt;
         assert_eq!(
             status.build,
             Some(BuildProgress {
@@ -1594,7 +1662,10 @@ fn the_journal_refuses_a_target_or_refusals_out_of_place() {
             tab(&mut records, "pin-a").created_date = f64::NAN.to_bits();
         }
         let export = account.sealed_export(&codec, records);
+        // A refused block needs the planner's refusal of the sealed export.
+        crate::migration_import::RAW_BUILD.with(|raw| raw.set(refused));
         account.build(export.digest, TARGET, &codec).unwrap();
+        crate::migration_import::RAW_BUILD.with(|raw| raw.set(false));
         let db = Connection::open(account.control_directory().join("control.sqlite")).unwrap();
         db.execute_batch(sql).unwrap();
         drop(db);

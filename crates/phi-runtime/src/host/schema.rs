@@ -606,6 +606,85 @@ impl Enumeration for MigrationAuthority {
 }
 
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum MigrationDispositionAction {
+    #[default]
+    Unspecified = 0,
+    DroppedNotShown = 1,
+    Repaired = 2,
+    BookkeepingDropped = 3,
+    DroppedAlthoughShown = 4,
+    PendingDeletionGivenUp = 5,
+}
+impl Enumeration for MigrationDispositionAction {
+    fn number(self) -> u64 {
+        self as u64
+    }
+    fn from_number(number: u64) -> Option<Self> {
+        match number {
+            0 => Some(Self::Unspecified),
+            1 => Some(Self::DroppedNotShown),
+            2 => Some(Self::Repaired),
+            3 => Some(Self::BookkeepingDropped),
+            4 => Some(Self::DroppedAlthoughShown),
+            5 => Some(Self::PendingDeletionGivenUp),
+            _ => None,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum MigrationShownSurface {
+    #[default]
+    Unspecified = 0,
+    Space = 1,
+    Bookmark = 2,
+    Pin = 3,
+    Split = 4,
+    Rule = 5,
+}
+impl Enumeration for MigrationShownSurface {
+    fn number(self) -> u64 {
+        self as u64
+    }
+    fn from_number(number: u64) -> Option<Self> {
+        match number {
+            0 => Some(Self::Unspecified),
+            1 => Some(Self::Space),
+            2 => Some(Self::Bookmark),
+            3 => Some(Self::Pin),
+            4 => Some(Self::Split),
+            5 => Some(Self::Rule),
+            _ => None,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum MigrationShownDifferenceKind {
+    #[default]
+    Unspecified = 0,
+    Missing = 1,
+    Extra = 2,
+    Content = 3,
+    Place = 4,
+}
+impl Enumeration for MigrationShownDifferenceKind {
+    fn number(self) -> u64 {
+        self as u64
+    }
+    fn from_number(number: u64) -> Option<Self> {
+        match number {
+            0 => Some(Self::Unspecified),
+            1 => Some(Self::Missing),
+            2 => Some(Self::Extra),
+            3 => Some(Self::Content),
+            4 => Some(Self::Place),
+            _ => None,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub enum MigrationRefusalClass {
     #[default]
     Unspecified = 0,
@@ -753,6 +832,9 @@ pub enum MigrationRefusalReason {
     ProfileCursorPayloadUnreadable = 103,
     SpaceEditStampUnrepresentable = 104,
     RuleTombstoneSpaceMissing = 105,
+    SiblingIndexTie = 106,
+    SplitPaneTitleEmpty = 107,
+    SplitMembersInconsistent = 108,
 }
 impl Enumeration for MigrationRefusalReason {
     fn number(self) -> u64 {
@@ -866,6 +948,9 @@ impl Enumeration for MigrationRefusalReason {
             103 => Some(Self::ProfileCursorPayloadUnreadable),
             104 => Some(Self::SpaceEditStampUnrepresentable),
             105 => Some(Self::RuleTombstoneSpaceMissing),
+            106 => Some(Self::SiblingIndexTie),
+            107 => Some(Self::SplitPaneTitleEmpty),
+            108 => Some(Self::SplitMembersInconsistent),
             _ => None,
         }
     }
@@ -9289,6 +9374,8 @@ pub struct MigrationAttempt {
     pub refusals: Vec<MigrationRefusalCount>,
     pub verification_digest: Vec<u8>,
     pub refusal_details: Vec<MigrationRefusalDetail>,
+    pub dispositions: Vec<MigrationDisposition>,
+    pub shown_comparison: Option<MigrationShownComparison>,
 }
 impl Message for MigrationAttempt {
     fn encode_into(&self, out: &mut Vec<u8>) {
@@ -9310,6 +9397,12 @@ impl Message for MigrationAttempt {
         for value in &self.refusal_details {
             wire::put_message(out, 12, value);
         }
+        for value in &self.dispositions {
+            wire::put_message(out, 13, value);
+        }
+        if let Some(value) = &self.shown_comparison {
+            wire::put_message(out, 14, value);
+        }
     }
     fn merge_field(&mut self, field: Field<'_>, depth: usize) -> Result<(), DecodeError> {
         let _ = depth;
@@ -9326,6 +9419,8 @@ impl Message for MigrationAttempt {
             10 => self.refusals.push(field.message(depth)?),
             11 => self.verification_digest = field.bytes()?,
             12 => self.refusal_details.push(field.message(depth)?),
+            13 => self.dispositions.push(field.message(depth)?),
+            14 => self.shown_comparison = Some(field.message(depth)?),
             _ => return Err(DecodeError::UnknownField),
         }
         Ok(())
@@ -9374,6 +9469,77 @@ impl Message for MigrationRefusalDetail {
             2 => self.reason = field.enumeration()?,
             3 => self.record = field.enumeration()?,
             4 => self.count = field.u64()?,
+            _ => return Err(DecodeError::UnknownField),
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct MigrationDisposition {
+    pub reason: MigrationRefusalReason,
+    pub record: MigrationRecordKind,
+    pub action: MigrationDispositionAction,
+    pub count: u64,
+}
+impl Message for MigrationDisposition {
+    fn encode_into(&self, out: &mut Vec<u8>) {
+        wire::put_enum(out, 1, &self.reason);
+        wire::put_enum(out, 2, &self.record);
+        wire::put_enum(out, 3, &self.action);
+        wire::put_u64(out, 4, &self.count);
+    }
+    fn merge_field(&mut self, field: Field<'_>, depth: usize) -> Result<(), DecodeError> {
+        let _ = depth;
+        match field.number() {
+            1 => self.reason = field.enumeration()?,
+            2 => self.record = field.enumeration()?,
+            3 => self.action = field.enumeration()?,
+            4 => self.count = field.u64()?,
+            _ => return Err(DecodeError::UnknownField),
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct MigrationShownComparison {
+    pub differences: Vec<MigrationShownDifference>,
+}
+impl Message for MigrationShownComparison {
+    fn encode_into(&self, out: &mut Vec<u8>) {
+        for value in &self.differences {
+            wire::put_message(out, 1, value);
+        }
+    }
+    fn merge_field(&mut self, field: Field<'_>, depth: usize) -> Result<(), DecodeError> {
+        let _ = depth;
+        match field.number() {
+            1 => self.differences.push(field.message(depth)?),
+            _ => return Err(DecodeError::UnknownField),
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct MigrationShownDifference {
+    pub surface: MigrationShownSurface,
+    pub kind: MigrationShownDifferenceKind,
+    pub count: u64,
+}
+impl Message for MigrationShownDifference {
+    fn encode_into(&self, out: &mut Vec<u8>) {
+        wire::put_enum(out, 1, &self.surface);
+        wire::put_enum(out, 2, &self.kind);
+        wire::put_u64(out, 3, &self.count);
+    }
+    fn merge_field(&mut self, field: Field<'_>, depth: usize) -> Result<(), DecodeError> {
+        let _ = depth;
+        match field.number() {
+            1 => self.surface = field.enumeration()?,
+            2 => self.kind = field.enumeration()?,
+            3 => self.count = field.u64()?,
             _ => return Err(DecodeError::UnknownField),
         }
         Ok(())
@@ -12856,6 +13022,7 @@ pub struct PinRow {
     pub created_ms: i64,
     pub updated_ms: i64,
     pub icon: Option<String>,
+    pub override_title: Option<String>,
 }
 impl Message for PinRow {
     fn encode_into(&self, out: &mut Vec<u8>) {
@@ -12886,6 +13053,9 @@ impl Message for PinRow {
         if let Some(value) = &self.icon {
             wire::put_string_always(out, 15, value);
         }
+        if let Some(value) = &self.override_title {
+            wire::put_string_always(out, 16, value);
+        }
     }
     fn merge_field(&mut self, field: Field<'_>, depth: usize) -> Result<(), DecodeError> {
         let _ = depth;
@@ -12905,6 +13075,7 @@ impl Message for PinRow {
             13 => self.created_ms = field.i64()?,
             14 => self.updated_ms = field.i64()?,
             15 => self.icon = Some(field.string()?),
+            16 => self.override_title = Some(field.string()?),
             _ => return Err(DecodeError::UnknownField),
         }
         Ok(())

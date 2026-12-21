@@ -95,3 +95,47 @@ fn strip_unknown(entity: &mut PhiEntity) -> Result<(), Error> {
     }
     Ok(())
 }
+
+/// An imported server association that the account contradicts is given up for
+/// the account's: the arriving live row has another server ID, or a version
+/// before the imported one. The legacy client took both from every arrival
+/// (`harvestTriple`), so it went on syncing. The core never lowers a version,
+/// and would hold the row for good or refuse the page. Only the imported server
+/// carrier goes; the reconciled baseline, the local claim and every pending
+/// edit or deletion stay, and the arrival lands against them. A carrier that
+/// the core wrote itself (provenance 3) is never touched.
+pub(in crate::data) fn yield_to<'a>(
+    db: &Connection,
+    arriving: impl Iterator<Item = &'a updates::Entity>,
+) -> Result<(), Error> {
+    let mut q = db.prepare("SELECT kind,identity,server_id,server_version FROM entity_cursors WHERE server_provenance=1 AND server_payload IS NOT NULL")?;
+    let mut imported = std::collections::BTreeMap::new();
+    let mut rows = q.query([])?;
+    while let Some(row) = rows.next()? {
+        let key = phi_core::sync::prepared::EntityKey {
+            kind: Kind::from_number(row.get(0)?).map_err(|_| Error::InvalidData)?,
+            identity: row.get(1)?,
+        };
+        let tag = key.tag().map_err(|_| Error::InvalidData)?;
+        let (id, version): (Option<String>, i64) = (row.get(2)?, row.get(3)?);
+        imported.insert(tag, (key, id, version));
+    }
+    if imported.is_empty() {
+        return Ok(());
+    }
+    let mut newest = std::collections::BTreeMap::<&str, &updates::Entity>::new();
+    for entity in arriving.filter(|e| !e.deleted) {
+        let known = newest.entry(&entity.tag).or_insert(entity);
+        if known.version < entity.version {
+            *known = entity;
+        }
+    }
+    for (tag, entity) in newest {
+        if let Some((key, id, version)) = imported.get(tag)
+            && (id.as_ref() != Some(&entity.id) || *version > entity.version)
+        {
+            db.execute("UPDATE entity_cursors SET server_id=?,server_version=?,server_payload=NULL,server_provenance=NULL WHERE kind=? AND identity=?",params![entity.id,entity.version,key.kind as u8,key.identity])?;
+        }
+    }
+    Ok(())
+}

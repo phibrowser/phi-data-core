@@ -651,9 +651,11 @@ fn a_rename_on_one_device_reaches_the_native_profile_of_another() {
     assert!(!publishes_a_profile(&told), "{told:?}");
 }
 
-/// What the core said up to the answer to `ticket`, which woke the worker:
-/// whether a round asked for the native Profile list meanwhile. Every
-/// effect is done.
+/// Whether a round asked for the native Profile list up to the answer to
+/// `ticket`, which woke the worker, and shortly after it. Every effect is
+/// done. The silence after the answer says only that no round started: a
+/// round that runs can be silent for longer on a busy machine, so
+/// `round_publishes` waits for what a round does.
 fn round_started_until(host: &mut Host, ticket: Ticket) -> bool {
     let mut started = false;
     let mut answered = false;
@@ -667,19 +669,39 @@ fn round_started_until(host: &mut Host, ticket: Ticket) -> bool {
         } else {
             next(&host.runtime, host.handle)
         };
-        match event {
-            Event::Completed {
-                ticket: done,
-                completion: Completion::Receipt(None),
-            } if done == ticket => answered = true,
-            Event::Effect { token, effect } => {
-                started |= matches!(effect, Effect::ObserveProfiles);
-                host.does(token, effect);
-            }
-            Event::Changed { .. } | Event::Sync(_) => {}
-            other => panic!("{other:?}"),
-        }
+        started |= does_of_round(host, ticket, event, &mut answered);
     }
+}
+
+/// Does everything that the core asks for until the account's Profiles have
+/// `names`, which a round has to publish. Fails when nothing comes for the
+/// whole wait of `next`.
+fn round_publishes(host: &mut Host, ticket: Ticket, code: &str, names: &[&str]) {
+    let mut started = false;
+    let mut answered = false;
+    while !(started && answered && account_names(host, code) == names) {
+        let event = next(&host.runtime, host.handle);
+        started |= does_of_round(host, ticket, event, &mut answered);
+    }
+}
+
+/// Takes one event of a round, or the answer to `ticket`. Returns whether it
+/// is the request for the native Profile list, with which a round starts.
+fn does_of_round(host: &mut Host, ticket: Ticket, event: Event, answered: &mut bool) -> bool {
+    match event {
+        Event::Completed {
+            ticket: done,
+            completion: Completion::Receipt(None),
+        } if done == ticket => *answered = true,
+        Event::Effect { token, effect } => {
+            let started = matches!(effect, Effect::ObserveProfiles);
+            host.does(token, effect);
+            return started;
+        }
+        Event::Changed { .. } | Event::Sync(_) => {}
+        other => panic!("{other:?}"),
+    }
+    false
 }
 
 #[test]
@@ -696,6 +718,5 @@ fn a_rename_asks_for_a_round_as_a_local_edit_does() {
     assert_eq!(account_names(&host, &code), ["Person 1"]);
     clock.fetch_add(1, Ordering::SeqCst);
     let ticket = host.wakes_unpolled(213);
-    assert!(round_started_until(&mut host, ticket));
-    assert_eq!(account_names(&host, &code), ["Home"]);
+    round_publishes(&mut host, ticket, &code, &["Home"]);
 }

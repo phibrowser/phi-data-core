@@ -43,6 +43,30 @@ fn account_default(key: &str, value: Vec<u8>) -> Record {
     }
 }
 
+/// [`prune`] knows exactly the keys that each reviewed shape reads: serde names
+/// them when it refuses an unknown one.
+#[test]
+fn the_pruned_keys_are_those_of_the_strict_shapes() {
+    fn keys<T: serde::de::DeserializeOwned>(listed: &[&str]) {
+        let error = serde_json::from_str::<T>(r#"{"unknown key":1}"#)
+            .err()
+            .expect("refused")
+            .to_string();
+        let expected = error.split_once("expected").expect("the keys").1;
+        let named: Vec<&str> = expected.split('`').skip(1).step_by(2).collect();
+        assert_eq!(named, listed);
+    }
+    keys::<OwnedTableShape>(&["formatVersion", "cursors"]);
+    keys::<OwnedCursor>(OWNED_CURSOR_KEYS);
+    keys::<MarkerFile>(MARKER_KEYS);
+    keys::<SpaceTable>(SPACE_TABLE_KEYS);
+    keys::<SpaceCursor>(SPACE_CURSOR_KEYS);
+    keys::<ProfileCursor>(PROFILE_CURSOR_KEYS);
+    keys::<UnmatchedTombstone>(TOMBSTONE_KEYS);
+    keys::<Enrollment>(ENROLLMENT_KEYS);
+    keys::<LocalReset>(LOCAL_RESET_KEYS);
+}
+
 #[test]
 fn file_parts_join_in_offset_order_and_refuse_gaps_and_overlaps() {
     let text = br#"{"formatVersion":1,"cursors":{}}"#;
@@ -298,4 +322,39 @@ fn envelope_frames_the_bare_legacy_entity_as_the_core_envelope_of_its_kind() {
     }
     assert!(envelope(6, &[0; 200]).starts_with(&[0x32, 0xc8, 0x01]));
     assert_eq!(envelope(2, &[]), vec![0x12, 0x00]);
+}
+
+/// Foundation's `JSONDecoder` reads the first of a repeated key, at every depth
+/// and in either spelling; `serde_json` alone would take the last.
+#[test]
+fn a_repeated_key_is_refused_and_its_first_value_is_the_one_read() {
+    for (text, first) in [
+        (r#"{"a":1,"a":2}"#, r#"{"a":1}"#),
+        (r#"{"a":1,"\u0061":2}"#, r#"{"a":1}"#),
+        (r#"{"a":null,"a":2}"#, r#"{"a":null}"#),
+        (r#"{"m":{"k":[{"a":1,"a":2}]}}"#, r#"{"m":{"k":[{"a":1}]}}"#),
+        (r#"{"m":{"a":1},"m":{"a":2,"b":3}}"#, r#"{"m":{"a":1}}"#),
+    ] {
+        assert!(repeats_a_key(text.as_bytes()), "{text}");
+        assert_eq!(
+            first_of_repeated(text.as_bytes()).unwrap().to_string(),
+            first
+        );
+    }
+    // Without one the value is the one that `serde_json` reads.
+    let plain = r#"{"a":[1,-2,1.5,18446744073709551615,"x\u00e9",true,null],"b":{"a":{}}}"#;
+    assert!(!repeats_a_key(plain.as_bytes()));
+    assert_eq!(
+        first_of_repeated(plain.as_bytes()),
+        serde_json::from_str(plain).ok()
+    );
+    for text in ["", "{", r#"{"a":1,"a":2"#, r#"{"a":1} x"#, r#"{"a":1,}"#] {
+        assert_eq!(first_of_repeated(text.as_bytes()), None, "{text}");
+        assert!(!repeats_a_key(text.as_bytes()), "{text}");
+    }
+    let two = r#"{"space":"one","space":"two"}"#;
+    assert_eq!(
+        super::json::<BTreeMap<String, String>>(two.as_bytes(), SPACE_MAPPINGS_KEY),
+        Err(Error::Malformed(SPACE_MAPPINGS_KEY))
+    );
 }

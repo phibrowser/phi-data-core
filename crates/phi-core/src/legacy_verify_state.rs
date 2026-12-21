@@ -74,7 +74,9 @@ impl Scope {
         });
         Self {
             bookmarks: !file("bookmarks-cursors.json") && !identity(&[2, 3]),
-            pins: !file("pins-cursors.json") && !identity(&[1]),
+            // A Pin's identity is its lineage and scope; the legacy client
+            // never reads the `syncId` of a Pin, and the target has none.
+            pins: !file("pins-cursors.json"),
             spaces: !space_sync,
             excluded: None,
         }

@@ -163,7 +163,14 @@ pub const ABI_MAJOR: u32 = 1;
 /// `refusal_details` (`MigrationRefusalDetail`, with the enumerations
 /// `MigrationRefusalReason` and `MigrationRecordKind`), only in the status
 /// that answers the build which refused.
-pub const ABI_MINOR: u32 = 69;
+/// Minor 70 adds what the import's normalization did (import as shown): the
+/// attempt's `dispositions` (`MigrationDisposition`, with the enumeration
+/// `MigrationDispositionAction` and three reasons that only a disposition
+/// names), only in the status that answers the build; and the attempt's
+/// `shown_comparison` (`MigrationShownComparison`), only in the status that
+/// answers the verification. `PinRow.override_title` is the Pin's override
+/// title, as a bookmark row has it.
+pub const ABI_MINOR: u32 = 70;
 pub const HOST_SCHEMA: u32 = 1;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -368,6 +375,34 @@ fn migration_status(status: &migration::Status) -> pb::MigrationStatus {
                     count: detail.count,
                 })
                 .collect(),
+            dispositions: attempt
+                .dispositions
+                .iter()
+                .map(|d| pb::MigrationDisposition {
+                    reason: refusal_reason(d.reason),
+                    record: refused_record_kind(d.record),
+                    action: u64::try_from(d.action.code())
+                        .ok()
+                        .and_then(pb::MigrationDispositionAction::from_number)
+                        .unwrap_or_default(),
+                    count: d.count,
+                })
+                .collect(),
+            shown_comparison: attempt.shown.as_ref().map(|differences| {
+                pb::MigrationShownComparison {
+                    differences: differences
+                        .nonzero()
+                        .into_iter()
+                        .map(|(surface, kind, count)| pb::MigrationShownDifference {
+                            surface: pb::MigrationShownSurface::from_number(surface.code())
+                                .unwrap_or_default(),
+                            kind: pb::MigrationShownDifferenceKind::from_number(kind.code())
+                                .unwrap_or_default(),
+                            count,
+                        })
+                        .collect(),
+                }
+            }),
         }),
         export: status.export.as_ref().map(|export| pb::MigrationExport {
             staged: export.staged.clone(),
@@ -3810,6 +3845,7 @@ fn snapshot_message(value: Snapshot) -> pb::Snapshot {
                         created_ms: pin.created_ms,
                         updated_ms: pin.updated_ms,
                         icon: pin.icon,
+                        override_title: pin.override_title,
                     })
                     .collect(),
             })),

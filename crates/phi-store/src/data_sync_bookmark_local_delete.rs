@@ -34,6 +34,25 @@ pub(super) fn descendants(
     out
 }
 
+/// An arrival equal to the baseline cancels a deletion whose decision is older
+/// than the entity. The logical plan then holds no step and no new baseline for
+/// it, although its row has to be made again: the baseline itself is landed.
+pub(super) fn land_equal_baselines(
+    plan: &mut landing::Plan,
+    cursors: &BTreeMap<BookmarkUuid, state::Cursor>,
+) -> Result<(), Error> {
+    let stepped: BTreeSet<_> = plan.steps.iter().map(|step| &step.identity).collect();
+    for id in &plan.cancelled_deletes {
+        if stepped.contains(id) || plan.rebaselined.contains_key(id) {
+            continue;
+        }
+        let baseline = cursors.get(id).and_then(|c| c.baseline.clone());
+        plan.rebaselined
+            .insert(id.clone(), baseline.ok_or(Error::InvalidData)?);
+    }
+    Ok(())
+}
+
 /// A missing parent override means use the merged payload's parent. Native A9
 /// only tests an explicit override; the Store must also test that effective
 /// destination before granting cancellation inside this page's deleted subtree.

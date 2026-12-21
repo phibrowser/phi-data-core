@@ -1913,6 +1913,25 @@ pub(crate) fn stage_imported_deletion(
         _ => Err(Error::InvalidData),
     }
 }
+/// The import's build (import as shown): the outbound of a carried bookmark
+/// cursor whose create the legacy client may have sent and whose answer is
+/// unknown (a claim without a server association or payload) is the row's
+/// projection, as the core's own record of a sent create holds it
+/// (`sync::bookmark_claims::record`).
+pub(crate) fn stage_awaiting_bookmark_outbound(db: &Connection) -> Result<(), Error> {
+    let locals: Vec<(Vec<u8>, String)> = db
+        .prepare("SELECT identity,local_claim FROM entity_cursors WHERE kind=3 AND local_claim IS NOT NULL AND server_id IS NULL AND server_payload IS NULL AND reconciled_payload IS NULL AND pending_outbound IS NULL AND pending_delete=0")?
+        .query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?
+        .collect::<Result<_, _>>()?;
+    for (identity, local) in locals {
+        let entity = bookmark_projection::project(db, &local)?.ok_or(Error::InvalidData)?;
+        db.execute(
+            "UPDATE entity_cursors SET pending_outbound=? WHERE kind=3 AND identity=?",
+            params![entity.encode(), identity],
+        )?;
+    }
+    Ok(())
+}
 fn header(db: &Connection) -> Result<(i64, i64), Error> {
     Ok(db.query_row(
         "SELECT view_revision,storage_commit_sequence FROM store_meta WHERE singleton=1",

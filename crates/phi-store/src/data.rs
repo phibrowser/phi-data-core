@@ -27,6 +27,8 @@ mod tests;
 
 #[path = "data_account_deletion.rs"]
 pub mod account_deletion;
+#[path = "data_rollback.rs"]
+pub mod rollback;
 #[path = "data_approval.rs"]
 pub mod approval;
 #[path = "data_bookmark_cloning.rs"]
@@ -874,6 +876,30 @@ impl<'owner, 'lock> Store<'owner, 'lock> {
     ) -> Result<Option<Outcome>, Error> {
         self.ready(token)?;
         Ok(read_receipt(&self.db, operation)?.map(|(_, outcome)| outcome))
+    }
+    /// Read the receipt only if it belongs to this exact request. This is a
+    /// read-only recovery query: a missing receipt never dispatches a command.
+    pub fn receipt_for_request(
+        &self,
+        token: MountToken,
+        request: &Request,
+    ) -> Result<Option<Outcome>, Error> {
+        self.ready(token)?;
+        if request.store != self.token.store {
+            return Err(Error::StaleSession);
+        }
+        match read_receipt(&self.db, request.operation)? {
+            None => Ok(None),
+            Some((digest, outcome)) if digest == request.digest() => {
+                if matches!(&request.command, Command::ApplyPinScope(_))
+                    && matches!(outcome, Outcome::Changed(_))
+                {
+                    scope_conversion::verify_operation(&self.db, request, &outcome)?;
+                }
+                Ok(Some(outcome))
+            }
+            Some(_) => Err(Error::OperationIdConflict),
+        }
     }
     /// Wall time is obtained inside the core boundary. Tests use a private
     /// deterministic clock; hosts cannot smuggle logical stamps into commands.

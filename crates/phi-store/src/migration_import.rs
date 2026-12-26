@@ -390,13 +390,13 @@ pub(crate) fn remove_target(directory: &Path, building: &Path) -> Result<(), Err
         }
     }
     if removed {
-        fs::File::open(directory)?.sync_all()?;
+        crate::durability::sync_directory(directory)?;
     }
     Ok(())
 }
 
 #[allow(clippy::too_many_arguments)]
-fn write(
+pub(crate) fn write(
     building: &Path,
     identity: &Identity,
     target: [u8; 16],
@@ -468,7 +468,7 @@ fn write(
 
 /// Marks the written target `building` as the complete build (see the
 /// module), then flushes it and its directory.
-fn accept(directory: &Path, building: &Path) -> Result<(), Error> {
+pub(crate) fn accept(directory: &Path, building: &Path) -> Result<(), Error> {
     let db = writable(building)?;
     db.execute(
         "UPDATE store_meta SET storage_commit_sequence=? WHERE singleton=1",
@@ -479,8 +479,10 @@ fn accept(directory: &Path, building: &Path) -> Result<(), Error> {
     if activation::any_sidecar(building)? {
         return Err(Error::RecoveryRequired);
     }
-    fs::File::open(building)?.sync_all()?;
-    fs::File::open(directory)?.sync_all()?;
+    // FlushFileBuffers on Windows requires a writable handle.
+    // Do not truncate or create: only flush the verified, closed target.
+    OpenOptions::new().read(true).write(true).open(building)?.sync_all()?;
+    crate::durability::sync_directory(directory)?;
     Ok(())
 }
 
@@ -928,8 +930,8 @@ fn rows(
     drop(insert);
     for a in &plan.assets {
         tx.execute(
-            "INSERT INTO tab_assets(tab_id,pane,format,bytes,width,height) VALUES(?,0,0,?,NULL,NULL)",
-            params![a.tab_id, a.bytes],
+            "INSERT INTO tab_assets(tab_id,pane,format,bytes,width,height) VALUES(?,?,?,?,?,?)",
+            params![a.tab_id, a.pane, a.format, a.bytes, a.width, a.height],
         )?;
     }
     for root in &plan.roots {

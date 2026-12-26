@@ -10,12 +10,12 @@ publish.workspace = true
 crate-type = ["staticlib", "rlib"]
 
 [dependencies]
+phi-store = { path = "../phi-store" }
 phi-core = { path = "../phi-core" }
 phi-runtime = { path = "../phi-runtime" }
 
 [dev-dependencies]
 base64.workspace = true
-phi-store = { path = "../phi-store" }
 serde_json.workspace = true
 
 [lints]

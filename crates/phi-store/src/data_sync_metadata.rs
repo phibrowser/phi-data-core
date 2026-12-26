@@ -133,7 +133,7 @@ pub(super) fn land(
             && let Some(imported) = &old.server
         {
             let same_id = old.server_id.as_deref() == Some(incoming.id.as_str());
-            if !same_id || server_provenance(db, &key)? != Some(1) {
+            if !same_id || !matches!(server_provenance(db, &key)?, Some(1 | 2)) {
                 return Ok(same_id && old.server.as_deref() == Some(bytes));
             }
             // An imported Mac server carrier met again at its own version
@@ -142,7 +142,7 @@ pub(super) fn land(
             // lost, and nothing else of the cursor changes (the reconciled
             // baseline and every pending local edit stay as they are). Other
             // content lands as a changed version would, below.
-            if super::legacy_baseline::replay_equivalent(key.kind, imported, bytes)? {
+            if super::legacy_baseline::replay_equivalent(server_provenance(db, &key)?, key.kind, imported, bytes)? {
                 db.execute("UPDATE entity_cursors SET server_payload=?,server_provenance=3 WHERE kind=? AND identity=?",params![bytes,key.kind as u8,key.identity])?;
                 return Ok(true);
             }

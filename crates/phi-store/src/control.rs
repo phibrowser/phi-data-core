@@ -224,8 +224,7 @@ impl<'lock> ControlStore<'lock> {
         // A failed/unknown creation commit leaves the file for explicit recovery.
         tx.commit().map_err(|_| Error::CommitOutcomeUnknown)?;
         // Directory durability is separately verified by platform acceptance.
-        #[cfg(unix)]
-        fs::File::open(lock.directory())?.sync_all()?;
+        crate::durability::sync_directory(lock.directory())?;
         verify(&db, identity)?;
         Ok(Self {
             db,

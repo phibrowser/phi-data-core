@@ -3,8 +3,8 @@
 //! An import of a legacy Mac store keeps the Mac's bare entity bytes inside
 //! the core's `PhiEntity` envelope (`phi_core::legacy_sync::envelope`) and
 //! records provenance 1 (Mac) for that carrier; every carrier that the core
-//! writes itself is provenance 3. These cursors admit exactly those two
-//! origins; a Windows (2) or unknown origin is refused at the mount, as before.
+//! writes itself is provenance 3. These cursors admit those legacy
+//! origins plus Windows (2); unknown origins remain refused.
 //! See `docs/sync-design.md`, "Imported Settings, Space and Profile baselines".
 use super::*;
 use phi_core::{
@@ -13,10 +13,10 @@ use phi_core::{
 };
 
 /// Whether a carrier's recorded provenance is one these cursors admit: Mac
-/// (1) or Core (3) with a carrier, none without one.
+/// (1), Windows (2) or Core (3) with a carrier, none without one.
 pub(in crate::data) fn admitted(carrier: bool, provenance: Option<i64>) -> bool {
     if carrier {
-        matches!(provenance, Some(1 | 3))
+        matches!(provenance, Some(1 | 2 | 3))
     } else {
         provenance.is_none()
     }
@@ -26,6 +26,7 @@ pub(in crate::data) fn admitted(carrier: bool, provenance: Option<i64>) -> bool 
 pub(in crate::data) fn encoding(provenance: Option<i64>) -> Result<projection::Encoding, Error> {
     let source = match provenance {
         Some(1) => projection::Source::Mac,
+        Some(2) => projection::Source::Windows,
         Some(3) => projection::Source::Core,
         _ => return Err(Error::UnsupportedState),
     };
@@ -41,6 +42,7 @@ pub(in crate::data) fn encoding(provenance: Option<i64>) -> Result<projection::E
 /// is compared through the versioned comparison of each side's origin. Any
 /// difference in known content is not equivalent.
 pub(in crate::data) fn replay_equivalent(
+    provenance: Option<i64>,
     kind: Kind,
     imported: &[u8],
     arriving: &[u8],
@@ -55,7 +57,7 @@ pub(in crate::data) fn replay_equivalent(
         )
         .map_err(|_| Error::InvalidData)
     };
-    Ok(known(imported, projection::Source::Mac)? == known(arriving, projection::Source::Core)?)
+    Ok(known(imported, encoding(provenance)?.source)? == known(arriving, projection::Source::Core)?)
 }
 
 fn strip_unknown(entity: &mut PhiEntity) -> Result<(), Error> {
@@ -108,7 +110,7 @@ pub(in crate::data) fn yield_to<'a>(
     db: &Connection,
     arriving: impl Iterator<Item = &'a updates::Entity>,
 ) -> Result<(), Error> {
-    let mut q = db.prepare("SELECT kind,identity,server_id,server_version FROM entity_cursors WHERE server_provenance=1 AND server_payload IS NOT NULL")?;
+    let mut q = db.prepare("SELECT kind,identity,server_id,server_version FROM entity_cursors WHERE server_provenance IN (1,2) AND server_payload IS NOT NULL")?;
     let mut imported = std::collections::BTreeMap::new();
     let mut rows = q.query([])?;
     while let Some(row) = rows.next()? {

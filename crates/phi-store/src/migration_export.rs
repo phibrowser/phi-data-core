@@ -218,7 +218,7 @@ pub(crate) fn remove(directory: &Path, migration: [u8; 16]) -> Result<(), Error>
     match fs::symlink_metadata(&attempt) {
         Ok(metadata) if metadata.is_dir() => {
             fs::remove_dir_all(&attempt)?;
-            fs::File::open(&root)?.sync_all()?;
+            crate::durability::sync_directory(&root)?;
             Ok(())
         }
         Ok(_) => Err(Error::InvalidPath),
@@ -254,7 +254,7 @@ pub(crate) fn retain(directory: &Path, migration: [u8; 16]) -> Result<(), Error>
         }
     }
     if removed {
-        fs::File::open(&export)?.sync_all()?;
+        crate::durability::sync_directory(&export)?;
     }
     Ok(())
 }
@@ -408,7 +408,7 @@ fn export_directory(directory: &Path, migration: [u8; 16], create: bool) -> Resu
             Ok(_) => return Err(Error::InvalidPath),
             Err(error) if error.kind() == io::ErrorKind::NotFound && create => {
                 fs::create_dir(&path)?;
-                fs::File::open(&parent)?.sync_all()?;
+                crate::durability::sync_directory(&parent)?;
             }
             Err(error) if error.kind() == io::ErrorKind::NotFound => {
                 return Err(Error::StagingCorrupt);
@@ -452,6 +452,6 @@ fn write_file(directory: &Path, name: &str, bytes: &[u8], halt: Option<Step>) ->
         return Err(interruption());
     }
     fs::rename(&temporary, directory.join(name))?;
-    fs::File::open(directory)?.sync_all()?;
+    crate::durability::sync_directory(directory)?;
     Ok(())
 }

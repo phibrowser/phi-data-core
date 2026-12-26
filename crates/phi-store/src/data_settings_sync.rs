@@ -306,7 +306,7 @@ fn land_inner(
                 return Ok(false);
             }
             if let Some(bytes) = bytes {
-                if provenance != Some(1) {
+                if !matches!(provenance, Some(1 | 2)) {
                     return Ok(bytes == plain);
                 }
                 // An imported Mac server carrier met again at its own
@@ -314,7 +314,7 @@ fn land_inner(
                 // and changes nothing else (the reconciled baseline and the
                 // registers, adoption-3 edits included, stay); other content
                 // lands below as a changed version would.
-                if legacy_baseline::replay_equivalent(projection::Kind::Settings, &bytes, plain)? {
+                if legacy_baseline::replay_equivalent(provenance, projection::Kind::Settings, &bytes, plain)? {
                     db.execute("UPDATE entity_cursors SET server_payload=?,server_provenance=3 WHERE kind=1 AND identity=?",params![plain,IDENTITY])?;
                     return Ok(true);
                 }

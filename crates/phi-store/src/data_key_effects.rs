@@ -1418,3 +1418,34 @@ pub(super) fn require_reconciled_cleanup(db: &Connection) -> Result<(), Error> {
     }
     Ok(())
 }
+
+/// A closed rollback copy can retain a duplicate adoption/default-flag GET.
+/// Zero writes excludes any uncertain external mutation. A Ready journal of
+/// the identical intent plus its current mapping proves that work was resolved. Never infer this
+/// from a stage integer alone, and never apply this exception to key creation
+/// or a dispatched CAS. The source journal remains intact in the core backup.
+pub(super) fn require_rollback_settled(db: &Connection) -> Result<i64, Error> {
+    let mut q = db.prepare("SELECT operation_uuid FROM lifecycle_journals WHERE kind IN(5,6)")?;
+    let ids = q.query_map([], |r| r.get::<_, Vec<u8>>(0))?.collect::<Result<Vec<_>, _>>()?;
+    let records = ids.into_iter().map(|id| {
+        required(db, OperationId::from_bytes(id.try_into().map_err(|_| Error::InvalidData)?))
+    }).collect::<Result<Vec<_>, Error>>()?;
+    let mut retained_reads = 0;
+    for journal in &records {
+        let op = &journal.public;
+        if op.phase == Phase::Ready { continue; }
+        let Target::Profile(target) = &op.target else { return Err(Error::RecoveryRequired) };
+        if op.phase != Phase::NeedsRead || op.writes != 0 ||
+            !matches!(&op.intent, Intent::Adopt { profile, .. } | Intent::BackfillDefault { profile, .. } if profile == target) ||
+            matches!(&op.intent, Intent::BackfillDefault { local, .. } if !db.query_row("SELECT EXISTS(SELECT 1 FROM profile_mappings WHERE local_id=? AND global_uuid=?)",params![local.as_str(),target.as_bytes()],|r|r.get::<_,bool>(0))?) ||
+            journal.candidate.is_some() || journal.expected.is_some() || journal.observed.is_some() ||
+            !db.query_row("SELECT EXISTS(SELECT 1 FROM profile_mappings m JOIN profiles p ON p.local_id=m.local_id WHERE m.global_uuid=? AND p.availability=0 AND p.scope=0)", [target.as_bytes()], |r| r.get::<_, bool>(0))? ||
+            !records.iter().any(|peer| peer.public.phase == Phase::Ready && !peer.public.cancelled &&
+                peer.public.target == op.target && peer.public.intent == op.intent && peer.public.enrollment_epoch == op.enrollment_epoch &&
+                peer.security == journal.security && peer.observed.is_some()) {
+            return Err(Error::RecoveryRequired);
+        }
+        retained_reads += 1;
+    }
+    Ok(retained_reads)
+}

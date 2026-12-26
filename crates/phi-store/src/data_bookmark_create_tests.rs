@@ -40,6 +40,28 @@ pub(super) fn command() -> Request {
 }
 
 #[test]
+fn request_bound_receipt_lookup_is_read_only_and_survives_reopen() {
+    let fixture = Fixture::new();
+    let request = command();
+    let mut lock = locking::AccountLock::acquire(&fixture.dir).unwrap();
+    let mut control = ControlStore::open(&mut lock, &fixture.identity).unwrap();
+    let mut store = Store::open(&mut control, &fixture.path).unwrap();
+    assert_eq!(store.receipt_for_request(store.token(), &request).unwrap(), None);
+    let outcome = store.execute_at(store.token(), &request, date()).unwrap();
+    drop(store);
+    drop(control);
+    let mut control = ControlStore::open(&mut lock, &fixture.identity).unwrap();
+    let store = Store::open(&mut control, &fixture.path).unwrap();
+    assert_eq!(store.receipt_for_request(store.token(), &request).unwrap(), Some(outcome));
+    let mut changed = request.clone();
+    let Command::CreateBookmark(c) = &mut changed.command else { panic!() };
+    c.assets[0] = Some(LocalAsset::Encoded(vec![]));
+    assert_eq!(store.receipt_for_request(store.token(), &changed), Err(Error::OperationIdConflict));
+    changed.store = StoreId::from_bytes([3; 16]);
+    assert_eq!(store.receipt_for_request(store.token(), &changed), Err(Error::StaleSession));
+}
+
+#[test]
 fn bookmark_content_assets_order_and_receipt_survive_a_lost_response_and_reopen() {
     let fixture = Fixture::new();
     let request = command();

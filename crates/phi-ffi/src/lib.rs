@@ -41,6 +41,8 @@ impl Default for PhiSecretBuffer {
     }
 }
 
+mod windows_import;
+pub use windows_import::*;
 mod reset;
 pub use reset::*;
 mod runtime;

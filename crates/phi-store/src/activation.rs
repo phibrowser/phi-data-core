@@ -352,7 +352,9 @@ fn build(
     if any_sidecar(building)? {
         return Err(Error::Storage(None));
     }
-    fs::File::open(building)?.sync_all()?;
+    // FlushFileBuffers on Windows requires a writable handle.
+    // Do not truncate or create: only flush the verified, closed target.
+    OpenOptions::new().read(true).write(true).open(building)?.sync_all()?;
     halted(Step::Header)?;
     // The complete build must verify before it may take the final name.
     validate_prepared(
@@ -365,8 +367,7 @@ fn build(
     }
     fs::rename(building, path)?;
     // Directory durability is separately verified by platform acceptance.
-    #[cfg(unix)]
-    fs::File::open(directory)?.sync_all()?;
+    crate::durability::sync_directory(directory)?;
     let _ = directory;
     Ok(())
 }

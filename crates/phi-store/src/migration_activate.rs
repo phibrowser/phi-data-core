@@ -256,7 +256,7 @@ pub(crate) fn run_activate(
             return Err(Error::RecoveryRequired);
         }
         fs::rename(&building, data_path)?;
-        fs::File::open(&directory)?.sync_all()?;
+        crate::durability::sync_directory(&directory)?;
     } else if activation::exists(&building)?
         || !migration_import::complete(data_path, identity, &attempt)?
     {

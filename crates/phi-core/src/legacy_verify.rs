@@ -109,9 +109,6 @@ fn date(bits: u64) -> Cell {
     bytes.extend_from_slice(&bits.to_be_bytes());
     Cell::Blob(bytes)
 }
-fn date_or_null(bits: Option<u64>) -> Cell {
-    bits.map_or(Cell::Null, date)
-}
 fn text(value: &str) -> Cell {
     Cell::Text(value.to_owned())
 }
@@ -172,6 +169,7 @@ fn raw_number(value: &plist::Value) -> Option<Vec<u8>> {
 }
 
 struct Verifier<'a> {
+    windows_dates: bool,
     dump: &'a Dump,
     /// The rows that a check matched, by table and position.
     visited: BTreeSet<(&'static str, usize)>,
@@ -179,6 +177,13 @@ struct Verifier<'a> {
 }
 
 impl<'a> Verifier<'a> {
+    fn first_stamp(&self, bits: u64) -> Option<i64> {
+        if self.windows_dates {
+            Some((bits as i64).max(1))
+        } else {
+            state::first_stamp(bits)
+        }
+    }
     fn rows(&self, table: &str) -> &'a [Row] {
         self.dump.get(table).map_or(&[], Vec::as_slice)
     }
@@ -204,6 +209,11 @@ impl<'a> Verifier<'a> {
         found
     }
     fn extension(&mut self, source: &str, record: &[u8], field: &str) -> Option<&'a Row> {
+        let source = if self.windows_dates && source == SOURCE_RECORD {
+            "windows"
+        } else {
+            source
+        };
         self.find(
             "legacy_extensions",
             &[
@@ -266,7 +276,47 @@ pub fn verify(
     migration: [u8; 16],
     export_digest: [u8; 32],
 ) -> Vec<Mismatch> {
+    verify_dates(records, dump, migration, export_digest, false)
+}
+
+/// Independent column verification of the Windows adapter's normalized rows.
+/// Windows date payloads are signed Unix milliseconds, never Apple seconds.
+/// This does not grant migration authority or validate an external sync capture.
+pub fn verify_windows(
+    records: &[Record],
+    dump: &Dump,
+    migration: [u8; 16],
+    export_digest: [u8; 32],
+) -> Vec<Mismatch> {
+    verify_dates(records, dump, migration, export_digest, true)
+}
+
+fn verify_dates(
+    records: &[Record],
+    dump: &Dump,
+    migration: [u8; 16],
+    export_digest: [u8; 32],
+    windows_dates: bool,
+) -> Vec<Mismatch> {
+    let date = |bits: u64| {
+        if windows_dates {
+            let mut bytes = vec![1, 1];
+            bytes.extend_from_slice(&bits.to_be_bytes());
+            Cell::Blob(bytes)
+        } else {
+            date(bits)
+        }
+    };
+    let date_or_null = |bits: Option<u64>| bits.map_or(Cell::Null, date);
+    let ms_or_null = |bits: Option<u64>| {
+        if windows_dates {
+            bits.map_or(Cell::Null, |n| Cell::Integer((n as i64).max(1)))
+        } else {
+            ms_or_null(bits)
+        }
+    };
     let mut v = Verifier {
+        windows_dates,
         dump,
         visited: BTreeSet::new(),
         mismatches: BTreeMap::new(),

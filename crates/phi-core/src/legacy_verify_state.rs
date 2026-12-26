@@ -15,9 +15,6 @@ use crate::{
 pub(super) fn first_stamp(bits: u64) -> Option<i64> {
     wire_ms(bits).map(|ms| ms.max(1))
 }
-fn stamp_cell(bits: u64) -> Cell {
-    first_stamp(bits).map_or(Cell::Null, Cell::Integer)
-}
 fn int(cell: Option<&Cell>) -> Option<i64> {
     match cell {
         Some(Cell::Integer(v)) => Some(*v),
@@ -119,12 +116,16 @@ pub(super) fn tabs(
             3 => scope.takes(scope.pins, &t.guid),
             _ => false,
         };
-        let content = stamp_cell(t.content_updated_date.unwrap_or(t.created_date));
+        let content = v
+            .first_stamp(t.content_updated_date.unwrap_or(t.created_date))
+            .map_or(Cell::Null, Cell::Integer);
         let (stamps, intent_expected) = match (in_scope, kind, root) {
             (false, ..) => ((Cell::Null, Cell::Null), false),
             (true, 1 | 2, true) => ((Cell::Integer(0), Cell::Integer(0)), false),
             (true, 1 | 2, false) => {
-                let location = t.location_updated_date.map_or(Cell::Integer(0), stamp_cell);
+                let location = t.location_updated_date.map_or(Cell::Integer(0), |bits| {
+                    v.first_stamp(bits).map_or(Cell::Null, Cell::Integer)
+                });
                 ((content.clone(), location), false)
             }
             (true, _, _) => ((content.clone(), Cell::Integer(0)), true),
@@ -340,7 +341,7 @@ pub(super) fn spaces(v: &mut Verifier<'_>, scope: &Scope, spaces: &[(String, u64
             seed_holds(row.get("projection_seed"), id, &column)
                 && row.get("intent").unwrap_or(&Cell::Null) == &Cell::Null
         } else {
-            let Some(stamp) = first_stamp(*updated) else {
+            let Some(stamp) = v.first_stamp(*updated) else {
                 v.miss(e, "intent");
                 continue;
             };

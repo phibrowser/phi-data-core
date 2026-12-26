@@ -1309,3 +1309,39 @@ fn metadata_only_cas_may_land_after_retirement_without_reactivating_the_store() 
         Store::open(&mut control, &f.path).unwrap();
     }
 }
+
+#[test]
+fn rollback_key_reads_require_identical_completed_intent_and_never_allow_uncertain_writes() {
+    let f = Fixture::new();
+    let mut lock = locking::AccountLock::acquire(&f.dir).unwrap();
+    let mut control = ControlStore::open(&mut lock, &f.identity).unwrap();
+    let mut store = Store::open(&mut control, &f.path).unwrap();
+    let (private, _, proof, ark) = setup(&mut store);
+    let intent = backfill(&store, "Local");
+    store.stage_key_operation(store.token(), op(70), &proof, &intent, &private).unwrap();
+    let get = store.issue_key_read(store.token(), op(70), &proof).unwrap();
+    store.finish_key_read(get, ReadResult::Unavailable, &private).unwrap();
+    assert!(key_effects::require_rollback_settled(&store.db).is_err());
+    // Merely having some Ready key read is insufficient: it must carry the
+    // exact pending intent, not adoption in place of a default-flag choice.
+    let adopted = Intent::Adopt { profile: ProfileUuid::new("remote".into()).unwrap(), local_is_default: false };
+    store.stage_key_operation(store.token(), op(71), &proof, &adopted, &private).unwrap();
+    let bytes = remote(&ark, Some(false));
+    read(&mut store, 71, &proof, &private, ReadResult::Envelope(&bytes)).unwrap();
+    assert!(key_effects::require_rollback_settled(&store.db).is_err());
+    store.stage_key_operation(store.token(), op(72), &proof, &intent, &private).unwrap();
+    read(&mut store, 72, &proof, &private, ReadResult::Envelope(&bytes)).unwrap();
+    assert_eq!(key_effects::require_rollback_settled(&store.db).unwrap(), 1);
+    store.db.execute("DELETE FROM profile_mappings WHERE local_id='Local'", []).unwrap();
+    assert!(key_effects::require_rollback_settled(&store.db).is_err());
+    store.db.execute("INSERT INTO profile_mappings VALUES('Local',?,1,0)", [b"remote".as_slice()]).unwrap();
+    // An unissued creation is still unresolved work; an issued write is never
+    // hidden by a different Ready operation or by complete entity cursors.
+    store.stage_key_operation(store.token(), op(73), &proof, &register(), &private).unwrap();
+    assert!(key_effects::require_rollback_settled(&store.db).is_err());
+    read(&mut store, 73, &proof, &private, ReadResult::Missing).unwrap();
+    let post = store.issue_key_write(store.token(), op(73), &proof).unwrap();
+    assert!(key_effects::require_rollback_settled(&store.db).is_err());
+    store.finish_key_write(post, WriteResult::Unavailable).unwrap();
+    assert!(key_effects::require_rollback_settled(&store.db).is_err());
+}

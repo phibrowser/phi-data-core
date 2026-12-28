@@ -2932,7 +2932,7 @@ fn an_imported_cursor_without_its_server_takes_the_equal_replayed_arrival() {
 /// device reaches this device, and the Pin's deletion is published once.
 #[test]
 fn an_imported_pin_without_its_server_takes_later_changes() {
-    for changed_before in [false, true] {
+    for (changed_before, provenance) in [(false, 1), (true, 1), (false, 2), (true, 2)] {
         let (service, mut sync, _) = legacy_account();
         let mut state = synced_state(&sync);
         state.pins["cursors"][format!("{PIN_LINEAGE}:{PROFILE}")]
@@ -2960,6 +2960,27 @@ fn an_imported_pin_without_its_server_takes_later_changes() {
         let rows = sync.rows.len();
         let id = sync.rows[&tag(&published)].id.clone();
         let mut b = imported_in(service, sync, synced_records(&Legacy::default(), &state));
+        // Exercise the same reconciled-only shape from both legacy clients.
+        if provenance == 2 {
+            assert_eq!(close(&b.runtime, b.handle).report, CloseReport::Clean);
+            let mut db =
+                rusqlite::Connection::open(b.account.directory.join("data.sqlite")).unwrap();
+            let tx = db.transaction().unwrap();
+            assert_eq!(tx.execute("UPDATE entity_cursors SET reconciled_provenance=2 WHERE kind=4 AND server_id=?", [&id]).unwrap(), 1);
+            tx.execute(
+                "UPDATE store_meta SET storage_commit_sequence=storage_commit_sequence+1",
+                [],
+            )
+            .unwrap();
+            tx.commit().unwrap();
+            drop(db);
+            b.handle = b.runtime.open(b.account.config()).unwrap();
+            b.store = match next(&b.runtime, b.handle) {
+                Event::Mount(MountStatus::Ready { store, .. }) => store,
+                other => panic!("{other:?}"),
+            };
+            b.revisions.clear();
+        }
         assert_eq!(b.cursor_baselines(&id), (None, Some(published.clone())));
         let (start, asked) = b.unlocks_with(Some(LEGACY_KEY));
         assert_eq!(start, UnlockStart::Started);

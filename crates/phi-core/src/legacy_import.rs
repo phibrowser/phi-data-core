@@ -1124,6 +1124,7 @@ pub struct ExtensionRow {
 /// The rows of a target, each list in key order.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Plan {
+    pub source_kind: crate::legacy_export::SourceKind,
     /// The source schema version (`legacy_extensions.source_schema`).
     pub source_schema: i64,
     pub profiles: Vec<ProfileRow>,
@@ -1183,41 +1184,6 @@ pub fn plan_at(
     faults_at(manifest, records, context).map_err(|(refusals, _)| refusals)
 }
 
-/// Internal Windows bridge. Record-shaped inputs share the reference planner,
-/// but dates are signed Unix milliseconds carried bit-for-bit, never Mac dates.
-/// This does not accept a Mac export or grant migration authority. The Windows
-/// adapter must preserve all source fields and validate the sealed source first.
-pub fn plan_windows_at(
-    manifest: &Manifest,
-    records: &[Record],
-    context: Context<'_>,
-) -> Result<Plan, Refusals> {
-    if manifest.source_kind != crate::legacy_export::SourceKind::Windows
-        || manifest.source_schema != 13
-    {
-        return Err(Refusals::default());
-    }
-    let mut planner = Planner::new(manifest, records);
-    planner.windows_dates = true;
-    // Windows sync-file adapters carry replay coverage as an extension of
-    // the actual source container. Domain record paths already preserve their
-    // own extensions; defaults/file parts need the same retention explicitly.
-    for record in records {
-        if matches!(record.body, Body::Default(_) | Body::FilePart(_)) {
-            planner.record_extensions(record);
-        }
-    }
-    planner.now = context.now;
-    planner.account = context.account.map(str::to_owned);
-    let mut plan = planner.run().map_err(|(r, _)| r)?;
-    for extension in &mut plan.extensions {
-        if extension.source == SOURCE_RECORD {
-            extension.source = "windows".into();
-        }
-    }
-    Ok(plan)
-}
-
 /// Where the refusals of [`plan_at`] fall, for the normalization
 /// ([`crate::legacy_normalize`]), which repairs the export until none is
 /// left.
@@ -1239,9 +1205,27 @@ pub fn faults_at(
     context: Context<'_>,
 ) -> Result<Plan, (Refusals, Faults)> {
     let mut planner = Planner::new(manifest, records);
+    if planner.windows_dates {
+        // Windows sync-file adapters carry replay coverage as an extension of
+        // the actual source container. Domain record paths already preserve their
+        // own extensions; defaults/file parts need the same retention explicitly.
+        for record in records {
+            if matches!(record.body, Body::Default(_) | Body::FilePart(_)) {
+                planner.record_extensions(record);
+            }
+        }
+    }
     planner.now = context.now;
     planner.account = context.account.map(str::to_owned);
-    planner.run()
+    let mut plan = planner.run()?;
+    if manifest.source_kind == crate::legacy_export::SourceKind::Windows {
+        for extension in &mut plan.extensions {
+            if extension.source == SOURCE_RECORD {
+                extension.source = "windows";
+            }
+        }
+    }
+    Ok(plan)
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -1329,7 +1313,7 @@ impl<'a> Planner<'a> {
             now: 0,
             account: None,
             schema: i64::from(manifest.source_schema),
-            windows_dates: false,
+            windows_dates: manifest.source_kind == crate::legacy_export::SourceKind::Windows,
             rules_unsynced: !manifest
                 .files
                 .iter()
@@ -1579,6 +1563,11 @@ impl<'a> Planner<'a> {
         let mut extensions = self.extensions;
         extensions.sort();
         Ok(Plan {
+            source_kind: if self.windows_dates {
+                crate::legacy_export::SourceKind::Windows
+            } else {
+                crate::legacy_export::SourceKind::Mac
+            },
             source_schema: self.schema,
             profiles,
             spaces,

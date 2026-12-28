@@ -13,12 +13,12 @@ import write_host_manifest as host
 
 SYMBOLS = {
     "phi_core_info_v1", "phi_windows_import_abi_version_v1", "phi_windows_import_v1",
-    "phi_windows_guest_merge_abi_version_v1", "phi_windows_guest_merge_v1",
-    "phi_windows_guest_visit_v1",
+    "phi_windows_import_report_v1",
 }
 
 
 def build(out):
+    host.windows_environment()
     revision = host.windows_revision()
     env = os.environ.copy()
     target = host.WINDOWS["target"]
@@ -26,6 +26,10 @@ def build(out):
         env.pop(name, None)
     env["CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS"] = "-C target-feature=+crt-static"
     build_dir = Path(env.get("CARGO_TARGET_DIR", ROOT / "target" / "windows")).resolve()
+    compiler = env.get("CC_x86_64_pc_windows_msvc", "cl")
+    flags = env.get("CFLAGS_x86_64_pc_windows_msvc", "").split()
+    subprocess.run([compiler, *flags, "/std:c11", "/Zs", "/Iinclude",
+                    "tests/bindings/windows_import_layout.c"], cwd=ROOT, check=True)
     subprocess.run(["cargo", "build", "--locked", "--release", "-p", "phi-ffi",
                     "--target", target, "--target-dir", str(build_dir)], env=env,
                    cwd=ROOT, check=True)
@@ -48,10 +52,12 @@ def build(out):
         for name in ("Cargo.lock", "LICENSE", "NOTICE", "compatibility/baseline.json"):
             shutil.copyfile(ROOT / name, package / Path(name).name)
         host.write(package, "msvc", "windows", "x86_64")
-        host.check(package)
+        pin = host.digest(package / "manifest.json")
+        host.check(package, pin)
         if revision != host.windows_revision() or out.exists():
             raise SystemExit("source changed or output already exists")
         package.rename(out)
+        print(f"Windows manifest SHA-256: {pin}")
 
 
 if __name__ == "__main__":

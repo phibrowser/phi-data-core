@@ -279,7 +279,7 @@ pub(crate) fn run_build(
 /// Whether the mount, or the publication of a visible item, would refuse the
 /// complete target `building` of `records` for the values that it holds. A
 /// check that could not run is no refusal: the verification names its error.
-fn sync_refused(
+pub(crate) fn sync_refused(
     building: &Path,
     records: &[phi_core::legacy_export::Record],
     security: i64,
@@ -481,7 +481,11 @@ pub(crate) fn accept(directory: &Path, building: &Path) -> Result<(), Error> {
     }
     // FlushFileBuffers on Windows requires a writable handle.
     // Do not truncate or create: only flush the verified, closed target.
-    OpenOptions::new().read(true).write(true).open(building)?.sync_all()?;
+    OpenOptions::new()
+        .read(true)
+        .write(true)
+        .open(building)?
+        .sync_all()?;
     crate::durability::sync_directory(directory)?;
     Ok(())
 }
@@ -622,15 +626,16 @@ pub(crate) fn write_enrollment(
 }
 
 /// The legacy sync state's rows (M6-4): the carried cursors with their
-/// exact Mac baselines (provenance 1) and the mappings, adopted (provenance
+/// exact legacy baselines (Mac 1, Windows 2) and the mappings, adopted (provenance
 /// 1). Every value comes from the plan. The enrollment, `sync_state` and
 /// `kind_sync_state` of the active form are written with them.
 pub(crate) fn write_sync(
     tx: &Connection,
     sync: &legacy_import::sync::SyncPlan,
+    provenance: i64,
     revision: i64,
 ) -> rusqlite::Result<()> {
-    use legacy_import::sync::{MAPPING_ADOPTED, PROVENANCE_MAC};
+    use legacy_import::sync::MAPPING_ADOPTED;
     for c in &sync.cursors {
         tx.execute(
             "INSERT INTO entity_cursors(kind,identity,server_id,server_version,server_payload,reconciled_payload,server_provenance,reconciled_provenance,comparison_version,local_claim,pending_inbound,pending_outbound,owner_uuid,pending_owner_uuid,pending_partner_lineage,pending_tombstone,pending_delete,delete_decided_at,delete_rejections,rekey_rejections,deleted_at_ms,held_global_profile,held_local_profile,hidden,refused,purged,baseline_local_name,converged_local_name,defer_count,first_deferred_at_ms,purged_at_ms,deleted_before_publish) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,1,?9,NULL,?10,?11,NULL,?12,0,?13,?14,?15,?16,?17,NULL,NULL,0,0,0,?18,?19,?20,?21,NULL,?22)",
@@ -641,8 +646,8 @@ pub(crate) fn write_sync(
                 c.server_version,
                 c.server_payload,
                 c.reconciled_payload,
-                c.server_payload.as_ref().map(|_| PROVENANCE_MAC),
-                c.reconciled_payload.as_ref().map(|_| PROVENANCE_MAC),
+                c.server_payload.as_ref().map(|_| provenance),
+                c.reconciled_payload.as_ref().map(|_| provenance),
                 c.local_claim,
                 c.pending_outbound,
                 c.owner_uuid.as_deref().map(str::as_bytes),
@@ -945,7 +950,11 @@ fn rows(
     write_rules(tx, &plan.rules, r)?;
     write_state(tx, &plan.state, r)?;
     if let Some(sync) = &plan.sync {
-        write_sync(tx, sync, r)?;
+        let provenance = match plan.source_kind {
+            phi_core::legacy_export::SourceKind::Mac => legacy_import::sync::PROVENANCE_MAC,
+            phi_core::legacy_export::SourceKind::Windows => legacy_import::sync::PROVENANCE_WINDOWS,
+        };
+        write_sync(tx, sync, provenance, r)?;
         write_enrollment(tx, plan, migration, export_digest, security)?;
         // A removal from the account that the legacy client owed: its
         // record reads the enrollment's epoch (import as shown, mapping 12).

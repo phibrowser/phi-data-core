@@ -244,7 +244,7 @@ fn malformed_metadata_cursors_refuse_mount_without_rewriting_the_evidence() {
         "UPDATE entity_cursors SET local_claim='wrong' WHERE kind=6",
         "UPDATE entity_cursors SET pending_inbound=NULL,reconciled_payload=NULL,reconciled_provenance=NULL WHERE kind=6",
         "UPDATE entity_cursors SET identity=CAST('other' AS BLOB) WHERE kind=6",
-        "UPDATE entity_cursors SET server_provenance=2 WHERE kind=6",
+        "UPDATE entity_cursors SET server_provenance=4 WHERE kind=6",
     ] {
         let f = Fixture::new();
         let mut lock = locking::AccountLock::acquire(&f.dir).unwrap();

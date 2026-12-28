@@ -10,30 +10,7 @@ pub enum Error {
     Mismatch(Vec<phi_core::legacy_verify::Mismatch>),
 }
 
-/// Caller holds the account writer lease and a quiescent source capture.
-/// Check schema/integrity, exact account/attempt/target identities, every mapped
-/// property, surplus rows and domain mountability before reporting success.
-/// The target stays PREPARED and is not a production migration checkpoint.
-pub fn verify_local(
-    source: &Source,
-    export: &Path,
-    target: &Path,
-    identity: &Identity,
-    attempt: [u8; 16],
-    uuid: [u8; 16],
-) -> Result<(), Error> {
-    crate::locking::validate_path(target, false).map_err(|_| Error::Target)?;
-    if crate::activation::any_sidecar(target).map_err(|_| Error::Target)? {
-        return Err(Error::Target);
-    }
-    let digest: [u8; 32] =
-        crate::windows_export::verify(source, export, identity.storage(), &attempt)
-            .map_err(|_| Error::Source)?
-            .try_into()
-            .map_err(|_| Error::Source)?;
-    let records = crate::windows_plan::local_records(source).map_err(|_| Error::Source)?;
-    verify_records(source, &records, digest, target, identity, attempt, uuid)
-}
+#[allow(clippy::too_many_arguments)]
 pub(crate) fn verify_records(
     source: &Source,
     records: &[phi_core::legacy_export::Record],
@@ -42,6 +19,7 @@ pub(crate) fn verify_records(
     identity: &Identity,
     attempt: [u8; 16],
     uuid: [u8; 16],
+    security: i64,
 ) -> Result<(), Error> {
     crate::locking::validate_path(target, false).map_err(|_| Error::Target)?;
     if crate::activation::any_sidecar(target).map_err(|_| Error::Target)? {
@@ -77,6 +55,13 @@ pub(crate) fn verify_records(
     use phi_core::legacy_verify::{Cell, Row};
     use rusqlite::types::Value;
     let table = source.tables.get("tab").ok_or(Error::Source)?;
+    let mut kept: std::collections::BTreeSet<_> = records
+        .iter()
+        .filter_map(|record| match &record.body {
+            phi_core::legacy_export::Body::MacTab(t) => Some(t.guid.as_str()),
+            _ => None,
+        })
+        .collect();
     let mut expected = Vec::new();
     for values in &table.rows {
         let cell = |name: &str| {
@@ -90,6 +75,9 @@ pub(crate) fn verify_records(
         let Value::Text(id) = cell("guid")? else {
             return Err(Error::Source);
         };
+        if !kept.remove(id.as_str()) {
+            continue;
+        }
         for (pane, bytes, width, height) in [
             (0, "favicon", "faviconWidth", "faviconHeight"),
             (
@@ -99,10 +87,13 @@ pub(crate) fn verify_records(
                 "secondaryFaviconHeight",
             ),
         ] {
-            let (Value::Integer(w), Value::Integer(h)) = (cell(width)?, cell(height)?) else {
-                return Err(Error::Source);
+            let (Value::Integer(w), Value::Integer(h)) = (
+                cell(width).unwrap_or(&Value::Null),
+                cell(height).unwrap_or(&Value::Null),
+            ) else {
+                continue;
             };
-            match cell(bytes)? {
+            match cell(bytes).unwrap_or(&Value::Null) {
                 Value::Blob(data)
                     if *w > 0
                         && *h > 0
@@ -122,7 +113,7 @@ pub(crate) fn verify_records(
                     expected.push(row);
                 }
                 Value::Null if *w == 0 && *h == 0 => {}
-                _ => return Err(Error::Source),
+                _ => continue,
             }
         }
     }
@@ -165,45 +156,10 @@ pub(crate) fn verify_records(
             }
         }
     }
-    let mismatches = phi_core::legacy_verify::verify_windows(&records, &dump, attempt, digest);
+    let mismatches = phi_core::legacy_verify::verify_windows(records, &dump, attempt, digest);
     if !mismatches.is_empty() {
         return Err(Error::Mismatch(mismatches));
     }
-    crate::data::validate_domain(&tx, 0).map_err(|_| Error::Target)?;
+    crate::data::validate_domain(&tx, security).map_err(|_| Error::Target)?;
     Ok(())
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    #[test]
-    fn rejects_target_corruption_in_identity_content_dates_and_extra_rows() {
-        let dir = std::env::temp_dir().join(format!(
-            "phi-win-verify-{}-{}",
-            std::process::id(),
-            std::time::SystemTime::now()
-                .duration_since(std::time::UNIX_EPOCH)
-                .unwrap()
-                .as_nanos()
-        ));
-        std::fs::create_dir(&dir).unwrap();
-        let src = crate::windows_plan::tests::fixture(4);
-        let export = dir.join("export.sqlite");
-        crate::windows_export::seal(&src, &export, "default-account-id", &[3; 16]).unwrap();
-        let identity = Identity::new("guest".into(), "default-account-id".into()).unwrap();
-        for (i,sql) in [
-            "UPDATE profiles SET display_name='lost' WHERE local_id='Default'",
-            "UPDATE spaces SET created_at=x'01010000000000000001' WHERE local_id='work'",
-            "UPDATE store_meta SET account_storage_id='wrong'",
-            "UPDATE store_meta SET state=1",
-            "DELETE FROM bookmark_roots",
-            "INSERT INTO profiles SELECT 'extra','extra-guid',display_name,sync_uuid,created_at,availability,revision,scope FROM profiles LIMIT 1",
-        ].iter().enumerate() {
-            let target=dir.join(format!("target-{i}.sqlite"));
-            crate::windows_plan::build_local_target(&src,&export,&target,&identity,[3;16],[4;16]).unwrap();
-            let db=rusqlite::Connection::open(&target).unwrap();db.execute_batch(sql).unwrap();drop(db);
-            assert!(verify_local(&src,&export,&target,&identity,[3;16],[4;16]).is_err(),"{sql}");
-        }
-        std::fs::remove_dir_all(dir).unwrap();
-    }
 }

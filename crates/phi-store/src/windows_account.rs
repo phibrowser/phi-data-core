@@ -1,496 +1,369 @@
-//! Account-wide, offline staging. Only run on a verified, fenced backup payload.
-//! All account files and empty directories are retained as opaque bytes. This
-//! does not interpret keys, start sync, grant authority or replace the backup.
-use crate::windows_legacy::{Source, Table};
-use rusqlite::types::Value;
-use std::{collections::BTreeMap, fs, path::Path};
-const INVENTORY: &str = "__phi_windows_account_inventory_v1";
-const LIMIT: u64 = 256 * 1024 * 1024;
-const ENTRIES: usize = 100_000;
+//! Offline import from the host's immutable, verified backup. The journal
+//! seals the inputs by digest. No second export, key file or account tree
+//! is kept in control. Only the shared activation can grant authority.
+use crate::{
+    activation,
+    control::{ControlStore, Identity},
+    locking::{self, AccountLock},
+    migration::{self, Stage, Status, Step},
+    migration_import as build, windows_legacy, windows_plan, windows_sync, windows_verify,
+};
+use phi_core::{
+    legacy_export::{Body, DefaultEntry, FileEntry, Manifest, Record, SourceKind},
+    legacy_import,
+    legacy_normalize::{Disposition, SyncKept, normalize_keeping},
+};
+use sha2::{Digest, Sha256};
+use std::{
+    fs,
+    io::{self, Read},
+    path::Path,
+};
+
 #[derive(Debug)]
 pub enum Error {
-    Io(std::io::Error),
+    Io(io::ErrorKind),
     Invalid,
-    Source,
-    Export,
-    Target(crate::windows_verify::Error),
+    Unsupported,
+    Unreadable,
+    Migration(migration::Error),
+    Verification(windows_verify::Error),
 }
-impl From<std::io::Error> for Error {
-    fn from(e: std::io::Error) -> Self {
-        Self::Io(e)
+impl From<io::Error> for Error {
+    fn from(e: io::Error) -> Self {
+        Self::Io(e.kind())
     }
 }
+impl From<migration::Error> for Error {
+    fn from(e: migration::Error) -> Self {
+        Self::Migration(e)
+    }
+}
+impl From<crate::control::Error> for Error {
+    fn from(e: crate::control::Error) -> Self {
+        Self::Migration(e.into())
+    }
+}
+impl From<activation::Error> for Error {
+    fn from(e: activation::Error) -> Self {
+        Self::Migration(e.into())
+    }
+}
+impl From<locking::Error> for Error {
+    fn from(e: locking::Error) -> Self {
+        match e {
+            locking::Error::Io(k) => Self::Io(k),
+            _ => Self::Invalid,
+        }
+    }
+}
+
 pub struct AccountExport {
-    source: Source,
-    account: Option<String>,
+    source: windows_legacy::Source,
+    account: String,
+    digest: [u8; 32],
+    records: Vec<Record>,
+    dropped: Vec<Disposition>,
 }
-fn walk(
-    root: &Path,
-    relative: &str,
-    rows: &mut Vec<Vec<Value>>,
-    budget: &mut u64,
-) -> Result<(), Error> {
-    let mut entries = fs::read_dir(root)?.collect::<Result<Vec<_>, _>>()?;
-    entries.sort_by_key(|e| e.file_name());
-    for entry in entries {
-        if rows.len() >= ENTRIES {
-            return Err(Error::Invalid);
+
+// Bind name, presence and exact bytes in a fixed order, including an explicit
+// absent marker. Never enumerate unrelated profile data or follow a junction.
+fn optional(path: &Path, hash: &mut Sha256) -> Result<Option<Vec<u8>>, Error> {
+    match locking::validate_path(path, false) {
+        Err(locking::Error::Io(io::ErrorKind::NotFound)) => {
+            hash.update([0]);
+            return Ok(None);
         }
-        let name = entry
-            .file_name()
-            .into_string()
-            .map_err(|_| Error::Invalid)?;
-        if name.starts_with('@') || name.contains(['/', '\\', ':']) {
-            return Err(Error::Invalid);
-        }
-        let path = if relative.is_empty() {
-            name
-        } else {
-            format!("{relative}/{name}")
-        };
-        let meta = fs::symlink_metadata(entry.path())?;
-        #[cfg(windows)]
-        {
-            use std::os::windows::fs::MetadataExt;
-            if meta.file_attributes() & 0x400 != 0 {
-                return Err(Error::Invalid);
-            }
-        }
-        if meta.is_dir() {
-            rows.push(vec![
-                Value::Text(path.clone()),
-                Value::Integer(0),
-                Value::Null,
-            ]);
-            walk(&entry.path(), &path, rows, budget)?;
-        } else if meta.is_file() {
-            *budget = budget.checked_sub(meta.len()).ok_or(Error::Invalid)?;
-            // Bound the actual read too, even if the file grows after stat.
-            use std::io::Read;
-            let mut bytes = Vec::new();
-            fs::File::open(entry.path())?
-                .take(meta.len() + 1)
-                .read_to_end(&mut bytes)?;
-            if bytes.len() as u64 != meta.len() {
-                return Err(Error::Invalid);
-            }
-            rows.push(vec![
-                Value::Text(path),
-                Value::Integer(1),
-                Value::Blob(bytes),
-            ]);
-        } else {
-            return Err(Error::Invalid);
-        }
+        result => result?,
     }
-    Ok(())
+    let mut file = fs::File::open(path)?;
+    let metadata = file.metadata()?;
+    if !metadata.is_file() {
+        return Err(Error::Invalid);
+    }
+    hash.update([1]);
+    hash.update(metadata.len().to_le_bytes());
+    let mut bytes = Vec::new();
+    file.by_ref()
+        .take(metadata.len().saturating_add(1))
+        .read_to_end(&mut bytes)?;
+    if bytes.len() as u64 != metadata.len() {
+        return Err(Error::Unreadable);
+    }
+    hash.update(&bytes);
+    Ok(Some(bytes))
 }
+
 impl AccountExport {
-    pub fn capture(backup_payload: &Path) -> Result<Self, Error> {
-        crate::locking::validate_path(backup_payload, false).map_err(|_| Error::Invalid)?;
-        let mut rows = Vec::new();
-        let mut budget = LIMIT;
-        walk(backup_payload, "", &mut rows, &mut budget)?;
-        let mut source =
-            crate::windows_legacy::capture(&backup_payload.join("localDB/LocalStore.sqlite"), 13)
-                .map_err(|_| Error::Source)?;
-        if source.tables.contains_key(INVENTORY) {
-            return Err(Error::Invalid);
-        }
-        source.tables.insert(
-            INVENTORY.into(),
-            Table {
-                columns: vec!["path".into(), "kind".into(), "bytes".into()],
-                rows,
-            },
-        );
-        Ok(Self {
-            source,
-            account: None,
-        })
-    }
-    /// Capture from a complete verified user-data backup. The raw account comes
-    /// from host authentication/discovery; sanitized directory names are never
-    /// used to infer identity. External absence is an explicit sealed record.
-    /// This is a source inventory, not a credential import or sync permission.
-    pub fn capture_user_data(payload: &Path, account: &str) -> Result<Self, Error> {
+    pub fn capture_user_data(
+        lock: &AccountLock,
+        payload: &Path,
+        account: &str,
+    ) -> Result<Self, Error> {
         if account.is_empty() {
             return Err(Error::Invalid);
         }
-        crate::locking::validate_path(payload, false).map_err(|_| Error::Invalid)?;
+        locking::validate_path(payload, false)?;
         let name = account_folder(account);
-        let mut out = Self::capture(&payload.join("Phi/users").join(&name))?;
-        let rows = &mut out.source.tables.get_mut(INVENTORY).unwrap().rows;
-        // Reserve a namespace not reachable by relative account paths.
-        rows.push(vec![
-            Value::Text("@identity".into()),
-            Value::Integer(3),
-            Value::Blob(account.as_bytes().to_vec()),
-        ]);
-        let mut budget = LIMIT
-            .checked_sub(
-                rows.iter()
-                    .filter_map(|r| match &r[2] {
-                        Value::Blob(b) => Some(b.len() as u64),
-                        _ => None,
-                    })
-                    .sum(),
-            )
-            .ok_or(Error::Invalid)?;
-        for relative in [
-            format!("Phi/syncstate/{name}.json"),
-            "PhiSyncSidecars.json".into(),
-            "PhiPreferences.json".into(),
-            "PhiKnownProfiles.json".into(),
-            "Local State".into(),
-        ] {
-            let path = payload.join(&relative);
-            // Validate every ancestor even when the final optional file is absent.
-            let mut ancestor = path.as_path();
-            loop {
-                match fs::symlink_metadata(ancestor) {
-                    Ok(_) => {
-                        crate::locking::validate_path(ancestor, false)
-                            .map_err(|_| Error::Invalid)?;
-                        break;
-                    }
-                    Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
-                        ancestor = ancestor.parent().ok_or(Error::Invalid)?;
-                    }
-                    Err(e) => return Err(e.into()),
-                }
-            }
-            let bytes = match fs::symlink_metadata(&path) {
-                Err(e) if e.kind() == std::io::ErrorKind::NotFound => Value::Null,
-                Err(e) => return Err(e.into()),
-                Ok(meta) => {
-                    if !meta.is_file() {
-                        return Err(Error::Invalid);
-                    }
-                    #[cfg(windows)]
+        let user = payload.join("Phi/users").join(&name);
+        let mut hash = Sha256::new();
+        hash.update(b"phi-windows-backup-v1");
+        hash.update((account.len() as u64).to_le_bytes());
+        hash.update(account.as_bytes());
+        let source =
+            windows_legacy::capture(lock, &user.join("localDB/LocalStore.sqlite"), &mut hash)
+                .map_err(|e| match e {
+                    windows_legacy::Error::Io(e) => e.into(),
+                    windows_legacy::Error::UnsupportedSchema => Error::Unsupported,
+                    windows_legacy::Error::Sqlite(e)
+                        if matches!(
+                            e.sqlite_error_code(),
+                            Some(
+                                rusqlite::ErrorCode::DiskFull
+                                    | rusqlite::ErrorCode::SystemIoFailure
+                                    | rusqlite::ErrorCode::CannotOpen
+                            )
+                        ) =>
                     {
-                        use std::os::windows::fs::MetadataExt;
-                        if meta.file_attributes() & 0x400 != 0 {
-                            return Err(Error::Invalid);
-                        }
+                        Error::Io(io::ErrorKind::Other)
                     }
-                    budget = budget.checked_sub(meta.len()).ok_or(Error::Invalid)?;
-                    use std::io::Read;
-                    let mut bytes = Vec::new();
-                    fs::File::open(&path)?
-                        .take(meta.len() + 1)
-                        .read_to_end(&mut bytes)?;
-                    if bytes.len() as u64 != meta.len() {
-                        return Err(Error::Invalid);
-                    }
-                    Value::Blob(bytes)
-                }
+                    _ => Error::Unreadable,
+                })?;
+        let mut records = windows_plan::account_records(&source).map_err(|_| Error::Unsupported)?;
+        let mut dropped = vec![];
+        for (root, relative) in [
+            (&user as &Path, "sync/marker.json"),
+            (&user, "sync/spaces.json"),
+            (&user, "sync/bookmarks-cursors.json"),
+            (&user, "sync/pins-cursors.json"),
+            (&user, "sync/urlrules-cursors.json"),
+            (&user, "sync/key_state.json"),
+            (&user, "defaults/account_defaults.json"),
+            (payload, &format!("Phi/syncstate/{name}.json")),
+            (payload, "PhiPreferences.json"),
+            (payload, "PhiSyncSidecars.json"),
+        ] {
+            hash.update((relative.len() as u64).to_le_bytes());
+            hash.update(relative.as_bytes());
+            let Some(bytes) = optional(&root.join(relative), &mut hash)? else {
+                continue;
             };
-            rows.push(vec![
-                Value::Text(format!("@device/{relative}")),
-                Value::Integer(if bytes == Value::Null { 2 } else { 1 }),
-                bytes,
-            ]);
+            windows_sync::append(relative, account, bytes, &mut records, &mut dropped);
         }
-        out.account = Some(account.into());
-        Ok(out)
+        Ok(Self {
+            source,
+            account: account.into(),
+            digest: hash.finalize().into(),
+            records,
+            dropped,
+        })
     }
-    pub fn verify_user_data(
-        payload: &Path,
-        export: &Path,
-        account: &str,
-        attempt: [u8; 16],
-    ) -> Result<(), Error> {
-        let captured = Self::capture_user_data(payload, account)?;
-        crate::windows_export::verify(&captured.source, export, account, &attempt)
-            .map_err(|_| Error::Export)?;
-        Ok(())
-    }
-    /// Verify without creating an export, returning the digest bound in control.
-    pub fn verified_seal_digest(&self, export: &Path, account: &str, attempt: [u8;16]) -> Result<[u8;32],Error> {
-        if self.account.as_deref() != Some(account) { return Err(Error::Invalid); }
-        crate::windows_export::verify(&self.source,export,account,&attempt)
-            .map_err(|_|Error::Export)?.try_into().map_err(|_|Error::Export)
-    }
-    pub fn seal(&self, destination: &Path, account: &str, attempt: [u8; 16]) -> Result<(), Error> {
-        if self.account.as_deref().is_some_and(|a| a != account) {
-            return Err(Error::Invalid);
+    fn manifest(&self, attempt: [u8; 16]) -> Manifest {
+        let mut m = Manifest {
+            format: 1,
+            migration: attempt,
+            source_kind: SourceKind::Windows,
+            source_schema: 13,
+            source_digest: self.digest,
+            chunks: vec![],
+            counts: vec![],
+            files: vec![],
+            defaults: vec![],
+        };
+        for r in &self.records {
+            match &r.body {
+                Body::FilePart(f) => m.files.push(FileEntry {
+                    kind: f.kind,
+                    name: f.name.clone(),
+                    size: f.content.len() as u64,
+                    digest: Sha256::digest(&f.content).into(),
+                }),
+                Body::Default(d) => m.defaults.push(DefaultEntry {
+                    domain: d.domain,
+                    key: d.key.clone(),
+                    digest: Sha256::digest(&d.value).into(),
+                }),
+                _ => (),
+            }
         }
-        crate::windows_export::seal(&self.source, destination, account, &attempt)
-            .map_err(|_| Error::Export)?;
-        Ok(())
+        m
     }
-    /// Recapture from the immutable backup and independently check the seal;
-    /// missing/extra files, including unknown future files, cannot be ignored.
-    pub fn verify(
-        backup_payload: &Path,
-        export: &Path,
-        account: &str,
-        attempt: [u8; 16],
-    ) -> Result<(), Error> {
-        let captured = Self::capture(backup_payload)?;
-        crate::windows_export::verify(&captured.source, export, account, &attempt)
-            .map_err(|_| Error::Export)?;
-        Ok(())
+    pub fn matches(&self, a: &migration::Attempt, attempt: [u8; 16]) -> bool {
+        !a.abandoned
+            && a.migration == attempt
+            && a.source.kind == migration::SourceKind::Windows
+            && a.source.schema_version == 13
+            && a.source.digest == self.digest
+            && a.export_digest == Some(self.digest)
     }
-    fn database(&self) -> Source {
-        let mut source = self.source.clone();
-        source.tables.remove(INVENTORY);
-        source
-    }
-    fn target_records(&self, account: &str) -> Result<Vec<phi_core::legacy_export::Record>, Error> {
-        if self.account.as_deref() != Some(account) {
-            return Err(Error::Invalid);
-        }
-        let files = self.files();
-        let mut records =
-            crate::windows_plan::account_records(&self.database()).map_err(|_| Error::Source)?;
-        records.extend(self.sync_records(account)?);
-        if let Some(bytes) = files.get("defaults/account_defaults.json") {
-            records.extend(
-                crate::windows_sync::account_defaults_records(bytes).map_err(|_| Error::Source)?,
-            );
-        }
-
-        records.extend(
-            crate::windows_sync::settings_records(
-                files
-                    .get("@device/PhiPreferences.json")
-                    .map(Vec::as_slice)
-                    .unwrap_or(b"{}"),
-                files
-                    .get("@device/PhiSyncSidecars.json")
-                    .map(Vec::as_slice)
-                    .unwrap_or(b"{}"),
-            )
-            .map_err(|_| Error::Source)?,
-        );
-        Ok(records)
-    }
-    /// Windows sealed-export v1 kernel adapter. Caller holds the complete
-    /// backup's writer fence as well as this account lock. This does not start
-    /// sync or activate: only the shared activation transaction grants authority.
     pub fn prepare_kernel(
         &self,
-        lock: &mut crate::locking::AccountLock,
-        identity: &crate::control::Identity,
-        data_path: &Path,
+        lock: &mut AccountLock,
+        identity: &Identity,
+        data: &Path,
         attempt: [u8; 16],
-        proposed_target: [u8; 16],
+        target: [u8; 16],
         wall_ms: i64,
-    ) -> Result<crate::migration::Status, Error> {
-        use crate::{control::ControlStore, migration::{self, Stage, Source, SourceKind}};
-        if wall_ms <= 0 || proposed_target == [0; 16] {
-            return Err(Error::Invalid);
-        }
-        let directory = lock.directory().to_owned();
-        let building = crate::activation::target_paths(&directory, data_path)
-            .map_err(|_| Error::Invalid)?;
-        let export = directory.join("windows-export-v1.sqlite");
-        self.seal(&export, identity.storage(), attempt)?;
-        let digest: [u8; 32] = crate::windows_export::verify(
-            &self.source, &export, identity.storage(), &attempt)
-            .map_err(|_| Error::Export)?.try_into().map_err(|_| Error::Export)?;
-        let source = Source { digest, kind: SourceKind::Windows, schema_version: 13 };
-        // A separate Windows source contract; the Mac format-1 guard is intact.
-        let needs_begin = if migration::control_missing(&directory).map_err(|_| Error::Invalid)? {
-            true
-        } else {
-            let control = ControlStore::open(lock, identity).map_err(|_| Error::Invalid)?;
-            matches!(control.state().map_err(|_| Error::Invalid)?.authority, crate::control::Authority::Legacy)
-        };
-        if needs_begin {
-            migration::begin(lock, identity, data_path, attempt, source)
-                .map_err(|_| Error::Invalid)?;
-        }
-        let mut control = ControlStore::open(lock, identity).map_err(|_| Error::Invalid)?;
-        if control.state().map_err(|_| Error::Invalid)?.security_generation != 0 {
-            return Err(Error::Invalid);
-        }
-        let mut current = control.attempts().map_err(|_| Error::Invalid)?
-            .into_iter().find(|a| a.migration == attempt && !a.abandoned && a.source == source)
-            .ok_or(Error::Invalid)?;
-        if current.stage == Stage::Quiescing {
-            control.seal_attempt(attempt, &digest, &digest).map_err(|_| Error::Invalid)?;
-            current.stage = Stage::Sealed;
-            current.export_digest = Some(digest);
-        }
-        if current.export_digest != Some(digest) { return Err(Error::Invalid); }
-        if current.stage == Stage::Sealed {
-            control.start_build(attempt, &digest, proposed_target).map_err(|_| Error::Invalid)?;
-            current.stage = Stage::Building;
-            current.target_uuid = Some(proposed_target);
-        }
-        if current.stage == Stage::Building {
-            let target = current.target_uuid.ok_or(Error::Invalid)?;
-            // Never replace a partial target. A complete target can be verified
-            // again after interruption without generating new IDs or stamps.
-            if !crate::activation::exists(&building).map_err(|_| Error::Invalid)? {
-                let records = self.target_records(identity.storage())?;
-                let plan = crate::windows_plan::plan_records(&self.database(), &records,
-                    phi_core::legacy_import::Context { now: wall_ms, account: Some(identity.storage()) })
-                    .map_err(|_| Error::Source)?;
-                let now = control.reserve(wall_ms, plan.settings.high_water.unwrap_or(0))
-                    .map_err(|_| Error::Invalid)?;
-                self.build_target(&export, &building, identity, attempt, target, now)?;
-            }
-            self.verify_target(&export, &building, identity, attempt, target)?;
-            let withheld = phi_core::legacy_verify::withheld_spaces(&self.target_records(identity.storage())?);
-            let counts = crate::data::import_gate::unpublishable(&building, &withheld)
-                .map_err(|_| Error::Invalid)?;
-            if counts.iter().any(|n| *n > 0) { return Err(Error::Invalid); }
-            crate::migration_import::accept(&directory, &building).map_err(|_| Error::Invalid)?;
-            let scan = crate::verification::scan(&building, &crate::snapshot::Control::default(), |_| {})
-                .map_err(|_| Error::Invalid)?;
-            if scan.store_uuid() != target { return Err(Error::Invalid); }
-            control.verify_build(attempt, target, &scan.digest()).map_err(|_| Error::Invalid)?;
-        }
-        migration::read_status(&control, &directory, Some(data_path)).map_err(|_| Error::Invalid)
+    ) -> Result<Status, Error> {
+        self.prepare(lock, identity, data, attempt, target, wall_ms, None)
     }
-
-    /// Private signed-in target staging; never activates, unlocks or starts sync.
-    /// Requires a full user-data capture bound to the authenticated raw account.
-    /// Unsupported settings/replay states remain sealed and refuse conversion.
-    pub fn build_target(
+    #[allow(clippy::too_many_arguments)]
+    fn prepare(
         &self,
-        export: &Path,
-        destination: &Path,
-        identity: &crate::control::Identity,
+        lock: &mut AccountLock,
+        identity: &Identity,
+        data: &Path,
         attempt: [u8; 16],
-        target: [u8; 16],
-        now: i64,
-    ) -> Result<(), Error> {
-        if target == [0; 16] || now <= 0 {
-            return Err(Error::Invalid);
-        }
-        crate::locking::validate_path(destination, true).map_err(|_| Error::Invalid)?;
-        let records = self.target_records(identity.storage())?;
-        let digest: [u8; 32] =
-            crate::windows_export::verify(&self.source, export, identity.storage(), &attempt)
-                .map_err(|_| Error::Export)?
-                .try_into()
-                .map_err(|_| Error::Export)?;
-        let source = self.database();
-        let plan = crate::windows_plan::plan_records(
-            &source,
-            &records,
-            phi_core::legacy_import::Context {
-                now,
-                account: Some(identity.storage()),
-            },
-        )
-        .map_err(|_| Error::Source)?;
-        if plan.settings.high_water.is_some_and(|high| now <= high) {
-            return Err(Error::Invalid);
-        }
-        if !crate::migration_import::write(
-            destination,
-            identity,
-            target,
-            attempt,
-            &digest,
-            &plan,
-            0,
-            None,
-        )
-        .map_err(|_| Error::Source)?
+        proposed: [u8; 16],
+        wall_ms: i64,
+        halt: Option<Step>,
+    ) -> Result<Status, Error> {
+        if identity.storage() != self.account
+            || wall_ms <= 0
+            || proposed == [0; 16]
+            || attempt == [0; 16]
         {
-            return Err(Error::Source);
-        }
-        // Private staging only: reclassify preserved source bytes under the
-        // Windows comparison encoding in one transaction before verification.
-        let mut db = rusqlite::Connection::open(destination).map_err(|_| Error::Source)?;
-        let tx = db.transaction().map_err(|_| Error::Source)?;
-        tx.execute_batch("UPDATE entity_cursors SET server_provenance=CASE WHEN server_payload IS NULL THEN NULL ELSE 2 END,reconciled_provenance=CASE WHEN reconciled_payload IS NULL THEN NULL ELSE 2 END").map_err(|_| Error::Source)?;
-        tx.commit().map_err(|_| Error::Source)?;
-        drop(db);
-        fs::OpenOptions::new()
-            .read(true)
-            .write(true)
-            .open(destination)?
-            .sync_all()?;
-        crate::durability::sync_directory(destination.parent().ok_or(Error::Invalid)?)?;
-        self.verify_target(export, destination, identity, attempt, target)
-    }
-    pub fn verify_target(
-        &self,
-        export: &Path,
-        destination: &Path,
-        identity: &crate::control::Identity,
-        attempt: [u8; 16],
-        target: [u8; 16],
-    ) -> Result<(), Error> {
-        let records = self.target_records(identity.storage())?;
-        let digest: [u8; 32] =
-            crate::windows_export::verify(&self.source, export, identity.storage(), &attempt)
-                .map_err(|_| Error::Export)?
-                .try_into()
-                .map_err(|_| Error::Export)?;
-        crate::windows_verify::verify_records(
-            &self.database(),
-            &records,
-            digest,
-            destination,
-            identity,
-            attempt,
-            target,
-        )
-        .map_err(Error::Target)
-    }
-    pub fn files(&self) -> BTreeMap<String, Vec<u8>> {
-        self.source.tables[INVENTORY]
-            .rows
-            .iter()
-            .filter_map(|r| match (&r[0], &r[2]) {
-                (Value::Text(path), Value::Blob(bytes)) => Some((path.clone(), bytes.clone())),
-                _ => None,
-            })
-            .collect()
-    }
-    /// Converts only reviewed sync files. Other account files stay sealed and
-    /// require their own typed adapter; no absence/default is inferred here.
-    pub fn sync_records(
-        &self,
-        account: &str,
-    ) -> Result<Vec<phi_core::legacy_export::Record>, Error> {
-        let files = self.files();
-        let mut reviewed = BTreeMap::new();
-        for name in [
-            "marker.json",
-            "spaces.json",
-            "bookmarks-cursors.json",
-            "pins-cursors.json",
-            "urlrules-cursors.json",
-        ] {
-            if let Some(bytes) = files.get(&format!("sync/{name}")) {
-                reviewed.insert(name.into(), bytes.clone());
-            }
-        }
-        let converted = crate::windows_sync::convert_files(&reviewed).map_err(|_| Error::Source)?;
-        // Coverage survives as a source extension. The target always resets
-        // its marker and requires replay for every core kind; old coverage is
-        // never a grant to skip the new runtime's replay.
-        if account.is_empty() || self.account.as_deref().is_some_and(|a| a != account) {
             return Err(Error::Invalid);
         }
-        let mut records = converted.records;
-        if let Some(bytes) = files.get("sync/key_state.json") {
-            records
-                .extend(crate::windows_sync::key_state_records(bytes).map_err(|_| Error::Source)?);
-        }
-        if let Some(raw) = self.account.as_deref() {
-            if let Some(bytes) = files.get(&format!(
-                "@device/Phi/syncstate/{}.json",
-                account_folder(raw)
-            )) {
-                records.extend(
-                    crate::windows_sync::engine_json_records(raw, bytes)
-                        .map_err(|_| Error::Source)?,
-                );
+        let dir = lock.directory().to_owned();
+        let building = activation::target_paths(&dir, data)?;
+        let source = migration::Source {
+            digest: self.digest,
+            kind: migration::SourceKind::Windows,
+            schema_version: 13,
+        };
+        let status = match migration::begin(lock, identity, data, attempt, source) {
+            Err(migration::Error::Refused(migration::Refusal::AlreadyCore)) => {
+                migration::status(lock, identity, data)?
             }
+            other => other?,
+        };
+        let current = status.attempt.as_ref().ok_or(Error::Invalid)?;
+        let mut control = ControlStore::open(lock, identity)?;
+        if current.stage == Stage::Quiescing {
+            control.seal_attempt(attempt, &self.digest, &self.digest)?;
+            if halt == Some(Step::Sealed) {
+                return Err(migration::interruption().into());
+            }
+        } else if !self.matches(current, attempt) {
+            return Err(Error::Invalid);
+        } else if !matches!(current.stage, Stage::Sealed | Stage::Building) {
+            return Ok(status);
         }
-        phi_core::legacy_sync::read(&records).map_err(|_| Error::Source)?;
-        Ok(records)
+        if activation::exists(data)? || activation::any_sidecar(data)? {
+            return Err(migration::Error::RecoveryRequired.into());
+        }
+        let target = current.target_uuid.unwrap_or(proposed);
+        let mut recorded = current.stage == Stage::Building;
+        let complete = recorded && status.build.is_some_and(|b| b.complete);
+        let security = control.state()?.security_generation;
+        let manifest = self.manifest(attempt);
+        let mut now = None;
+        let mut mismatch = None;
+        for kept in SyncKept::ALL {
+            let normalized =
+                normalize_keeping(&manifest, &self.records, Some(identity.storage()), kept);
+            let records = &normalized.records;
+            if !complete {
+                let time = match now {
+                    Some(n) => n,
+                    None => *now.insert(control.reserve(wall_ms, 0)?),
+                };
+                let context = legacy_import::Context {
+                    now: time,
+                    account: Some(identity.storage()),
+                };
+                let mut plan = match legacy_import::plan_at(&normalized.manifest, records, context)
+                {
+                    Ok(plan) => plan,
+                    Err(_) if kept != SyncKept::All => continue,
+                    Err(_) if recorded => return Err(migration::Error::StagingCorrupt.into()),
+                    Err(refusals) => {
+                        let counts: Vec<_> = refusals
+                            .classes
+                            .iter()
+                            .map(|(c, n)| (c.code(), *n as i64))
+                            .collect();
+                        control.refuse_build(attempt, &self.digest, &counts)?;
+                        let mut status = migration::read_status(&control, &dir, Some(data))?;
+                        if let Some(a) = status.attempt.as_mut() {
+                            a.refusal_detail = refusals.detail;
+                            a.dispositions = normalized.dispositions;
+                            a.dispositions.extend_from_slice(&self.dropped);
+                        }
+                        return Ok(status);
+                    }
+                };
+                windows_plan::assets(&self.source, &mut plan).map_err(|_| Error::Unsupported)?;
+                if let Some(high) = plan.settings.high_water {
+                    control.observe(high)?;
+                }
+                if !recorded {
+                    control.start_build(attempt, &self.digest, target)?;
+                    recorded = true;
+                    if halt == Some(Step::BuildJournal) {
+                        return Err(migration::interruption().into());
+                    }
+                }
+                build::remove_target(&dir, &building)?;
+                if !build::write(
+                    &building,
+                    identity,
+                    target,
+                    attempt,
+                    &self.digest,
+                    &plan,
+                    security,
+                    halt,
+                )? || build::sync_refused(&building, records, security)?
+                {
+                    continue;
+                }
+            }
+            // A complete build may be any of the normalized sync subsets.
+            // Never rewrite one to hide a verification failure.
+            if let Err(e) = windows_verify::verify_records(
+                &self.source,
+                records,
+                self.digest,
+                &building,
+                identity,
+                attempt,
+                target,
+                security,
+            ) {
+                if complete {
+                    mismatch.get_or_insert(e);
+                    continue;
+                }
+                return Err(Error::Verification(e));
+            }
+            if !complete {
+                build::accept(&dir, &building)?;
+                if halt == Some(Step::TargetBuilt) {
+                    return Err(migration::interruption().into());
+                }
+            }
+            let scan =
+                crate::verification::scan(&building, &crate::snapshot::Control::default(), |_| {})
+                    .map_err(|_| migration::Error::Target)?;
+            if scan.store_uuid() != target {
+                return Err(migration::Error::RecoveryRequired.into());
+            }
+            let shown = crate::migration_activate::shown_differences(&building, &self.records);
+            control.verify_build(attempt, target, &scan.digest())?;
+            let mut status = migration::read_status(&control, &dir, Some(data))?;
+            if let Some(a) = status.attempt.as_mut() {
+                a.shown = shown.map(Box::new);
+                a.dispositions = normalized.dispositions;
+                a.dispositions.extend_from_slice(&self.dropped);
+            }
+            return Ok(status);
+        }
+        Err(mismatch.map_or(
+            Error::Migration(migration::Error::Target),
+            Error::Verification,
+        ))
     }
 }
 // Matches PhiAccountDirName. This transform is not injective; the original
@@ -515,302 +388,376 @@ fn account_folder(account: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    const ACCOUNT: &str = "synthetic|user";
+    struct Fixture {
+        root: std::path::PathBuf,
+        identity: Identity,
+    }
+    impl Drop for Fixture {
+        fn drop(&mut self) {
+            fs::remove_dir_all(&self.root).unwrap();
+        }
+    }
+    impl Fixture {
+        fn new(index: usize) -> Self {
+            let root = std::env::temp_dir().canonicalize().unwrap().join(format!(
+                "phi-full-account-{}-{}",
+                std::process::id(),
+                std::time::SystemTime::now()
+                    .duration_since(std::time::UNIX_EPOCH)
+                    .unwrap()
+                    .as_nanos()
+            ));
+            let account = "synthetic|user";
+            let payload = root.join("payload");
+            let user = payload.join("Phi/users/synthetic_user");
+            fs::create_dir_all(user.join("localDB")).unwrap();
+            fs::create_dir(user.join("sync")).unwrap();
+            fs::create_dir_all(payload.join("Phi/syncstate")).unwrap();
+            let mut db =
+                rusqlite::Connection::open(user.join("localDB/LocalStore.sqlite")).unwrap();
+            db.execute_batch("PRAGMA user_version=13").unwrap();
+            let fixture = crate::windows_plan::tests::fixture(index);
+            let tx = db.transaction().unwrap();
+            for (name, table) in &fixture.tables {
+                let columns = table
+                    .columns
+                    .iter()
+                    .map(|c| format!("\"{c}\""))
+                    .collect::<Vec<_>>()
+                    .join(",");
+                tx.execute_batch(&format!("CREATE TABLE \"{name}\"({columns})"))
+                    .unwrap();
+                let marks = vec!["?"; table.columns.len()].join(",");
+                for row in &table.rows {
+                    tx.execute(
+                        &format!("INSERT INTO \"{name}\" VALUES ({marks})"),
+                        rusqlite::params_from_iter(row),
+                    )
+                    .unwrap();
+                }
+            }
+            tx.commit().unwrap();
+            drop(db);
+            fs::write(user.join("sync/key_state.json"), br#"{"sync.pairingEnrollment":{"version":1,"deviceKeyID":"AAAAAAAAAAAAAAAAAAAAAA","paired":true,"recoveryConfirmationRequired":false},"sync.profileGlobalUuids":{"Default":"11111111-1111-4111-8111-111111111111"},"sync.spaceGlobalUuids":{}}"#).unwrap();
+            fs::write(user.join("sync/spaces.json"), br#"{"formatVersion":2,"cursors":{},"drainInProgress":false,"hasDrainedFullReplay":true,"hadRecords":false,"spaceSectionEnabled":true,"markerMovedWhileGateShut":false,"didReplayForEmptyTable":true,"unreadableTagHashes":{},"replayedKinds":["bookmarks","pins"],"inboundAcceptanceVersion":1}"#).unwrap();
+            let clock = payload.join("Phi/syncstate/synthetic_user.json");
+            fs::write(
+                &clock,
+                br#"{"phi.sync.hlcMax":"42","phi.sync.hasAdopted":"1"}"#,
+            )
+            .unwrap();
+            fs::write(
+                payload.join("PhiPreferences.json"),
+                br#"{"alwaysShowURLPath":true,"layoutMode":"comfortable",
+                     "restoreLastSession":true}"#,
+            )
+            .unwrap();
+            // Windows SettingValue(true).Serialize() is 10 01; base64 EAE=.
+            fs::write(
+                payload.join("PhiSyncSidecars.json"),
+                br#"{"alwaysShowURLPath.phiSyncTs":"50","alwaysShowURLPath.phiSyncVal":"EAE="}"#,
+            )
+            .unwrap();
+            fs::create_dir(user.join("defaults")).unwrap();
+            fs::write(user.join("defaults/account_defaults.json"),br#"{"defaultSpaceId":"work","spaceThemeIds":{"work":"pure"},"spaceOverlayOpacities":{"work":{"light":0.25,"dark":0.75}},"winSpaceSaturations":{"work":73},"profileCardStyle":{"palette":"blue"}}"#).unwrap();
+
+            Self {
+                root,
+                identity: Identity::new("backend".into(), account.into()).unwrap(),
+            }
+        }
+        fn lock(&self) -> AccountLock {
+            AccountLock::acquire(&self.root).unwrap()
+        }
+        fn read(&self, lock: &AccountLock) -> AccountExport {
+            AccountExport::capture_user_data(lock, &self.root.join("payload"), ACCOUNT).unwrap()
+        }
+        fn data(&self) -> std::path::PathBuf {
+            self.root.join("data.sqlite")
+        }
+        fn building(&self) -> std::path::PathBuf {
+            self.root.join("data.sqlite.building")
+        }
+    }
+
     #[test]
-    fn full_backup_binds_account_external_clocks_and_absent_files() {
-        let root = std::env::temp_dir().join(format!(
-            "phi-full-account-{}-{}",
-            std::process::id(),
-            std::time::SystemTime::now()
-                .duration_since(std::time::UNIX_EPOCH)
-                .unwrap()
-                .as_nanos()
-        ));
-        let account = "synthetic|user";
-        let payload = root.join("payload");
-        let user = payload.join("Phi/users/synthetic_user");
-        fs::create_dir_all(user.join("localDB")).unwrap();
-        fs::create_dir(user.join("sync")).unwrap();
-        fs::create_dir_all(payload.join("Phi/syncstate")).unwrap();
-        let mut db = rusqlite::Connection::open(user.join("localDB/LocalStore.sqlite")).unwrap();
-        let fixture = crate::windows_plan::tests::fixture(4);
-        let tx = db.transaction().unwrap();
-        for (name, table) in &fixture.tables {
-            let columns = table
-                .columns
-                .iter()
-                .map(|c| format!("\"{c}\""))
-                .collect::<Vec<_>>()
-                .join(",");
-            tx.execute_batch(&format!("CREATE TABLE \"{name}\"({columns})"))
-                .unwrap();
-            let marks = vec!["?"; table.columns.len()].join(",");
-            for row in &table.rows {
-                tx.execute(
-                    &format!("INSERT INTO \"{name}\" VALUES ({marks})"),
-                    rusqlite::params_from_iter(row),
-                )
-                .unwrap();
+    fn all_recorded_windows_snapshots_prepare_and_mount() {
+        for index in 0..42 {
+            let f = Fixture::new(index);
+            let mut lock = f.lock();
+            let captured = f.read(&lock);
+            let ready = captured
+                .prepare_kernel(&mut lock, &f.identity, &f.data(), [1; 16], [2; 16], 1000)
+                .unwrap_or_else(|e| panic!("snapshot {index}: {e:?}"));
+            let a = ready.attempt.unwrap();
+            assert_eq!(a.stage, Stage::Verified, "snapshot {index}: {a:?}");
+            assert!(a.shown.is_some());
+            if index < 2 {
+                assert!(!a.dispositions.is_empty());
             }
-        }
-        tx.commit().unwrap();
-        drop(db);
-        fs::write(user.join("sync/key_state.json"), br#"{"sync.pairingEnrollment":{"version":1,"deviceKeyID":"AAAAAAAAAAAAAAAAAAAAAA","paired":true,"recoveryConfirmationRequired":false},"sync.profileGlobalUuids":{"Default":"11111111-1111-4111-8111-111111111111"},"sync.spaceGlobalUuids":{}}"#).unwrap();
-        fs::write(user.join("sync/spaces.json"), br#"{"formatVersion":2,"cursors":{},"drainInProgress":false,"hasDrainedFullReplay":true,"hadRecords":false,"spaceSectionEnabled":true,"markerMovedWhileGateShut":false,"didReplayForEmptyTable":true,"unreadableTagHashes":{},"replayedKinds":["bookmarks","pins"],"inboundAcceptanceVersion":1}"#).unwrap();
-        let clock = payload.join("Phi/syncstate/synthetic_user.json");
-        fs::write(
-            &clock,
-            br#"{"phi.sync.hlcMax":"42","phi.sync.hasAdopted":"1"}"#,
-        )
-        .unwrap();
-        fs::write(
-            payload.join("PhiPreferences.json"),
-            br#"{"alwaysShowURLPath":true,"layoutMode":"comfortable","restoreLastSession":true}"#,
-        )
-        .unwrap();
-        // Windows SettingValue(true).Serialize() is 10 01; base64 EAE=.
-        fs::write(
-            payload.join("PhiSyncSidecars.json"),
-            br#"{"alwaysShowURLPath.phiSyncTs":"50","alwaysShowURLPath.phiSyncVal":"EAE="}"#,
-        )
-        .unwrap();
-        fs::create_dir(user.join("defaults")).unwrap();
-        fs::write(user.join("defaults/account_defaults.json"),br#"{"defaultSpaceId":"work","spaceThemeIds":{"work":"pure"},"spaceOverlayOpacities":{"work":{"light":0.25,"dark":0.75}},"winSpaceSaturations":{"work":73},"profileCardStyle":{"palette":"blue"}}"#).unwrap();
-        let captured = AccountExport::capture_user_data(&payload, account).unwrap();
-        let records = captured.sync_records(account).unwrap();
-        assert!(
-            phi_core::legacy_sync::read(&records)
-                .unwrap()
-                .enrollment
-                .unwrap()
-                .paired()
-        );
-        assert!(captured.sync_records("synthetic_user").is_err());
-        let export = root.join("sealed.sqlite");
-        captured.seal(&export, account, [3; 16]).unwrap();
-        assert!(
-            captured
-                .seal(&root.join("wrong.sqlite"), "synthetic_user", [3; 16])
-                .is_err()
-        );
-        AccountExport::verify_user_data(&payload, &export, account, [3; 16]).unwrap();
-        let identity =
-            crate::control::Identity::new("synthetic-backend".into(), account.into()).unwrap();
-        for (index, halt) in [None, Some(crate::migration::Step::ActivationRenamed),
-            Some(crate::migration::Step::ActivationScanned), Some(crate::migration::Step::Activated)].into_iter().enumerate() {
-            let directory = root.join(format!("kernel-{index}"));
-            fs::create_dir(&directory).unwrap();
-            let data = directory.join("data.sqlite");
-            let mut lock = crate::locking::AccountLock::acquire(&directory).unwrap();
-            let ready = captured.prepare_kernel(&mut lock, &identity, &data, [31;16], [32;16], 1000).unwrap();
-            assert_eq!(ready.authority, Some(crate::migration::AuthorityKind::Legacy));
-            let digest = ready.attempt.unwrap().verification_digest.unwrap();
-            let retried = captured.prepare_kernel(&mut lock, &identity, &data, [31;16], [33;16], 999).unwrap();
-            assert_eq!(retried.attempt.unwrap().target_uuid, Some([32;16]));
             let scan = crate::snapshot::Control::default();
-            if let Some(step) = halt {
-                assert!(matches!(crate::migration_activate::run_activate(&mut lock, &identity, &data, [31;16], digest, &scan, Some(step)), Err(crate::migration::Error::Halted)));
+            crate::migration_activate::activate(
+                &mut lock,
+                &f.identity,
+                &f.data(),
+                [1; 16],
+                a.verification_digest.unwrap(),
+                &scan,
+            )
+            .unwrap();
+            let mut control = ControlStore::open(&mut lock, &f.identity).unwrap();
+            let store = crate::data::Store::open(&mut control, &f.data()).unwrap();
+            store.close(&scan, |_| {}).unwrap();
+            drop(control);
+            let db = rusqlite::Connection::open(f.data()).unwrap();
+            if index == 10 {
+                assert_eq!(
+                    db.query_row(
+                        "SELECT count(*) FROM tab_assets WHERE format=1 AND width=1 AND height=1",
+                        [],
+                        |r| r.get::<_, i64>(0)
+                    )
+                    .unwrap(),
+                    2
+                );
             }
-            captured.prepare_kernel(&mut lock, &identity, &data, [31;16], [34;16], 998).unwrap();
-            let active = crate::migration_activate::activate(&mut lock, &identity, &data, [31;16], digest, &scan).unwrap();
-            assert_eq!(active.authority, Some(crate::migration::AuthorityKind::Core));
-            assert_eq!(active.attempt.unwrap().stage, crate::migration::Stage::Retained);
-            assert!(directory.join("windows-export-v1.sqlite").exists());
-            let mut control = crate::control::ControlStore::open(&mut lock, &identity).unwrap();
-            let store = crate::data::Store::open(&mut control, &data).unwrap();
-            drop(store); drop(control); drop(lock);
-            AccountExport::verify_user_data(&payload, &export, account, [3;16]).unwrap();
+            if index == 4 {
+                let setting:(i64,i64,i64)=db.query_row("SELECT bool_value,stamp,adoption_state FROM setting_values WHERE key='alwaysShowURLPath'",[],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?))).unwrap();
+                assert_eq!(setting, (1, 0, 0));
+                let saturation:Vec<u8>=db.query_row("SELECT raw_number FROM space_preferences WHERE space_id='work' AND key='saturation.overlayLight'",[],|r|r.get(0)).unwrap();
+                assert_eq!(&saturation[2..], &0.73f64.to_be_bytes());
+                let name: String = db
+                    .query_row("SELECT name FROM spaces WHERE local_id='work'", [], |r| {
+                        r.get(0)
+                    })
+                    .unwrap();
+                assert_eq!(name, "Work 工作");
+            }
         }
-        let target = root.join("target.sqlite");
-        let records = captured.target_records(account).unwrap();
-        crate::windows_plan::plan_records(
-            &captured.database(),
-            &records,
-            phi_core::legacy_import::Context {
-                now: 1000,
-                account: Some(account),
-            },
-        )
-        .unwrap();
-        assert!(
-            captured
-                .build_target(
-                    &export,
-                    &root.join("stale-clock.sqlite"),
-                    &identity,
-                    [3; 16],
-                    [4; 16],
-                    42
-                )
-                .is_err()
-        );
-        assert!(!root.join("stale-clock.sqlite").exists());
-        captured
-            .build_target(&export, &target, &identity, [3; 16], [4; 16], 1000)
-            .unwrap();
-        captured
-            .verify_target(&export, &target, &identity, [3; 16], [4; 16])
-            .unwrap();
-        let db = rusqlite::Connection::open(&target).unwrap();
-        assert_eq!(
-            db.query_row(
-                "SELECT CAST(global_uuid AS TEXT) FROM profile_mappings WHERE local_id='Default'",
-                [],
-                |r| r.get::<_, String>(0)
-            )
-            .unwrap(),
-            "11111111-1111-4111-8111-111111111111"
-        );
-        assert_eq!(
-            db.query_row(
-                "SELECT text_value FROM space_preferences WHERE space_id='work' AND key='theme'",
-                [],
-                |r| r.get::<_, String>(0)
-            )
-            .unwrap(),
-            "pure"
-        );
-        let setting: (i64,i64,i64) = db.query_row("SELECT bool_value,stamp,adoption_state FROM setting_values WHERE key='alwaysShowURLPath'", [], |r| Ok((r.get(0)?,r.get(1)?,r.get(2)?))).unwrap();
-        assert_eq!(setting, (1, 50, 3)); // unpublished edit retains its original stamp
-        let replay: (Option<Vec<u8>>, i64, i64) = db
-            .query_row(
-                "SELECT marker,replay_in_progress,full_replay_complete FROM sync_state",
-                [],
-                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
-            )
-            .unwrap();
-        assert_eq!(replay, (None, 1, 0));
-        assert_eq!(
-            db.query_row(
-                "SELECT count(*) FROM kind_sync_state WHERE replay_required=1",
-                [],
-                |r| r.get::<_, i64>(0)
-            )
-            .unwrap(),
-            6
-        );
-        db.execute_batch("UPDATE profiles SET display_name='lost-work'")
-            .unwrap();
-        drop(db);
-        assert!(
-            captured
-                .verify_target(&export, &target, &identity, [3; 16], [4; 16])
-                .is_err()
-        );
-        // A real settings baseline now carries Windows provenance, preserving
-        // the exact server bytes and independently checking comparison support.
-        use phi_core::wire::{Message, Scalar, SettingEntity, SettingValue};
-        let baseline = SettingEntity {
-            values: [(
-                "alwaysShowURLPath".into(),
-                SettingValue {
-                    updated_at_ms: 50,
-                    value: Some(Scalar::Bool(true)),
-                    ..Default::default()
-                },
-            )]
-            .into(),
-            ..Default::default()
-        }
-        .encode();
-        let hex = baseline
-            .iter()
-            .map(|b| format!("{b:02x}"))
-            .collect::<String>();
-        fs::write(
-            &clock,
-            serde_json::to_vec(&serde_json::json!({"phi.sync.hlcMax":"50",
-            "phi.sync.hasAdopted":"1", "phi.sync.lastEntity":hex,
-            "phi.sync.entityId":"synthetic-settings", "phi.sync.version":"7"}))
-            .unwrap(),
-        )
-        .unwrap();
-        let synced = AccountExport::capture_user_data(&payload, account).unwrap();
-        let synced_export = root.join("synced-export.sqlite");
-        let synced_target = root.join("synced-target.sqlite");
-        synced.seal(&synced_export, account, [8; 16]).unwrap();
-        synced
-            .build_target(
-                &synced_export,
-                &synced_target,
-                &identity,
-                [8; 16],
-                [9; 16],
-                1000,
-            )
-            .unwrap();
-        synced
-            .verify_target(&synced_export, &synced_target, &identity, [8; 16], [9; 16])
-            .unwrap();
-        let db = rusqlite::Connection::open(&synced_target).unwrap();
-        assert_eq!(
-            db.query_row(
-                "SELECT server_provenance FROM entity_cursors WHERE kind=1",
-                [],
-                |r| r.get::<_, i64>(0)
-            )
-            .unwrap(),
-            2
-        );
-        db.execute_batch("UPDATE entity_cursors SET server_provenance=1 WHERE kind=1")
-            .unwrap();
-        drop(db);
-        assert!(
-            synced
-                .verify_target(&synced_export, &synced_target, &identity, [8; 16], [9; 16])
-                .is_err()
-        );
-        // Folder-name collisions never confer raw-account identity.
-        assert!(
-            AccountExport::verify_user_data(&payload, &export, "synthetic_user", [3; 16]).is_err()
-        );
-        fs::write(payload.join("PhiSyncSidecars.json"), b"{}").unwrap();
-        assert!(AccountExport::verify_user_data(&payload, &export, account, [3; 16]).is_err());
-        fs::remove_file(payload.join("PhiSyncSidecars.json")).unwrap();
-        fs::remove_file(clock).unwrap();
-        assert!(AccountExport::verify_user_data(&payload, &export, account, [3; 16]).is_err());
-        fs::remove_dir_all(root).unwrap();
     }
     #[test]
-    fn seals_complete_account_and_detects_modified_or_missing_external_work() {
-        let root = std::env::temp_dir().join(format!(
-            "phi-account-{}-{}",
-            std::process::id(),
-            std::time::SystemTime::now()
-                .duration_since(std::time::UNIX_EPOCH)
+    fn resumes_seal_empty_file_header_rows_and_accepted_build() {
+        for step in [
+            Step::Sealed,
+            Step::BuildJournal,
+            Step::TargetFile,
+            Step::TargetRows,
+            Step::TargetBuilt,
+        ] {
+            let f = Fixture::new(4);
+            {
+                let mut lock = f.lock();
+                let captured = f.read(&lock);
+                assert!(matches!(
+                    captured.prepare(
+                        &mut lock,
+                        &f.identity,
+                        &f.data(),
+                        [1; 16],
+                        [2; 16],
+                        1000,
+                        Some(step)
+                    ),
+                    Err(Error::Migration(migration::Error::Halted))
+                ));
+            }
+            if step == Step::BuildJournal {
+                fs::write(f.building(), []).unwrap();
+                fs::write(f.root.join("data.sqlite.building-journal"), b"partial").unwrap();
+            }
+            let mut lock = f.lock();
+            let a = f
+                .read(&lock)
+                .prepare_kernel(&mut lock, &f.identity, &f.data(), [1; 16], [3; 16], 999)
                 .unwrap()
-                .as_nanos()
+                .attempt
+                .unwrap();
+            assert_eq!(a.stage, Stage::Verified);
+            assert_eq!(
+                a.target_uuid,
+                Some(if step == Step::Sealed {
+                    [3; 16]
+                } else {
+                    [2; 16]
+                })
+            );
+            assert!(!f.root.join("windows-export-v1.sqlite").exists());
+            assert!(!f.root.join("windows-read-v1").exists());
+        }
+    }
+    #[test]
+    fn unsupported_schema_is_distinct_from_a_missing_backup() {
+        let f = Fixture::new(4);
+        let lock = f.lock();
+        let root = f.root.join("payload");
+        let path = root.join("Phi/users/synthetic_user/localDB/LocalStore.sqlite");
+        rusqlite::Connection::open(&path)
+            .unwrap()
+            .execute_batch("PRAGMA user_version=14")
+            .unwrap();
+        assert!(matches!(
+            AccountExport::capture_user_data(&lock, &root, ACCOUNT),
+            Err(Error::Unsupported)
         ));
-        fs::create_dir(&root).unwrap();
-        let payload = root.join("payload");
-        fs::create_dir(&payload).unwrap();
-        fs::create_dir(payload.join("localDB")).unwrap();
-        fs::create_dir(payload.join("empty")).unwrap();
-        fs::create_dir(payload.join("sync")).unwrap();
-        let db = rusqlite::Connection::open(payload.join("localDB/LocalStore.sqlite")).unwrap();
-        db.execute_batch("CREATE TABLE profile(id);CREATE TABLE space(id);CREATE TABLE tab(id);CREATE TABLE space_url_rule(id);CREATE TABLE browser_data_settings(id);").unwrap();
+        fs::remove_file(path).unwrap();
+        assert!(matches!(
+            AccountExport::capture_user_data(&lock, &root, ACCOUNT),
+            Err(Error::Io(io::ErrorKind::NotFound))
+        ));
+    }
+    #[test]
+    fn invalid_favicons_do_not_hide_tabs() {
+        let f = Fixture::new(10);
+        let mut lock = f.lock();
+        let path = f
+            .root
+            .join("payload/Phi/users/synthetic_user/localDB/LocalStore.sqlite");
+        let db = rusqlite::Connection::open(path).unwrap();
+        db.execute_batch("UPDATE tab SET faviconWidth=0,secondaryFaviconHeight=999")
+            .unwrap();
+        let count: i64 = db
+            .query_row("SELECT count(*) FROM tab", [], |r| r.get(0))
+            .unwrap();
         drop(db);
-        fs::write(payload.join("PhiRestore.json"), b"unsaved window state").unwrap();
+        let a = f
+            .read(&lock)
+            .prepare_kernel(&mut lock, &f.identity, &f.data(), [1; 16], [2; 16], 1000)
+            .unwrap()
+            .attempt
+            .unwrap();
+        assert_eq!(a.stage, Stage::Verified);
+        let db = rusqlite::Connection::open(f.building()).unwrap();
+        assert_eq!(
+            db.query_row("SELECT count(*) FROM tab_rows", [], |r| r.get::<_, i64>(0))
+                .unwrap(),
+            count
+        );
+        assert_eq!(
+            db.query_row("SELECT count(*) FROM tab_assets", [], |r| r
+                .get::<_, i64>(0))
+                .unwrap(),
+            0
+        );
+    }
+    #[test]
+    fn corrupt_complete_target_is_not_replaced() {
+        let f = Fixture::new(10);
+        let mut lock = f.lock();
+        let captured = f.read(&lock);
+        assert!(matches!(
+            captured.prepare(
+                &mut lock,
+                &f.identity,
+                &f.data(),
+                [1; 16],
+                [2; 16],
+                1000,
+                Some(Step::TargetBuilt)
+            ),
+            Err(Error::Migration(migration::Error::Halted))
+        ));
+        rusqlite::Connection::open(f.building()).unwrap().execute_batch("UPDATE tab_assets SET bytes=x'01020304' WHERE pane=1; UPDATE spaces SET name='corrupt'").unwrap();
+        assert!(matches!(
+            captured.prepare_kernel(&mut lock, &f.identity, &f.data(), [1; 16], [2; 16], 1000),
+            Err(Error::Verification(_))
+        ));
+    }
+    #[test]
+    fn changed_backup_requires_new_attempt_after_abort() {
+        let f = Fixture::new(4);
+        let mut lock = f.lock();
+        let captured = f.read(&lock);
+        captured
+            .prepare_kernel(&mut lock, &f.identity, &f.data(), [1; 16], [2; 16], 1000)
+            .unwrap();
+        let user = f.root.join("payload/Phi/users/synthetic_user");
+        fs::File::create(user.join("@unrelated"))
+            .unwrap()
+            .set_len(300 * 1024 * 1024)
+            .unwrap();
+        assert_eq!(f.read(&lock).digest, captured.digest);
+        fs::write(user.join("sync/key_state.json"), b"corrupt").unwrap();
+        fs::write(user.join("sync/spaces.json"), b"corrupt").unwrap();
         fs::write(
-            payload.join("sync/marker.json"),
-            br#"{"formatVersion":1,"storeBirthday":"synthetic","removalPending":true}"#,
+            user.join("defaults/account_defaults.json"),
+            br#"{"defaultSpaceId":"missing","spaceThemeIds":{"work":"pure"}}"#,
         )
         .unwrap();
-        let export = root.join("account.sqlite");
-        let account = AccountExport::capture(&payload).unwrap();
-        account.seal(&export, "test|account", [9; 16]).unwrap();
-        AccountExport::verify(&payload, &export, "test|account", [9; 16]).unwrap();
-        assert!(AccountExport::verify(&payload, &export, "other", [9; 16]).is_err());
-        assert_eq!(
-            phi_core::legacy_sync::read(&account.sync_records("test|account").unwrap())
-                .unwrap()
-                .marker
-                .unwrap()
-                .removal_pending,
-            Some(true)
+        fs::write(
+            f.root.join("payload/PhiPreferences.json"),
+            br#"{"alwaysShowURLPath":true,"layoutMode":[]}"#,
+        )
+        .unwrap();
+        let changed = f.read(&lock);
+        assert!(
+            changed
+                .prepare_kernel(&mut lock, &f.identity, &f.data(), [1; 16], [2; 16], 1000)
+                .is_err()
         );
-        fs::write(payload.join("PhiRestore.json"), b"newer work").unwrap();
-        assert!(AccountExport::verify(&payload, &export, "test|account", [9; 16]).is_err());
-        assert!(account.seal(&export, "test|account", [9; 16]).is_ok()); // The original capture remains immutable.
-        fs::remove_dir_all(root).unwrap();
+        migration::abort(&mut lock, &f.identity, &f.data(), [1; 16]).unwrap();
+        let a = changed
+            .prepare_kernel(&mut lock, &f.identity, &f.data(), [3; 16], [4; 16], 1000)
+            .unwrap()
+            .attempt
+            .unwrap();
+        assert_eq!(a.stage, Stage::Verified);
+        assert!(a.dispositions.iter().map(|d| d.count).sum::<u64>() >= 4);
+        let db = rusqlite::Connection::open(f.building()).unwrap();
+        assert_eq!(
+            db.query_row(
+                "SELECT bool_value FROM setting_values WHERE key='alwaysShowURLPath'",
+                [],
+                |r| r.get::<_, i64>(0)
+            )
+            .unwrap(),
+            1
+        );
+    }
+    #[test]
+    fn activation_retries_stay_bound_to_the_same_backup() {
+        for halt in [
+            Step::ActivationRenamed,
+            Step::ActivationScanned,
+            Step::Activated,
+        ] {
+            let f = Fixture::new(4);
+            let mut lock = f.lock();
+            let captured = f.read(&lock);
+            let digest = captured
+                .prepare_kernel(&mut lock, &f.identity, &f.data(), [31; 16], [32; 16], 1000)
+                .unwrap()
+                .attempt
+                .unwrap()
+                .verification_digest
+                .unwrap();
+            let scan = crate::snapshot::Control::default();
+            assert!(matches!(
+                crate::migration_activate::run_activate(
+                    &mut lock,
+                    &f.identity,
+                    &f.data(),
+                    [31; 16],
+                    digest,
+                    &scan,
+                    Some(halt)
+                ),
+                Err(migration::Error::Halted)
+            ));
+            let retried = captured
+                .prepare_kernel(&mut lock, &f.identity, &f.data(), [31; 16], [33; 16], 999)
+                .unwrap();
+            assert_eq!(retried.attempt.unwrap().target_uuid, Some([32; 16]));
+            let active = crate::migration_activate::activate(
+                &mut lock,
+                &f.identity,
+                &f.data(),
+                [31; 16],
+                digest,
+                &scan,
+            )
+            .unwrap();
+            assert_eq!(active.attempt.unwrap().stage, Stage::Retained);
+        }
     }
 }

@@ -482,26 +482,39 @@ fn windows_baselines_reopen_replay_and_publish_active_core_edits() {
     store.commit_lifecycle(|db| { db.execute_batch("UPDATE entity_cursors SET server_provenance=2,reconciled_provenance=2 WHERE kind IN (1,2,6)")?; Ok(()) }).unwrap();
     drop(store);
     let mut store = Store::open(&mut control, &f.path).unwrap();
-    for kind in KINDS { assert!(cursors(&store,kind).iter().all(|r|r.3==Some(2)&&r.4==Some(2))); }
     for kind in KINDS {
-        for (identity, bytes, _, _, _) in cursors(&store,kind) {
-            serve_at_same_version(&mut server,kind,&identity,&with_unknown(&bytes));
+        assert!(
+            cursors(&store, kind)
+                .iter()
+                .all(|r| r.3 == Some(2) && r.4 == Some(2))
+        );
+    }
+    for kind in KINDS {
+        for (identity, bytes, _, _, _) in cursors(&store, kind) {
+            serve_at_same_version(&mut server, kind, &identity, &with_unknown(&bytes));
         }
     }
 
     edit(&mut store, &mut ops);
     settle(&mut store, &key, &mut server, &mut ops);
-    assert_eq!(held(&store),0);
+    assert_eq!(held(&store), 0);
     drop(store);
     let store = Store::open(&mut control, &f.path).unwrap();
-    assert_eq!(held(&store),0);
+    assert_eq!(held(&store), 0);
     for kind in KINDS {
-        for (identity, _, _, _, _) in cursors(&store,kind) {
-            assert!(carries_unknown(&served(&server,kind,&identity)));
+        for (identity, _, _, _, _) in cursors(&store, kind) {
+            assert!(carries_unknown(&served(&server, kind, &identity)));
         }
     }
-    assert!(server.entities(commits::Kind::Space).iter().any(|e| match &e.kind {
-        Some(EntityKind::Space(s)) => s.name.as_ref().and_then(|v|v.value.as_ref()) == Some(&Scalar::String("Edited".into())),
-        _=>false,
-    }));
+    assert!(
+        server
+            .entities(commits::Kind::Space)
+            .iter()
+            .any(|e| match &e.kind {
+                Some(EntityKind::Space(s)) =>
+                    s.name.as_ref().and_then(|v| v.value.as_ref())
+                        == Some(&Scalar::String("Edited".into())),
+                _ => false,
+            })
+    );
 }

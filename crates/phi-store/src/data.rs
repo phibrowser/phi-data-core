@@ -25,14 +25,8 @@ use std::{
 #[path = "data_tests.rs"]
 mod tests;
 
-#[path = "data_guest.rs"]
-mod guest;
-pub(crate) use guest::GuestLocal;
-
 #[path = "data_account_deletion.rs"]
 pub mod account_deletion;
-#[path = "data_rollback.rs"]
-pub mod rollback;
 #[path = "data_approval.rs"]
 pub mod approval;
 #[path = "data_bookmark_cloning.rs"]
@@ -922,30 +916,6 @@ impl<'owner, 'lock> Store<'owner, 'lock> {
         self.ready(token)?;
         Ok(read_receipt(&self.db, operation)?.map(|(_, outcome)| outcome))
     }
-    /// Read the receipt only if it belongs to this exact request. This is a
-    /// read-only recovery query: a missing receipt never dispatches a command.
-    pub fn receipt_for_request(
-        &self,
-        token: MountToken,
-        request: &Request,
-    ) -> Result<Option<Outcome>, Error> {
-        self.ready(token)?;
-        if request.store != self.token.store {
-            return Err(Error::StaleSession);
-        }
-        match read_receipt(&self.db, request.operation)? {
-            None => Ok(None),
-            Some((digest, outcome)) if digest == request.digest() => {
-                if matches!(&request.command, Command::ApplyPinScope(_))
-                    && matches!(outcome, Outcome::Changed(_))
-                {
-                    scope_conversion::verify_operation(&self.db, request, &outcome)?;
-                }
-                Ok(Some(outcome))
-            }
-            Some(_) => Err(Error::OperationIdConflict),
-        }
-    }
     /// Wall time is obtained inside the core boundary. Tests use a private
     /// deterministic clock; hosts cannot smuggle logical stamps into commands.
     pub fn execute(&mut self, token: MountToken, request: &Request) -> Result<Outcome, Error> {
@@ -965,21 +935,11 @@ impl<'owner, 'lock> Store<'owner, 'lock> {
         request: &Request,
         date: LocalTimestamp,
     ) -> Result<Outcome, Error> {
-        self.execute_one(token, request, date, None)
-    }
-
-    fn execute_one(
-        &mut self,
-        token: MountToken,
-        request: &Request,
-        date: LocalTimestamp,
-        guest_digest: Option<[u8; 32]>,
-    ) -> Result<Outcome, Error> {
         self.ready(token)?;
         if request.store != self.token.store {
             return Err(Error::StaleSession);
         }
-        let digest = guest_digest.unwrap_or_else(|| request.digest());
+        let digest = request.digest();
         if enrollment::contains(&self.db, request.operation)? {
             return Err(Error::OperationIdConflict);
         }
@@ -1034,7 +994,7 @@ impl<'owner, 'lock> Store<'owner, 'lock> {
             operation: request.operation,
             digest,
             request: Some(request),
-            joined: guest_digest.is_some(),
+            joined: false,
         };
         self.write_planned(&entry, revision, sequence, planned, date)
     }

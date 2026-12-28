@@ -1,0 +1,75 @@
+{
+  "Phi/syncstate/synthetic_user.json": {
+    "phi.sync.hasAdopted": "1",
+    "phi.sync.hlcMax": "1798245610986",
+    "phi.sync.version": "339",
+    "phi.sync.wallClockOffsetMs": "0"
+  },
+  "PhiPreferences.json": {
+    "PhiCurrentThemeId": "pure",
+    "alwaysShowURLPath": true,
+    "layoutMode": "comfortable",
+    "restoreLastSession": true
+  },
+  "PhiSyncSidecars.json": {
+    "PhiCurrentThemeId.phiSyncHeld": "default",
+    "PhiCurrentThemeId.phiSyncHeldLocal": "pure",
+    "alwaysShowURLPath.phiSyncTs": "50",
+    "alwaysShowURLPath.phiSyncVal": "EAE="
+  },
+  "sync/key_state.json": {
+    "sync.pairingEnrollment": {
+      "deviceKeyID": "AAAAAAAAAAAAAAAAAAAAAA",
+      "paired": true,
+      "recoveryConfirmationRequired": false,
+      "version": 1
+    },
+    "sync.profileGlobalUuids": {
+      "Default": "11111111-1111-4111-8111-111111111111"
+    }
+  },
+  "sync/pins-cursors.json": {
+    "cursors": {
+      "test-id": {
+        "deleteDecidedAtMs": "0",
+        "deleteRejectRounds": 0,
+        "entityId": "test-entity",
+        "pendingDelete": false,
+        "pendingTombstone": false,
+        "version": "402"
+      }
+    },
+    "formatVersion": 1
+  },
+  "sync/spaces.json": {
+    "bookmarksHadRecords": true,
+    "bookmarksReplayedForEmptyTable": false,
+    "cursors": {
+      "test-id": {
+        "deleteRejectRounds": 0,
+        "entityId": "test-entity",
+        "hidden": false,
+        "pendingDelete": false,
+        "pendingTombstone": false,
+        "version": "18"
+      }
+    },
+    "didReplayForEmptyTable": true,
+    "drainInProgress": false,
+    "formatVersion": 2,
+    "hadRecords": true,
+    "hasDrainedFullReplay": true,
+    "inboundAcceptanceVersion": 1,
+    "markerMovedWhileGateShut": false,
+    "pinsHadRecords": true,
+    "pinsReplayedForEmptyTable": false,
+    "replayedKinds": [
+      "bookmarks",
+      "pins",
+      "urlrules"
+    ],
+    "spaceSectionEnabled": true,
+    "urlRulesHadRecords": true,
+    "urlRulesReplayedForEmptyTable": false
+  }
+}

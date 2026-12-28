@@ -58,17 +58,59 @@ pub fn engine_state(
         };
         out.insert(key.clone(), typed);
     }
-    out.insert(
-        "phi.sync.cursorAccount".into(),
-        Value::String(account.into()),
-    );
+    // The account-specific engine file cannot attribute device-wide defaults.
     Ok(out)
 }
 #[cfg(test)]
 mod tests {
     use super::*;
     #[test]
-    fn preserves_full_width_clock_hex_baseline_and_attribution() {
+    fn reads_recorded_windows_settings_and_cursor_fields() {
+        use phi_core::legacy_export::Body;
+        let files: BTreeMap<String, serde_json::Value> = serde_json::from_str(include_str!(
+            "../tests/fixtures/windows-v13-settings-sync.json"
+        ))
+        .unwrap();
+        let mut records = Vec::new();
+        let mut dropped = Vec::new();
+        for (path, value) in files {
+            append(
+                &path,
+                "synthetic|user",
+                serde_json::to_vec(&value).unwrap(),
+                &mut records,
+                &mut dropped,
+            );
+        }
+        assert!(dropped.is_empty());
+        let state = phi_core::legacy_sync::read(&records).unwrap();
+        assert!(state.enrollment.unwrap().paired());
+        assert_eq!(state.spaces.unwrap().cursors["test-id"].version, 18);
+        assert_eq!(state.owned[1].as_ref().unwrap()["test-id"].version, 402);
+        let values: BTreeMap<_, _> = records
+            .iter()
+            .filter_map(|r| {
+                if let Body::Default(d) = &r.body {
+                    Some((
+                        d.key.as_str(),
+                        phi_core::legacy_import::plist::decode(&d.value).unwrap(),
+                    ))
+                } else {
+                    None
+                }
+            })
+            .collect();
+        assert_eq!(values["PhiCurrentThemeId"], Value::String("pure".into()));
+        assert_eq!(
+            values["alwaysShowURLPath.phiSyncVal"],
+            Value::Data(vec![16, 1])
+        );
+        assert_eq!(values["phi.sync.hlcMax"], Value::Integer(1798245610986));
+        assert!(!values.contains_key("phi.sync.cursorAccount"));
+    }
+
+    #[test]
+    fn preserves_clock_and_baseline_without_inventing_attribution() {
         let input = [
             ("phi.sync.hlcMax".into(), i64::MAX.to_string()),
             ("phi.sync.lastEntity".into(), "00ffA1".into()),
@@ -78,10 +120,7 @@ mod tests {
         let out = engine_state("raw|account", &input).unwrap();
         assert_eq!(out["phi.sync.hlcMax"], Value::Integer(i64::MAX));
         assert_eq!(out["phi.sync.lastEntity"], Value::Data(vec![0, 255, 161]));
-        assert_eq!(
-            out["phi.sync.cursorAccount"],
-            Value::String("raw|account".into())
-        );
+        assert!(!out.contains_key("phi.sync.cursorAccount"));
         assert!(!out.contains_key("phi.sync.version"));
     }
     #[test]
@@ -117,6 +156,7 @@ mod tests {
 #[derive(Debug)]
 pub struct ConvertedFiles {
     pub records: Vec<phi_core::legacy_export::Record>,
+    pub discarded: u64,
     pub replayed_kinds: Option<std::collections::BTreeSet<String>>,
 }
 
@@ -185,8 +225,8 @@ pub fn engine_records(
 }
 
 /// Key-state objects are inline JSON on Windows, not account-defaults data.
-/// Unknown state (especially pending registration) blocks rather than inventing
-/// a completed enrollment. The shared reader validates each reviewed body.
+/// The caller isolates and counts unrecognized entries. This decoder never
+/// infers a completed enrollment from pending registration.
 pub fn key_state_records(bytes: &[u8]) -> Result<Vec<phi_core::legacy_export::Record>, Error> {
     use phi_core::legacy_export::*;
     if phi_core::legacy_sync::repeats_a_key(bytes) {
@@ -250,6 +290,7 @@ pub fn convert_files(input: &BTreeMap<String, Vec<u8>>) -> Result<ConvertedFiles
     }
     let mut out = ConvertedFiles {
         records: vec![],
+        discarded: 0,
         replayed_kinds: None,
     };
     for (name, bytes) in input {
@@ -271,30 +312,36 @@ pub fn convert_files(input: &BTreeMap<String, Vec<u8>>) -> Result<ConvertedFiles
         let object = value.as_object_mut().ok_or(Error::Malformed)?;
         let mut extensions = vec![];
         if name != "marker.json" {
-            let cursors = object
-                .get_mut("cursors")
-                .and_then(J::as_object_mut)
-                .ok_or(Error::Malformed)?;
-            for cursor in cursors.values_mut() {
-                let cursor = cursor.as_object_mut().ok_or(Error::Malformed)?;
-                let keys: &[&str] = if name == "spaces.json" {
-                    &["version", "deletedAtMs", "refusedAtMs", "purgedAtMs"]
-                } else {
-                    &["version", "deleteDecidedAtMs", "deletedAtMs"]
-                };
-                for key in keys {
-                    if let Some(v) = cursor.get_mut(*key) {
-                        number(v)?;
-                    }
-                }
-            }
+            object
+                .entry("cursors")
+                .or_insert_with(|| serde_json::json!({}));
         }
         if name == "spaces.json" {
-            if let Some(hashes) = object.get_mut("unreadableTagHashes") {
-                for v in hashes.as_object_mut().ok_or(Error::Malformed)?.values_mut() {
-                    number(v)?;
-                }
+            // PhiSpaceTableFile::Load treats absent flags as false and absent
+            // hashes as empty. The shared format requires explicit values.
+            for flag in [
+                "drainInProgress",
+                "hasDrainedFullReplay",
+                "hadRecords",
+                "spaceSectionEnabled",
+                "markerMovedWhileGateShut",
+                "didReplayForEmptyTable",
+            ] {
+                object.entry(flag).or_insert(J::Bool(false));
             }
+            let hashes = object
+                .entry("unreadableTagHashes")
+                .or_insert_with(|| serde_json::json!({}))
+                .as_object_mut()
+                .ok_or(Error::Malformed)?;
+            hashes.retain(|_, v| {
+                if number(v).is_ok() {
+                    true
+                } else {
+                    out.discarded += 1;
+                    false
+                }
+            });
             if let Some(kinds) = object.remove("replayedKinds") {
                 let mut set = std::collections::BTreeSet::new();
                 for kind in kinds.as_array().ok_or(Error::Malformed)? {
@@ -310,6 +357,51 @@ pub fn convert_files(input: &BTreeMap<String, Vec<u8>>) -> Result<ConvertedFiles
                 });
                 out.replayed_kinds = Some(set);
             }
+        }
+        let part = if name == "spaces.json" {
+            legacy_sync::SPACE_TABLE_KEY
+        } else {
+            name
+        };
+        if legacy_sync::prune(part, &mut value) {
+            out.discarded += 1;
+        }
+        for field in ["cursors", "profileCursors"] {
+            let Some(cursors) = value.get_mut(field).and_then(J::as_object_mut) else {
+                continue;
+            };
+            let before = cursors.len();
+            cursors.retain(|_, raw| {
+                let Some(cursor) = raw.as_object_mut() else {
+                    return false;
+                };
+                let keys: &[&str] = match (name.as_str(), field) {
+                    (_, "profileCursors") => {
+                        &["version", "firstDeferredAtMs", "deletedAtMs", "purgedAtMs"]
+                    }
+                    ("spaces.json", _) => &["version", "deletedAtMs", "refusedAtMs", "purgedAtMs"],
+                    _ => &["version", "deleteDecidedAtMs", "deletedAtMs"],
+                };
+                for key in keys {
+                    if let Some(v) = cursor.get_mut(*key)
+                        && v.is_string()
+                        && number(v).is_err()
+                    {
+                        return false;
+                    }
+                }
+                // A damaged cursor never invalidates its siblings.
+                match (name.as_str(), field) {
+                    (_, "profileCursors") => {
+                        serde_json::from_value::<legacy_sync::ProfileCursor>(raw.clone()).is_ok()
+                    }
+                    ("spaces.json", _) => {
+                        serde_json::from_value::<legacy_sync::SpaceCursor>(raw.clone()).is_ok()
+                    }
+                    _ => serde_json::from_value::<legacy_sync::OwnedCursor>(raw.clone()).is_ok(),
+                }
+            });
+            out.discarded += (before - cursors.len()) as u64;
         }
         let normalized = serde_json::to_vec(&value).map_err(|_| Error::Malformed)?;
         let body = if name == "spaces.json" {
@@ -354,19 +446,22 @@ mod file_tests {
         assert!(c.pending_delete);
         assert_eq!(c.deleted_at_ms, Some(-1));
         assert_eq!(input["bookmarks-cursors.json"], bytes);
-        for bad in [
-            String::from_utf8(bytes.to_vec())
-                .unwrap()
-                .replace("\"version\":", "\"version\":\"1\",\"version\":"),
-            String::from_utf8(bytes.to_vec())
-                .unwrap()
-                .replace("\"entityId\":", "\"future\":true,\"entityId\":"),
-        ] {
-            assert!(
-                convert_files(&[("bookmarks-cursors.json".into(), bad.into_bytes())].into())
-                    .is_err()
-            );
-        }
+        let bad = String::from_utf8(bytes.to_vec())
+            .unwrap()
+            .replace("\"version\":", "\"version\":\"1\",\"version\":");
+        assert!(
+            convert_files(&[("bookmarks-cursors.json".into(), bad.into_bytes())].into()).is_err()
+        );
+    }
+    #[test]
+    fn absent_windows_flags_and_one_bad_cursor_keep_other_entries() {
+        let bytes=br#"{"formatVersion":2,"cursors":{"ok":{"version":"7","pendingDelete":false,"pendingTombstone":false,"hidden":false,"deleteRejectRounds":0,"future":true},"bad":{"version":"invalid"}}}"#;
+        let out = convert_files(&[("spaces.json".into(), bytes.to_vec())].into()).unwrap();
+        let state = phi_core::legacy_sync::read(&out.records).unwrap();
+        let table = state.spaces.unwrap();
+        assert_eq!(table.cursors.len(), 1);
+        assert_eq!(table.cursors["ok"].version, 7);
+        assert_eq!(out.discarded, 2);
     }
     #[test]
     fn converts_spaces_and_preserves_windows_replay_coverage() {
@@ -404,7 +499,7 @@ mod file_tests {
 }
 
 /// Convert the reviewed synced settings. Device-only preferences remain in the
-/// account-wide seal for the Windows host; they are not invented core settings.
+/// host backup; they are not invented core settings.
 pub fn settings_records(
     preferences: &[u8],
     sidecars: &[u8],
@@ -427,7 +522,10 @@ pub fn settings_records(
     }
     let preferences = object(preferences)?;
     let sidecars = object(sidecars)?;
-    // Refuse unreviewed sidecar semantics (including a future held-value form).
+    // The default-space mirror is a device cache, not a stamped setting.
+    if sidecars.contains_key("PhiDefaultSpaceUuid.mirror") {
+        return Ok(vec![]);
+    }
     for key in sidecars.keys() {
         let (name, suffix) = key.rsplit_once('.').ok_or(Error::UnknownKey)?;
         if settings::Key::from_wire(name).is_none()
@@ -439,24 +537,8 @@ pub fn settings_records(
     let mut values = BTreeMap::new();
     for key in settings::ALL {
         let name = key.as_str();
-        let mut value = preferences.get(name).cloned();
-        let held = sidecars.get(&format!("{name}.phiSyncHeld"));
-        let stand_in = sidecars.get(&format!("{name}.phiSyncHeldLocal"));
-        if held.is_some() || stand_in.is_some() {
-            if !matches!(name, "layoutMode" | "PhiCurrentThemeId") {
-                return Err(Error::UnknownKey);
-            }
-            let (Some(J::String(peer)), Some(J::String(local))) = (held, stand_in) else {
-                return Err(Error::Malformed);
-            };
-            // With no persistent local truth, do not guess its registered default.
-            let Some(J::String(current)) = &value else {
-                return Err(Error::Malformed);
-            };
-            if current == local {
-                value = Some(J::String(peer.clone()));
-            }
-        }
+        // A held peer value is not the local setting displayed by Windows.
+        let value = preferences.get(name).cloned();
         if let Some(value) = value {
             let scalar = match value {
                 J::Bool(v) => phi_core::wire::Scalar::Bool(v),
@@ -513,7 +595,7 @@ pub fn settings_records(
 mod settings_tests {
     use super::*;
     #[test]
-    fn held_values_and_full_width_sidecars_are_preserved() {
+    fn keeps_displayed_value_and_full_width_sidecars() {
         use phi_core::legacy_export::Body;
         let rows = settings_records(br#"{"layoutMode":"balanced","alwaysShowURLPath":true,"deviceOnly":{"x":1}}"#,
             br#"{"layoutMode.phiSyncHeld":"comfortable","layoutMode.phiSyncHeldLocal":"balanced","alwaysShowURLPath.phiSyncTs":"9007199254740993"}"#).unwrap();
@@ -527,7 +609,7 @@ mod settings_tests {
                 )
             })
             .collect();
-        assert_eq!(values["layoutMode"], Value::String("comfortable".into()));
+        assert_eq!(values["layoutMode"], Value::String("balanced".into()));
         assert_eq!(
             values["alwaysShowURLPath.phiSyncTs"],
             Value::Integer(9007199254740993)
@@ -535,7 +617,6 @@ mod settings_tests {
         for bytes in [
             br#"{"alwaysShowURLPath.phiSyncTs":"01"}"#.as_slice(),
             br#"{"alwaysShowURLPath.phiSyncVal":"not-base64"}"#.as_slice(),
-            br#"{"layoutMode.phiSyncHeld":"comfortable"}"#.as_slice(),
             br#"{"future.phiSyncTs":"1"}"#.as_slice(),
         ] {
             assert!(settings_records(b"{}", bytes).is_err());
@@ -694,4 +775,140 @@ pub fn account_defaults_records(
             })
         })
         .collect()
+}
+
+/// A bad optional field is local to its key. Never treat it as a reason to
+/// discard a sibling preference, another cursor table or the whole account.
+pub(crate) fn append(
+    relative: &str,
+    account: &str,
+    bytes: Vec<u8>,
+    records: &mut Vec<phi_core::legacy_export::Record>,
+    dropped: &mut Vec<phi_core::legacy_normalize::Disposition>,
+) {
+    use phi_core::{
+        legacy_import::{RefusalReason as R, RefusedRecordKind as K},
+        legacy_normalize::{Action, Disposition},
+    };
+    use serde_json::Value as J;
+    // Pass even a damaged marker through the shared repair path: it
+    // preserves removal and reconfiguration flags before dropping the rest.
+    if relative == "sync/marker.json" {
+        use phi_core::legacy_export::{Body, FileKind, FilePart, Record};
+        records.push(Record {
+            handle: b"sync:marker.json".to_vec(),
+            extensions: vec![],
+            body: Body::FilePart(FilePart {
+                kind: FileKind::MacSync,
+                name: "marker.json".into(),
+                offset: 0,
+                content: bytes,
+            }),
+        });
+        return;
+    }
+    let mut count = |record, reason, action, n| {
+        if let Some(d) = dropped
+            .iter_mut()
+            .find(|d| d.record == record && d.reason == reason && d.action == action)
+        {
+            d.count += n;
+        } else {
+            dropped.push(Disposition {
+                record,
+                reason,
+                action,
+                count: n,
+            });
+        }
+    };
+    if let Some(name) = relative.strip_prefix("sync/")
+        && name != "key_state.json"
+    {
+        match convert_files(&[(name.to_owned(), bytes)].into()) {
+            Ok(files) => {
+                if files.discarded > 0 {
+                    count(
+                        K::FilePart,
+                        R::SyncPartMalformed,
+                        Action::BookkeepingDropped,
+                        files.discarded,
+                    );
+                }
+                records.extend(files.records);
+            }
+            Err(_) => count(
+                K::FilePart,
+                R::SyncPartMalformed,
+                Action::BookkeepingDropped,
+                1,
+            ),
+        }
+        return;
+    }
+    let defaults = relative.starts_with("defaults/") || relative == "PhiPreferences.json";
+    let mut invalid = || {
+        if defaults {
+            count(
+                K::Default,
+                R::DeviceSettingValueInvalid,
+                Action::DroppedNotShown,
+                1,
+            )
+        } else {
+            count(
+                K::Default,
+                R::SyncPartMalformed,
+                Action::BookkeepingDropped,
+                1,
+            )
+        }
+    };
+    if phi_core::legacy_sync::repeats_a_key(&bytes) {
+        invalid();
+        return;
+    }
+    let Ok(J::Object(mut object)) = serde_json::from_slice(&bytes) else {
+        invalid();
+        return;
+    };
+    if relative.starts_with("defaults/")
+        && let Some(J::Object(values)) = object.remove("winSpaceSaturations")
+    {
+        // Windows uses one 0..100 override for both appearances. A negative
+        // value inherits the global slider. The core stores fractions by role.
+        let nested = object
+            .entry("spaceThemeSaturations")
+            .or_insert_with(|| serde_json::json!({}));
+        if let Some(map) = nested.as_object_mut() {
+            for (id, value) in values {
+                let Some(n) = value.as_i64() else {
+                    invalid();
+                    continue;
+                };
+                if n < 0 {
+                    continue;
+                }
+                let fraction = n.min(100) as f64 / 100.;
+                map.insert(id,serde_json::json!({"overlayLight":fraction,"overlayDark":fraction,"windowBackgroundDark":fraction}));
+            }
+        }
+    }
+    for (key, value) in object {
+        let Ok(one) = serde_json::to_vec(&serde_json::json!({(key):value})) else {
+            invalid();
+            continue;
+        };
+        let converted = match relative {
+            "PhiPreferences.json" => settings_records(&one, b"{}"),
+            "PhiSyncSidecars.json" => settings_records(b"{}", &one),
+            "sync/key_state.json" => key_state_records(&one),
+            "defaults/account_defaults.json" => account_defaults_records(&one),
+            _ => engine_json_records(account, &one),
+        };
+        match converted {
+            Ok(rows) => records.extend(rows),
+            Err(_) => invalid(),
+        }
+    }
 }

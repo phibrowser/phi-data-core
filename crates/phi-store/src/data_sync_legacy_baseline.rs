@@ -16,7 +16,7 @@ use phi_core::{
 /// (1), Windows (2) or Core (3) with a carrier, none without one.
 pub(in crate::data) fn admitted(carrier: bool, provenance: Option<i64>) -> bool {
     if carrier {
-        matches!(provenance, Some(1 | 2 | 3))
+        matches!(provenance, Some(1..=3))
     } else {
         provenance.is_none()
     }
@@ -57,7 +57,10 @@ pub(in crate::data) fn replay_equivalent(
         )
         .map_err(|_| Error::InvalidData)
     };
-    Ok(known(imported, encoding(provenance)?.source)? == known(arriving, projection::Source::Core)?)
+    Ok(
+        known(imported, encoding(provenance)?.source)?
+            == known(arriving, projection::Source::Core)?,
+    )
 }
 
 fn strip_unknown(entity: &mut PhiEntity) -> Result<(), Error> {

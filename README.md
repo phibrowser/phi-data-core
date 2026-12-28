@@ -50,24 +50,81 @@ fixtures and temporary stores. See the [fixture provenance](compatibility/README
 Phi Data Core is licensed under [Apache-2.0](LICENSE). See the
 [third-party notices](NOTICE) for Unicode data and upstream attribution.
 
-### Windows migration package
+## Windows migration package
 
-From a clean Git checkout, install the target with
-`rustup target add x86_64-pc-windows-msvc`. The Windows builder uses the
-release profile and static CRT. For a cross-build, configure the target
-C compiler, archiver and SDK through the target-specific cc-rs environment
-variables. Set LLVM_NM if llvm-nm is outside PATH. Choose a fresh output
-directory for each build.
+Use a clean checkout and install the target with
+`rustup target add x86_64-pc-windows-msvc`. The builder uses the release
+profile and static CRT. It rejects Cargo configuration files, compiler
+wrappers and profile overrides. For a cross-build, set the target-specific
+cc-rs variables for clang-cl, the archiver and SDK. Set `LLVM_NM` if
+llvm-nm is outside PATH. Choose a fresh output directory for each build.
 
     python scripts/build_windows_library.py .local/host/windows
-    python scripts/write_host_manifest.py --check .local/host/windows
     python scripts/test_windows_manifest.py .local/host/windows
 
-Pin the reviewed commit and the digest of manifest.json in the client.
-The package contains phi_ffi.lib, the host contracts, both Windows headers,
-the dependency lock, baseline and licensing files. The manifest reports
-Windows legacy import, guest merge and mapping visitation capabilities.
-The host must check the extension versions, hold the writer fence, preserve
-a verified full backup and confirm kernel authority before mounting. Keep
-guest originals until transfer and rebinding are confirmed. Capability
-metadata grants no permission to switch stores or resume online sync.
+Pin the reviewed Git revision and the SHA-256 printed by the trusted build
+in the client. To verify a downloaded package, pass that independent pin
+in place of `HEX`. Computing it from the download would also trust any
+replacement library accompanied by a rewritten manifest.
+
+    python scripts/write_host_manifest.py --check .local/host/windows --manifest-sha256 HEX
+
+The [Windows import header](include/phi_windows_import.h) describes an
+offline extension to ABI 1.71. This temporary exception to the runtime's
+worker model calls the store directly and only ships on Windows. Run it on
+a blocking worker before mounting an account. There is no guest transfer,
+online sync authorization or reverse export in this package.
+
+### Recovery and compatibility
+
+Use private local drive paths. UNC shares and redirected paths through
+junctions are unsupported. Quiesce every writer, hold the user-data fence,
+and verify a complete immutable backup first. The host supplies the raw
+account ID because different IDs can map to the same folder name.
+
+* Prepare reads LocalStore v13 and recovers its WAL on a private copy. The
+  next locked read removes interrupted scratch files. The journal binds the
+  account and the digest of the database, journals and relevant JSON files.
+  The full backup remains the host's responsibility.
+* Retry an interrupted prepare or activation with the same account, backup
+  and attempt. An incomplete target is rebuilt with the recorded UUID.
+  To use a changed backup before activation, abort the previous attempt
+  through the shared migration interface and start with a fresh UUID.
+* Use `phi_windows_import_report_v1` on the initial prepare for counts of
+  repairs, discarded records and visible differences. Confirm core authority
+  before mounting. A rollback to the host backup loses subsequent edits.
+* Data schema 13 is unchanged. **Core 0.8.0 and older cannot safely mount a
+  Windows import with Windows-provenance cursors.** Keep the reviewed core
+  pinned when opening these stores.
+
+### Windows import rules
+
+The common normalizer supplies missing Profiles and repairs references.
+The adapter preserves signed Unix milliseconds and valid BGRA favicons.
+It maps `winSpaceSaturations` percentages to the three appearance roles,
+with negative values inheriting the global slider. It keeps the displayed
+layout and theme. The per-account engine file cannot establish ownership of
+device-wide preferences or sidecars, so these values start with stamp zero
+and no pending edit.
+
+The Windows Space writer reviewed here emits `cursors`. The reader also
+accepts `profileCursors` if present. Each Pin's server and reconciled
+payloads are independently optional. A regression test covers a reconciled
+Pin without server bytes for both legacy origins. Fresh control databases
+start at generation zero. Preparation and verification use the generation
+recorded in control.
+
+The Rust suite imports, activates and mounts all 42 recorded Windows
+LocalStore snapshots. The
+[settings and cursor sample](crates/phi-store/tests/fixtures/windows-v13-settings-sync.json)
+contains selected JSON fields recorded from the stopped Windows client
+during a synthetic Windows rejoin test on 2026-12-26 (run v27). It keeps
+one cursor per sampled table, replaces the device and entity identifiers,
+and omits opaque payloads, owner IDs and unrelated preferences. Both Pin
+cursors in that capture had server bytes. The reconciled-only regression
+and malformed input cases are synthetic.
+For a native integration check, link
+[the C smoke test](tests/bindings/windows_import_smoke.c) with the packaged
+library and run it with a fenced synthetic Windows backup, its raw test
+account ID and an empty private control directory. It exercises prepare,
+reporting, inspection and activation. Never point this test at live data.

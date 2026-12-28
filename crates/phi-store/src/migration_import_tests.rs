@@ -247,7 +247,7 @@ type Row = serde_json::Map<String, serde_json::Value>;
 /// the row's fixture ID, a reference the fixture ID it names.
 fn fixture_records() -> Vec<Record> {
     let text = include_str!("../../../compatibility/store/mac-v14.json");
-    let fixture: serde_json::Value = serde_json::from_str(&text).unwrap();
+    let fixture: serde_json::Value = serde_json::from_str(text).unwrap();
     let mut records = Vec::new();
     for (entity, rows) in fixture["entities"].as_object().unwrap() {
         for row in rows.as_array().unwrap() {
@@ -379,7 +379,7 @@ fn record(entity: &str, row: &Row) -> Record {
 /// A value of `mac-defaults-plist.json`: `plutil`'s bytes.
 fn plist(name: &str) -> Vec<u8> {
     let text = include_str!("../../../compatibility/store/mac-defaults-plist.json");
-    let value: serde_json::Value = serde_json::from_str(&text).unwrap();
+    let value: serde_json::Value = serde_json::from_str(text).unwrap();
     let hex = value["cases"]
         .as_array()
         .unwrap()
@@ -488,7 +488,7 @@ pub(crate) fn wide_records() -> Vec<Record> {
         ("https://d.test/".into(), None),
     ]));
     let loss = include_str!("../../../compatibility/store/mac-v13-nul-loss.json");
-    let loss: serde_json::Value = serde_json::from_str(&loss).unwrap();
+    let loss: serde_json::Value = serde_json::from_str(loss).unwrap();
     let before = |field: &str| {
         loss["observations"]
             .as_array()

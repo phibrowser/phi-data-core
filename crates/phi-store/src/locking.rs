@@ -99,13 +99,22 @@ pub(crate) fn validate_path(path: &Path, allow_missing_leaf: bool) -> Result<(),
         // follows it. In particular symlink_metadata(r"\\?\C:") fails.
         #[cfg(windows)]
         if let Component::Prefix(value) = part {
-            if !matches!(value.kind(), std::path::Prefix::Disk(_) | std::path::Prefix::VerbatimDisk(_)) {
+            if !matches!(
+                value.kind(),
+                std::path::Prefix::Disk(_) | std::path::Prefix::VerbatimDisk(_)
+            ) {
                 return Err(Error::InvalidPath);
             }
             continue;
         }
         match fs::symlink_metadata(&prefix) {
             Ok(metadata) if metadata.file_type().is_symlink() => return Err(Error::InvalidPath),
+            #[cfg(windows)]
+            Ok(metadata)
+                if std::os::windows::fs::MetadataExt::file_attributes(&metadata) & 0x400 != 0 =>
+            {
+                return Err(Error::InvalidPath);
+            }
             Ok(_) => {}
             Err(error)
                 if allow_missing_leaf

@@ -21,15 +21,8 @@ pub mod snapshot;
 pub mod values;
 pub mod verification;
 
-pub mod windows_legacy;
-
-pub mod windows_export;
-
-pub mod windows_plan;
-
-pub mod windows_sync;
-
-pub mod windows_verify;
-
 pub mod windows_account;
-pub mod windows_guest;
+mod windows_legacy;
+mod windows_plan;
+mod windows_sync;
+mod windows_verify;

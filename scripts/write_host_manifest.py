@@ -3,7 +3,7 @@
 
     write_host_manifest.py DIRECTORY DEPLOYMENT_TARGET [PLATFORM [ARCHITECTURE]]
                                                          write DIRECTORY/manifest.json
-    write_host_manifest.py --check DIRECTORY             check a vendored directory
+    write_host_manifest.py --check DIRECTORY [--manifest-sha256 HEX]  check a vendored directory
 
 PLATFORM is `macos` (the default), `ios`, `ios-simulator`, `linux` or `windows`, and
 ARCHITECTURE is `arm64` (the default) or `x86_64`. For Linux the deployment
@@ -26,6 +26,7 @@ reads them again, so a pin that moves without a new manifest fails the check.
 """
 import hashlib
 import json
+import os
 import pathlib
 import re
 import subprocess
@@ -153,7 +154,7 @@ def git(*arguments):
 
 
 PLATFORMS = ["macos", "ios", "ios-simulator", "linux", "windows"]
-WINDOWS_HEADERS = ["phi_windows_import.h", "phi_windows_guest.h"]
+WINDOWS_HEADERS = ["phi_windows_import.h"]
 WINDOWS_FILES = ["phi_ffi.lib", *FILES[1:], *WINDOWS_HEADERS,
                  "Cargo.lock", "baseline.json", "LICENSE", "NOTICE"]
 # Library capabilities only. Browser rollout remains a separate host decision.
@@ -162,15 +163,31 @@ WINDOWS = {
     "crt": "static",
     "windows_legacy_import_supported": True,
     "windows_import_bridge_abi": 1,
-    "windows_guest_merge_abi": 1,
-    "windows_guest_visit_abi": 1,
+    "windows_import_report_abi": 1,
 }
 
 
 def windows_revision():
     if git("status", "--porcelain", "--untracked-files=all"):
         fail("Windows packages require a clean checkout")
+    if git("ls-files", "--others", "--ignored", "--exclude-standard", "--",
+           "crates", "include", "compatibility", ".cargo"):
+        fail("ignored files in Windows build inputs")
     return git("rev-parse", "HEAD")
+
+
+def windows_environment():
+    """Reject Cargo overrides outside the reviewed release profile."""
+    for name in os.environ:
+        if name.startswith(("CARGO_PROFILE_", "CARGO_BUILD_RUST")) or name in (
+                "RUSTC", "RUSTC_WRAPPER", "RUSTC_WORKSPACE_WRAPPER"):
+            fail(f"unexpected build override: {name}")
+    cargo_home = pathlib.Path(os.environ.get("CARGO_HOME", pathlib.Path.home() / ".cargo"))
+    for directory in [cargo_home, *(parent / ".cargo" for parent in (ROOT, *ROOT.parents))]:
+        for name in ("config", "config.toml"):
+            if (directory / name).exists():
+                fail(f"unexpected Cargo configuration: {directory / name}")
+
 
 ARCHITECTURES = ["arm64", "x86_64"]
 
@@ -202,16 +219,21 @@ def write(directory, deployment, platform="macos", architecture="arm64"):
     (directory / "manifest.json").write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
 
 
-def check(directory):
+def check(directory, manifest_sha256=None):
     path = directory / "manifest.json"
     if not path.is_file():
         fail(f"no manifest in {directory}")
-    manifest = json.loads(path.read_text())
+    data = path.read_bytes()
+    if manifest_sha256 is not None and hashlib.sha256(data).hexdigest() != manifest_sha256:
+        fail("manifest differs from the trusted SHA-256")
+    manifest = json.loads(data)
     if manifest.get("format") != 1:
         fail("unknown manifest format")
     windows = manifest.get("platform") == "windows"
     files = WINDOWS_FILES if windows else FILES
     if windows:
+        if manifest_sha256 is None:
+            fail("Windows requires --manifest-sha256 from the trusted build")
         expected = dict(WINDOWS, architecture="x86_64", deployment_target="msvc",
                         core_tree_clean=True, core_revision=windows_revision())
         for key, value in expected.items():
@@ -248,12 +270,14 @@ def check(directory):
 
 def main():
     arguments = sys.argv[1:]
-    if len(arguments) == 2 and arguments[0] == "--check":
+    if len(arguments) == 4 and arguments[0] == "--check" and arguments[2] == "--manifest-sha256":
+        check(pathlib.Path(arguments[1]), arguments[3])
+    elif len(arguments) == 2 and arguments[0] == "--check":
         check(pathlib.Path(arguments[1]))
     elif 2 <= len(arguments) <= 4 and not arguments[0].startswith("--"):
         write(pathlib.Path(arguments[0]), *arguments[1:])
     else:
-        fail("usage: write_host_manifest.py DIRECTORY DEPLOYMENT_TARGET [PLATFORM [ARCHITECTURE]] | --check DIRECTORY")
+        fail("usage: write_host_manifest.py DIRECTORY DEPLOYMENT_TARGET [PLATFORM [ARCHITECTURE]] | --check DIRECTORY [--manifest-sha256 HEX]")
 
 
 if __name__ == "__main__":

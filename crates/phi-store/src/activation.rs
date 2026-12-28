@@ -354,7 +354,11 @@ fn build(
     }
     // FlushFileBuffers on Windows requires a writable handle.
     // Do not truncate or create: only flush the verified, closed target.
-    OpenOptions::new().read(true).write(true).open(building)?.sync_all()?;
+    OpenOptions::new()
+        .read(true)
+        .write(true)
+        .open(building)?
+        .sync_all()?;
     halted(Step::Header)?;
     // The complete build must verify before it may take the final name.
     validate_prepared(

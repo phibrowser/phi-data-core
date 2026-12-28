@@ -170,7 +170,7 @@ pub fn verify(
 /// showed of the sealed export, by counts (`docs/import-as-shown.md`). It is a
 /// report and never blocks: a comparison that fails, or that panics on an
 /// export which no test foresaw, is no comparison.
-fn shown_differences(
+pub(crate) fn shown_differences(
     building: &Path,
     sealed: &[phi_core::legacy_export::Record],
 ) -> Option<legacy_shown::compare::Differences> {

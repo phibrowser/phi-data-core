@@ -34,6 +34,7 @@ pub const KIND_PROFILE: i64 = 6;
 /// `entity_cursors.server_provenance` and `reconciled_provenance` of a Mac
 /// baseline.
 pub const PROVENANCE_MAC: i64 = 1;
+pub const PROVENANCE_WINDOWS: i64 = 2;
 /// `profile_mappings.provenance` and `space_mappings.provenance` of a mapping
 /// that the core adopted rather than minted.
 pub const MAPPING_ADOPTED: i64 = 1;

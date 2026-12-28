@@ -25,6 +25,10 @@ use std::{
 #[path = "data_tests.rs"]
 mod tests;
 
+#[path = "data_guest.rs"]
+mod guest;
+pub(crate) use guest::GuestLocal;
+
 #[path = "data_account_deletion.rs"]
 pub mod account_deletion;
 #[path = "data_rollback.rs"]
@@ -961,11 +965,21 @@ impl<'owner, 'lock> Store<'owner, 'lock> {
         request: &Request,
         date: LocalTimestamp,
     ) -> Result<Outcome, Error> {
+        self.execute_one(token, request, date, None)
+    }
+
+    fn execute_one(
+        &mut self,
+        token: MountToken,
+        request: &Request,
+        date: LocalTimestamp,
+        guest_digest: Option<[u8; 32]>,
+    ) -> Result<Outcome, Error> {
         self.ready(token)?;
         if request.store != self.token.store {
             return Err(Error::StaleSession);
         }
-        let digest = request.digest();
+        let digest = guest_digest.unwrap_or_else(|| request.digest());
         if enrollment::contains(&self.db, request.operation)? {
             return Err(Error::OperationIdConflict);
         }
@@ -1020,7 +1034,7 @@ impl<'owner, 'lock> Store<'owner, 'lock> {
             operation: request.operation,
             digest,
             request: Some(request),
-            joined: false,
+            joined: guest_digest.is_some(),
         };
         self.write_planned(&entry, revision, sequence, planned, date)
     }

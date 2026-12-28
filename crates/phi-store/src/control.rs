@@ -184,6 +184,19 @@ impl From<rusqlite::Error> for Error {
     }
 }
 
+/// Inspect a locked peer without opening a writer or creating a control file.
+pub(crate) fn inspect_locked(lock: &AccountLock, identity: &Identity) -> Result<State, Error> {
+    let path = lock.directory().join("control.sqlite");
+    validate_path(&path, false)?;
+    validate_sidecars(lock.directory(), false)?;
+    let mut reader = open(&path, true)?;
+    let tx = reader.transaction()?;
+    verify(&tx, identity)?;
+    let state = read_state(&tx)?;
+    tx.commit()?;
+    Ok(state)
+}
+
 /// Source digest recorded when host discovery proved that the account has no
 /// legacy source at all. It is the durable intent of an empty-account
 /// activation; any other digest names a real legacy source, which only the

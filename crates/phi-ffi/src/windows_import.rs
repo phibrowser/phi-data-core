@@ -1,4 +1,4 @@
-//! Experimental Windows import extension v1, separate from the host wire ABI.
+//! Windows import extension v1, separate from the host wire ABI.
 use crate::{INVALID_ARGUMENT, INTERNAL_ERROR, OK, TOO_LARGE, BUSY};
 use phi_store::{control::Identity, locking::AccountLock, migration::{Stage, AuthorityKind}, windows_account::AccountExport};
 use std::{path::Path, panic::{catch_unwind, AssertUnwindSafe}};
@@ -93,6 +93,16 @@ pub unsafe extern "C" fn phi_windows_import_v1(request: *const PhiWindowsImportR
             }
             status = phi_store::migration_activate::activate(&mut lock,&identity,&data,r.attempt,
                 r.verification,&phi_store::snapshot::Control::default()).map_err(|_| INTERNAL_ERROR)?;
+            {
+                // Complete the first offline open under kernel authority.
+                // Both sides of guest preflight must be fully active before ChromeMain.
+                let mut control = phi_store::control::ControlStore::open(&mut lock, &identity)
+                    .map_err(|_| INTERNAL_ERROR)?;
+                let store = phi_store::data::Store::open(&mut control, &data)
+                    .map_err(|_| INTERNAL_ERROR)?;
+                store.close(&phi_store::snapshot::Control::default(), |_| {})
+                    .map_err(|_| INTERNAL_ERROR)?;
+            }
         }
         let attempt = status.attempt.ok_or(INTERNAL_ERROR)?;
         Ok(PhiWindowsImportResultV1 {
@@ -127,3 +137,7 @@ mod tests {
         assert_eq!(out,PhiWindowsImportResultV1::default());
     }
 }
+
+#[path = "windows_guest.rs"]
+mod guest;
+pub use guest::*;

@@ -6,7 +6,7 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-// Experimental, separately negotiated extension. The main wire ABI stays 1.70.
+// Separately negotiated extension. The main wire ABI stays 1.70.
 // Not enabled by CoreInfo or by a host journal. Link only the exact pinned core.
 typedef struct PhiWindowsTextV1 { const uint8_t* data; size_t len; } PhiWindowsTextV1;
 typedef struct PhiWindowsImportRequestV1 {

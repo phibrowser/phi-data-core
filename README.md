@@ -16,6 +16,7 @@ cargo build --locked -p phi-ffi
 
 | Platform | Build from the repository root |
 | --- | --- |
+| Windows | Run `python scripts/build_windows_library.py` with the Rust x86_64-pc-windows-msvc target, Visual Studio C++ tools, Windows SDK and llvm-nm. |
 | Linux | Run `bash scripts/build_linux_library.sh` on x86_64 or arm64 Linux. Run `bash scripts/test-linux-library.sh` to link and run both C++ examples. |
 | macOS | Run `bash scripts/build_mac_library.sh` on an Apple silicon Mac with Xcode. Run `bash scripts/test-mac-library.sh` to exercise the C++ and Swift interfaces. |
 | iOS | On an Apple silicon Mac with Xcode, install the targets with `rustup target add aarch64-apple-ios aarch64-apple-ios-sim`, then run `bash scripts/build_ios_library.sh`. The default deployment target is iOS 18. |
@@ -48,3 +49,25 @@ fixtures and temporary stores. See the [fixture provenance](compatibility/README
 
 Phi Data Core is licensed under [Apache-2.0](LICENSE). See the
 [third-party notices](NOTICE) for Unicode data and upstream attribution.
+
+### Windows migration package
+
+From a clean Git checkout, install the target with
+`rustup target add x86_64-pc-windows-msvc`. The Windows builder uses the
+release profile and static CRT. For a cross-build, configure the target
+C compiler, archiver and SDK through the target-specific cc-rs environment
+variables. Set LLVM_NM if llvm-nm is outside PATH. Choose a fresh output
+directory for each build.
+
+    python scripts/build_windows_library.py .local/host/windows
+    python scripts/write_host_manifest.py --check .local/host/windows
+    python scripts/test_windows_manifest.py .local/host/windows
+
+Pin the reviewed commit and the digest of manifest.json in the client.
+The package contains phi_ffi.lib, the host contracts, both Windows headers,
+the dependency lock, baseline and licensing files. The manifest reports
+Windows legacy import, guest merge and mapping visitation capabilities.
+The host must check the extension versions, hold the writer fence, preserve
+a verified full backup and confirm kernel authority before mounting. Keep
+guest originals until transfer and rebinding are confirmed. Capability
+metadata grants no permission to switch stores or resume online sync.

@@ -32,3 +32,4 @@ pub mod windows_sync;
 pub mod windows_verify;
 
 pub mod windows_account;
+pub mod windows_guest;

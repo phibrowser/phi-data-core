@@ -565,7 +565,10 @@ refusal_reasons! {
     /// A deleted one is decided by `RuleTombstoneSpaceMissing` or dropped.
     RuleSpaceMissing = 11, DanglingReference;
     /// A legacy Profile mapping names a local Profile that the export does
-    /// not hold, without a deletion intent for it.
+    /// not hold, without a deletion intent for it; or one that the legacy
+    /// sync did not count as its own: a Profile of the device's agents, or
+    /// one that a `detached:` deletion intent names (it left the account and
+    /// stays on the device) once the account holds its tombstone.
     ProfileMappingLocalMissing = 12, DanglingReference;
     /// A legacy Space mapping names a local Space that the export does not
     /// hold.
@@ -947,7 +950,7 @@ pub struct ProfileRow {
     pub created_at: Option<LocalTimestamp>,
     /// The legacy client kept this Profile for its agents
     /// (`crate::legacy_agent_profiles`): the store keeps it on the device
-    /// only. Never `Default`; the store refuses it on a mapped Profile.
+    /// only. Never `Default`; its legacy mapping is never carried.
     pub device_only: bool,
 }
 
@@ -1328,7 +1331,7 @@ impl<'a> Planner<'a> {
                             .defaults
                             .push((record, value.key.as_str(), value.value.as_slice()));
                     } else {
-                        planner.agent_mark(value.key.as_str(), &value.value);
+                        planner.agent_marks.read(value.key.as_str(), &value.value);
                     }
                     Ref::Other
                 }
@@ -1338,29 +1341,6 @@ impl<'a> Planner<'a> {
             planner.handles.insert(&record.handle, reference);
         }
         planner
-    }
-
-    /// Reads a device default that marks the agents' Profiles, as the Mac
-    /// reads it: `stringArray(forKey:)` (an array of strings, or nothing) and
-    /// `string(forKey:)` (a string, or nothing). Other keys and other values
-    /// mark nothing.
-    fn agent_mark(&mut self, key: &str, bytes: &[u8]) {
-        use crate::legacy_agent_profiles::{AGENT_ONLY_IDS_KEY, FALLBACK_ID_KEY};
-        match (key, plist::decode(bytes)) {
-            (AGENT_ONLY_IDS_KEY, Ok(plist::Value::Array(items))) => {
-                self.agent_marks.ids = items
-                    .into_iter()
-                    .map(|item| match item {
-                        plist::Value::String(id) => Some(id),
-                        _ => None,
-                    })
-                    .collect();
-            }
-            (FALLBACK_ID_KEY, Ok(plist::Value::String(id))) => {
-                self.agent_marks.fallback = Some(id);
-            }
-            _ => {}
-        }
     }
 
     /// Refuses `record` by `reason`: once per record and class for the

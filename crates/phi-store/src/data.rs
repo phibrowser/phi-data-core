@@ -1913,6 +1913,19 @@ pub(crate) fn stage_imported_deletion(
         _ => Err(Error::InvalidData),
     }
 }
+/// The import's build (import as shown, mapping 12): the record of a removal
+/// from the account that the legacy client owed
+/// (`profile_deletion::removal::record_imported`).
+pub(crate) fn stage_imported_removal(
+    db: &Connection,
+    local: &str,
+    global: &str,
+    revision: i64,
+    sequence: i64,
+    security: i64,
+) -> Result<(), Error> {
+    profile_deletion::removal::record_imported(db, local, global, revision, sequence, security)
+}
 /// The import's build (import as shown): the outbound of a carried bookmark
 /// cursor whose create the legacy client may have sent and whose answer is
 /// unknown (a claim without a server association or payload) is the row's

@@ -1582,7 +1582,10 @@ public nonisolated enum Phi_Host_V1_MigrationRefusalReason: SwiftProtobuf.Enum, 
   case ruleSpaceMissing // = 11
 
   /// A legacy Profile mapping names a local Profile that the export does not
-  /// hold, without a deletion intent for it. Class DANGLING_REFERENCE.
+  /// hold, without a deletion intent for it; or one that the legacy sync did
+  /// not count as its own: a Profile of the device's agents, or one that a
+  /// `detached:` deletion intent names (it left the account and stays on the
+  /// device) once the account holds its tombstone. Class DANGLING_REFERENCE.
   case profileMappingLocalMissing // = 12
 
   /// A legacy Space mapping names a local Space that the export does not hold.
@@ -3989,6 +3992,167 @@ public nonisolated enum Phi_Host_V1_LocalProfileDeletionOutcome: SwiftProtobuf.E
     .unresolved,
     .unavailable,
     .operationReused,
+  ]
+
+}
+
+public nonisolated enum Phi_Host_V1_ProfileDeviceOnlyOutcome: SwiftProtobuf.Enum, Swift.CaseIterable {
+  public typealias RawValue = Int
+  case unspecified // = 0
+
+  /// The Profile was device-only already. Nothing changed.
+  case already // = 1
+
+  /// The Profile was not in the account and is device-only now. Nothing is
+  /// sent.
+  case marked // = 2
+
+  /// The Profile left the account and is device-only now; the next round
+  /// publishes the tombstone of its account Profile.
+  case removed // = 3
+
+  /// Nothing changed, for `refusal`.
+  case refused // = 4
+  case UNRECOGNIZED(Int)
+
+  public init() {
+    self = .unspecified
+  }
+
+  public init?(rawValue: Int) {
+    switch rawValue {
+    case 0: self = .unspecified
+    case 1: self = .already
+    case 2: self = .marked
+    case 3: self = .removed
+    case 4: self = .refused
+    default: self = .UNRECOGNIZED(rawValue)
+    }
+  }
+
+  public var rawValue: Int {
+    switch self {
+    case .unspecified: return 0
+    case .already: return 1
+    case .marked: return 2
+    case .removed: return 3
+    case .refused: return 4
+    case .UNRECOGNIZED(let i): return i
+    }
+  }
+
+  // The compiler won't synthesize support with the UNRECOGNIZED case.
+  public static let allCases: [Phi_Host_V1_ProfileDeviceOnlyOutcome] = [
+    .unspecified,
+    .already,
+    .marked,
+    .removed,
+    .refused,
+  ]
+
+}
+
+/// Why MakeProfileDeviceOnly changed nothing.
+public nonisolated enum Phi_Host_V1_ProfileDeviceOnlyRefusal: SwiftProtobuf.Enum, Swift.CaseIterable {
+  public typealias RawValue = Int
+  case unspecified // = 0
+
+  /// The store has no such Profile.
+  case notFound // = 1
+
+  /// The Profile is absent on this device.
+  case absent // = 2
+
+  /// The default Profile stays among the user's Profiles.
+  case defaultProfile // = 3
+
+  /// A deletion of the Profile is prepared or dispatched.
+  case deletionOpen // = 4
+
+  /// A cleanup of the sync setup is pending.
+  case cleanupPending // = 5
+
+  /// A pairing, a creation of a native Profile, or the adoption or
+  /// registration of a Profile is open. Try again later.
+  case setupOpen // = 6
+
+  /// A rename of the Profile waits for the host's answer.
+  case renameOpen // = 7
+
+  /// The Profile is in the account and this device's sync setup has no
+  /// enrollment.
+  case notEnrolled // = 8
+
+  /// Sync work holds the Profile now: a round, a request about Profiles or
+  /// Pins without an answer, or, for a Profile in the account, the first
+  /// complete reading of the account has not finished. Try again later.
+  case syncPending // = 9
+
+  /// A Space of this device belongs to the Profile (agent Spaces and a Space
+  /// whose deletion is pending included; a Space that the account deleted and
+  /// this device keeps hidden does not count), or a Space of the account names
+  /// its account Profile.
+  case inUse // = 10
+
+  /// The Profile is in the account and `remove_from_account` was not set: ask
+  /// the user, then send the command again with it.
+  case inAccount // = 11
+  case UNRECOGNIZED(Int)
+
+  public init() {
+    self = .unspecified
+  }
+
+  public init?(rawValue: Int) {
+    switch rawValue {
+    case 0: self = .unspecified
+    case 1: self = .notFound
+    case 2: self = .absent
+    case 3: self = .defaultProfile
+    case 4: self = .deletionOpen
+    case 5: self = .cleanupPending
+    case 6: self = .setupOpen
+    case 7: self = .renameOpen
+    case 8: self = .notEnrolled
+    case 9: self = .syncPending
+    case 10: self = .inUse
+    case 11: self = .inAccount
+    default: self = .UNRECOGNIZED(rawValue)
+    }
+  }
+
+  public var rawValue: Int {
+    switch self {
+    case .unspecified: return 0
+    case .notFound: return 1
+    case .absent: return 2
+    case .defaultProfile: return 3
+    case .deletionOpen: return 4
+    case .cleanupPending: return 5
+    case .setupOpen: return 6
+    case .renameOpen: return 7
+    case .notEnrolled: return 8
+    case .syncPending: return 9
+    case .inUse: return 10
+    case .inAccount: return 11
+    case .UNRECOGNIZED(let i): return i
+    }
+  }
+
+  // The compiler won't synthesize support with the UNRECOGNIZED case.
+  public static let allCases: [Phi_Host_V1_ProfileDeviceOnlyRefusal] = [
+    .unspecified,
+    .notFound,
+    .absent,
+    .defaultProfile,
+    .deletionOpen,
+    .cleanupPending,
+    .setupOpen,
+    .renameOpen,
+    .notEnrolled,
+    .syncPending,
+    .inUse,
+    .inAccount,
   ]
 
 }
@@ -7064,6 +7228,14 @@ public nonisolated struct Phi_Host_V1_Submission: Sendable {
     set {work = .finishStartOver(newValue)}
   }
 
+  public var makeProfileDeviceOnly: Phi_Host_V1_MakeProfileDeviceOnly {
+    get {
+      if case .makeProfileDeviceOnly(let v)? = work {return v}
+      return Phi_Host_V1_MakeProfileDeviceOnly()
+    }
+    set {work = .makeProfileDeviceOnly(newValue)}
+  }
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public nonisolated enum OneOf_Work: Equatable, Sendable {
@@ -7121,6 +7293,7 @@ public nonisolated struct Phi_Host_V1_Submission: Sendable {
     case readStartOver(Phi_Host_V1_ReadStartOver)
     case cancelStartOver(Phi_Host_V1_CancelStartOver)
     case finishStartOver(Phi_Host_V1_FinishStartOver)
+    case makeProfileDeviceOnly(Phi_Host_V1_MakeProfileDeviceOnly)
 
   }
 
@@ -7996,6 +8169,42 @@ public nonisolated struct Phi_Host_V1_CancelLocalProfileDeletion: Sendable {
 
   /// The native ID of the Profile.
   public var profile: String = String()
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+}
+
+/// Makes the Profile `profile` of this device device-only (ABI 1.71): kept on
+/// this device only and out of the account, as the legacy Mac client marks a
+/// Profile for its agents. One store transaction; the core asks nothing of the
+/// host. A Profile that is not in the account (ProfileRow.in_account false)
+/// becomes device-only at once and nothing is sent (MARKED). A Profile that is
+/// in the account is refused with IN_ACCOUNT unless `remove_from_account` is
+/// set, which the host sends only after the user confirmed that the Profile
+/// leaves the account: then the core removes its mapping, records the account
+/// Profile as deleted so that the next round publishes its tombstone (every
+/// other device then deletes its copy by the ordinary rules of a deleted
+/// Profile, unless the copy is protected there), records the deletion of each
+/// of the Profile's own Pins that the account holds while the Pins stay on
+/// this device, and withdraws the Chromium passphrase of the Profile
+/// (ReadChromiumPassphrase answers UNMAPPED); the row is device-only and
+/// `leaving_account` until the tombstone is settled (REMOVED). The Profile's
+/// browser data and its rows stay. Send the command first, then mark the
+/// Profile in the host's own record (NativeProfile.device_only), then follow
+/// the native Profiles. The answer is ProfileDeviceOnly.
+public nonisolated struct Phi_Host_V1_MakeProfileDeviceOnly: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var store: Data = Data()
+
+  /// The native ID of the Profile.
+  public var profile: String = String()
+
+  /// The user confirmed that a Profile in the account leaves it.
+  public var removeFromAccount: Bool = false
 
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
@@ -15511,6 +15720,14 @@ public nonisolated struct Phi_Host_V1_Completed: Sendable {
     set {result = .startOver(newValue)}
   }
 
+  public var profileDeviceOnly: Phi_Host_V1_ProfileDeviceOnly {
+    get {
+      if case .profileDeviceOnly(let v)? = result {return v}
+      return Phi_Host_V1_ProfileDeviceOnly()
+    }
+    set {result = .profileDeviceOnly(newValue)}
+  }
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public nonisolated enum OneOf_Result: Equatable, Sendable {
@@ -15570,6 +15787,7 @@ public nonisolated struct Phi_Host_V1_Completed: Sendable {
     case joinRequests(Phi_Host_V1_JoinRequests)
     case joinRequestDecision(Phi_Host_V1_JoinRequestDecision)
     case startOver(Phi_Host_V1_StartOverState)
+    case profileDeviceOnly(Phi_Host_V1_ProfileDeviceOnly)
 
   }
 
@@ -16366,6 +16584,25 @@ public nonisolated struct Phi_Host_V1_LocalProfileDeletion: Sendable {
   public var space: String = String()
 
   /// With DELETED, the view revision of the deletion.
+  public var revision: Int64 = 0
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+}
+
+/// The answer to MakeProfileDeviceOnly (ABI 1.71).
+public nonisolated struct Phi_Host_V1_ProfileDeviceOnly: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var outcome: Phi_Host_V1_ProfileDeviceOnlyOutcome = .unspecified
+
+  /// With REFUSED.
+  public var refusal: Phi_Host_V1_ProfileDeviceOnlyRefusal = .unspecified
+
+  /// With MARKED and REMOVED, the view revision of the change.
   public var revision: Int64 = 0
 
   public var unknownFields = SwiftProtobuf.UnknownStorage()
@@ -18253,6 +18490,18 @@ public nonisolated struct Phi_Host_V1_ProfileRow: Sendable {
   /// record.
   public var deviceOnly: Bool = false
 
+  /// ABI 1.71: the Profile is mapped to a Profile of the account. A follow
+  /// refuses the host's device-only mark on such a Profile:
+  /// MakeProfileDeviceOnly takes it out of the account first.
+  public var inAccount: Bool = false
+
+  /// ABI 1.71: MakeProfileDeviceOnly took the Profile out of the account and
+  /// the tombstone of its account Profile is not settled yet. While it is
+  /// set, a native list that no longer marks the Profile does not make it
+  /// ordinary: the change waits. Once it is clear, such a list makes the
+  /// Profile ordinary again and it enters the account as a new Profile.
+  public var leavingAccount: Bool = false
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
@@ -19033,6 +19282,14 @@ nonisolated extension Phi_Host_V1_LocalProfileDeletionOutcome: SwiftProtobuf._Pr
   public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0LOCAL_PROFILE_DELETION_OUTCOME_UNSPECIFIED\0\u{1}LOCAL_PROFILE_DELETION_OUTCOME_DELETED\0\u{1}LOCAL_PROFILE_DELETION_OUTCOME_REFUSED\0\u{1}LOCAL_PROFILE_DELETION_OUTCOME_NOT_DELETED\0\u{1}LOCAL_PROFILE_DELETION_OUTCOME_UNRESOLVED\0\u{1}LOCAL_PROFILE_DELETION_OUTCOME_UNAVAILABLE\0\u{1}LOCAL_PROFILE_DELETION_OUTCOME_OPERATION_REUSED\0")
 }
 
+nonisolated extension Phi_Host_V1_ProfileDeviceOnlyOutcome: SwiftProtobuf._ProtoNameProviding {
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0PROFILE_DEVICE_ONLY_OUTCOME_UNSPECIFIED\0\u{1}PROFILE_DEVICE_ONLY_OUTCOME_ALREADY\0\u{1}PROFILE_DEVICE_ONLY_OUTCOME_MARKED\0\u{1}PROFILE_DEVICE_ONLY_OUTCOME_REMOVED\0\u{1}PROFILE_DEVICE_ONLY_OUTCOME_REFUSED\0")
+}
+
+nonisolated extension Phi_Host_V1_ProfileDeviceOnlyRefusal: SwiftProtobuf._ProtoNameProviding {
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0PROFILE_DEVICE_ONLY_REFUSAL_UNSPECIFIED\0\u{1}PROFILE_DEVICE_ONLY_REFUSAL_NOT_FOUND\0\u{1}PROFILE_DEVICE_ONLY_REFUSAL_ABSENT\0\u{1}PROFILE_DEVICE_ONLY_REFUSAL_DEFAULT_PROFILE\0\u{1}PROFILE_DEVICE_ONLY_REFUSAL_DELETION_OPEN\0\u{1}PROFILE_DEVICE_ONLY_REFUSAL_CLEANUP_PENDING\0\u{1}PROFILE_DEVICE_ONLY_REFUSAL_SETUP_OPEN\0\u{1}PROFILE_DEVICE_ONLY_REFUSAL_RENAME_OPEN\0\u{1}PROFILE_DEVICE_ONLY_REFUSAL_NOT_ENROLLED\0\u{1}PROFILE_DEVICE_ONLY_REFUSAL_SYNC_PENDING\0\u{1}PROFILE_DEVICE_ONLY_REFUSAL_IN_USE\0\u{1}PROFILE_DEVICE_ONLY_REFUSAL_IN_ACCOUNT\0")
+}
+
 nonisolated extension Phi_Host_V1_ProfileDeletionRefusal: SwiftProtobuf._ProtoNameProviding {
   public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0PROFILE_DELETION_REFUSAL_UNSPECIFIED\0\u{1}PROFILE_DELETION_REFUSAL_NOT_FOUND\0\u{1}PROFILE_DELETION_REFUSAL_ABSENT\0\u{1}PROFILE_DELETION_REFUSAL_DELETION_OPEN\0\u{1}PROFILE_DELETION_REFUSAL_DEFAULT_PROFILE\0\u{1}PROFILE_DELETION_REFUSAL_LAST_PROFILE\0\u{1}PROFILE_DELETION_REFUSAL_NO_OTHER_SPACE\0\u{1}PROFILE_DELETION_REFUSAL_CLEANUP_PENDING\0\u{1}PROFILE_DELETION_REFUSAL_SETUP_OPEN\0\u{1}PROFILE_DELETION_REFUSAL_RENAME_OPEN\0\u{1}PROFILE_DELETION_REFUSAL_NOT_ENROLLED\0\u{1}PROFILE_DELETION_REFUSAL_SPACE_NOT_DELETABLE\0\u{1}PROFILE_DELETION_REFUSAL_SYNC_PENDING\0\u{1}PROFILE_DELETION_REFUSAL_SPACES_CHANGED\0\u{1}PROFILE_DELETION_REFUSAL_IMPORTING\0\u{1}PROFILE_DELETION_REFUSAL_AGENT_RUNNING\0")
 }
@@ -19266,7 +19523,7 @@ nonisolated extension Phi_Host_V1_OpenRequest: SwiftProtobuf.Message, SwiftProto
 
 nonisolated extension Phi_Host_V1_Submission: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".Submission"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}execute\0\u{1}receipt\0\u{1}read\0\u{3}delete_space\0\u{3}unlock_sync\0\u{3}request_sync\0\u{3}create_account_keys\0\u{3}confirm_recovery\0\u{3}register_device\0\u{3}review_pairing\0\u{3}confirm_pairing\0\u{3}join_with_recovery\0\u{3}cancel_pairing\0\u{3}evaluate_pairing\0\u{3}preview_replace\0\u{3}replace_local_data\0\u{3}inspect_setup\0\u{3}cancel_join\0\u{3}add_profile\0\u{3}list_profile_additions\0\u{3}stream_bytes\0\u{3}stream_ended\0\u{3}rename_local_profile\0\u{3}mark_row_seen\0\u{3}set_row_images\0\u{3}read_row_images\0\u{3}read_pin_id_changes\0\u{3}read_last_pin_scope_conversion\0\u{3}follow_native_profiles\0\u{3}set_pin_icon\0\u{3}read_chromium_passphrase\0\u{3}list_account_devices\0\u{3}remove_this_device\0\u{3}reset_account_sync_data\0\u{3}reconfigure_sync\0\u{3}preview_profile_deletion\0\u{3}delete_local_profile\0\u{3}list_profile_deletions\0\u{3}read_held_input\0\u{3}preview_bookmark_deletion\0\u{3}read_bookmark_deletion_warnings\0\u{3}delete_account_data\0\u{3}read_pin_repair_cases\0\u{3}cancel_local_profile_deletion\0\u{1}migration\0\u{3}join_by_approval\0\u{3}check_join_approval\0\u{3}list_join_requests\0\u{3}approve_join_request\0\u{3}deny_join_request\0\u{3}start_over\0\u{3}read_start_over\0\u{3}cancel_start_over\0\u{3}finish_start_over\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}execute\0\u{1}receipt\0\u{1}read\0\u{3}delete_space\0\u{3}unlock_sync\0\u{3}request_sync\0\u{3}create_account_keys\0\u{3}confirm_recovery\0\u{3}register_device\0\u{3}review_pairing\0\u{3}confirm_pairing\0\u{3}join_with_recovery\0\u{3}cancel_pairing\0\u{3}evaluate_pairing\0\u{3}preview_replace\0\u{3}replace_local_data\0\u{3}inspect_setup\0\u{3}cancel_join\0\u{3}add_profile\0\u{3}list_profile_additions\0\u{3}stream_bytes\0\u{3}stream_ended\0\u{3}rename_local_profile\0\u{3}mark_row_seen\0\u{3}set_row_images\0\u{3}read_row_images\0\u{3}read_pin_id_changes\0\u{3}read_last_pin_scope_conversion\0\u{3}follow_native_profiles\0\u{3}set_pin_icon\0\u{3}read_chromium_passphrase\0\u{3}list_account_devices\0\u{3}remove_this_device\0\u{3}reset_account_sync_data\0\u{3}reconfigure_sync\0\u{3}preview_profile_deletion\0\u{3}delete_local_profile\0\u{3}list_profile_deletions\0\u{3}read_held_input\0\u{3}preview_bookmark_deletion\0\u{3}read_bookmark_deletion_warnings\0\u{3}delete_account_data\0\u{3}read_pin_repair_cases\0\u{3}cancel_local_profile_deletion\0\u{1}migration\0\u{3}join_by_approval\0\u{3}check_join_approval\0\u{3}list_join_requests\0\u{3}approve_join_request\0\u{3}deny_join_request\0\u{3}start_over\0\u{3}read_start_over\0\u{3}cancel_start_over\0\u{3}finish_start_over\0\u{3}make_profile_device_only\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -19976,6 +20233,19 @@ nonisolated extension Phi_Host_V1_Submission: SwiftProtobuf.Message, SwiftProtob
           self.work = .finishStartOver(v)
         }
       }()
+      case 55: try {
+        var v: Phi_Host_V1_MakeProfileDeviceOnly?
+        var hadOneofValue = false
+        if let current = self.work {
+          hadOneofValue = true
+          if case .makeProfileDeviceOnly(let m) = current {v = m}
+        }
+        try decoder.decodeSingularMessageField(value: &v)
+        if let v = v {
+          if hadOneofValue {try decoder.handleConflictingOneOf()}
+          self.work = .makeProfileDeviceOnly(v)
+        }
+      }()
       default: break
       }
     }
@@ -20202,6 +20472,10 @@ nonisolated extension Phi_Host_V1_Submission: SwiftProtobuf.Message, SwiftProtob
     case .finishStartOver?: try {
       guard case .finishStartOver(let v)? = self.work else { preconditionFailure() }
       try visitor.visitSingularMessageField(value: v, fieldNumber: 54)
+    }()
+    case .makeProfileDeviceOnly?: try {
+      guard case .makeProfileDeviceOnly(let v)? = self.work else { preconditionFailure() }
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 55)
     }()
     case nil: break
     }
@@ -21475,6 +21749,46 @@ nonisolated extension Phi_Host_V1_CancelLocalProfileDeletion: SwiftProtobuf.Mess
     if lhs.operation != rhs.operation {return false}
     if lhs.store != rhs.store {return false}
     if lhs.profile != rhs.profile {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Phi_Host_V1_MakeProfileDeviceOnly: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".MakeProfileDeviceOnly"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}store\0\u{1}profile\0\u{3}remove_from_account\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularBytesField(value: &self.store) }()
+      case 2: try { try decoder.decodeSingularStringField(value: &self.profile) }()
+      case 3: try { try decoder.decodeSingularBoolField(value: &self.removeFromAccount) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    if !self.store.isEmpty {
+      try visitor.visitSingularBytesField(value: self.store, fieldNumber: 1)
+    }
+    if !self.profile.isEmpty {
+      try visitor.visitSingularStringField(value: self.profile, fieldNumber: 2)
+    }
+    if self.removeFromAccount != false {
+      try visitor.visitSingularBoolField(value: self.removeFromAccount, fieldNumber: 3)
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Phi_Host_V1_MakeProfileDeviceOnly, rhs: Phi_Host_V1_MakeProfileDeviceOnly) -> Bool {
+    if lhs.store != rhs.store {return false}
+    if lhs.profile != rhs.profile {return false}
+    if lhs.removeFromAccount != rhs.removeFromAccount {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }
@@ -32546,7 +32860,7 @@ nonisolated extension Phi_Host_V1_Empty: SwiftProtobuf.Message, SwiftProtobuf._M
 
 nonisolated extension Phi_Host_V1_Completed: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".Completed"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}ticket\0\u{1}outcome\0\u{1}receipt\0\u{1}failed\0\u{1}cancelled\0\u{1}interrupted\0\u{1}retired\0\u{1}snapshot\0\u{3}space_deletion\0\u{3}sync_unlock\0\u{3}sync_requested\0\u{3}account_keys\0\u{1}recovery\0\u{3}device_registration\0\u{3}pairing_review\0\u{1}pairing\0\u{1}join\0\u{3}pairing_cancellation\0\u{3}pairing_evaluation\0\u{3}replace_preview\0\u{3}local_replacement\0\u{3}setup_state\0\u{3}join_cancellation\0\u{3}profile_addition\0\u{3}profile_additions\0\u{1}stream\0\u{3}local_profile_rename\0\u{3}row_seen\0\u{3}row_images_written\0\u{3}row_images\0\u{3}bookmarks_imported\0\u{3}pins_imported\0\u{3}pin_id_changes\0\u{3}last_pin_scope_conversion\0\u{3}native_profiles_followed\0\u{3}pin_icon_set\0\u{3}chromium_passphrase\0\u{3}account_devices\0\u{3}sync_cleanup\0\u{3}profile_deletion_preview\0\u{3}local_profile_deletion\0\u{3}profile_deletions\0\u{3}held_input\0\u{3}bookmark_deletion_preview\0\u{3}bookmark_deletion_warnings\0\u{3}account_data_deletion\0\u{3}pin_repair_cases\0\u{1}migration\0\u{3}join_approval\0\u{3}join_requests\0\u{3}join_request_decision\0\u{3}start_over\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}ticket\0\u{1}outcome\0\u{1}receipt\0\u{1}failed\0\u{1}cancelled\0\u{1}interrupted\0\u{1}retired\0\u{1}snapshot\0\u{3}space_deletion\0\u{3}sync_unlock\0\u{3}sync_requested\0\u{3}account_keys\0\u{1}recovery\0\u{3}device_registration\0\u{3}pairing_review\0\u{1}pairing\0\u{1}join\0\u{3}pairing_cancellation\0\u{3}pairing_evaluation\0\u{3}replace_preview\0\u{3}local_replacement\0\u{3}setup_state\0\u{3}join_cancellation\0\u{3}profile_addition\0\u{3}profile_additions\0\u{1}stream\0\u{3}local_profile_rename\0\u{3}row_seen\0\u{3}row_images_written\0\u{3}row_images\0\u{3}bookmarks_imported\0\u{3}pins_imported\0\u{3}pin_id_changes\0\u{3}last_pin_scope_conversion\0\u{3}native_profiles_followed\0\u{3}pin_icon_set\0\u{3}chromium_passphrase\0\u{3}account_devices\0\u{3}sync_cleanup\0\u{3}profile_deletion_preview\0\u{3}local_profile_deletion\0\u{3}profile_deletions\0\u{3}held_input\0\u{3}bookmark_deletion_preview\0\u{3}bookmark_deletion_warnings\0\u{3}account_data_deletion\0\u{3}pin_repair_cases\0\u{1}migration\0\u{3}join_approval\0\u{3}join_requests\0\u{3}join_request_decision\0\u{3}start_over\0\u{3}profile_device_only\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -33218,6 +33532,19 @@ nonisolated extension Phi_Host_V1_Completed: SwiftProtobuf.Message, SwiftProtobu
           self.result = .startOver(v)
         }
       }()
+      case 53: try {
+        var v: Phi_Host_V1_ProfileDeviceOnly?
+        var hadOneofValue = false
+        if let current = self.result {
+          hadOneofValue = true
+          if case .profileDeviceOnly(let m) = current {v = m}
+        }
+        try decoder.decodeSingularMessageField(value: &v)
+        if let v = v {
+          if hadOneofValue {try decoder.handleConflictingOneOf()}
+          self.result = .profileDeviceOnly(v)
+        }
+      }()
       default: break
       }
     }
@@ -33435,6 +33762,10 @@ nonisolated extension Phi_Host_V1_Completed: SwiftProtobuf.Message, SwiftProtobu
     case .startOver?: try {
       guard case .startOver(let v)? = self.result else { preconditionFailure() }
       try visitor.visitSingularMessageField(value: v, fieldNumber: 52)
+    }()
+    case .profileDeviceOnly?: try {
+      guard case .profileDeviceOnly(let v)? = self.result else { preconditionFailure() }
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 53)
     }()
     case nil: break
     }
@@ -34833,6 +35164,46 @@ nonisolated extension Phi_Host_V1_LocalProfileDeletion: SwiftProtobuf.Message, S
     if lhs.outcome != rhs.outcome {return false}
     if lhs.refusal != rhs.refusal {return false}
     if lhs.space != rhs.space {return false}
+    if lhs.revision != rhs.revision {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Phi_Host_V1_ProfileDeviceOnly: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".ProfileDeviceOnly"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}outcome\0\u{1}refusal\0\u{1}revision\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularEnumField(value: &self.outcome) }()
+      case 2: try { try decoder.decodeSingularEnumField(value: &self.refusal) }()
+      case 3: try { try decoder.decodeSingularInt64Field(value: &self.revision) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    if self.outcome != .unspecified {
+      try visitor.visitSingularEnumField(value: self.outcome, fieldNumber: 1)
+    }
+    if self.refusal != .unspecified {
+      try visitor.visitSingularEnumField(value: self.refusal, fieldNumber: 2)
+    }
+    if self.revision != 0 {
+      try visitor.visitSingularInt64Field(value: self.revision, fieldNumber: 3)
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Phi_Host_V1_ProfileDeviceOnly, rhs: Phi_Host_V1_ProfileDeviceOnly) -> Bool {
+    if lhs.outcome != rhs.outcome {return false}
+    if lhs.refusal != rhs.refusal {return false}
     if lhs.revision != rhs.revision {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
@@ -37901,7 +38272,7 @@ nonisolated extension Phi_Host_V1_ProfilesSnapshot: SwiftProtobuf.Message, Swift
 
 nonisolated extension Phi_Host_V1_ProfileRow: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".ProfileRow"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}id\0\u{3}display_name\0\u{1}available\0\u{3}device_only\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}id\0\u{3}display_name\0\u{1}available\0\u{3}device_only\0\u{3}in_account\0\u{3}leaving_account\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -37913,6 +38284,8 @@ nonisolated extension Phi_Host_V1_ProfileRow: SwiftProtobuf.Message, SwiftProtob
       case 2: try { try decoder.decodeSingularStringField(value: &self._displayName) }()
       case 3: try { try decoder.decodeSingularBoolField(value: &self.available) }()
       case 4: try { try decoder.decodeSingularBoolField(value: &self.deviceOnly) }()
+      case 5: try { try decoder.decodeSingularBoolField(value: &self.inAccount) }()
+      case 6: try { try decoder.decodeSingularBoolField(value: &self.leavingAccount) }()
       default: break
       }
     }
@@ -37935,6 +38308,12 @@ nonisolated extension Phi_Host_V1_ProfileRow: SwiftProtobuf.Message, SwiftProtob
     if self.deviceOnly != false {
       try visitor.visitSingularBoolField(value: self.deviceOnly, fieldNumber: 4)
     }
+    if self.inAccount != false {
+      try visitor.visitSingularBoolField(value: self.inAccount, fieldNumber: 5)
+    }
+    if self.leavingAccount != false {
+      try visitor.visitSingularBoolField(value: self.leavingAccount, fieldNumber: 6)
+    }
     try unknownFields.traverse(visitor: &visitor)
   }
 
@@ -37943,6 +38322,8 @@ nonisolated extension Phi_Host_V1_ProfileRow: SwiftProtobuf.Message, SwiftProtob
     if lhs._displayName != rhs._displayName {return false}
     if lhs.available != rhs.available {return false}
     if lhs.deviceOnly != rhs.deviceOnly {return false}
+    if lhs.inAccount != rhs.inAccount {return false}
+    if lhs.leavingAccount != rhs.leavingAccount {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }

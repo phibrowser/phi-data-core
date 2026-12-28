@@ -170,7 +170,11 @@ pub const ABI_MAJOR: u32 = 1;
 /// `shown_comparison` (`MigrationShownComparison`), only in the status that
 /// answers the verification. `PinRow.override_title` is the Pin's override
 /// title, as a bookmark row has it.
-pub const ABI_MINOR: u32 = 70;
+/// Minor 71 adds the command that makes a Profile device-only and takes one
+/// in the account out of it, `MakeProfileDeviceOnly` with its answer
+/// `ProfileDeviceOnly`, and the fields `in_account` and `leaving_account` of
+/// `ProfileRow`.
+pub const ABI_MINOR: u32 = 71;
 pub const HOST_SCHEMA: u32 = 1;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -834,6 +838,18 @@ pub fn submission(bytes: &[u8]) -> Result<Work, Refusal> {
                 profile: local_profile(profile)?,
             })
         }
+        pb::SubmissionWork::MakeProfileDeviceOnly(make) => {
+            let pb::MakeProfileDeviceOnly {
+                store,
+                profile,
+                remove_from_account,
+            } = *make;
+            Ok(Work::MakeProfileDeviceOnly {
+                store: StoreId::from_bytes(identifier(&store)?),
+                profile: local_profile(profile)?,
+                remove_from_account,
+            })
+        }
         pb::SubmissionWork::Migration(request) => migration_work(*request),
         pb::SubmissionWork::ListProfileDeletions(list) => Ok(Work::ListProfileDeletions {
             store: StoreId::from_bytes(identifier(&list.store)?),
@@ -1372,6 +1388,42 @@ fn sync_artifact_value(artifact: SyncArtifact) -> pb::SyncArtifact {
 
 /// A refusal of the user's deletion of a Profile, with the Space that
 /// `SPACE_NOT_DELETABLE` names; unspecified for none.
+/// The answer to [`Work::MakeProfileDeviceOnly`] (ABI 1.71).
+fn profile_device_only_message(
+    outcome: phi_store::data::profile_deletion::removal::Outcome,
+) -> pb::ProfileDeviceOnly {
+    use pb::{ProfileDeviceOnlyOutcome as O, ProfileDeviceOnlyRefusal as R};
+    use phi_store::data::profile_deletion::removal::{Outcome, Refusal};
+    let mut answer = pb::ProfileDeviceOnly::default();
+    match outcome {
+        Outcome::Already => answer.outcome = O::Already,
+        Outcome::Marked(revision) => {
+            answer.outcome = O::Marked;
+            answer.revision = revision.get();
+        }
+        Outcome::Removed(revision) => {
+            answer.outcome = O::Removed;
+            answer.revision = revision.get();
+        }
+        Outcome::Refused(refusal) => {
+            answer.outcome = O::Refused;
+            answer.refusal = match refusal {
+                Refusal::NotFound => R::NotFound,
+                Refusal::Absent => R::Absent,
+                Refusal::DefaultProfile => R::DefaultProfile,
+                Refusal::DeletionOpen => R::DeletionOpen,
+                Refusal::CleanupPending => R::CleanupPending,
+                Refusal::SetupOpen => R::SetupOpen,
+                Refusal::RenameOpen => R::RenameOpen,
+                Refusal::NotEnrolled => R::NotEnrolled,
+                Refusal::SyncPending => R::SyncPending,
+                Refusal::InUse => R::InUse,
+                Refusal::InAccount => R::InAccount,
+            };
+        }
+    }
+    answer
+}
 fn profile_deletion_refusal(refusal: Option<&UserRefusal>) -> (pb::ProfileDeletionRefusal, String) {
     use pb::ProfileDeletionRefusal as R;
     let Some(refusal) = refusal else {
@@ -3117,6 +3169,11 @@ fn event_message(event: Event) -> pb::Event {
                         }
                         pb::CompletedResult::LocalProfileDeletion(Box::new(answer))
                     }
+                    Completion::ProfileDeviceOnly(outcome) => {
+                        pb::CompletedResult::ProfileDeviceOnly(Box::new(
+                            profile_device_only_message(outcome),
+                        ))
+                    }
                     Completion::HeldInput(held) => {
                         pb::CompletedResult::HeldInput(Box::new(held_input_message(*held)))
                     }
@@ -3788,6 +3845,8 @@ fn snapshot_message(value: Snapshot) -> pb::Snapshot {
                             display_name: profile.display_name,
                             available: profile.available,
                             device_only: profile.device_only,
+                            in_account: profile.in_account,
+                            leaving_account: profile.leaving_account,
                         })
                         .collect(),
                 }))

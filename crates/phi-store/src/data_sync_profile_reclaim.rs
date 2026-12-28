@@ -389,8 +389,11 @@ impl Store<'_, '_> {
         if result.unavailable.len() != 1 {
             return Err(Error::InvalidData);
         }
-        let locals =
-            super::super::super::profiles::locals(&self.db, &result.native, BTreeMap::new())?;
+        // The check's list is the account's view; the host's answer is read
+        // the same way, so a device-only Profile does not make it stale. Its
+        // name still counts in the host's own answer of what is taken.
+        let listed = self.account_natives(&result.native)?;
+        let locals = super::super::super::profiles::locals(&self.db, &listed, BTreeMap::new())?;
         let native: BTreeMap<_, _> = locals
             .assignable
             .into_iter()

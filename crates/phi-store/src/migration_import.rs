@@ -685,7 +685,9 @@ pub(crate) fn write_sync(
     }
     // A Profile that the legacy client had mapped is in the account: its
     // agents' mark is refused, as the store refuses a host's mark on a
-    // mapped Profile (`docs/sync-design.md`, "Device-only Profiles").
+    // mapped Profile (`docs/sync-design.md`, "Device-only Profiles"). The
+    // plan never carries the mapping of a device-only Profile (import A3), so
+    // this only guards the invariant.
     tx.execute(
         "UPDATE profiles SET scope=0 WHERE scope=1 AND local_id IN (SELECT local_id FROM profile_mappings)",
         [],
@@ -943,6 +945,14 @@ fn rows(
     if let Some(sync) = &plan.sync {
         write_sync(tx, sync, r)?;
         write_enrollment(tx, plan, migration, export_digest, security)?;
+        // A removal from the account that the legacy client owed: its
+        // record reads the enrollment's epoch (import as shown, mapping 12).
+        // It names the header's commit, which the validation before the
+        // build's acceptance already holds.
+        for (local, global) in &sync.removals {
+            crate::data::stage_imported_removal(tx, local, global, r, HEADER_SEQUENCE, security)
+                .map_err(|e| rusqlite::Error::UserFunctionError(Box::new(e)))?;
+        }
     }
     write_settings(tx, &plan.settings, r)?;
     // The Pin scope state: actual and desired equal, generation 0, nothing

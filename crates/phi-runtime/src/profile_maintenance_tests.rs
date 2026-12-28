@@ -511,3 +511,73 @@ fn a_creation_whose_answer_never_came_is_asked_about_before_a_pass_between_two_r
         rows(&[("Default", "Me"), ("Profile 1", "Work")])
     );
 }
+
+#[test]
+fn a_profile_that_the_first_round_after_a_start_brought_is_adopted_without_another_round() {
+    let (mut second, clock, _first) = Host::another_device_added_meanwhile("Work");
+
+    // The first round after the start brings the Profile of the account,
+    // less than thirty seconds after the startup's own pass: the Store runs
+    // no pass for it.
+    let asked = second.rounds();
+    assert!(asked.contains(&"pull".to_owned()), "{asked:?}");
+    assert!(claim_of(&asked).is_empty(), "{asked:?}");
+
+    // No further round comes. When the thirty seconds are over the driver
+    // asks again, and the Profile is adopted without a round and without a
+    // request of the host.
+    clock.fetch_add(29_999, Ordering::SeqCst);
+    let asked = second.tells(0);
+    assert!(asked.is_empty(), "{asked:?}");
+    clock.fetch_add(1, Ordering::SeqCst);
+    let asked = second.tells(0);
+    assert!(!asked.contains(&"pull".to_owned()), "{asked:?}");
+    assert_eq!(
+        claim_of(&asked),
+        [COMPARE, PROFILE_KEY, NAMES, MAKE, NATIVES]
+    );
+    assert_eq!(
+        second.profile_rows(),
+        rows(&[("Default", "Me"), ("Profile 1", "Work")])
+    );
+    assert!(second.statuses.is_empty(), "{:?}", second.statuses);
+
+    // Nothing is asked again: the account has no Profile that this device
+    // does not have.
+    clock.fetch_add(60_000, Ordering::SeqCst);
+    let asked = second.tells(0);
+    assert!(!asked.contains(&PROFILES.to_owned()), "{asked:?}");
+}
+
+#[test]
+fn a_profile_that_cannot_be_made_is_asked_about_once_more_and_then_waits_for_a_round() {
+    let (mut second, clock, _first) = Host::another_device_added_meanwhile("Work");
+    second.making = Making::Refuses;
+
+    // The first round after the start brings the Profile; the ask that the
+    // Store declined is made again thirty seconds later, and the host
+    // refuses to make the Profile.
+    let asked = second.rounds();
+    assert!(claim_of(&asked).is_empty(), "{asked:?}");
+    clock.fetch_add(30_000, Ordering::SeqCst);
+    let asked = second.tells(0);
+    assert_eq!(
+        asked.iter().filter(|name| *name == MAKE).count(),
+        1,
+        "{asked:?}"
+    );
+    assert_eq!(second.profile_rows(), rows(&[("Default", "Me")]));
+
+    // The driver does not ask by itself again: a later pass comes only
+    // after a round, here the Store's own poll, whose end asks as before.
+    for _ in 0..8 {
+        clock.fetch_add(15_000, Ordering::SeqCst);
+        let asked = second.tells(0);
+        if asked.contains(&COMPARE.to_owned()) {
+            assert!(
+                first_of(&asked, "pull") < first_of(&asked, COMPARE),
+                "{asked:?}"
+            );
+        }
+    }
+}

@@ -1,5 +1,7 @@
 #[path = "data_profile_absence_tests.rs"]
 mod absence_tests;
+#[path = "data_profile_account_removal_tests.rs"]
+mod account_removal_tests;
 #[path = "data_profile_mapped_child_tests.rs"]
 mod mapped_children;
 #[path = "data_profile_remote_child_tests.rs"]

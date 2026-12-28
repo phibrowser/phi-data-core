@@ -461,6 +461,9 @@ impl Store<'_, '_> {
         let pairing_review::InventoryResult::Observed(rows) = inventory else {
             return Err(Error::SyncGate(round::Gate::AwaitingProfiles));
         };
+        // The review's inventory is the account's view; the host's list is read
+        // the same way, so a device-only Profile does not make it stale.
+        let rows = self.account_natives(&rows)?;
         if Some(&rows)!=active.context.inventory.as_ref() || Some(self.profile_locals(&rows)?)!=active.locals
             || local_rows(&self.db)?!=active.rows.ok_or(Error::StaleSession)? || Binding::read(&self.db,&r.public.local)?!=r.binding
             || metadata::names::unknown_for_local(&self.db,&r.public.local)?

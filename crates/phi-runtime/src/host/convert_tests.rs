@@ -1838,12 +1838,16 @@ fn reads_snapshots_and_changes_use_the_reference_messages() {
                         display_name: Some("Person 1".into()),
                         available: true,
                         device_only: false,
+                        in_account: false,
+                        leaving_account: false,
                     },
                     Profile {
                         id: profile("Profile 1"),
                         display_name: None,
                         available: false,
                         device_only: false,
+                        in_account: false,
+                        leaving_account: false,
                     },
                 ]),
             ),
@@ -1859,12 +1863,41 @@ fn reads_snapshots_and_changes_use_the_reference_messages() {
                         display_name: Some("Person 1".into()),
                         available: true,
                         device_only: false,
+                        in_account: false,
+                        leaving_account: false,
                     },
                     Profile {
                         id: profile("Profile 7"),
                         display_name: None,
                         available: true,
                         device_only: true,
+                        in_account: false,
+                        leaving_account: false,
+                    },
+                ]),
+            ),
+        ),
+        (
+            "event_completed_snapshot_profiles_in_account",
+            snapshot(
+                11,
+                3,
+                Content::Profiles(vec![
+                    Profile {
+                        id: profile("Default"),
+                        display_name: Some("Person 1".into()),
+                        available: true,
+                        device_only: false,
+                        in_account: true,
+                        leaving_account: false,
+                    },
+                    Profile {
+                        id: profile("Profile 7"),
+                        display_name: None,
+                        available: true,
+                        device_only: true,
+                        in_account: false,
+                        leaving_account: true,
                     },
                 ]),
             ),
@@ -6155,6 +6188,18 @@ fn the_users_deletion_of_a_profile_uses_the_reference_messages() {
         }
         other => panic!("{other:?}"),
     }
+    match submission(&reference("submission_make_profile_device_only")).unwrap() {
+        Work::MakeProfileDeviceOnly {
+            store,
+            profile,
+            remove_from_account,
+        } => {
+            assert_eq!(store, StoreId::from_bytes([2; 16]));
+            assert_eq!(profile.as_str(), "Profile 3");
+            assert!(remove_from_account);
+        }
+        other => panic!("{other:?}"),
+    }
     // A cancel names its operation, its store and its Profile exactly.
     let cancelling = |operation: Vec<u8>, store: Vec<u8>, profile: &str| {
         submission(
@@ -6277,6 +6322,28 @@ fn the_users_deletion_of_a_profile_uses_the_reference_messages() {
         )),
         reference("event_completed_profile_deletion_preview_refused")
     );
+    {
+        use phi_store::data::profile_deletion::removal::{Outcome, Refusal};
+        for (ticket, name, answer) in [
+            (
+                453,
+                "removed",
+                Outcome::Removed(StoreRevision::new(78).unwrap()),
+            ),
+            (454, "already", Outcome::Already),
+            (
+                455,
+                "refused_in_account",
+                Outcome::Refused(Refusal::InAccount),
+            ),
+        ] {
+            assert_eq!(
+                event(completed(ticket, Completion::ProfileDeviceOnly(answer))),
+                reference(&format!("event_completed_profile_device_only_{name}")),
+                "{name}"
+            );
+        }
+    }
     for (ticket, name, answer) in [
         (
             452,

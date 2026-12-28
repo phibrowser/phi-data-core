@@ -66,19 +66,25 @@ pub(in crate::data) fn recreate(
             return Err(Error::InvalidData);
         }
     }
-    let mut r = found.ok_or(Error::InvalidData)?;
-    if r.stage != Stage::Completed {
-        return Err(Error::InvalidData);
-    }
     let (revision, sequence) = header(db)?;
-    r.e.successor = Some(Successor {
+    let successor = Successor {
         deleted_version,
         deleted_at,
         revision: revision.checked_add(1).ok_or(Error::Exhausted)?,
         sequence: sequence.checked_add(1).ok_or(Error::Exhausted)?,
         raw: incoming.raw.clone(),
         payload: payload.to_vec(),
-    });
+    };
+    // A Profile that this device took out of the account ends the same way
+    // (`removal`): a newer live version is an account Profile that this
+    // device does not have.
+    let Some(mut r) = found else {
+        return removal::succeed(db, key, successor);
+    };
+    if r.stage != Stage::Completed {
+        return Err(Error::InvalidData);
+    }
+    r.e.successor = Some(successor);
     r.write(db)
 }
 pub(super) fn validate(db: &Connection, r: &Record) -> Result<(), Error> {
@@ -86,15 +92,37 @@ pub(super) fn validate(db: &Connection, r: &Record) -> Result<(), Error> {
         return Ok(());
     };
     let mapping = r.e.mapping.as_ref().ok_or(Error::InvalidData)?;
+    if r.stage != Stage::Completed {
+        return Err(Error::InvalidData);
+    }
+    validate_successor(
+        db,
+        s,
+        &mapping.remote,
+        r.e.completed_revision.ok_or(Error::InvalidData)?,
+        r.e.completed_sequence.ok_or(Error::InvalidData)?,
+        mapped::current_epoch(db, r)?,
+    )
+}
+/// The successor of a completed record that held the mapping to `remote`
+/// and completed at `revision` and `sequence`; `current` when the record
+/// belongs to the store's current enrollment.
+pub(super) fn validate_successor(
+    db: &Connection,
+    s: &Successor,
+    remote: &phi_core::ids::ProfileUuid,
+    revision: i64,
+    sequence: i64,
+    current: bool,
+) -> Result<(), Error> {
     let key = EntityKey {
         kind: projection::Kind::Profile,
-        identity: mapping.remote.as_bytes().to_vec(),
+        identity: remote.as_bytes().to_vec(),
     };
     let incoming = updates::decode_entity(&s.raw).map_err(|_| Error::InvalidData)?;
     let payload = wire::PhiEntity::decode(&s.payload).map_err(|_| Error::InvalidData)?;
-    let (revision, sequence) = header(db)?;
-    if r.stage != Stage::Completed
-        || s.deleted_at < 0
+    let (high_revision, high_sequence) = header(db)?;
+    if s.deleted_at < 0
         || s.deleted_version < 0
         || incoming.deleted
         || incoming.id.is_empty()
@@ -102,14 +130,14 @@ pub(super) fn validate(db: &Connection, r: &Record) -> Result<(), Error> {
         || incoming.tag != key.tag().map_err(|_| Error::InvalidData)?
         || EntityKey::from_payload(&s.payload).map_err(|_| Error::InvalidData)? != key
         || projection::validate_known_scalars(&payload).is_err()
-        || s.revision <= r.e.completed_revision.ok_or(Error::InvalidData)?
-        || s.revision > revision
-        || s.sequence <= r.e.completed_sequence.ok_or(Error::InvalidData)?
-        || s.sequence > sequence
+        || s.revision <= revision
+        || s.revision > high_revision
+        || s.sequence <= sequence
+        || s.sequence > high_sequence
     {
         return Err(Error::InvalidData);
     }
-    if mapped::current_epoch(db, r)? {
+    if current {
         let raw: Option<Vec<u8>> = db
             .query_row(
                 "SELECT envelope FROM unreadable_arrivals WHERE tag_hash=? AND server_version=?",

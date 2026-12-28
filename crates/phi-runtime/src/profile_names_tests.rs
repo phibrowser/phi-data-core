@@ -491,3 +491,34 @@ fn two_profiles_with_one_name_are_told_apart_and_the_account_has_both_names() {
     assert!(!told.contains(&RENAME.to_owned()), "{told:?}");
     assert!(!publishes_a_profile(&told), "{told:?}");
 }
+
+/// As `a_profile_gets_back_the_name_that_it_lost_to_a_suffix`, on a device
+/// that keeps a device-only Profile (`docs/sync-design.md`, "Device-only
+/// Profiles"): the host's answer to the check lists it, and the Profile
+/// still gets its name back. (Before the correction the check was refused
+/// as stale in every round and the suffix stayed.)
+#[test]
+fn a_profile_gets_back_its_name_beside_a_device_only_profile() {
+    let (mut second, _first) = Host::another_device_added_refusing("Work", "work");
+    second.keeps_device_only("Agents");
+    second.starts(None);
+    assert_eq!(second.native_names(), ["work", "Agents", "Work (2)"]);
+    second.renaming = Renaming::Renames;
+    let renames = second.renames.len();
+    let told = second.round_asks();
+    assert_eq!(
+        second.asked_renames()[renames..],
+        [
+            ("Default".to_owned(), "Person 1".to_owned(), false),
+            ("Profile 2".to_owned(), "Work".to_owned(), false)
+        ]
+    );
+    // The rename back follows the check.
+    assert!(
+        told.iter().rposition(|asked| asked == RENAME) > Some(at(&told, NAMES)),
+        "{told:?}"
+    );
+    assert_eq!(second.native_names(), ["Person 1", "Agents", "Work"]);
+    let told = second.round_asks();
+    assert!(!told.contains(&NAMES.to_owned()), "{told:?}");
+}

@@ -278,6 +278,49 @@ impl Session<'_, '_, '_> {
         }
     }
 
+    /// Makes a Profile of this device device-only (ABI 1.71): the Store's
+    /// command, refused while this runtime drives the user's deletion of the
+    /// Profile. A Profile that left the account withdraws its Chromium
+    /// passphrase (the notice follows) and the next round publishes its
+    /// tombstone.
+    pub(super) fn make_profile_device_only(
+        &mut self,
+        store: StoreId,
+        profile: &LocalProfileId,
+        remove_from_account: bool,
+    ) -> Completion {
+        use phi_store::data::profile_deletion::removal::{Outcome, Refusal};
+        if store != self.token.store() {
+            return Completion::Failed(data::Error::StaleSession);
+        }
+        if self
+            .deletions
+            .drive
+            .as_ref()
+            .is_some_and(|drive| drive.head.profile == *profile)
+        {
+            return Completion::ProfileDeviceOnly(Outcome::Refused(Refusal::DeletionOpen));
+        }
+        match self
+            .store
+            .make_profile_device_only(self.token, profile, remove_from_account)
+        {
+            Ok(outcome) => {
+                match outcome {
+                    Outcome::Marked(_) => self.announce(&[Family::Profiles, Family::Spaces]),
+                    Outcome::Removed(_) => {
+                        self.announce(&[Family::Profiles, Family::Spaces, Family::Pins]);
+                        self.mount.chromium_keys_changed();
+                        self.local_edit();
+                    }
+                    Outcome::Already | Outcome::Refused(_) => {}
+                }
+                Completion::ProfileDeviceOnly(outcome)
+            }
+            Err(error) => Completion::Failed(error),
+        }
+    }
+
     /// The user gives up the prepared deletion of a Profile. A deletion in
     /// flight is not cancelled under its host: its step answers first. A
     /// dispatched one cannot be cancelled: the host may have deleted the

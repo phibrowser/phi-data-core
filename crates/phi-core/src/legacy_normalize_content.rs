@@ -418,9 +418,18 @@ impl Work {
     /// Repairs the entry `key` of the sync part `part` refused for `reason`.
     fn repair_entry(&mut self, reason: RefusalReason, part: &str, key: &str) {
         match reason {
+            R::ProfileMappingLocalMissing => {
+                // A Profile that left the account while its tombstone was
+                // still owed (a `detached:` intent and a published Profile
+                // cursor that holds no deletion yet) is carried as the core's
+                // own removal (`legacy_import::sync::owed_removals`): the
+                // tombstone is still sent, and the mapping is bookkeeping.
+                self.edit_entry(part, key, reason, |v, k| {
+                    remove(Some(v), k).then_some(Action::BookkeepingDropped)
+                });
+            }
             R::ProfileMappingGlobalEmpty
             | R::ProfileMappingGlobalDuplicate
-            | R::ProfileMappingLocalMissing
             | R::SpaceMappingGlobalEmpty
             | R::SpaceMappingGlobalDuplicate => {
                 // The legacy reverse lookup keeps the smallest local ID, which

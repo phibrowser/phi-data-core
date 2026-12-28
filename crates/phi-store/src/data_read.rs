@@ -246,6 +246,13 @@ pub struct Profile {
     /// anything it owns is in the account (`docs/sync-design.md`,
     /// "Device-only Profiles").
     pub device_only: bool,
+    /// The Profile is mapped to a Profile of the account (ABI 1.71).
+    pub in_account: bool,
+    /// The Profile was taken out of the account and the tombstone of its
+    /// account Profile is not settled yet (ABI 1.71;
+    /// `profile_deletion::removal`). Such a Profile is device-only, and a
+    /// native list that no longer marks it does not make it ordinary yet.
+    pub leaving_account: bool,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -380,8 +387,9 @@ pub fn families(command: &Command) -> &'static [Family] {
 }
 
 fn profiles(db: &Connection) -> Result<Vec<Profile>, Error> {
+    let leaving = profile_deletion::removal::leaving(db)?;
     let mut query = db.prepare(
-        "SELECT local_id,display_name,availability=0,scope=1 FROM profiles ORDER BY local_id",
+        "SELECT local_id,display_name,availability=0,scope=1,EXISTS(SELECT 1 FROM profile_mappings m WHERE m.local_id=profiles.local_id) FROM profiles ORDER BY local_id",
     )?;
     let rows = query.query_map([], |r| {
         Ok((
@@ -389,15 +397,18 @@ fn profiles(db: &Connection) -> Result<Vec<Profile>, Error> {
             r.get::<_, Option<String>>(1)?,
             r.get::<_, bool>(2)?,
             r.get::<_, bool>(3)?,
+            r.get::<_, bool>(4)?,
         ))
     })?;
     rows.map(|row| {
-        let (id, display_name, available, device_only) = row?;
+        let (id, display_name, available, device_only, in_account) = row?;
         Ok(Profile {
+            leaving_account: leaving.contains(&id),
             id: LocalProfileId::new(id).map_err(|_| Error::InvalidData)?,
             display_name,
             available,
             device_only,
+            in_account,
         })
     })
     .collect()

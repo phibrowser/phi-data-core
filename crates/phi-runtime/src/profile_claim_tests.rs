@@ -5,6 +5,8 @@ use super::*;
 
 #[path = "profile_backfill_tests.rs"]
 mod backfill;
+#[path = "profile_claim_device_only_tests.rs"]
+mod device_only;
 #[path = "profile_maintenance_tests.rs"]
 mod maintenance;
 #[path = "profile_names_tests.rs"]

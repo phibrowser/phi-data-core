@@ -79,8 +79,10 @@ pub(super) struct Natives {
 /// the Store for a list that is not valid.
 pub(super) type Followed = Result<NativeProfilesFollowed, data::Error>;
 
-/// The Profile rows of the read model, each with whether it is available.
-pub(super) type Marks = BTreeMap<LocalProfileId, bool>;
+/// The Profile rows of the read model, each with whether it is available,
+/// device-only, in the account and leaving it (ABI 1.71: a follow can end
+/// the leaving's wait, and a registration maps a row).
+pub(super) type Marks = BTreeMap<LocalProfileId, (bool, bool, bool, bool)>;
 
 fn natives(list: Vec<NativeProfileName>) -> Vec<pairing_review::NativeProfile> {
     list.into_iter()
@@ -123,14 +125,24 @@ impl Session<'_, '_, '_> {
         }
     }
 
-    /// The Profile rows of the read model with their availability, or none
-    /// when they cannot be read.
+    /// The Profile rows of the read model with their availability and their
+    /// three flags, or none when they cannot be read.
     pub(super) fn profile_marks(&self) -> Option<Marks> {
         match self.store.read(self.token, Family::Profiles) {
             Ok(snapshot) => match snapshot.content {
                 Content::Profiles(rows) => Some(
                     rows.into_iter()
-                        .map(|row| (row.id, row.available))
+                        .map(|row| {
+                            (
+                                row.id,
+                                (
+                                    row.available,
+                                    row.device_only,
+                                    row.in_account,
+                                    row.leaving_account,
+                                ),
+                            )
+                        })
                         .collect(),
                 ),
                 _ => None,
@@ -141,7 +153,7 @@ impl Session<'_, '_, '_> {
 
     /// Announces the Profiles and the Spaces when a step of the Store that
     /// reconciles inside moved them: a row other than `own` came or went, or
-    /// a row's availability changed. `own` is the row that the step itself
+    /// a row's availability or one of its flags changed. `own` is the row that the step itself
     /// writes, as a creation does. Another change of the step is announced
     /// by its module as before.
     pub(super) fn followed_natives(&mut self, before: Option<Marks>, own: Option<&LocalProfileId>) {

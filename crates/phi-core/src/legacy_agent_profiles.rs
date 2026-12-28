@@ -47,6 +47,44 @@ impl Marks {
     pub fn agent(&self, id: &str, name: &str) -> bool {
         name == RESERVED_NAME || self.ids().contains(id)
     }
+
+    /// Reads a device default that marks the agents' Profiles, as the Mac
+    /// reads it: `stringArray(forKey:)` (an array of strings, or nothing) and
+    /// `string(forKey:)` (a string, or nothing). Other keys and other values
+    /// mark nothing.
+    pub fn read(&mut self, key: &str, bytes: &[u8]) {
+        use crate::legacy_import::plist;
+        match (key, plist::decode(bytes)) {
+            (AGENT_ONLY_IDS_KEY, Ok(plist::Value::Array(items))) => {
+                self.ids = items
+                    .into_iter()
+                    .map(|item| match item {
+                        plist::Value::String(id) => Some(id),
+                        _ => None,
+                    })
+                    .collect();
+            }
+            (FALLBACK_ID_KEY, Ok(plist::Value::String(id))) => {
+                self.fallback = Some(id);
+            }
+            _ => {}
+        }
+    }
+
+    /// The marks of an export: its device defaults (every domain but the
+    /// account's), as the import's planner reads them.
+    pub fn of(records: &[crate::legacy_export::Record]) -> Self {
+        use crate::legacy_export::{Body, DefaultsDomain};
+        let mut marks = Self::default();
+        for record in records {
+            if let Body::Default(value) = &record.body
+                && value.domain != DefaultsDomain::Account
+            {
+                marks.read(&value.key, &value.value);
+            }
+        }
+        marks
+    }
 }
 
 #[cfg(test)]

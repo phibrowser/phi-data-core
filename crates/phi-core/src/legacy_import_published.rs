@@ -419,6 +419,15 @@ impl<'a> Planner<'a> {
                 continue;
             }
             let identity = String::from_utf8_lossy(&plan.cursors[index].identity).into_owned();
+            if kind == KIND_PROFILE && plan.removals.iter().any(|(_, global)| *global == identity) {
+                // A carried removal from the account, as the core's command
+                // leaves the cursor (`deletion::local_complete`): no claim, no
+                // baseline name and no outbound projection.
+                plan.cursors[index].local_claim = None;
+                plan.cursors[index].baseline_local_name = None;
+                plan.cursors[index].pending_outbound = None;
+                continue;
+            }
             if kind == KIND_PROFILE {
                 let local = plan
                     .profile_mappings

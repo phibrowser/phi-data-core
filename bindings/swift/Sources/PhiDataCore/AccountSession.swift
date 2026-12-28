@@ -984,6 +984,33 @@ public final class AccountSession: @unchecked Sendable {
         return deletion
     }
 
+    /// Makes a Profile of this device device-only (ABI 1.71): kept on this
+    /// device and out of the account. The core asks nothing of the app. A
+    /// Profile that is not in the account (`ProfileRow.inAccount` false)
+    /// answers `.marked`. A Profile in the account answers `.refused` with
+    /// `.inAccount` unless `removeFromAccount` is set, which the app sets
+    /// only after the user confirmed that the Profile leaves the account and
+    /// that every other device deletes its copy; then the answer is
+    /// `.removed` and the next round publishes the removal. `.already` means
+    /// that nothing changed. After `.marked`, `.removed` or `.already` the app
+    /// marks the Profile in its own record first and follows the native
+    /// Profiles after that (`followNativeProfiles`), so that no native list
+    /// without the mark reaches the core in between. A refusal changes
+    /// nothing; `.syncPending` and `.setupOpen` mean "try again later".
+    public func makeProfileDeviceOnly(
+        profile: String, removeFromAccount: Bool
+    ) async throws -> Phi_Host_V1_ProfileDeviceOnly {
+        var submission = Phi_Host_V1_Submission()
+        submission.makeProfileDeviceOnly.store = mounted.store
+        submission.makeProfileDeviceOnly.profile = profile
+        submission.makeProfileDeviceOnly.removeFromAccount = removeFromAccount
+        guard case .profileDeviceOnly(let answer)? = try await complete(submission).result
+        else {
+            throw AccountSessionError.unexpectedAnswer
+        }
+        return answer
+    }
+
     /// Gives up the deletion of a Profile that is prepared (ABI 1.52): one
     /// that `listProfileDeletions` shows as `.prepared`, for example after a
     /// check that an import or an agent refused. The Profile takes commands

@@ -80,8 +80,8 @@ fn every_reference_case_decodes_and_encodes_to_the_reference_bytes() {
         "core_info",
         CoreInfo {
             abi_major: 1,
-            abi_minor: 70,
-            core_version: "0.7.0".into(),
+            abi_minor: 71,
+            core_version: "0.8.0".into(),
             host_schema: 1,
             data_schema: 13,
             max_message_bytes: 16_777_216,
@@ -1431,12 +1431,16 @@ fn every_reference_case_decodes_and_encodes_to_the_reference_bytes() {
                         display_name: Some("Person 1".into()),
                         available: true,
                         device_only: false,
+                        in_account: false,
+                        leaving_account: false,
                     },
                     ProfileRow {
                         id: "Profile 1".into(),
                         display_name: None,
                         available: false,
                         device_only: false,
+                        in_account: false,
+                        leaving_account: false,
                     },
                 ],
             })),
@@ -1455,12 +1459,44 @@ fn every_reference_case_decodes_and_encodes_to_the_reference_bytes() {
                         display_name: Some("Person 1".into()),
                         available: true,
                         device_only: false,
+                        in_account: false,
+                        leaving_account: false,
                     },
                     ProfileRow {
                         id: "Profile 7".into(),
                         display_name: None,
                         available: true,
                         device_only: true,
+                        in_account: false,
+                        leaving_account: false,
+                    },
+                ],
+            })),
+        ),
+    );
+    // ABI 1.71: a Profile in the account and one leaving it.
+    cases.check(
+        "event_completed_snapshot_profiles_in_account",
+        snapshot(
+            11,
+            3,
+            SnapshotContent::Profiles(Box::new(ProfilesSnapshot {
+                profiles: vec![
+                    ProfileRow {
+                        id: "Default".into(),
+                        display_name: Some("Person 1".into()),
+                        available: true,
+                        device_only: false,
+                        in_account: true,
+                        leaving_account: false,
+                    },
+                    ProfileRow {
+                        id: "Profile 7".into(),
+                        display_name: None,
+                        available: true,
+                        device_only: true,
+                        in_account: false,
+                        leaving_account: true,
                     },
                 ],
             })),
@@ -3296,6 +3332,53 @@ fn every_reference_case_decodes_and_encodes_to_the_reference_bytes() {
             ))),
         },
     );
+    cases.check(
+        "submission_make_profile_device_only",
+        Submission {
+            work: Some(SubmissionWork::MakeProfileDeviceOnly(Box::new(
+                MakeProfileDeviceOnly {
+                    store: id(2),
+                    profile: "Profile 3".into(),
+                    remove_from_account: true,
+                },
+            ))),
+        },
+    );
+    for (ticket, name, outcome, refusal, revision) in [
+        (
+            453,
+            "removed",
+            ProfileDeviceOnlyOutcome::Removed,
+            ProfileDeviceOnlyRefusal::Unspecified,
+            78,
+        ),
+        (
+            454,
+            "already",
+            ProfileDeviceOnlyOutcome::Already,
+            ProfileDeviceOnlyRefusal::Unspecified,
+            0,
+        ),
+        (
+            455,
+            "refused_in_account",
+            ProfileDeviceOnlyOutcome::Refused,
+            ProfileDeviceOnlyRefusal::InAccount,
+            0,
+        ),
+    ] {
+        cases.check(
+            &format!("event_completed_profile_device_only_{name}"),
+            completed(
+                ticket,
+                CompletedResult::ProfileDeviceOnly(Box::new(ProfileDeviceOnly {
+                    outcome,
+                    refusal,
+                    revision,
+                })),
+            ),
+        );
+    }
     cases.check(
         "submission_list_profile_deletions",
         Submission {

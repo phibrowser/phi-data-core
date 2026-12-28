@@ -137,6 +137,13 @@ pub struct SyncPlan {
     pub deleted_rules: BTreeMap<String, i64>,
     /// The local state of the published items (ruling R6).
     pub state: super::published::Published,
+    /// `(local Profile ID, global UUID)` of the Profiles that the legacy
+    /// client took out of the account and kept for its agents while the
+    /// tombstone of their account Profile was still owed (see
+    /// [`owed_removals`]), in local ID order. The import carries the removal
+    /// as the core's own command leaves it (ABI 1.71): the cursor owes the
+    /// tombstone and the store records the removal.
+    pub removals: Vec<(String, String)>,
 }
 
 /// Whether a legacy owned cursor is a finalized deletion (not carried, P4).
@@ -394,6 +401,12 @@ impl<'a> Planner<'a> {
         let form = self.form(state);
         let profile_mappings = self.profile_mappings(state, profiles);
         let space_mappings = self.space_mappings(state, spaces);
+        let removals = owed_removals(
+            state,
+            profiles
+                .iter()
+                .map(|p| (p.local_id.as_str(), p.device_only)),
+        );
         let mut cursors = Vec::new();
         let mut deleted_rules = BTreeMap::new();
         if matches!(form, Form::Active { .. }) {
@@ -406,7 +419,7 @@ impl<'a> Planner<'a> {
                 &mut cursors,
                 &mut deleted_rules,
             );
-            self.metadata_cursors(state, &mut cursors);
+            self.metadata_cursors(state, &removals, &mut cursors);
         }
         cursors.sort_by(|a, b| (a.kind, &a.identity).cmp(&(b.kind, &b.identity)));
         let active = matches!(form, Form::Active { .. });
@@ -462,6 +475,7 @@ impl<'a> Planner<'a> {
                 BTreeMap::new()
             },
             state: super::published::Published::default(),
+            removals: if active { removals } else { Vec::new() },
         })
     }
 
@@ -488,7 +502,7 @@ impl<'a> Planner<'a> {
                 );
                 continue;
             }
-            if !profiles.iter().any(|p| &p.local_id == local) {
+            let Some(profile) = profiles.iter().find(|p| &p.local_id == local) else {
                 // The local Profile of a deletion that waits for publication
                 // is gone already: its mapping is evidence only (C7).
                 if !intended(state, global, local) {
@@ -498,6 +512,34 @@ impl<'a> Planner<'a> {
                         local,
                     );
                 }
+                continue;
+            };
+            // A Profile that the legacy client kept for its agents is not one
+            // of the legacy sync's local Profiles: it showed it as a Profile
+            // of this device, also when it had taken it out of the account
+            // (a `detached:` deletion intent, Mac 2.23) and still holds its
+            // mapping. Its mapping is dropped (and counted by the
+            // normalization), so that the account's tombstone of the Profile
+            // never reaches the device's Profile and its data. Without the
+            // mark (the legacy client writes the intent first and the mark
+            // second), the Profile is shown as a user Profile: its mapping is
+            // dropped only once the account holds the tombstone, which would
+            // delete it; while the tombstone is owed the intent stays evidence,
+            // as for any present Profile (C7). `Default` is never kept on the
+            // device.
+            let left = local != "Default"
+                && detached(state, global, local)
+                && state
+                    .spaces
+                    .as_ref()
+                    .and_then(|t| t.profile_cursors.get(global))
+                    .is_some_and(profile_finalized);
+            if profile.device_only || left {
+                self.refuse_entry(
+                    RefusalReason::ProfileMappingLocalMissing,
+                    legacy_sync::PROFILE_MAPPINGS_KEY,
+                    local,
+                );
                 continue;
             }
             out.push((local.clone(), global.clone()));
@@ -803,7 +845,12 @@ impl<'a> Planner<'a> {
         Some((identity, claim))
     }
 
-    fn metadata_cursors(&mut self, state: &State, out: &mut Vec<CursorRow>) {
+    fn metadata_cursors(
+        &mut self,
+        state: &State,
+        removals: &[(String, String)],
+        out: &mut Vec<CursorRow>,
+    ) {
         let Some(table) = &state.spaces else {
             return;
         };
@@ -830,12 +877,16 @@ impl<'a> Planner<'a> {
             });
         }
         for (uuid, cursor) in &table.profile_cursors {
+            // An owed removal from the account is carried as the core's
+            // command leaves it: the cursor owes the tombstone.
+            let removed = removals.iter().any(|(_, global)| global == uuid);
             if profile_finalized(cursor)
                 || profile_inbound_only(cursor)
-                || state
-                    .deletion_intents
-                    .as_ref()
-                    .is_some_and(|i| i.contains_key(uuid))
+                || (!removed
+                    && state
+                        .deletion_intents
+                        .as_ref()
+                        .is_some_and(|i| i.contains_key(uuid)))
             {
                 continue;
             }
@@ -854,13 +905,52 @@ impl<'a> Planner<'a> {
                     .map(|b| legacy_sync::envelope(KIND_PROFILE as u32, b)),
                 baseline_local_name: cursor.local_name_at_baseline.clone(),
                 converged_local_name: cursor.converged_local_name.clone(),
-                pending_delete: cursor.pending_delete,
+                pending_delete: cursor.pending_delete || removed,
                 delete_rejections: cursor.delete_reject_rounds,
                 deleted_before_publish: cursor.deleted_before_publish == Some(true),
                 ..CursorRow::default()
             });
         }
     }
+}
+
+/// The Profiles that the legacy client took out of the account while the
+/// tombstone of their account Profile is still owed ([`SyncPlan::removals`]),
+/// of the export's present Profiles given as `(local ID, kept for the
+/// agents)`: one with the agents' mark (never `Default`), a `detached:` intent
+/// that names it, and a Profile cursor that is published and holds neither a
+/// deletion nor a tombstone of the account. The mapping, which the legacy
+/// client keeps until its retention, is not read: the planner refuses it and
+/// the normalization drops it. One that was never published owes nothing:
+/// the legacy client ends it locally, and so does the import. The verifier
+/// reads the same rule (`legacy_verify`).
+pub fn owed_removals<'p>(
+    state: &State,
+    profiles: impl IntoIterator<Item = (&'p str, bool)>,
+) -> Vec<(String, String)> {
+    let (Some(intents), Some(table)) = (&state.deletion_intents, &state.spaces) else {
+        return Vec::new();
+    };
+    let kept: BTreeSet<&str> = profiles
+        .into_iter()
+        .filter(|(local, agents)| *agents && *local != "Default")
+        .map(|(local, _)| local)
+        .collect();
+    let mut out: Vec<(String, String)> = intents
+        .iter()
+        .filter_map(|(global, entry)| {
+            let local = entry.strip_prefix(legacy_sync::DETACHED_PREFIX)?;
+            let cursor = table.profile_cursors.get(global)?;
+            (kept.contains(local)
+                && !profile_finalized(cursor)
+                && !cursor.pending_tombstone
+                && cursor.entity_id.as_deref().is_some_and(|id| !id.is_empty())
+                && cursor.version > 0)
+                .then(|| (local.to_owned(), global.clone()))
+        })
+        .collect();
+    out.sort();
+    out
 }
 
 /// Whether the legacy client's Profile deletion intents name the account
@@ -870,6 +960,17 @@ pub fn intended(state: &State, global: &str, local: &str) -> bool {
         .deletion_intents
         .as_ref()
         .is_some_and(|i| i.get(global).is_some_and(|l| l == local))
+}
+
+/// Whether the legacy client's deletion journal names the account Profile
+/// `global` as one that left the account while the local Profile `local`
+/// stays on the device ([`legacy_sync::DETACHED_PREFIX`]).
+pub fn detached(state: &State, global: &str, local: &str) -> bool {
+    state.deletion_intents.as_ref().is_some_and(|i| {
+        i.get(global)
+            .and_then(|l| l.strip_prefix(legacy_sync::DETACHED_PREFIX))
+            == Some(local)
+    })
 }
 
 /// A Space the legacy client knew as deleted, hidden or purged (P4).

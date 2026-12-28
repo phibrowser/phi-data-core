@@ -442,3 +442,65 @@ fn refresh_domain_read_and_changed_local_revision_retire_discovery_without_effec
         .validate_device_authorization(store.token(), &proof)
         .unwrap();
 }
+
+/// The comparison of names in a discovery on a device that keeps a
+/// device-only Profile (`docs/sync-design.md`, "Device-only Profiles"): the
+/// host answers with its whole native list, the device-only Profile
+/// included, as every native list carries it. The names step reads the
+/// list through the account's view, as the inventory step of the same
+/// discovery does, so the comparison holds and the claim is made. The
+/// device-only Profile is never offered for adoption, whatever its name.
+#[test]
+fn a_device_only_profile_in_the_hosts_list_leaves_the_comparison_of_names_valid() {
+    let f = Fixture::new();
+    let mut lock = locking::AccountLock::acquire(&f.dir).unwrap();
+    let mut control = ControlStore::open(&mut lock, &f.identity).unwrap();
+    let mut store = Store::open(&mut control, &f.path).unwrap();
+    let (private, proof) = paired(&mut store);
+    drain(&mut store, &private, &proof, &["a"]);
+    // The device-only Profile has the name of the account's Profile.
+    let whole = vec![
+        NativeProfile {
+            id: LocalProfileId::new("Default".into()).unwrap(),
+            name: "Local".into(),
+            device_only: false,
+        },
+        NativeProfile {
+            id: LocalProfileId::new("Profile 7".into()).unwrap(),
+            name: "Entity a".into(),
+            device_only: true,
+        },
+    ];
+    store
+        .reconcile_native_profiles(store.token(), &whole)
+        .unwrap();
+    let a = store
+        .begin_profile_discovery(store.token(), domain(), &proof, &private, 0)
+        .unwrap();
+    let handle = a.handle().clone();
+    let a = store
+        .finish_profile_discovery_inventory(a, InventoryResult::Observed(whole.clone()), 0)
+        .unwrap();
+    store
+        .finish_profile_discovery_list(a, 200, br#"[{"profile_uuid":"a"}]"#, 0)
+        .unwrap();
+    let a = read(&mut store, &handle, 0);
+    let body = key(&store, &private, &proof, "a", Some(false));
+    store
+        .finish_profile_discovery_key(a, 200, &body, &private, 0)
+        .unwrap();
+    let Work::Compare(a) = store
+        .next_profile_discovery(store.token(), &handle, 0)
+        .unwrap()
+    else {
+        panic!("compare")
+    };
+    assert_eq!(a.name(), "Entity a");
+    // Only the ordinary Profile is compared.
+    assert_eq!(a.locals().len(), 1);
+    let claim = store
+        .finish_profile_discovery_names(a, &[false], InventoryResult::Observed(whole), 0)
+        .unwrap();
+    assert_eq!(claim.profile().as_str(), "a");
+    assert_eq!(claim.target(), &Target::Create);
+}

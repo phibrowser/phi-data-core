@@ -636,6 +636,16 @@
 //! path; it is answered once, with the status of the build, and not stored.
 //! It counts no held input, names no Pin and says nothing about a round, so
 //! the rule holds.
+//!
+//! Revisited for the command that makes a Profile device-only (ABI 1.71,
+//! 2026-12-25). Two messages were added, the request
+//! `MakeProfileDeviceOnly` with one `bytes` member (its store) and the answer
+//! `ProfileDeviceOnly`, with the enumerations `ProfileDeviceOnlyOutcome` and
+//! `ProfileDeviceOnlyRefusal`, and two booleans of `ProfileRow`; no call was
+//! added. The answer is one outcome, one reason and a view revision, the
+//! booleans say whether a Profile is in the account and whether it is
+//! leaving it; none counts held input, names a Pin or says anything about a
+//! round, so the rule holds.
 
 const EXPORTED: [&str; 21] = [
     "phi_core_abi_version",
@@ -666,7 +676,7 @@ const EXPORTED: [&str; 21] = [
 /// input, and none carries a secret. The read model has six families: Profiles, Spaces, Pins, Bookmarks,
 /// Rules and Settings. The Pins family lists materialized Pins of the actual
 /// scope only.
-const HOST_MESSAGES: [&str; 342] = [
+const HOST_MESSAGES: [&str; 344] = [
     "CoreInfo",
     "OpenRequest",
     "Submission",
@@ -705,6 +715,7 @@ const HOST_MESSAGES: [&str; 342] = [
     "PreviewProfileDeletion",
     "DeleteLocalProfile",
     "CancelLocalProfileDeletion",
+    "MakeProfileDeviceOnly",
     "ListProfileDeletions",
     "ReadHeldInput",
     "ReadPinRepairCases",
@@ -933,6 +944,7 @@ const HOST_MESSAGES: [&str; 342] = [
     "ProfileDeletionPreview",
     "SpaceRemoval",
     "LocalProfileDeletion",
+    "ProfileDeviceOnly",
     "HeldInput",
     "BookmarkDeletionPreview",
     "BookmarkDeletionWarnings",
@@ -1200,7 +1212,7 @@ fn the_host_schema_has_one_unlock_status_one_reviewed_held_input_read_and_one_re
 /// image, an opaque repair or transition reference, or the body of a request
 /// to the key service and of its answer, which hold sealed envelopes and
 /// public keys. None is a key, a recovery code or a token.
-const BYTES_MEMBERS: [&str; 138] = [
+const BYTES_MEMBERS: [&str; 139] = [
     "ReadPinIdChanges.operation",
     "ReadLastPinScopeConversion.store",
     "FollowNativeProfiles.store",
@@ -1240,6 +1252,7 @@ const BYTES_MEMBERS: [&str; 138] = [
     "DeleteLocalProfile.store",
     "CancelLocalProfileDeletion.operation",
     "CancelLocalProfileDeletion.store",
+    "MakeProfileDeviceOnly.store",
     "ListProfileDeletions.store",
     "ReadHeldInput.store",
     "ReadPinRepairCases.store",

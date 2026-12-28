@@ -39,6 +39,9 @@ pub(super) struct Expect {
     /// The `(cursor kind, identity)` of each carried pending deletion of a
     /// bookmark, folder or Pin, which takes the record of a local deletion.
     pub deletions: Vec<(i64, Vec<u8>)>,
+    /// `(local Profile ID, global UUID)` of each carried removal from the
+    /// account (`legacy_import::sync::owed_removals`).
+    pub removals: Vec<(String, String)>,
 }
 
 fn finalized(c: &OwnedCursor) -> bool {
@@ -103,6 +106,7 @@ pub(super) fn expect(records: &[Record]) -> Option<Expect> {
         published: BTreeSet::new(),
         withheld: BTreeSet::new(),
         deletions: Vec::new(),
+        removals: Vec::new(),
         cursors: Vec::new(),
         profile_mappings: Vec::new(),
         space_mappings: Vec::new(),
@@ -141,6 +145,19 @@ pub(super) fn expect(records: &[Record]) -> Option<Expect> {
     if !active {
         return Some(out);
     }
+    // The removals that the legacy client owed, read by the planner's rule
+    // from the export's Profiles and the device's agents' marks.
+    let marks = crate::legacy_agent_profiles::Marks::of(records);
+    out.removals = crate::legacy_import::sync::owed_removals(
+        &state,
+        records.iter().filter_map(|r| match &r.body {
+            Body::MacProfile(p) => Some((
+                p.profile_id.as_str(),
+                marks.agent(&p.profile_id, p.display_name.as_deref().unwrap_or("")),
+            )),
+            _ => None,
+        }),
+    );
     for (local, global) in &profiles {
         // The mapping of a gone Profile whose deletion waits for publication
         // is evidence only (C7).
@@ -431,13 +448,17 @@ pub(super) fn expect(records: &[Record]) -> Option<Expect> {
         }
         for (uuid, c) in &table.profile_cursors {
             // A Profile that a deletion intent names takes no carried cursor
-            // (C7): the replay delivers it again.
+            // (C7): the replay delivers it again. A carried removal from the
+            // account keeps its cursor as the core's command leaves it: the
+            // tombstone owed, no claim, no baseline name, no outbound.
+            let removed = out.removals.iter().any(|(_, g)| g == uuid);
             if c.deleted_at_ms.is_some()
                 || c.purged_at_ms.is_some()
-                || state
-                    .deletion_intents
-                    .as_ref()
-                    .is_some_and(|i| i.contains_key(uuid))
+                || (!removed
+                    && state
+                        .deletion_intents
+                        .as_ref()
+                        .is_some_and(|i| i.contains_key(uuid)))
             {
                 continue;
             }
@@ -478,6 +499,11 @@ pub(super) fn expect(records: &[Record]) -> Option<Expect> {
                 (None, Some(current)) => Some(current.clone()),
                 (None, None) => None,
             };
+            let (claim, renamed, baseline_name) = if removed {
+                (None, false, None)
+            } else {
+                (claim, renamed, baseline_name)
+            };
             out.cursors.push(row(&[
                 ("kind", Cell::Integer(6)),
                 ("identity", Cell::Blob(uuid.as_bytes().to_vec())),
@@ -512,13 +538,18 @@ pub(super) fn expect(records: &[Record]) -> Option<Expect> {
                     "pending_outbound",
                     if renamed {
                         Cell::Text(ANY_OUTBOUND.into())
+                    } else if removed {
+                        Cell::Null
                     } else {
                         wrap(6, &c.pending_projection)
                     },
                 ),
                 ("baseline_local_name", opt_text(&baseline_name)),
                 ("converged_local_name", opt_text(&c.converged_local_name)),
-                ("pending_delete", Cell::Integer(i64::from(c.pending_delete))),
+                (
+                    "pending_delete",
+                    Cell::Integer(i64::from(c.pending_delete || removed)),
+                ),
                 ("delete_rejections", Cell::Integer(c.delete_reject_rounds)),
                 (
                     "deleted_before_publish",
@@ -633,9 +664,29 @@ pub(super) fn check(v: &mut Verifier<'_>, x: &Expect, source_schema: i64) {
     if found != expected || found.len() != deletions.len() {
         v.miss("lifecycle_journals", "row");
     }
+    // One record of each carried removal from the account (kind 43), named
+    // by its local Profile.
+    let removals: Vec<_> = all
+        .iter()
+        .filter(|j| j.get("kind") == Some(&Cell::Integer(43)))
+        .collect();
+    let mut wanted: Vec<Cell> = x
+        .removals
+        .iter()
+        .map(|(local, _)| Cell::Blob(local.as_bytes().to_vec()))
+        .collect();
+    let mut named: Vec<Cell> = removals
+        .iter()
+        .filter_map(|j| j.get("target_identity").cloned())
+        .collect();
+    wanted.sort();
+    named.sort();
+    if wanted != named || named.len() != removals.len() {
+        v.miss("lifecycle_journals", "row");
+    }
     let journals: Vec<_> = all
         .iter()
-        .filter(|j| !matches!(j.get("kind"), Some(Cell::Integer(20 | 24))))
+        .filter(|j| !matches!(j.get("kind"), Some(Cell::Integer(20 | 24 | 43))))
         .collect();
     match &x.enrollment {
         Some((device, json, _)) => {

@@ -728,6 +728,10 @@ impl Store<'_, '_> {
         let pairing_review::InventoryResult::Observed(rows) = inventory else {
             return Err(Error::SyncGate(round::Gate::AwaitingProfiles));
         };
+        // The comparison was made from the account's view of the inventory
+        // step, so the host's list is read the same way: a device-only
+        // Profile is never a candidate and does not make the comparison stale.
+        let rows = self.account_natives(&rows)?;
         let local = self.profile_locals(&rows)?;
         attempt
             .comparison

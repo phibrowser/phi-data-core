@@ -3142,6 +3142,9 @@ fn hex_of(bytes: &[u8]) -> String {
 #[path = "import_settings_tests.rs"]
 mod settings;
 
+#[path = "import_detached_profile_tests.rs"]
+mod detached_profile;
+
 /// Agent-only Profiles, A3: a synced legacy device that keeps a Profile of its
 /// agents (named as the legacy client's dedicated agents' Profile, with a
 /// Space, a bookmark and a Pin of its own) is imported with that Profile
@@ -3223,11 +3226,13 @@ fn profile_seven(b: &mut Host) -> Option<(bool, bool)> {
 }
 
 /// Agent-only Profiles, A3: a Profile of the agents that the legacy client
-/// had mapped (which its mapping pass never does, so only a damaged or
-/// hand-made store has one) is imported in the account: its mark is refused,
-/// as the store refuses a host's mark on a mapped Profile.
+/// had mapped (since Mac 2.23 a Profile that the user took out of the account
+/// keeps its mapping until its retention, see `detached_profile`; otherwise
+/// only a damaged or hand-made store has one) is imported as the legacy
+/// client showed it, a Profile of this device only. Its mapping is dropped
+/// and counted.
 #[test]
-fn an_imported_agents_profile_that_was_mapped_keeps_no_mark() {
+fn an_imported_agents_profile_that_was_mapped_stays_on_the_device() {
     use phi_core::legacy_agent_profiles::RESERVED_NAME;
     let (service, sync, _) = legacy_account();
     let mut state = synced_state(&sync);
@@ -3236,10 +3241,18 @@ fn an_imported_agents_profile_that_was_mapped_keeps_no_mark() {
         agent: Some(RESERVED_NAME),
         ..Legacy::default()
     };
-    let mut b = imported_in(service, sync, synced_records(&legacy, &state));
+    let (mut b, dispositions) = imported_disposed(service, sync, synced_records(&legacy, &state));
     assert_eq!(
         profile_seven(&mut b).map(|(device_only, _)| device_only),
-        Some(false)
+        Some(true)
+    );
+    assert_eq!(
+        dispositions,
+        [(
+            RefusalReason::ProfileMappingLocalMissing,
+            RefusedRecordKind::Default,
+            Action::BookkeepingDropped
+        )]
     );
 }
 

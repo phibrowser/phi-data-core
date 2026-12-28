@@ -336,12 +336,21 @@ pub fn verify(
                     handle,
                     None,
                 );
+                // A carried removal from the account clears the mirror, as
+                // the core's command does.
+                let removed = synced
+                    .as_ref()
+                    .is_some_and(|x| x.removals.iter().any(|(l, _)| *l == p.profile_id));
                 v.column(
                     e,
                     "syncId",
                     row,
                     "sync_uuid",
-                    name_or_null(&p.sync_id),
+                    if removed {
+                        Cell::Null
+                    } else {
+                        name_or_null(&p.sync_id)
+                    },
                     handle,
                     None,
                 );

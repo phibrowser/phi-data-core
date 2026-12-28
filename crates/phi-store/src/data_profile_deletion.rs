@@ -21,6 +21,8 @@ mod mapped;
 pub mod remote;
 #[path = "data_profile_remote_policy.rs"]
 mod remote_policy;
+#[path = "data_profile_account_removal.rs"]
+pub mod removal;
 #[path = "data_profile_replacement.rs"]
 mod replacement;
 pub(in crate::data) use replacement::validate_native_identity as validate_rename_identity;
@@ -620,6 +622,13 @@ pub(super) fn dispositions(db: &Connection) -> Result<BTreeMap<Vec<u8>, Disposit
             return Err(Error::InvalidData);
         }
     }
+    // A Profile taken out of the account is a completed local deletion of
+    // its account Profile (`removal`).
+    for (remote, disposition) in removal::dispositions(db)? {
+        if found.insert(remote, disposition).is_some() {
+            return Err(Error::InvalidData);
+        }
+    }
     Ok(found)
 }
 pub(super) type HistoricalMapping = (Vec<u8>, i64, i64, String);
@@ -667,7 +676,19 @@ pub(super) fn historical_pairing(
             return Ok(true);
         }
     }
-    Ok(false)
+    // A mapping that the user's removal from the account ended (ABI 1.71).
+    let epoch = sync::read_state(db)?.map(|s| s.enrollment_epoch);
+    Ok(removal::removed(db)?.iter().any(|r| {
+        Some(r.epoch) == epoch
+            && r.local == local.as_str()
+            && r.at > revision
+            && &r.remote == remote
+            && if minted {
+                r.revision == revision && r.provenance == 2
+            } else {
+                r.revision <= revision
+            }
+    }))
 }
 pub(super) fn historical_local(db: &Connection, local: &str, guid: &str) -> Result<bool, Error> {
     Ok(mapped::records(db)?
@@ -727,6 +748,8 @@ pub(super) fn validate(db: &Connection, security: i64) -> Result<(), Error> {
     if count != ids.len() as i64 {
         return Err(Error::InvalidData);
     }
+    removal::validate(db, security)?;
+    dispositions(db)?;
     Ok(())
 }
 impl Store<'_, '_> {

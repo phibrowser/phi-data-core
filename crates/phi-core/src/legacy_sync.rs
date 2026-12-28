@@ -45,6 +45,12 @@ pub const PROFILE_MAPPINGS_KEY: &str = "sync.profileGlobalUuids";
 pub const ENROLLMENT_KEY: &str = "sync.pairingEnrollment";
 pub const LOCAL_RESET_KEY: &str = "sync.pairingLocalReset";
 pub const DELETION_INTENTS_KEY: &str = "sync.profileDeletionIntents";
+/// The prefix of a deletion journal value whose Profile left the account and
+/// stays on the device as an agents' Profile: `detached:<local ID>`
+/// (`PhiProfileDeletionIntent.detachedPrefix`, Mac `ea473d12`,
+/// `Sources/Sync/Phi/PhiProfileDeletionIntents.swift:45-48`). Any other value
+/// is the local ID of a deleted Profile.
+pub const DETACHED_PREFIX: &str = "detached:";
 
 /// Every account defaults key of the legacy sync state.
 pub const ACCOUNT_KEYS: [&str; 6] = [

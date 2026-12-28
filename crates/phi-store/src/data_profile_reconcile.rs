@@ -20,8 +20,17 @@
 //!   list marks it, and ordinary when the list no longer does;
 //! - a mark on a row in the account (mapped) or on the `Default` Profile is
 //!   refused: the row stays as it is, and the refusal is counted in
-//!   [`Reconciled::refused`] only, with no status for the host. The core never
-//!   unmaps a Profile, and the `Default` Profile owns the default Space.
+//!   [`Reconciled::refused`] only, with no status for the host. A follow
+//!   never unmaps a Profile, and the `Default` Profile owns the default Space.
+//!   The one place where the core unmaps a Profile that stays on the device
+//!   is the user's command that takes it out of the account
+//!   (`profile_deletion::removal`, ABI 1.71); the host marks the Profile after
+//!   that command;
+//! - a row that is leaving the account stays device-only while its tombstone
+//!   is not settled, even when the list no longer marks it: the change waits,
+//!   as a mark waits for an open registration. After that, a list without
+//!   the mark makes it ordinary, and a syncing store registers it as a new
+//!   account Profile.
 //!
 //! A mark waits, as the other changes do, while a Profile claim or
 //! registration of sync is reserved and not finished: such a row may be about
@@ -89,9 +98,12 @@ impl Reconciled {
 }
 
 /// Whether a listed Profile is device-only by the list's mark, as the store
-/// follows it: the mark counts unless it is refused (`refused`).
+/// follows it: the mark counts unless it is refused (`refused`). A Profile
+/// that is leaving the account (`profile_deletion::removal`) stays
+/// device-only whatever the list says, until its tombstone is settled.
 fn target(db: &Connection, profile: &pairing_review::NativeProfile) -> Result<bool, Error> {
-    Ok(profile.device_only && !refused(db, &profile.id)?)
+    Ok((profile.device_only && !refused(db, &profile.id)?)
+        || profile_deletion::removal::leaving(db)?.contains(profile.id.as_str()))
 }
 
 /// A mark that the store does not follow: on the `Default` Profile, which

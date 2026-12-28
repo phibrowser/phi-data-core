@@ -172,7 +172,7 @@ final class AccountSessionTests: XCTestCase {
     func testTheLibraryReportsTheVersionsOfThisBinding() throws {
         let info = try CoreClient.info()
         XCTAssertEqual(info.abiMajor, 1)
-        XCTAssertEqual(info.abiMinor, 70)
+        XCTAssertEqual(info.abiMinor, 71)
         XCTAssertEqual(info.hostSchema, 1)
         XCTAssertEqual(info.dataSchema, 13)
         XCTAssertEqual(info.maxMessageBytes, 16 * 1024 * 1024)
@@ -1184,6 +1184,18 @@ final class AccountSessionTests: XCTestCase {
 
         let refused = try await session.previewProfileDeletion(profile: "Default")
         XCTAssertEqual(refused.refusal, .defaultProfile)
+
+        // Making a Profile device-only answers through the session: the
+        // default Profile and an unknown one are refused with nothing changed.
+        let kept = try await session.makeProfileDeviceOnly(
+            profile: "Default", removeFromAccount: false)
+        XCTAssertEqual(kept.outcome, .refused)
+        XCTAssertEqual(kept.refusal, .defaultProfile)
+        let unknown = try await session.makeProfileDeviceOnly(
+            profile: "Profile 99", removeFromAccount: false)
+        XCTAssertEqual(unknown.outcome, .refused)
+        XCTAssertEqual(unknown.refusal, .notFound)
+
         let preview = try await session.previewProfileDeletion(profile: "Profile 1")
         XCTAssertEqual(preview.refusal, .unspecified)
         XCTAssertEqual(preview.spaces.map(\.space), [desk.id])

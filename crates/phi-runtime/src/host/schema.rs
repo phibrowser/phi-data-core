@@ -1726,6 +1726,70 @@ impl Enumeration for LocalProfileDeletionOutcome {
 }
 
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum ProfileDeviceOnlyOutcome {
+    #[default]
+    Unspecified = 0,
+    Already = 1,
+    Marked = 2,
+    Removed = 3,
+    Refused = 4,
+}
+impl Enumeration for ProfileDeviceOnlyOutcome {
+    fn number(self) -> u64 {
+        self as u64
+    }
+    fn from_number(number: u64) -> Option<Self> {
+        match number {
+            0 => Some(Self::Unspecified),
+            1 => Some(Self::Already),
+            2 => Some(Self::Marked),
+            3 => Some(Self::Removed),
+            4 => Some(Self::Refused),
+            _ => None,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum ProfileDeviceOnlyRefusal {
+    #[default]
+    Unspecified = 0,
+    NotFound = 1,
+    Absent = 2,
+    DefaultProfile = 3,
+    DeletionOpen = 4,
+    CleanupPending = 5,
+    SetupOpen = 6,
+    RenameOpen = 7,
+    NotEnrolled = 8,
+    SyncPending = 9,
+    InUse = 10,
+    InAccount = 11,
+}
+impl Enumeration for ProfileDeviceOnlyRefusal {
+    fn number(self) -> u64 {
+        self as u64
+    }
+    fn from_number(number: u64) -> Option<Self> {
+        match number {
+            0 => Some(Self::Unspecified),
+            1 => Some(Self::NotFound),
+            2 => Some(Self::Absent),
+            3 => Some(Self::DefaultProfile),
+            4 => Some(Self::DeletionOpen),
+            5 => Some(Self::CleanupPending),
+            6 => Some(Self::SetupOpen),
+            7 => Some(Self::RenameOpen),
+            8 => Some(Self::NotEnrolled),
+            9 => Some(Self::SyncPending),
+            10 => Some(Self::InUse),
+            11 => Some(Self::InAccount),
+            _ => None,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub enum ProfileDeletionRefusal {
     #[default]
     Unspecified = 0,
@@ -2891,6 +2955,7 @@ pub enum SubmissionWork {
     ReadStartOver(Box<ReadStartOver>),
     CancelStartOver(Box<CancelStartOver>),
     FinishStartOver(Box<FinishStartOver>),
+    MakeProfileDeviceOnly(Box<MakeProfileDeviceOnly>),
 }
 
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
@@ -3060,6 +3125,9 @@ impl Message for Submission {
         }
         if let Some(SubmissionWork::FinishStartOver(value)) = &self.work {
             wire::put_message(out, 54, value);
+        }
+        if let Some(SubmissionWork::MakeProfileDeviceOnly(value)) = &self.work {
+            wire::put_message(out, 55, value);
         }
     }
     fn merge_field(&mut self, field: Field<'_>, depth: usize) -> Result<(), DecodeError> {
@@ -3276,6 +3344,11 @@ impl Message for Submission {
             }
             54 => {
                 self.work = Some(SubmissionWork::FinishStartOver(Box::new(
+                    field.message(depth)?,
+                )))
+            }
+            55 => {
+                self.work = Some(SubmissionWork::MakeProfileDeviceOnly(Box::new(
                     field.message(depth)?,
                 )))
             }
@@ -4037,6 +4110,30 @@ impl Message for CancelLocalProfileDeletion {
             1 => self.operation = field.bytes()?,
             2 => self.store = field.bytes()?,
             3 => self.profile = field.string()?,
+            _ => return Err(DecodeError::UnknownField),
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct MakeProfileDeviceOnly {
+    pub store: Vec<u8>,
+    pub profile: String,
+    pub remove_from_account: bool,
+}
+impl Message for MakeProfileDeviceOnly {
+    fn encode_into(&self, out: &mut Vec<u8>) {
+        wire::put_bytes(out, 1, &self.store);
+        wire::put_string(out, 2, &self.profile);
+        wire::put_bool(out, 3, &self.remove_from_account);
+    }
+    fn merge_field(&mut self, field: Field<'_>, depth: usize) -> Result<(), DecodeError> {
+        let _ = depth;
+        match field.number() {
+            1 => self.store = field.bytes()?,
+            2 => self.profile = field.string()?,
+            3 => self.remove_from_account = field.boolean()?,
             _ => return Err(DecodeError::UnknownField),
         }
         Ok(())
@@ -10351,6 +10448,7 @@ pub enum CompletedResult {
     JoinRequests(Box<JoinRequests>),
     JoinRequestDecision(Box<JoinRequestDecision>),
     StartOver(Box<StartOverState>),
+    ProfileDeviceOnly(Box<ProfileDeviceOnly>),
 }
 
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
@@ -10513,6 +10611,9 @@ impl Message for Completed {
         }
         if let Some(CompletedResult::StartOver(value)) = &self.result {
             wire::put_message(out, 52, value);
+        }
+        if let Some(CompletedResult::ProfileDeviceOnly(value)) = &self.result {
+            wire::put_message(out, 53, value);
         }
     }
     fn merge_field(&mut self, field: Field<'_>, depth: usize) -> Result<(), DecodeError> {
@@ -10702,6 +10803,11 @@ impl Message for Completed {
                 )))
             }
             52 => self.result = Some(CompletedResult::StartOver(Box::new(field.message(depth)?))),
+            53 => {
+                self.result = Some(CompletedResult::ProfileDeviceOnly(Box::new(
+                    field.message(depth)?,
+                )))
+            }
             _ => return Err(DecodeError::UnknownField),
         }
         Ok(())
@@ -11557,6 +11663,30 @@ impl Message for LocalProfileDeletion {
             2 => self.refusal = field.enumeration()?,
             3 => self.space = field.string()?,
             4 => self.revision = field.i64()?,
+            _ => return Err(DecodeError::UnknownField),
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct ProfileDeviceOnly {
+    pub outcome: ProfileDeviceOnlyOutcome,
+    pub refusal: ProfileDeviceOnlyRefusal,
+    pub revision: i64,
+}
+impl Message for ProfileDeviceOnly {
+    fn encode_into(&self, out: &mut Vec<u8>) {
+        wire::put_enum(out, 1, &self.outcome);
+        wire::put_enum(out, 2, &self.refusal);
+        wire::put_i64(out, 3, &self.revision);
+    }
+    fn merge_field(&mut self, field: Field<'_>, depth: usize) -> Result<(), DecodeError> {
+        let _ = depth;
+        match field.number() {
+            1 => self.outcome = field.enumeration()?,
+            2 => self.refusal = field.enumeration()?,
+            3 => self.revision = field.i64()?,
             _ => return Err(DecodeError::UnknownField),
         }
         Ok(())
@@ -13354,6 +13484,8 @@ pub struct ProfileRow {
     pub display_name: Option<String>,
     pub available: bool,
     pub device_only: bool,
+    pub in_account: bool,
+    pub leaving_account: bool,
 }
 impl Message for ProfileRow {
     fn encode_into(&self, out: &mut Vec<u8>) {
@@ -13363,6 +13495,8 @@ impl Message for ProfileRow {
         }
         wire::put_bool(out, 3, &self.available);
         wire::put_bool(out, 4, &self.device_only);
+        wire::put_bool(out, 5, &self.in_account);
+        wire::put_bool(out, 6, &self.leaving_account);
     }
     fn merge_field(&mut self, field: Field<'_>, depth: usize) -> Result<(), DecodeError> {
         let _ = depth;
@@ -13371,6 +13505,8 @@ impl Message for ProfileRow {
             2 => self.display_name = Some(field.string()?),
             3 => self.available = field.boolean()?,
             4 => self.device_only = field.boolean()?,
+            5 => self.in_account = field.boolean()?,
+            6 => self.leaving_account = field.boolean()?,
             _ => return Err(DecodeError::UnknownField),
         }
         Ok(())

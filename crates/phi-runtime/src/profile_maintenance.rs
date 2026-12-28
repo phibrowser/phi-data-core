@@ -6,7 +6,10 @@
 //! a Profile of this device has no Profile of the account (one that was
 //! made through the core), by its timers when such a pass failed, and when
 //! it is asked because a round brought a Profile of the account that this
-//! device does not have. This module reads the maintenance when the driver
+//! device does not have. A round's end that asks while a pass ran less than
+//! thirty seconds before gets no pass from the Store; the driver then asks
+//! once more when those thirty seconds are over, since no further round may
+//! come for minutes. This module reads the maintenance when the driver
 //! rests between two rounds, fires its timers, asks for the native Profile
 //! list when the maintenance wants a new one, and carries a repair pass
 //! through the same reviews as the startup does. A pass and a round never
@@ -19,6 +22,7 @@
 //! and the host is told when what it may hold changed.
 use super::{Child, Flight, Session, claim};
 use crate::{ChromiumPassphrase, Completion, Ticket};
+use phi_core::sync::profile_pause::{HINT_INTERVAL_MS, Status};
 use phi_core::{
     ids::{LocalProfileId, StoreId},
     keys::DevicePrivateKey,
@@ -40,8 +44,16 @@ pub(super) struct Maintenance {
     /// A repair pass that began after `Ready` is in progress, and the host
     /// was asked about the creations that come before it.
     repairing: bool,
-    /// A round ended since the maintenance was last read.
+    /// A round ended since the maintenance was last read, or the ask that
+    /// the Store declined is due again.
     pub(super) round_ended: bool,
+    /// The end of a round asked for a pass and the Store ran none, because
+    /// a pass ran less than thirty seconds before (the startup's own pass
+    /// counts). The driver asks again at this time, as the end of a round
+    /// does. It is asked once for each declined ask, so a Profile that
+    /// cannot be adopted costs one more pass, not a pass every thirty
+    /// seconds.
+    ask_again_at: Option<u64>,
     /// The Store withdrew every key, as it said last.
     withdrawn: bool,
 }
@@ -52,6 +64,7 @@ impl Maintenance {
             timers: Vec::new(),
             repairing: false,
             round_ended: false,
+            ask_again_at: None,
             withdrawn: false,
         }
     }
@@ -61,6 +74,7 @@ impl Maintenance {
         self.timers
             .iter()
             .map(profile_maintenance::Timer::deadline_ms)
+            .chain(self.ask_again_at)
             .min()
     }
 }
@@ -214,10 +228,25 @@ impl Session<'_, '_, '_> {
                 .store
                 .account_profile_unmapped(self.token)
                 .unwrap_or(false)
-        {
-            let _ = self
+            && let Ok(update) = self
                 .store
-                .kick_profile_maintenance(self.token, &handle, now);
+                .kick_profile_maintenance(self.token, &handle, now)
+            // No pass began and no pause runs passes of its own: a pass ran
+            // too recently. The round that brought the Profile may be the
+            // last for minutes (the first round after a start comes just
+            // after the startup's pass), so the ask is made again when the
+            // Store takes one.
+            && !update.repair_pending
+            && update.status == Status::None
+            && let Some(maintenance) = self
+                .unlock
+                .active
+                .as_mut()
+                .and_then(|active| active.maintenance.as_mut())
+        {
+            maintenance
+                .ask_again_at
+                .get_or_insert(now.saturating_add(HINT_INTERVAL_MS));
         }
         let Ok(update) = self
             .store
@@ -316,6 +345,18 @@ impl Session<'_, '_, '_> {
     /// fired one.
     pub(super) fn maintenance_tick(&mut self, now: u64) -> bool {
         let mut fired = false;
+        // A declined ask is due: it is made as the end of a round makes it,
+        // when the driver next rests with no round running.
+        if let Some(maintenance) = self
+            .unlock
+            .active
+            .as_mut()
+            .and_then(|active| active.maintenance.as_mut())
+            && maintenance.ask_again_at.take_if(|at| now >= *at).is_some()
+        {
+            maintenance.round_ended = true;
+            fired = true;
+        }
         for _ in 0..TIMERS_PER_TICK {
             let Some(maintenance) = self
                 .unlock

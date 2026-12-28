@@ -567,6 +567,16 @@ pub enum Work {
         store: StoreId,
         profile: LocalProfileId,
     },
+    /// Makes a Profile of this device device-only (ABI 1.71): the Store's
+    /// `make_profile_device_only`, which marks a Profile that is not in the
+    /// account and, with `remove_from_account`, takes one that is in the
+    /// account out of it. Nothing is asked of the host. The answer is
+    /// [`Completion::ProfileDeviceOnly`].
+    MakeProfileDeviceOnly {
+        store: StoreId,
+        profile: LocalProfileId,
+        remove_from_account: bool,
+    },
     /// The user's deletions of Profiles that are not finished (ABI 1.45).
     /// The answer is [`Completion::ProfileDeletions`].
     ListProfileDeletions {
@@ -2859,6 +2869,8 @@ pub enum Completion {
     /// The answer to [`Work::DeleteLocalProfile`] and to
     /// [`Work::CancelLocalProfileDeletion`].
     LocalProfileDeletion(LocalProfileDeletion),
+    /// The answer to [`Work::MakeProfileDeviceOnly`].
+    ProfileDeviceOnly(phi_store::data::profile_deletion::removal::Outcome),
     /// The answer to [`Work::ListProfileDeletions`].
     ProfileDeletions(Vec<phi_store::data::profile_deletion::user::OpenDeletion>),
     /// The answer to [`Work::ReadHeldInput`].

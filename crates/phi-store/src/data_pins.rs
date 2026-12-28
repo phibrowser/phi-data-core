@@ -406,6 +406,38 @@ fn validate_units(rows: &[Row]) -> Result<(), Error> {
     }
     Ok(())
 }
+/// The Pins of a Profile that leaves the account (`profile_deletion::removal`):
+/// every Profile-scope Pin of `local` that a cursor claims has its account
+/// record deleted as the user's deletion of the Pin records it (the next
+/// round publishes the tombstone), while its row stays, unclaimed, under the
+/// Profile. Runs before the Profile's mapping is removed: the decision names
+/// the identity that the mapped owner gives. A row that no cursor claims has
+/// no account record and is left as it is.
+pub(super) fn detach_profile_pins(
+    db: &Connection,
+    local: &LocalProfileId,
+    stamp: i64,
+    date: LocalTimestamp,
+    revision: i64,
+) -> Result<usize, Error> {
+    let wall = date
+        .to_wire_milliseconds(MillisecondRounding::NearestTiesAwayFromZero)
+        .map_err(|_| Error::Clock)?;
+    let claimed: std::collections::BTreeSet<LocalTabId> = cursors::read(db)?
+        .into_iter()
+        .filter_map(|c| c.claim)
+        .collect();
+    let mut detached = 0;
+    for row in read(db)? {
+        if matches!(&row.owner, Owner::Profile(owner) if owner == local)
+            && claimed.contains(&row.id)
+        {
+            cursors::delete(db, &row, stamp, wall, date, revision)?;
+            detached += 1;
+        }
+    }
+    Ok(detached)
+}
 pub(super) fn retain_cleanup_seeds(db: &Connection) -> Result<(), Error> {
     for cursor in cursors::read(db)? {
         if let Some(id) = cursor.claim {

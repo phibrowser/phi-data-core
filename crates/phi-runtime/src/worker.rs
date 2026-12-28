@@ -1514,6 +1514,11 @@ fn session(mount: &Mount, store: Store<'_, '_>, policy: &Policy, probe: &Probe) 
                 store,
                 profile,
             } => session.cancel_local_profile_deletion(operation, store, &profile),
+            Work::MakeProfileDeviceOnly {
+                store,
+                profile,
+                remove_from_account,
+            } => session.make_profile_device_only(store, &profile, remove_from_account),
             Work::ListProfileDeletions { store } => session.list_profile_deletions(store),
             Work::ReadHeldInput { store } if store != token.store() => {
                 Completion::Failed(phi_store::data::Error::StaleSession)

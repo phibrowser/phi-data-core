@@ -1,0 +1,6 @@
+# message: phi.host.v1.Submission
+make_profile_device_only {
+  store: "\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002"
+  profile: "Profile 3"
+  remove_from_account: true
+}

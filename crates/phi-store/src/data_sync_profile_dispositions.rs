@@ -77,10 +77,32 @@ impl Dispositions {
                     from: r.previous,
                 });
         }
-        for group in links.values_mut() {
+        let removed = profile_deletion::removal::removed(db)?;
+        for ((epoch, local, guid), group) in links.iter_mut() {
             group.sort_by_key(|link| link.revision);
+            // The user's removal of the Profile from the account (ABI 1.71)
+            // ends the chain: the links before it led to the mapping that it
+            // removed, and a later registration starts from no mapping.
+            for r in removed
+                .iter()
+                .filter(|r| r.epoch == *epoch && r.local == local.as_str() && r.guid == *guid)
+            {
+                let cut = group
+                    .iter()
+                    .position(|link| link.revision > r.at)
+                    .unwrap_or(group.len());
+                if let Some(last) = cut.checked_sub(1).map(|i| &group[i])
+                    && (last.remote != r.remote
+                        || last.revision != r.revision
+                        || last.provenance != r.provenance)
+                {
+                    return Err(Error::InvalidData);
+                }
+                group.drain(..cut);
+            }
             validate_chain(group)?;
         }
+        links.retain(|_, group| !group.is_empty());
         Ok(Self { links })
     }
     pub(in crate::data) fn validate(&self, db: &Connection) -> Result<(), Error> {

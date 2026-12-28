@@ -35,6 +35,8 @@ pub(crate) struct Legacy {
     /// A Profile of the agents (`Profile 7`) with this display name: a Space
     /// with a bookmark, and a Pin of its own (Mac PHI-2264).
     pub(crate) agent: Option<&'static str>,
+    /// The Profile of the agents has its Pin only: no Space and no bookmark.
+    pub(crate) agent_without_space: bool,
 }
 impl Default for Legacy {
     /// As the legacy client seeds a fresh install's default Space
@@ -46,6 +48,7 @@ impl Default for Legacy {
             rules: Vec::new(),
             pin_lineage: "lineage-pin",
             agent: None,
+            agent_without_space: false,
         }
     }
 }
@@ -193,7 +196,7 @@ pub(crate) fn records_of(legacy: &Legacy) -> Vec<Record> {
             10 + n as i64,
         );
     }
-    if legacy.agent.is_some() {
+    if legacy.agent.is_some() && !legacy.agent_without_space {
         tab(
             "root-agent",
             3,
@@ -212,6 +215,8 @@ pub(crate) fn records_of(legacy: &Legacy) -> Vec<Record> {
             Some("root-agent"),
             21,
         );
+    }
+    if legacy.agent.is_some() {
         tab(
             "agent-pin",
             1,
@@ -338,6 +343,8 @@ pub(crate) fn records_of(legacy: &Legacy) -> Vec<Record> {
             agent.insert(key.into(), value);
         }
         records.push(mac_record("ProfileModel", &agent));
+    }
+    if legacy.agent.is_some() && !legacy.agent_without_space {
         let mut agent_space = space(
             "agent-space",
             ("AgentWork", "#123456", "default", 20.0),

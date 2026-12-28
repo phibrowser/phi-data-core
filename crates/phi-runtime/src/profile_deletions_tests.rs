@@ -3,6 +3,8 @@
 //! defers or keeps it. Another device deletes a Profile and its Spaces by
 //! deleting commits to the sync service model.
 use super::*;
+#[path = "profile_out_of_account_tests.rs"]
+mod profile_out_of_account_tests;
 
 /// The entities of one kind that the sync service holds, each with its row.
 fn account_entities(

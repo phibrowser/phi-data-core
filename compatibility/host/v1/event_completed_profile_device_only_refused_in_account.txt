@@ -1,0 +1,8 @@
+# message: phi.host.v1.Event
+completed {
+  ticket: 455
+  profile_device_only {
+    outcome: PROFILE_DEVICE_ONLY_OUTCOME_REFUSED
+    refusal: PROFILE_DEVICE_ONLY_REFUSAL_IN_ACCOUNT
+  }
+}

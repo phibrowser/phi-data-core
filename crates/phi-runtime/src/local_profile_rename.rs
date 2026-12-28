@@ -340,7 +340,7 @@ impl Session<'_, '_, '_> {
     /// Whether the store holds the Profile as an available row.
     fn profile_available(&self, profile: &LocalProfileId) -> bool {
         self.profile_marks()
-            .is_some_and(|marks| marks.get(profile) == Some(&true))
+            .is_some_and(|marks| marks.get(profile).is_some_and(|row| row.0))
     }
 
     /// The first step of a rename from the Store's begin. A Profile that the

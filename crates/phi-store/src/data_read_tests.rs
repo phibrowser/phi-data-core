@@ -147,12 +147,16 @@ fn snapshots_follow_the_commands_and_every_change_is_a_named_family() {
                 display_name: Some("Person 1".into()),
                 available: true,
                 device_only: false,
+                in_account: false,
+                leaving_account: false,
             },
             Profile {
                 id: profile("Profile 1"),
                 display_name: None,
                 available: true,
                 device_only: false,
+                in_account: false,
+                leaving_account: false,
             },
         ])
     );

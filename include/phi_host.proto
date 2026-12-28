@@ -104,6 +104,7 @@ message Submission {
     ReadStartOver read_start_over = 52;
     CancelStartOver cancel_start_over = 53;
     FinishStartOver finish_start_over = 54;
+    MakeProfileDeviceOnly make_profile_device_only = 55;
   }
 }
 
@@ -619,6 +620,32 @@ message CancelLocalProfileDeletion {
   bytes store = 2;
   // The native ID of the Profile.
   string profile = 3;
+}
+
+// Makes the Profile `profile` of this device device-only (ABI 1.71): kept on
+// this device only and out of the account, as the legacy Mac client marks a
+// Profile for its agents. One store transaction; the core asks nothing of the
+// host. A Profile that is not in the account (ProfileRow.in_account false)
+// becomes device-only at once and nothing is sent (MARKED). A Profile that is
+// in the account is refused with IN_ACCOUNT unless `remove_from_account` is
+// set, which the host sends only after the user confirmed that the Profile
+// leaves the account: then the core removes its mapping, records the account
+// Profile as deleted so that the next round publishes its tombstone (every
+// other device then deletes its copy by the ordinary rules of a deleted
+// Profile, unless the copy is protected there), records the deletion of each
+// of the Profile's own Pins that the account holds while the Pins stay on
+// this device, and withdraws the Chromium passphrase of the Profile
+// (ReadChromiumPassphrase answers UNMAPPED); the row is device-only and
+// `leaving_account` until the tombstone is settled (REMOVED). The Profile's
+// browser data and its rows stay. Send the command first, then mark the
+// Profile in the host's own record (NativeProfile.device_only), then follow
+// the native Profiles. The answer is ProfileDeviceOnly.
+message MakeProfileDeviceOnly {
+  bytes store = 1;
+  // The native ID of the Profile.
+  string profile = 2;
+  // The user confirmed that a Profile in the account leaves it.
+  bool remove_from_account = 3;
 }
 
 // Lists the user's deletions of Profiles that are not finished (ABI 1.45), for
@@ -3141,7 +3168,10 @@ enum MigrationRefusalReason {
   // DANGLING_REFERENCE.
   MIGRATION_REFUSAL_REASON_RULE_SPACE_MISSING = 11;
   // A legacy Profile mapping names a local Profile that the export does not
-  // hold, without a deletion intent for it. Class DANGLING_REFERENCE.
+  // hold, without a deletion intent for it; or one that the legacy sync did
+  // not count as its own: a Profile of the device's agents, or one that a
+  // `detached:` deletion intent names (it left the account and stays on the
+  // device) once the account holds its tombstone. Class DANGLING_REFERENCE.
   MIGRATION_REFUSAL_REASON_PROFILE_MAPPING_LOCAL_MISSING = 12;
   // A legacy Space mapping names a local Space that the export does not hold.
   // Class DANGLING_REFERENCE.
@@ -3844,6 +3874,7 @@ message Completed {
     JoinRequests join_requests = 50;
     JoinRequestDecision join_request_decision = 51;
     StartOverState start_over = 52;
+    ProfileDeviceOnly profile_device_only = 53;
   }
 }
 
@@ -4437,6 +4468,64 @@ enum LocalProfileDeletionOutcome {
   // The operation names other work, or this operation's deletion of another
   // Profile.
   LOCAL_PROFILE_DELETION_OUTCOME_OPERATION_REUSED = 6;
+}
+
+// The answer to MakeProfileDeviceOnly (ABI 1.71).
+message ProfileDeviceOnly {
+  ProfileDeviceOnlyOutcome outcome = 1;
+  // With REFUSED.
+  ProfileDeviceOnlyRefusal refusal = 2;
+  // With MARKED and REMOVED, the view revision of the change.
+  int64 revision = 3;
+}
+
+enum ProfileDeviceOnlyOutcome {
+  PROFILE_DEVICE_ONLY_OUTCOME_UNSPECIFIED = 0;
+  // The Profile was device-only already. Nothing changed.
+  PROFILE_DEVICE_ONLY_OUTCOME_ALREADY = 1;
+  // The Profile was not in the account and is device-only now. Nothing is
+  // sent.
+  PROFILE_DEVICE_ONLY_OUTCOME_MARKED = 2;
+  // The Profile left the account and is device-only now; the next round
+  // publishes the tombstone of its account Profile.
+  PROFILE_DEVICE_ONLY_OUTCOME_REMOVED = 3;
+  // Nothing changed, for `refusal`.
+  PROFILE_DEVICE_ONLY_OUTCOME_REFUSED = 4;
+}
+
+// Why MakeProfileDeviceOnly changed nothing.
+enum ProfileDeviceOnlyRefusal {
+  PROFILE_DEVICE_ONLY_REFUSAL_UNSPECIFIED = 0;
+  // The store has no such Profile.
+  PROFILE_DEVICE_ONLY_REFUSAL_NOT_FOUND = 1;
+  // The Profile is absent on this device.
+  PROFILE_DEVICE_ONLY_REFUSAL_ABSENT = 2;
+  // The default Profile stays among the user's Profiles.
+  PROFILE_DEVICE_ONLY_REFUSAL_DEFAULT_PROFILE = 3;
+  // A deletion of the Profile is prepared or dispatched.
+  PROFILE_DEVICE_ONLY_REFUSAL_DELETION_OPEN = 4;
+  // A cleanup of the sync setup is pending.
+  PROFILE_DEVICE_ONLY_REFUSAL_CLEANUP_PENDING = 5;
+  // A pairing, a creation of a native Profile, or the adoption or
+  // registration of a Profile is open. Try again later.
+  PROFILE_DEVICE_ONLY_REFUSAL_SETUP_OPEN = 6;
+  // A rename of the Profile waits for the host's answer.
+  PROFILE_DEVICE_ONLY_REFUSAL_RENAME_OPEN = 7;
+  // The Profile is in the account and this device's sync setup has no
+  // enrollment.
+  PROFILE_DEVICE_ONLY_REFUSAL_NOT_ENROLLED = 8;
+  // Sync work holds the Profile now: a round, a request about Profiles or
+  // Pins without an answer, or, for a Profile in the account, the first
+  // complete reading of the account has not finished. Try again later.
+  PROFILE_DEVICE_ONLY_REFUSAL_SYNC_PENDING = 9;
+  // A Space of this device belongs to the Profile (agent Spaces and a Space
+  // whose deletion is pending included; a Space that the account deleted and
+  // this device keeps hidden does not count), or a Space of the account names
+  // its account Profile.
+  PROFILE_DEVICE_ONLY_REFUSAL_IN_USE = 10;
+  // The Profile is in the account and `remove_from_account` was not set: ask
+  // the user, then send the command again with it.
+  PROFILE_DEVICE_ONLY_REFUSAL_IN_ACCOUNT = 11;
 }
 
 // Why the user's deletion of a Profile cannot run now. A refusal changes
@@ -5801,6 +5890,16 @@ message ProfileRow {
   // host can hide such a Profile from the user's lists without its own
   // record.
   bool device_only = 4;
+  // ABI 1.71: the Profile is mapped to a Profile of the account. A follow
+  // refuses the host's device-only mark on such a Profile:
+  // MakeProfileDeviceOnly takes it out of the account first.
+  bool in_account = 5;
+  // ABI 1.71: MakeProfileDeviceOnly took the Profile out of the account and
+  // the tombstone of its account Profile is not settled yet. While it is
+  // set, a native list that no longer marks the Profile does not make it
+  // ordinary: the change waits. Once it is clear, such a list makes the
+  // Profile ordinary again and it enters the account as a new Profile.
+  bool leaving_account = 6;
 }
 
 // The visible strip of persistent Spaces in its order, without hidden and

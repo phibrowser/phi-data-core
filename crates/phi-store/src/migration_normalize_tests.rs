@@ -448,6 +448,65 @@ fn each_group_imports_as_the_legacy_client_showed_it() {
             "SELECT count(*) FROM url_rules WHERE local_id='active-rule'",
             0,
         ),
+        // A deleted rule that never got a sync identity (a guest's rule that
+        // the account's store took over): not listed, nothing owed, and its
+        // row would not mount.
+        (
+            "deleted rule without an identity",
+            false,
+            |r| {
+                let rule = rule_mut(r, "deleted-rule");
+                rule.deleted_date = Some(rule.created_date);
+                rule.sync_id = None;
+                rule.merge_partner_sync_id = None;
+            },
+            R::RuleDeletedWithoutIdentity,
+            A::DroppedNotShown,
+            "SELECT count(*) FROM url_rules WHERE local_id='deleted-rule'",
+            0,
+        ),
+        // The same once a repair has taken the rule's unusable identity.
+        (
+            "deleted rule that loses its identity",
+            false,
+            |r| {
+                let rule = rule_mut(r, "deleted-rule");
+                rule.deleted_date = Some(rule.created_date);
+                rule.sync_id = Some("Upper".into());
+                rule.merge_partner_sync_id = None;
+            },
+            R::RuleDeletedWithoutIdentity,
+            A::DroppedNotShown,
+            "SELECT count(*) FROM url_rules WHERE local_id='deleted-rule'",
+            0,
+        ),
+        // Beside carried sync state: the rule goes and the sync state stays.
+        (
+            "deleted rule without an identity in a synced store",
+            true,
+            |r| {
+                let mut guest = r
+                    .iter()
+                    .find(|x| matches!(&x.body, Body::MacUrlRule(u) if u.id == "active-rule"))
+                    .unwrap()
+                    .clone();
+                guest.handle = b"guest-rule".to_vec();
+                if let Body::MacUrlRule(u) = &mut guest.body {
+                    u.id = "guest-rule".into();
+                    u.host = "guest.example".into();
+                    u.sort_order += 1;
+                    u.sync_id = None;
+                    u.merge_partner_sync_id = None;
+                    u.pending_local_edit = false;
+                    u.deleted_date = Some(u.created_date);
+                }
+                r.push(guest);
+            },
+            R::RuleDeletedWithoutIdentity,
+            A::DroppedNotShown,
+            "SELECT (SELECT count(*) FROM url_rules WHERE local_id='guest-rule') + 10*(SELECT count(*) FROM sync_state WHERE enrollment_token IS NOT NULL) + 100*(SELECT count(*) FROM entity_cursors)",
+            610,
+        ),
         // Equal sibling indices in another order than the core's.
         (
             "sibling tie",
@@ -1385,4 +1444,97 @@ fn no_single_damage_of_the_sync_state_stops_the_import() {
         }
     }
     assert!(failed.is_empty(), "{failed:#?}");
+}
+
+/// Random URL rule tables beside the reference store's own rules, without
+/// sync state and with it: live and deleted rules, with and without a sync
+/// identity, of a held Space, the reserved targets and a missing Space. Each
+/// store imports, mounts and lists the legacy client's rules; the deleted
+/// rules without an identity whose target is held are the ones counted as
+/// dropped, and a deleted rule of a missing Space is not imported either.
+#[test]
+fn random_rule_tables_import_without_their_deleted_rules_that_have_no_identity() {
+    for seed in 1..=12_u64 {
+        let mut rng = Rng(seed.wrapping_mul(0x9e37_79b9_7f4a_7c15) | 1);
+        let mut records = if seed % 2 == 0 {
+            synced_records(true, |_| {})
+        } else {
+            crate::migration_activate::tests::mountable()
+        };
+        let like = records
+            .iter()
+            .find(|r| matches!(&r.body, Body::MacUrlRule(u) if u.id == "active-rule"))
+            .unwrap()
+            .clone();
+        for n in 0..1 + rng.below(20) {
+            let mut record = like.clone();
+            record.handle = format!("random-rule-{n:02}").into_bytes();
+            if let Body::MacUrlRule(u) = &mut record.body {
+                u.id = format!("random-rule-{n:02}");
+                u.host = format!("h{}.example", rng.below(6));
+                // Distinct, so the list's order does not hang on a tie.
+                u.sort_order = 100 + n as i64;
+                u.pending_local_edit = rng.below(2) == 0;
+                u.merge_partner_sync_id = None;
+                u.sync_id = (rng.below(3) != 0).then(|| format!("random-sync-{n:02}"));
+                u.space_id = [
+                    u.space_id.as_str(),
+                    "default-space",
+                    "__phi_kiosk__",
+                    "space.incognito",
+                ][rng.below(4)]
+                .into();
+                if rng.below(3) == 0 {
+                    u.deleted_date = Some(u.created_date);
+                    if rng.below(4) == 0 {
+                        u.space_id = "gone".into();
+                    }
+                }
+            }
+            records.push(record);
+        }
+        let rules = |keep: fn(&phi_core::legacy_export::MacUrlRule) -> bool| {
+            records
+                .iter()
+                .filter(|r| matches!(&r.body, Body::MacUrlRule(u) if keep(u)))
+                .count() as u64
+        };
+        let unowned =
+            rules(|u| u.deleted_date.is_some() && u.sync_id.is_none() && u.space_id != "gone");
+        let orphans = rules(|u| u.deleted_date.is_some() && u.space_id == "gone");
+        let all = rules(|_| true);
+        let (dispositions, db, _account) = imported(records, false);
+        let dropped: Vec<&Disposition> = dispositions
+            .iter()
+            .filter(|d| {
+                matches!(
+                    d.record,
+                    phi_core::legacy_import::RefusedRecordKind::UrlRule
+                )
+            })
+            .collect();
+        if unowned == 0 {
+            assert!(dropped.is_empty(), "{seed}: {dispositions:?}");
+        } else {
+            assert_eq!(dropped.len(), 1, "{seed}: {dispositions:?}");
+            assert_eq!(
+                (dropped[0].reason, dropped[0].action, dropped[0].count),
+                (R::RuleDeletedWithoutIdentity, A::DroppedNotShown, unowned),
+                "{seed}"
+            );
+        }
+        assert_eq!(
+            one::<i64>(&db, "SELECT count(*) FROM url_rules") as u64,
+            all - unowned - orphans,
+            "{seed}"
+        );
+        assert_eq!(
+            one::<i64>(
+                &db,
+                "SELECT count(*) FROM url_rules WHERE (deleted_at IS NULL)<>(delete_decided_at IS NULL)"
+            ),
+            0,
+            "{seed}"
+        );
+    }
 }

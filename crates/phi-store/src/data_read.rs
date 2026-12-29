@@ -452,7 +452,7 @@ fn appearance(db: &Connection, local: &str) -> Result<Appearance, Error> {
 
 /// The strip of `ReorderSpaces` and of the insert-after placement: visible
 /// rows in `display_order, local_id` order, without runtime Incognito rows.
-fn strip(db: &Connection) -> Result<Vec<Space>, Error> {
+pub(in crate::data) fn strip(db: &Connection) -> Result<Vec<Space>, Error> {
     let mut query = db.prepare(
         "SELECT s.local_id,s.profile_id,s.name,s.color_hex,s.icon_name,p.availability=0 \
          FROM spaces s JOIN profiles p ON p.local_id=s.profile_id \
@@ -754,7 +754,7 @@ fn bookmarks(db: &Connection) -> Result<Vec<Bookmark>, Error> {
 }
 
 /// A rule's `sort_order` is its index among the live rules of its target.
-fn rules(db: &Connection) -> Result<Vec<Rule>, Error> {
+pub(in crate::data) fn rules(db: &Connection) -> Result<Vec<Rule>, Error> {
     let mut query = db.prepare(
         "SELECT local_id,host,path_prefix,target_kind,space_id,ask FROM url_rules \
          WHERE deleted_at IS NULL ORDER BY target_kind,space_id,sort_order,local_id",
@@ -805,13 +805,19 @@ pub(crate) struct Shown {
 
 pub(crate) fn shown(db: &Connection) -> Result<Shown, Error> {
     let transaction = db.unchecked_transaction()?;
-    let scope = pin_scope::current(&transaction)?.actual;
+    shown_in(&transaction)
+}
+
+/// [`shown`] inside a transaction that the caller holds: the read of a
+/// guest's store by its transfer.
+pub(in crate::data) fn shown_in(db: &Connection) -> Result<Shown, Error> {
+    let scope = pin_scope::current(db)?.actual;
     Ok(Shown {
-        strip: strip(&transaction)?,
+        strip: strip(db)?,
         scope,
-        pins: pins(&transaction, scope)?,
-        bookmarks: bookmarks(&transaction)?,
-        rules: rules(&transaction)?,
+        pins: pins(db, scope)?,
+        bookmarks: bookmarks(db)?,
+        rules: rules(db)?,
     })
 }
 

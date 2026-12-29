@@ -3,6 +3,8 @@
 //! instead of a merge of the two.
 use super::*;
 
+#[path = "setup_guest_transfer_tests.rs"]
+mod guest;
 #[path = "setup_state_tests.rs"]
 mod state;
 use crate::{

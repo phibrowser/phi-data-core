@@ -268,6 +268,19 @@ pub(in crate::data) fn available_users(db: &Connection) -> Result<Vec<String>, E
         })
         .collect()
 }
+/// The Space that holds the default role on this device.
+pub(in crate::data) fn holder(db: &Connection) -> Result<String, Error> {
+    let all = candidates(db)?;
+    let view = all
+        .iter()
+        .map(|s| policy::Candidate {
+            local: &s.local,
+            order: s.order,
+            created: s.created,
+        })
+        .collect::<Vec<_>>();
+    Ok(policy::current(row(db)?.as_ref().and_then(saved), &view))
+}
 pub(in crate::data) fn deletion_handoff(
     db: &Connection,
     removed: &str,

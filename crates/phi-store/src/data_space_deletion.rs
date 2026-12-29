@@ -667,6 +667,57 @@ pub(super) fn writable(db: &Connection, local: &str) -> Result<bool, Error> {
     }
     Ok(true)
 }
+/// Whether a Space that may still be shown is on its way out, whoever decided
+/// it and however far it came. Rows that are put into it now would go with it.
+/// Beside what [`writable`] refuses (a hide that is running or done):
+/// - the account's deletion is here and waits for the host, or for another
+///   Space to be there ([`Deferral::LastDefault`]), or this device owes the
+///   account the deletion (`pending_tombstone`, `pending_delete`);
+/// - the account's deletion arrived and names a Space that was not known by
+///   its identity then (`unmatched_tombstones`).
+///
+/// A deletion of the owner Profile is not one of them: a Space that is shown
+/// and not on its way out itself makes the device keep the Profile
+/// (`profile_remote_deletion`, `profile_deletion::decision`), and the Spaces
+/// of a Profile that goes were hidden before it.
+///
+/// An ordinary edit does not ask this: a user may use what they still see.
+pub(super) fn doomed(db: &Connection, local: &str) -> Result<bool, Error> {
+    if !writable(db, local)? {
+        return Ok(true);
+    }
+    let (kind, id) = if local == DEFAULT {
+        (0, "")
+    } else {
+        (1, local)
+    };
+    let mut identities = db
+        .prepare("SELECT CAST(global_uuid AS BLOB) FROM space_mappings WHERE local_ref_kind=? AND local_ref_id=? UNION SELECT identity FROM entity_cursors WHERE kind=2 AND local_claim=?")?
+        .query_map(params![kind, id, local], |r| r.get::<_, Vec<u8>>(0))?
+        .collect::<Result<std::collections::BTreeSet<_>, _>>()?;
+    if local == DEFAULT {
+        // Reserved: it names the Space before any mapping does.
+        identities.insert(DEFAULT.as_bytes().to_vec());
+    }
+    for identity in identities {
+        let key = EntityKey {
+            kind: phi_core::projection::Kind::Space,
+            identity,
+        };
+        if tombstones::blocked(db, &key)? {
+            return Ok(true);
+        }
+        let tag = key.tag().map_err(|_| Error::InvalidData)?;
+        if db.query_row(
+            "SELECT EXISTS(SELECT 1 FROM unmatched_tombstones WHERE tag_hash=?1 AND server_version>coalesce((SELECT server_version FROM entity_cursors WHERE kind=2 AND identity=?2),0))",
+            params![tag, key.identity],
+            |r| r.get(0),
+        )? {
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
 fn dispatchable(db: &Connection, request: &Request) -> Result<(), Error> {
     if !writable(db, request.local.as_str())? {
         return Err(Error::Busy);

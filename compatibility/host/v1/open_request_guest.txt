@@ -1,0 +1,6 @@
+# message: phi.host.v1.OpenRequest
+backend_identity: "local"
+account_storage_id: "guest"
+control_directory: "/accounts/guest"
+data_file: "data.sqlite"
+guest: true

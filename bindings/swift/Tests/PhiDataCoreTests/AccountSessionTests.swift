@@ -172,7 +172,7 @@ final class AccountSessionTests: XCTestCase {
     func testTheLibraryReportsTheVersionsOfThisBinding() throws {
         let info = try CoreClient.info()
         XCTAssertEqual(info.abiMajor, 1)
-        XCTAssertEqual(info.abiMinor, 71)
+        XCTAssertEqual(info.abiMinor, 73)
         XCTAssertEqual(info.hostSchema, 1)
         XCTAssertEqual(info.dataSchema, 13)
         XCTAssertEqual(info.maxMessageBytes, 16 * 1024 * 1024)
@@ -2174,6 +2174,154 @@ final class AccountSessionTests: XCTestCase {
         XCTAssertEqual(PhiPresentation.cancelled, table.cancelled)
         XCTAssertEqual(PhiPresentation.interrupted, table.interrupted)
         XCTAssertEqual(PhiPresentation.retired, table.retired)
+    }
+
+    /// A list of mappings that changes while it is read is an error, and never
+    /// a shorter list.
+    func testTheMappingsOfATransferAreReadWholeOrNotAtAll() async throws {
+        func page(_ rows: Int, of total: UInt64, found: Bool = true)
+            -> Phi_Host_V1_GuestTransferMappings
+        {
+            var page = Phi_Host_V1_GuestTransferMappings()
+            page.found = found
+            page.total = total
+            page.mappings = Array(repeating: Phi_Host_V1_GuestTransferMapping(), count: rows)
+            return page
+        }
+        func read(_ pages: [Phi_Host_V1_GuestTransferMappings]) async throws -> Int? {
+            var asked: [UInt64] = []
+            let all = try await AccountSession.wholeGuestTransferMappings { offset in
+                asked.append(offset)
+                return pages[asked.count - 1]
+            }
+            XCTAssertEqual(asked.count, pages.count)
+            return all?.count
+        }
+        let whole = try await read([page(2, of: 5), page(2, of: 5), page(1, of: 5)])
+        XCTAssertEqual(whole, 5)
+        let none = try await read([page(0, of: 0)])
+        XCTAssertEqual(none, 0)
+        let unknown = try await read([page(0, of: 0, found: false)])
+        XCTAssertNil(unknown)
+        for changed in [
+            [page(2, of: 5), page(0, of: 0)],
+            [page(2, of: 5), page(0, of: 5)],
+            [page(2, of: 5), page(2, of: 4)],
+            [page(2, of: 5), page(0, of: 0, found: false)],
+            [page(2, of: 5), page(4, of: 5)],
+            [page(2, of: 1)],
+        ] {
+            do {
+                let count = try await read(changed)
+                XCTFail("a list of \(String(describing: count))")
+            } catch AccountSessionError.unexpectedAnswer {}
+        }
+    }
+
+    /// ABI 1.73: a sign-in from Guest Mode. The guest's data moves into the
+    /// account's mounted store, its mappings are read in pages, and the
+    /// guest's store is retired and opens never again.
+    func testAGuestMovesIntoTheAccountAndIsRetired() async throws {
+        var guestRequest = request(try account(), empty: true)
+        guestRequest.backendIdentity = "local"
+        guestRequest.accountStorageID = "guest"
+        guestRequest.guest = true
+        let named = AccountSession.guestStore(guestRequest)
+        let guest = try await AccountSession.open(guestRequest)
+        _ = try await firstRows(guest)
+        var owner = Phi_Host_V1_SpaceOwner()
+        owner.profile = "Default"
+        owner.space.defaultSpace = Phi_Host_V1_Empty()
+        for name in ["a", "b", "c"] {
+            let made = try await guest.execute(operation: UUID()) {
+                $0.createBookmark.title = name
+                $0.createBookmark.url.serialized = "https://\(name).test/"
+                $0.createBookmark.emptyTitle = .preserve
+                $0.createBookmark.destination.owner = owner
+                $0.createBookmark.destination.useRoot = Phi_Host_V1_Empty()
+            }
+            guard case .created? = made.kind else { return XCTFail("\(made)") }
+        }
+        // The root counts as a row: it maps to the import's folder.
+        let kept = Set(
+            try await guest.refresh(.bookmarks).bookmarks.bookmarks.map(\.id))
+        XCTAssertEqual(kept.count, 4)
+
+        let session = try await AccountSession.open(request(try account(), empty: true))
+        _ = try await firstRows(session)
+        let changes = Changes()
+        session.onChange { changes.add($0, $1) }
+        let transfer = UUID()
+        // The guest's mount is still open; and it is never the target.
+        let busy = try await session.transferGuest(
+            transfer: transfer, from: named, folderTitle: "Guest")
+        XCTAssertEqual(busy.outcome, .refused)
+        XCTAssertEqual(busy.refusal, .guestBusy)
+        let intoGuest = try await guest.transferGuest(
+            transfer: transfer, from: AccountSession.guestStore(request(try account(), empty: true)),
+            folderTitle: "Guest")
+        XCTAssertEqual(intoGuest.refusal, .targetIsGuest)
+        _ = try await guest.close()
+        let nothing = try await session.guestTransferStatus(transfer: transfer)
+        XCTAssertNil(nothing)
+
+        let answer = try await session.transferGuest(
+            transfer: transfer, from: named, folderTitle: "Guest")
+        XCTAssertEqual(answer.outcome, .committed)
+        XCTAssertTrue(answer.report.moved)
+        XCTAssertFalse(answer.report.finished)
+        XCTAssertTrue(
+            answer.report.counts.contains {
+                $0.kind == .bookmark && $0.fate == .moved && $0.rows == 3
+            })
+        XCTAssertEqual(changes.all.map(\.0), [[.spaces, .pins, .bookmarks, .rules]])
+        let rows = try await session.refresh(.bookmarks).bookmarks.bookmarks
+            .filter(\.hasParent)
+        XCTAssertEqual(rows.map(\.title).sorted(), ["Guest", "a", "b", "c"])
+
+        // The mappings, whole and in pages of two.
+        let read = try await session.allGuestTransferMappings(transfer: transfer)
+        let mappings = try XCTUnwrap(read)
+        XCTAssertEqual(UInt64(mappings.count), answer.report.mappings)
+        var paged: [Phi_Host_V1_GuestTransferMapping] = []
+        while paged.count < mappings.count {
+            let page = try await session.guestTransferMappings(
+                transfer: answer.report.transfer, offset: UInt64(paged.count), limit: 2)
+            XCTAssertTrue(page.found)
+            XCTAssertLessThanOrEqual(page.mappings.count, 2)
+            if page.mappings.isEmpty { return XCTFail("an empty page") }
+            paged += page.mappings
+        }
+        XCTAssertEqual(paged, mappings)
+        let bookmarks = mappings.compactMap { mapping in
+            if case .bookmark(let ids)? = mapping.kind { ids } else { nil }
+        }
+        XCTAssertEqual(Set(bookmarks.map(\.from)), kept)
+        XCTAssertTrue(Set(bookmarks.map(\.to)).isSubset(of: Set(rows.map(\.id))))
+
+        // Another ID names the recorded transfer.
+        let again = try await session.transferGuest(
+            transfer: UUID(), from: named, folderTitle: "Guest")
+        XCTAssertEqual(again.outcome, .alreadyTransferred)
+        XCTAssertEqual(again.report, answer.report)
+
+        let unknown = try await session.finishGuestTransfer(transfer: UUID())
+        XCTAssertEqual(unknown.outcome, .unknown)
+        let missing = try await session.allGuestTransferMappings(transfer: UUID())
+        XCTAssertNil(missing)
+        let finished = try await session.finishGuestTransfer(transfer: again.report.transfer)
+        XCTAssertEqual(finished.outcome, .retired)
+        let state = try await session.guestTransferStatus(transfer: transfer)
+        XCTAssertEqual(state?.finished, true)
+        do {
+            _ = try await AccountSession.open(guestRequest)
+            XCTFail("a retired guest was opened")
+        } catch AccountSessionError.unavailable(let unavailable) {
+            XCTAssertEqual(unavailable.failure, .store)
+            XCTAssertEqual(unavailable.store.code, .guestRetired)
+        }
+        let report = try await session.close()
+        XCTAssertEqual(report, .clean)
     }
 
     func testAMalformedCommandIsRefusedBeforeTheMailbox() async throws {

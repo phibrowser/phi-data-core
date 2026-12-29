@@ -163,6 +163,14 @@ store_errors {
   code: STORE_ERROR_CODE_OTHER
   presentation: PRESENTATION_FAILED
 }
+store_errors {
+  code: STORE_ERROR_CODE_GUEST_RETIRED
+  presentation: PRESENTATION_ALREADY_DONE
+}
+store_errors {
+  code: STORE_ERROR_CODE_GUEST_TRANSFER_REJECTED
+  presentation: PRESENTATION_FAILED
+}
 mount_failures {
   failure: MOUNT_FAILURE_LOCK_BUSY
   presentation: PRESENTATION_TRY_LATER

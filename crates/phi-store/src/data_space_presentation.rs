@@ -65,6 +65,67 @@ pub(super) fn number(n: RawNumber) -> f64 {
         RawNumber::Binary64(b) => f64::from_bits(b),
     }
 }
+/// The local-only overrides of a Space in the groups that are taken whole: the
+/// slider, the saturations, and last the palette.
+const GROUPS: [&[&str]; 3] = [
+    &[SLIDER],
+    &[LIGHT, DARK, WINDOW_DARK],
+    &[HUE, PALETTE_SATURATION, BRIGHTNESS, HARMONY, MAC_JSON],
+];
+
+fn copy_key(
+    from: &Connection,
+    source: &str,
+    db: &Connection,
+    target: &str,
+    key: &str,
+) -> Result<bool, Error> {
+    let row: Option<(Option<String>, Option<RawNumberValue>)> = from
+        .query_row(
+            "SELECT text_value,raw_number FROM space_preferences WHERE space_id=? AND key=?",
+            params![source, key],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )
+        .optional()?;
+    let Some((text, number)) = row else {
+        return Ok(false);
+    };
+    db.execute(
+        "INSERT INTO space_preferences(space_id,key,text_value,raw_number) VALUES(?,?,?,?)",
+        params![target, key, text, number],
+    )?;
+    Ok(true)
+}
+/// Copies the overrides of a guest's Space, value by value as they are
+/// stored, to where the target has none of the group. A theme that the target
+/// has of its own replaced its palette, so with one it takes no other palette.
+/// Answers whether something was copied.
+pub(super) fn copy(
+    from: &Connection,
+    source: &str,
+    db: &Connection,
+    target: &str,
+    own_theme: bool,
+) -> Result<bool, Error> {
+    let mut copied = false;
+    for keys in GROUPS {
+        let mut held = own_theme && keys.contains(&HUE);
+        for key in keys {
+            held |= db.query_row(
+                "SELECT EXISTS(SELECT 1 FROM space_preferences WHERE space_id=? AND key=?)",
+                params![target, key],
+                |r| r.get::<_, bool>(0),
+            )?;
+        }
+        if held {
+            continue;
+        }
+        for key in keys {
+            copied |= copy_key(from, source, db, target, key)?;
+        }
+    }
+    Ok(copied)
+}
 /// Reads the linked palette. A partial set or a member in the wrong column is
 /// never interpreted: it is `UnsupportedState` for every command that reads it.
 fn palette(db: &Connection, local: &str) -> Result<Option<Palette>, Error> {

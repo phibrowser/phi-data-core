@@ -566,9 +566,10 @@ fn read(db: &Connection, operation: OperationId) -> Result<Option<Stored>, Error
 /// and Pin deletion incarnations (20, 24), Pin allocation provenance (30),
 /// completed Pin scope conversions (31), scope repair cases (35, 36) and the
 /// local data replace receipt (38) with the records of its native Profiles (40,
-/// M5). A first bootstrap is admitted over them, and so is "Use your account's
+/// M5), and the record of a guest's transfer into this store (44,
+/// `guest_transfer`). A first bootstrap is admitted over them, and so is "Use your account's
 /// data".
-pub(super) const PRE_ENROLLMENT_HISTORY: &str = "20,24,30,31,35,36,38,40";
+pub(super) const PRE_ENROLLMENT_HISTORY: &str = "20,24,30,31,35,36,38,40,44";
 /// Joins by approval (kind 3) that ended without a grant to register:
 /// cancelled, refused, declined or run out (phases 8 to 11). Such a store
 /// never enrolled, so a first setup is admitted over them (B3, the
@@ -577,7 +578,7 @@ pub(super) const PRE_ENROLLMENT_HISTORY: &str = "20,24,30,31,35,36,38,40";
 const ENDED_APPROVALS: &str = "(kind=3 AND stage IN (8,9,10,11))";
 pub(super) fn validate(db: &Connection, security: i64) -> Result<(), Error> {
     let mut statement = db.prepare(
-        "SELECT operation_uuid FROM lifecycle_journals WHERE kind NOT IN (2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43) AND stage<>100",
+        "SELECT operation_uuid FROM lifecycle_journals WHERE kind NOT IN (2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44) AND stage<>100",
     )?;
     let ids = statement
         .query_map([], |row| row.get::<_, Vec<u8>>(0))?

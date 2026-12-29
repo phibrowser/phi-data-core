@@ -41,6 +41,7 @@ impl Account {
             no_legacy_source,
             migration: false,
             start_over_requests: false,
+            guest: false,
         }
         .encode()
     }
@@ -134,7 +135,7 @@ fn the_abi_mounts_an_account_runs_work_and_closes_it() {
     let info = pb::CoreInfo::decode(&take(out)).unwrap();
     assert_eq!(
         (info.abi_major, info.abi_minor, info.host_schema),
-        (1, 71, 1)
+        (1, 73, 1)
     );
 
     let account = Account::new();
@@ -280,6 +281,7 @@ fn arguments_are_checked_before_anything_is_read_or_written() {
         no_legacy_source: true,
         migration: false,
         start_over_requests: false,
+        guest: false,
     }
     .encode();
     let submission = receipt_query(1).encode();

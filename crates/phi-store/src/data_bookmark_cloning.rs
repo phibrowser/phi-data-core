@@ -28,7 +28,8 @@ pub(super) struct Plan {
     pub locals: Vec<Local>,
 }
 
-fn asset(db: &Connection, id: &str, pane: i64) -> Result<Option<LocalAsset>, Error> {
+/// One image of a row.
+pub(super) fn asset(db: &Connection, id: &str, pane: i64) -> Result<Option<LocalAsset>, Error> {
     db.query_row(
         "SELECT format,bytes,width,height FROM tab_assets WHERE tab_id=? AND pane=?",
         params![id, pane],

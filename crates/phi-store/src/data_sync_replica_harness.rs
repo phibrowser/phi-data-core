@@ -94,7 +94,15 @@ pub(super) fn begin_observed(
         .begin_sync_round(store.token(), current_domain(store), proof, private, now)
         .unwrap();
     let handle = inventory.handle().clone();
-    let native = store
+    let native = native_list(store);
+    store
+        .finish_sync_inventory(inventory, InventoryResult::Observed(native))
+        .unwrap();
+    handle
+}
+/// Every available local Profile, as a host enumerates them.
+fn native_list(store: &Store<'_, '_>) -> Vec<NativeProfile> {
+    store
         .db
         .prepare("SELECT local_id,CASE WHEN local_id='Default' THEN 'Local' ELSE coalesce(display_name,'Local') END,scope=1 FROM profiles WHERE availability=0 ORDER BY local_id")
         .unwrap()
@@ -108,11 +116,7 @@ pub(super) fn begin_observed(
         })
         .unwrap()
         .map(Result::unwrap)
-        .collect();
-    store
-        .finish_sync_inventory(inventory, InventoryResult::Observed(native))
-        .unwrap();
-    handle
+        .collect()
 }
 pub(super) fn pull_remaining(
     store: &mut Store<'_, '_>,
@@ -216,6 +220,13 @@ pub(super) fn round(
         {
             Preparation::Ready(p) => store.issue_sync_commit(store.token(), p, private).unwrap(),
             Preparation::Blocked(publish::Block::MetadataPending) => continue,
+            Preparation::ObserveProfiles(observation) => {
+                let native = native_list(store);
+                store
+                    .finish_sync_profile_inventory(observation, InventoryResult::Observed(native))
+                    .unwrap();
+                continue;
+            }
             Preparation::Blocked(publish::Block::Dependency | publish::Block::PinScope)
             | Preparation::NoChange => {
                 return server.deliveries.len() - before;

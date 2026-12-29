@@ -1,0 +1,7 @@
+# message: phi.host.v1.Event
+completed {
+  ticket: 607
+  guest_transfer_mappings {
+    offset: 5
+  }
+}

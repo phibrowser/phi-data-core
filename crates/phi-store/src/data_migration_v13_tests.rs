@@ -24,7 +24,7 @@ const RECORDED: [(&str, &[u8]); 2] = [
 ];
 
 /// A fixture whose files are the recorded version-12 store.
-fn recorded() -> Fixture {
+pub(super) fn recorded() -> Fixture {
     let f = Fixture::new_replica("account", [111; 16]);
     for (name, bytes) in RECORDED {
         fs::write(f.dir.join(name), bytes).unwrap();

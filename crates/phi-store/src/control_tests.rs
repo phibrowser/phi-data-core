@@ -178,3 +178,62 @@ fn data_rollback_does_not_roll_back_external_clock_reservation() {
     );
     assert_eq!(control.reserve(0, 0).unwrap(), 201);
 }
+
+/// The mark of a retired guest beside the migration journal that an imported
+/// store has: each is optional, both are checked, and nothing else is let in.
+#[test]
+fn the_mark_of_a_retired_guest_is_written_once_and_read_without_a_mount() {
+    let mark = Retirement {
+        transfer: [3; 16],
+        target: [4; 16],
+        storage_commit_sequence: 9,
+        digest: [5; 32],
+    };
+    for journal in [false, true] {
+        let directory = Directory::new();
+        let mut lock = AccountLock::acquire(&directory.0).unwrap();
+        let mut control =
+            ControlStore::bootstrap_legacy(&mut lock, &identity(), [1; 32], 100).unwrap();
+        // Only a store of the core can be retired.
+        assert_eq!(control.retire_guest(&mark), Err(Error::NotCoreAuthority));
+        control
+            .write(|tx| {
+                tx.execute(
+                    "UPDATE control_meta SET authority_kind=1,store_uuid=zeroblob(16),data_schema=13,activation_sequence=1",
+                    [],
+                )?;
+                if journal {
+                    tx.execute_batch(JOURNAL_DDL)?;
+                }
+                Ok(())
+            })
+            .unwrap();
+        assert_eq!(control.retirement(), Ok(None));
+        control.retire_guest(&mark).unwrap();
+        control.retire_guest(&mark).unwrap();
+        assert_eq!(
+            control.retire_guest(&Retirement {
+                transfer: [6; 16],
+                ..mark
+            }),
+            Err(Error::JournalConflict)
+        );
+        drop(control);
+        drop(lock);
+
+        let mut lock = AccountLock::acquire(&directory.0).unwrap();
+        let seen = |lock: &AccountLock| inspect(lock, &identity()).map(|view| view.retirement);
+        assert_eq!(seen(&lock), Ok(Some(mark)));
+        let control = ControlStore::open(&mut lock, &identity()).unwrap();
+        assert_eq!(control.retirement(), Ok(Some(mark)));
+        drop(control);
+
+        let path = directory.0.join("control.sqlite");
+        let edit = |sql: &str| Connection::open(&path).unwrap().execute_batch(sql).unwrap();
+        // A newer format is told from a damaged file.
+        edit("PRAGMA user_version=2");
+        assert_eq!(seen(&lock), Err(Error::UnsupportedFormat));
+        edit("PRAGMA user_version=1; DELETE FROM guest_retirement");
+        assert_eq!(seen(&lock), Err(Error::InvalidControl));
+    }
+}

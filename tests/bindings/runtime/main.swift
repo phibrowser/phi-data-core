@@ -61,7 +61,7 @@ where text.hasSuffix(".txt") {
     precondition(written == reference, "Swift bytes differ for \(text)")
     checked += 1
 }
-precondition(checked == 569, "expected 569 reference cases, read \(checked)")
+precondition(checked == 588, "expected 588 reference cases, read \(checked)")
 
 // The detail of a refused build (ABI 1.69) reads through the generated
 // types; the same build without it (an older core) reads as no detail.
@@ -98,7 +98,7 @@ precondition(undisposed.completed.migration.status.attempt.dispositions.isEmpty)
 var infoBuffer = PhiBuffer(data: nil, len: 0)
 precondition(phi_core_info_v1(&infoBuffer) == PHI_CORE_OK)
 let info = try! Phi_Host_V1_CoreInfo(serializedBytes: take(&infoBuffer))
-precondition(info.abiMajor == 1 && info.abiMinor == 71 && info.hostSchema == 1)
+precondition(info.abiMajor == 1 && info.abiMinor == 73 && info.hostSchema == 1)
 precondition(info.maxMessageBytes == 16 * 1024 * 1024)
 
 // The public key of a device key (ABI 1.68): a stateless call, no mount.
@@ -1041,5 +1041,5 @@ precondition(phi_core_open_v1(nil, 0, &unused) == PHI_CORE_INVALID_ARGUMENT)
 precondition(unused == 0)
 
 print(
-    "Swift runtime ABI: 569 reference cases through generated types, the detail of a refused build, the dispositions of a build, mount, ordered work, receipts, clean close, remount, planned IDs equal to the answers, a Space deleted through two effects, the unlock of an account that never joined, a request for a round that is not kept, the refusals of the secret call, a recovery code that confirms nothing, a device that has nothing to register, a pairing that asks for the registration a join that a host without a device key cannot begin and one that a host with a locked secret store cannot begin now, first rows of an empty account with its setting registers, Space, setting, bookmark, rule, Pin and Pin-scope commands with the follower's applications and their Pin ID changes, the change feed with Profile, Space, Pin, bookmark, rule and setting snapshots, refused mount and argument errors passed"
+    "Swift runtime ABI: 588 reference cases through generated types, the detail of a refused build, the dispositions of a build, mount, ordered work, receipts, clean close, remount, planned IDs equal to the answers, a Space deleted through two effects, the unlock of an account that never joined, a request for a round that is not kept, the refusals of the secret call, a recovery code that confirms nothing, a device that has nothing to register, a pairing that asks for the registration a join that a host without a device key cannot begin and one that a host with a locked secret store cannot begin now, first rows of an empty account with its setting registers, Space, setting, bookmark, rule, Pin and Pin-scope commands with the follower's applications and their Pin ID changes, the change feed with Profile, Space, Pin, bookmark, rule and setting snapshots, refused mount and argument errors passed"
 )

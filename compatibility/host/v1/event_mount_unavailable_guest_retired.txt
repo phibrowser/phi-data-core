@@ -1,0 +1,7 @@
+# message: phi.host.v1.Event
+mount_unavailable {
+  failure: MOUNT_FAILURE_STORE
+  store {
+    code: STORE_ERROR_CODE_GUEST_RETIRED
+  }
+}

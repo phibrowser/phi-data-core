@@ -283,6 +283,10 @@ fn open_requests_are_validated_before_any_mount() {
     // ABI 1.61: the host's service has the routes of a request to start over.
     let config = open_request(&reference("open_request_start_over")).unwrap();
     assert!(config.policy.start_over_requests);
+    assert!(!config.guest);
+    // ABI 1.73: the store is a guest's.
+    let config = open_request(&reference("open_request_guest")).unwrap();
+    assert!(config.guest && config.no_legacy_source.is_none() && !config.migration);
 
     let valid = pb::OpenRequest {
         backend_identity: "backend".into(),
@@ -292,6 +296,7 @@ fn open_requests_are_validated_before_any_mount() {
         no_legacy_source: false,
         migration: false,
         start_over_requests: false,
+        guest: false,
     };
     assert!(open_request(&valid.encode()).is_ok());
     let invalid = |change: &dyn Fn(&mut pb::OpenRequest)| {
@@ -310,7 +315,7 @@ fn open_requests_are_validated_before_any_mount() {
         invalid(&|request| request.data_file = name.into());
     }
     assert_eq!(
-        open_request(&[0x40, 0x01]).err(),
+        open_request(&[0x48, 0x01]).err(),
         Some(Refusal::Malformed(DecodeError::UnknownField))
     );
 }
@@ -650,6 +655,7 @@ fn every_mount_failure_and_store_error_family_has_its_code() {
         (data::Error::Fenced, Code::Fenced),
         (data::Error::Storage(Some(13)), Code::Storage),
         (data::Error::Clock, Code::Clock),
+        (data::Error::GuestRetired, Code::GuestRetired),
         // A family that no host message can trigger yet.
         (data::Error::SyncHttp(503), Code::Other),
         (data::Error::PreviewUnavailable, Code::Other),
@@ -663,6 +669,7 @@ fn every_mount_failure_and_store_error_family_has_its_code() {
         pb::StoreError {
             code: Code::VerificationIncomplete,
             incomplete: pb::Incomplete::Read,
+            rejection: None,
         }
     );
 }
@@ -7013,6 +7020,7 @@ fn the_migration_journal_messages_convert_both_ways() {
         no_legacy_source: true,
         migration: true,
         start_over_requests: false,
+        guest: false,
     };
     assert!(matches!(
         open_request(&both.encode()),
@@ -7905,5 +7913,321 @@ fn the_unavailable_device_key_converts_to_its_own_reference_bytes() {
     assert_ne!(
         effect_completion(&reference("effect_completion_device_key_unavailable")),
         effect_completion(&reference("effect_completion_device_key_missing"))
+    );
+}
+
+/// The transfer of a guest's data (ABI 1.73): the works, every answer, and
+/// the two store errors of the feature. Every reason, kind and fate has its
+/// own value; the matches of the conversion have no fallback.
+#[test]
+fn the_guest_transfer_uses_the_reference_messages() {
+    use guest_transfer::{Count, Fate, GuestStore, Kind, Mapping, Refusal as Store, Report};
+    use phi_core::pins::Owner;
+
+    match submission(&reference("submission_transfer_guest")).unwrap() {
+        Work::TransferGuest { store, transfer } => {
+            assert_eq!(store, StoreId::from_bytes([2; 16]));
+            assert_eq!(
+                *transfer,
+                guest_transfer::Transfer {
+                    id: operation(1),
+                    guest: GuestStore {
+                        identity: Identity::new("local".into(), "guest".into()).unwrap(),
+                        path: "/accounts/guest/data.sqlite".into(),
+                    },
+                    folder_title: "Imported café".into(),
+                }
+            );
+        }
+        other => panic!("{other:?}"),
+    }
+    assert!(matches!(
+        submission(&reference("submission_guest_transfer_status")).unwrap(),
+        Work::GuestTransferStatus { store, transfer }
+            if store == StoreId::from_bytes([2; 16]) && transfer == operation(1)
+    ));
+    assert!(matches!(
+        submission(&reference("submission_read_guest_transfer_mappings")).unwrap(),
+        Work::GuestTransferMappings { store, transfer, offset: 300, limit: 200 }
+            if store == StoreId::from_bytes([2; 16]) && transfer == operation(1)
+    ));
+    assert!(matches!(
+        submission(&reference("submission_finish_guest_transfer")).unwrap(),
+        Work::FinishGuestTransfer { store, transfer }
+            if store == StoreId::from_bytes([2; 16]) && transfer == operation(1)
+    ));
+
+    // What no transfer can name is refused before the mailbox.
+    let refused =
+        |work: pb::SubmissionWork| submission(&pb::Submission { work: Some(work) }.encode()).err();
+    let transfer = |change: &dyn Fn(&mut pb::TransferGuest)| {
+        let mut message = pb::TransferGuest {
+            store: vec![2; 16],
+            transfer: vec![1; 16],
+            guest: Some(pb::GuestStore {
+                backend_identity: "local".into(),
+                account_storage_id: "guest".into(),
+                control_directory: "/accounts/guest".into(),
+                data_file: "data.sqlite".into(),
+            }),
+            folder_title: "Guest".into(),
+        };
+        change(&mut message);
+        refused(pb::SubmissionWork::TransferGuest(Box::new(message)))
+    };
+    assert_eq!(transfer(&|_| {}), None);
+    let invalid = Some(Refusal::Invalid);
+    assert_eq!(transfer(&|m| m.store.clear()), invalid);
+    assert_eq!(transfer(&|m| m.transfer = vec![1; 15]), invalid);
+    assert_eq!(transfer(&|m| m.folder_title.clear()), invalid);
+    assert_eq!(transfer(&|m| m.guest = None), invalid);
+    let guest =
+        |change: &dyn Fn(&mut pb::GuestStore)| transfer(&|m| change(m.guest.as_mut().unwrap()));
+    assert_eq!(guest(&|g| g.backend_identity.clear()), invalid);
+    assert_eq!(guest(&|g| g.account_storage_id.clear()), invalid);
+    assert_eq!(guest(&|g| g.control_directory = "guest".into()), invalid);
+    for name in ["", ".", "..", "a/b", "/data.sqlite", "data.sqlite/"] {
+        assert_eq!(guest(&|g| g.data_file = name.into()), invalid, "{name}");
+    }
+    for (store, transfer) in [(vec![], vec![1; 16]), (vec![2; 16], vec![])] {
+        for work in [
+            pb::SubmissionWork::GuestTransferStatus(Box::new(pb::GuestTransferStatus {
+                store: store.clone(),
+                transfer: transfer.clone(),
+            })),
+            pb::SubmissionWork::ReadGuestTransferMappings(Box::new(
+                pb::ReadGuestTransferMappings {
+                    store: store.clone(),
+                    transfer: transfer.clone(),
+                    offset: 0,
+                    limit: 0,
+                },
+            )),
+            pb::SubmissionWork::FinishGuestTransfer(Box::new(pb::FinishGuestTransfer {
+                store: store.clone(),
+                transfer: transfer.clone(),
+            })),
+        ] {
+            assert_eq!(refused(work), invalid);
+        }
+    }
+
+    // The answers.
+    let count = |kind, fate, rows| Count { kind, fate, rows };
+    let committed = Report {
+        transfer: operation(1),
+        guest: StoreId::from_bytes([3; 16]),
+        moved: true,
+        finished: false,
+        counts: vec![
+            count(Kind::Space, Fate::Moved, 2),
+            count(Kind::Space, Fate::Merged, 1),
+            count(Kind::Folder, Fate::NotShown, 4),
+            count(Kind::Bookmark, Fate::ProfileUnavailable, 5),
+            count(Kind::Pin, Fate::DeviceOnly, 6),
+            count(Kind::Rule, Fate::SpaceMissing, 300),
+        ],
+        mappings: 1000,
+    };
+    let tab = |id: &str| LocalTabId::new(id.into()).unwrap();
+    let space = |id: &str| LocalSpaceId::new(id.into()).unwrap();
+    let profile = LocalProfileId::new("Default".into()).unwrap();
+    let pin = |to: &str, owner, merged, dormant, panes| Mapping::Pin {
+        from: tab("pin-a"),
+        to: tab(to),
+        owner,
+        merged,
+        dormant,
+        panes,
+    };
+    for (name, ticket, completion) in [
+        (
+            "event_completed_guest_transferred_committed",
+            600,
+            Completion::GuestTransferred(GuestTransferred::Committed(committed.clone())),
+        ),
+        (
+            "event_completed_guest_transferred_already",
+            601,
+            Completion::GuestTransferred(GuestTransferred::AlreadyTransferred(Report {
+                transfer: operation(4),
+                finished: true,
+                counts: vec![count(Kind::Space, Fate::Moved, 2)],
+                mappings: 0,
+                ..committed.clone()
+            })),
+        ),
+        (
+            "event_completed_guest_transferred_nothing",
+            602,
+            Completion::GuestTransferred(GuestTransferred::NothingToTransfer(Report {
+                moved: false,
+                counts: vec![count(Kind::Space, Fate::Merged, 1)],
+                mappings: 2,
+                ..committed.clone()
+            })),
+        ),
+        (
+            "event_completed_guest_transferred_refused",
+            603,
+            Completion::GuestTransferred(GuestTransferred::Refused(GuestRefusal::Store(
+                Store::TargetScopeChangePending,
+            ))),
+        ),
+        (
+            "event_completed_guest_transfer_state_committed",
+            604,
+            Completion::GuestTransferState(Some(Report {
+                counts: vec![count(Kind::Space, Fate::Moved, 2)],
+                mappings: 7,
+                ..committed
+            })),
+        ),
+        (
+            "event_completed_guest_transfer_state_none",
+            605,
+            Completion::GuestTransferState(None),
+        ),
+        (
+            "event_completed_guest_transfer_mappings",
+            606,
+            Completion::GuestTransferMappings(crate::GuestMappings {
+                found: true,
+                offset: 300,
+                total: 1000,
+                mappings: vec![
+                    Mapping::Profile {
+                        from: profile.clone(),
+                        to: profile.clone(),
+                    },
+                    Mapping::Space {
+                        from: space("space-a"),
+                        to: space("space-b"),
+                    },
+                    Mapping::Bookmark {
+                        from: tab("tab-a"),
+                        to: tab("tab-b"),
+                    },
+                    pin("pin-b", Owner::App, true, false, vec![]),
+                    pin(
+                        "pin-c",
+                        Owner::Profile(profile.clone()),
+                        false,
+                        true,
+                        vec![],
+                    ),
+                    pin(
+                        "pin-d",
+                        Owner::Space {
+                            profile,
+                            space: SpaceRef::Space(space("space-b")),
+                        },
+                        false,
+                        false,
+                        vec![tab("pin-d"), tab("pin-e")],
+                    ),
+                ],
+            }),
+        ),
+        (
+            "event_completed_guest_transfer_mappings_unknown",
+            607,
+            Completion::GuestTransferMappings(crate::GuestMappings {
+                found: false,
+                offset: 5,
+                total: 0,
+                mappings: vec![],
+            }),
+        ),
+        (
+            "event_completed_guest_transfer_finished_retired",
+            608,
+            Completion::GuestTransferFinished(GuestTransferFinish::Retired),
+        ),
+        (
+            "event_completed_guest_transfer_finished_source_changed",
+            609,
+            Completion::GuestTransferFinished(GuestTransferFinish::SourceChanged),
+        ),
+        (
+            "event_completed_guest_transfer_finished_unknown",
+            610,
+            Completion::GuestTransferFinished(GuestTransferFinish::Unknown),
+        ),
+        (
+            "event_completed_guest_transfer_finished_refused",
+            611,
+            Completion::GuestTransferFinished(GuestTransferFinish::Refused(GuestRefusal::Store(
+                Store::GuestBusy,
+            ))),
+        ),
+        (
+            "event_completed_failed_guest_transfer_rejected",
+            612,
+            Completion::Failed(data::Error::GuestTransferRejected(
+                Rejection::PinIdentityRepairRequired(operation(5)),
+            )),
+        ),
+    ] {
+        assert_eq!(
+            event(completed(ticket, completion)),
+            reference(name),
+            "{name}"
+        );
+    }
+    assert_eq!(
+        event(Event::Mount(MountStatus::Unavailable(MountError::Store(
+            data::Error::GuestRetired
+        )))),
+        reference("event_mount_unavailable_guest_retired")
+    );
+
+    // Every reason, of a transfer and of a finish.
+    use pb::GuestTransferRefusal as R;
+    for (refusal, expected) in [
+        (GuestRefusal::Store(Store::GuestBusy), R::GuestBusy),
+        (
+            GuestRefusal::Store(Store::GuestUnreadable),
+            R::GuestUnreadable,
+        ),
+        (GuestRefusal::Store(Store::GuestNewer), R::GuestNewer),
+        (GuestRefusal::Store(Store::GuestRetired), R::GuestRetired),
+        (
+            GuestRefusal::Store(Store::TargetNotReady),
+            R::TargetNotReady,
+        ),
+        (
+            GuestRefusal::Store(Store::TargetScopeChangePending),
+            R::TargetScopeChangePending,
+        ),
+        (
+            GuestRefusal::Store(Store::SourceChangedAfterTransfer),
+            R::SourceChangedAfterTransfer,
+        ),
+        (GuestRefusal::Store(Store::TooLarge), R::TooLarge),
+        (GuestRefusal::TargetIsGuest, R::TargetIsGuest),
+        (GuestRefusal::GuestIsTarget, R::GuestIsTarget),
+        (GuestRefusal::MigrationSession, R::MigrationSession),
+    ] {
+        assert_eq!(
+            guest_transferred(GuestTransferred::Refused(refusal)),
+            pb::GuestTransferred {
+                outcome: pb::GuestTransferOutcome::Refused,
+                refusal: expected,
+                report: None,
+            }
+        );
+        assert_eq!(
+            guest_finished(GuestTransferFinish::Refused(refusal)),
+            pb::GuestTransferFinished {
+                outcome: pb::GuestTransferFinish::Refused,
+                refusal: expected,
+            }
+        );
+    }
+    // The rejection of the rows a transfer planned keeps its reason.
+    assert_eq!(
+        store_error(&data::Error::GuestTransferRejected(Rejection::InvalidState)).code,
+        pb::StoreErrorCode::GuestTransferRejected
     );
 }

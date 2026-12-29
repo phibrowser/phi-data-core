@@ -535,13 +535,16 @@ fn depths(
     result
 }
 
-/// Plans live arrivals, retained parked payloads and tombstones atomically.
-/// Identity ambiguity, corrupt supplied projections or exhausted limits return
-/// no partial output; the owner must retain the page without advancing marker.
-pub fn plan(input: &Input) -> Result<Plan, Error> {
+/// What the account already holds, decoded and charged against the bound.
+struct Current {
+    validation: Validation,
+    baselines: BTreeMap<BookmarkUuid, Wire>,
+    local: BTreeMap<BookmarkUuid, Wire>,
+    adopted: BTreeMap<BookmarkUuid, Wire>,
+}
+fn current(input: &Input) -> Result<Current, Error> {
     let mut validation = Validation::default();
     validation.input(input)?;
-    let mut out = Plan::default();
     let mut baselines = BTreeMap::new();
     let mut local = BTreeMap::new();
     let mut adopted = BTreeMap::new();
@@ -571,6 +574,32 @@ pub fn plan(input: &Input) -> Result<Plan, Error> {
                 .ok_or(Error::InvalidProjection)?,
         );
     }
+    Ok(Current {
+        validation,
+        baselines,
+        local,
+        adopted,
+    })
+}
+
+/// What `plan` charges against [`MAX_INPUT_BYTES`] for what the account holds,
+/// before any parked value or arrival. [`Error::Limit`] when that alone is
+/// beyond the bound.
+pub fn charged(input: &Input) -> Result<usize, Error> {
+    Ok(current(input)?.validation.bytes)
+}
+
+/// Plans live arrivals, retained parked payloads and tombstones atomically.
+/// Identity ambiguity, corrupt supplied projections or exhausted limits return
+/// no partial output; the owner must retain the page without advancing marker.
+pub fn plan(input: &Input) -> Result<Plan, Error> {
+    let Current {
+        mut validation,
+        baselines,
+        local,
+        adopted,
+    } = current(input)?;
+    let mut out = Plan::default();
     let mut working = Vec::<(BookmarkUuid, Wire)>::new();
     let mut slots = BTreeMap::new();
     let mut parked: Vec<_> = input.parked.iter().collect();

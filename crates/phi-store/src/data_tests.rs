@@ -233,6 +233,12 @@ pub(super) enum Failure {
     Sequence,
     Receipt,
     Commit,
+    /// Before the n-th part of a guest's transfer.
+    GuestPart(usize),
+    /// Every row of a guest's transfer is written, its record is not.
+    GuestRecord,
+    /// The guest is retired and the record still holds the mappings.
+    GuestRetired,
 }
 impl Store<'_, '_> {
     pub(super) fn fail(&self, point: Failure) -> Result<(), Error> {
@@ -279,6 +285,8 @@ mod first_rows;
 mod folder_bookmarks;
 #[path = "data_golden_fixture_tests.rs"]
 mod golden_fixtures;
+#[path = "data_guest_transfer_tests.rs"]
+mod guest_transfer;
 #[path = "data_local_space_deletion_tests.rs"]
 mod local_space_deletion;
 #[path = "data_local_tabs_tests.rs"]

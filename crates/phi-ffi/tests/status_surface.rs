@@ -646,6 +646,21 @@
 //! booleans say whether a Profile is in the account and whether it is
 //! leaving it; none counts held input, names a Pin or says anything about a
 //! round, so the rule holds.
+//!
+//! Revisited for the transfer of a guest's data into an account (ABI 1.73,
+//! 2026-12-28; `docs/guest-transfer.md`). Fourteen messages were added: the
+//! requests `TransferGuest` (with the `GuestStore` that it names),
+//! `GuestTransferStatus`, `ReadGuestTransferMappings` and
+//! `FinishGuestTransfer`, whose `bytes` members are the store and the ID of
+//! the transfer, and their answers, whose `bytes` members are the ID of the
+//! transfer and the UUID of the guest's store; `OpenRequest` says whether
+//! the store is a guest's, and `StoreError` carries the rejection of a
+//! transfer; no call was added. The answers count what one transfer the host
+//! asked for did with the guest's rows, by kind and by what became of them,
+//! and map the IDs of those rows, Pins among them, to the rows of the
+//! account. They count no held input and say nothing about a round, and the
+//! mapping lists what one transfer wrote and is no listing of the account's
+//! Pins, so the rule holds.
 
 const EXPORTED: [&str; 21] = [
     "phi_core_abi_version",
@@ -676,7 +691,7 @@ const EXPORTED: [&str; 21] = [
 /// input, and none carries a secret. The read model has six families: Profiles, Spaces, Pins, Bookmarks,
 /// Rules and Settings. The Pins family lists materialized Pins of the actual
 /// scope only.
-const HOST_MESSAGES: [&str; 344] = [
+const HOST_MESSAGES: [&str; 358] = [
     "CoreInfo",
     "OpenRequest",
     "Submission",
@@ -716,6 +731,11 @@ const HOST_MESSAGES: [&str; 344] = [
     "DeleteLocalProfile",
     "CancelLocalProfileDeletion",
     "MakeProfileDeviceOnly",
+    "TransferGuest",
+    "GuestStore",
+    "GuestTransferStatus",
+    "ReadGuestTransferMappings",
+    "FinishGuestTransfer",
     "ListProfileDeletions",
     "ReadHeldInput",
     "ReadPinRepairCases",
@@ -944,6 +964,15 @@ const HOST_MESSAGES: [&str; 344] = [
     "ProfileDeletionPreview",
     "SpaceRemoval",
     "LocalProfileDeletion",
+    "GuestTransferred",
+    "GuestTransferReport",
+    "GuestTransferCount",
+    "GuestTransferState",
+    "GuestTransferMappings",
+    "GuestTransferMapping",
+    "LocalIdMapping",
+    "GuestPinMapping",
+    "GuestTransferFinished",
     "ProfileDeviceOnly",
     "HeldInput",
     "BookmarkDeletionPreview",
@@ -1212,7 +1241,7 @@ fn the_host_schema_has_one_unlock_status_one_reviewed_held_input_read_and_one_re
 /// image, an opaque repair or transition reference, or the body of a request
 /// to the key service and of its answer, which hold sealed envelopes and
 /// public keys. None is a key, a recovery code or a token.
-const BYTES_MEMBERS: [&str; 139] = [
+const BYTES_MEMBERS: [&str; 149] = [
     "ReadPinIdChanges.operation",
     "ReadLastPinScopeConversion.store",
     "FollowNativeProfiles.store",
@@ -1253,6 +1282,14 @@ const BYTES_MEMBERS: [&str; 139] = [
     "CancelLocalProfileDeletion.operation",
     "CancelLocalProfileDeletion.store",
     "MakeProfileDeviceOnly.store",
+    "TransferGuest.store",
+    "TransferGuest.transfer",
+    "GuestTransferStatus.store",
+    "GuestTransferStatus.transfer",
+    "ReadGuestTransferMappings.store",
+    "ReadGuestTransferMappings.transfer",
+    "FinishGuestTransfer.store",
+    "FinishGuestTransfer.transfer",
     "ListProfileDeletions.store",
     "ReadHeldInput.store",
     "ReadPinRepairCases.store",
@@ -1342,6 +1379,8 @@ const BYTES_MEMBERS: [&str; 139] = [
     "PinRepairCase.evidence_digest",
     "PinRepairCases.store",
     "LastPinScopeConversion.operation",
+    "GuestTransferReport.transfer",
+    "GuestTransferReport.guest_store",
     "HeldInput.store",
     "BookmarkDeletionPreview.store",
     "BookmarkDeletionWarning.batch",

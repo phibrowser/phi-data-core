@@ -272,6 +272,10 @@
       "sha256": "f83c8db8c24b8cfdd880a53a31b0b89926f7920165ab705fc6d09365dae6c217",
       "source": "mac"
     },
+    "compatibility/store/mac-guest-migration.json": {
+      "sha256": "2a97e25da6187d36f8544686f545e6de1095da7d93e304adea16f5519b2fe288",
+      "source": "mac"
+    },
     "compatibility/store/mac-local-tab-cascade.json": {
       "sha256": "2b5336952f19dc24dac5aaa49e60a74c51728a55c6863d2d9ef73b47ab6c86c8",
       "source": "mac"
@@ -577,6 +581,7 @@
   "sources": {
     "mac": {
       "reviewed": "461fd42daf4496597c0fad5d9dc03ecda4678685",
+      "reviewed_22c99dc3": "22c99dc3a24edee799d6c169c78505259f7f4cea",
       "reviewed_3d5863f2": "3d5863f23dd9568b3db916f50ebe1773bbf9feb6",
       "reviewed_v15": "52a6f6e2f461f5259aed51b9ea280e6fea5635b6",
       "revision": "686381487f281e9cd6278bd002666a5fef1f283b"

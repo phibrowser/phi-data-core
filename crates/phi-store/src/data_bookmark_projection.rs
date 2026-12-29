@@ -27,6 +27,67 @@ struct Row {
     layout: Option<String>,
     panes: [(Option<String>, Option<String>); 2],
 }
+impl Row {
+    fn extra_panes(&self) -> Vec<phi_core::split_wire::ExtraPane> {
+        self.panes
+            .iter()
+            .filter_map(|(url, title)| {
+                url.clone().map(|url| phi_core::split_wire::ExtraPane {
+                    url,
+                    title: title.clone(),
+                })
+            })
+            .collect()
+    }
+}
+/// The columns of [`read_row`], each behind the name of its table.
+fn columns(table: &str) -> String {
+    [
+        "row_kind",
+        "profile_id",
+        "space_ref_kind",
+        "space_id",
+        "parent_id",
+        "sync_uuid",
+        "title",
+        "url",
+        "secondary_url",
+        "secondary_title",
+        "rank",
+        "source",
+        "created_at",
+        "content_stamp",
+        "location_stamp",
+        "layout",
+        "pane3_url",
+        "pane3_title",
+        "pane4_url",
+        "pane4_title",
+    ]
+    .map(|column| format!("{table}{column}"))
+    .join(",")
+}
+fn read_row(r: &rusqlite::Row<'_>) -> rusqlite::Result<Row> {
+    Ok(Row {
+        kind: r.get(0)?,
+        profile: r.get(1)?,
+        space_kind: r.get(2)?,
+        space: r.get(3)?,
+        parent: r.get(4)?,
+        identity: r.get(5)?,
+        title: r.get(6)?,
+        url: r.get(7)?,
+        secondary_url: r.get(8)?,
+        secondary_title: r.get(9)?,
+        rank: r.get(10)?,
+        source: r.get(11)?,
+        created: r.get(12)?,
+        content_stamp: r.get(13)?,
+        location_stamp: r.get(14)?,
+        layout: r.get(15)?,
+        panes: [(r.get(16)?, r.get(17)?), (r.get(18)?, r.get(19)?)],
+    })
+}
 struct Carriers {
     pending: Option<Vec<u8>>,
     reconciled: Option<Vec<u8>>,
@@ -124,9 +185,16 @@ fn project_with_identity(
     local: &str,
     proposed: Option<&BookmarkUuid>,
 ) -> Result<Option<wire::PhiEntity>, Error> {
-    let row = db.query_row("SELECT row_kind,profile_id,space_ref_kind,space_id,parent_id,sync_uuid,title,url,secondary_url,secondary_title,rank,source,created_at,content_stamp,location_stamp,layout,pane3_url,pane3_title,pane4_url,pane4_title FROM tab_rows WHERE local_id=? AND row_kind IN(1,2)",[local],|r|Ok(Row {
-        kind:r.get(0)?,profile:r.get(1)?,space_kind:r.get(2)?,space:r.get(3)?,parent:r.get(4)?,identity:r.get(5)?,title:r.get(6)?,url:r.get(7)?,secondary_url:r.get(8)?,secondary_title:r.get(9)?,rank:r.get(10)?,source:r.get(11)?,created:r.get(12)?,content_stamp:r.get(13)?,location_stamp:r.get(14)?,layout:r.get(15)?,panes:[(r.get(16)?,r.get(17)?),(r.get(18)?,r.get(19)?)]
-    })).optional()?;
+    let row = db
+        .query_row(
+            &format!(
+                "SELECT {} FROM tab_rows WHERE local_id=? AND row_kind IN(1,2)",
+                columns("")
+            ),
+            [local],
+            read_row,
+        )
+        .optional()?;
     let Some(row) = row else {
         return Ok(None);
     };
@@ -179,16 +247,7 @@ fn project_with_identity(
     let Some(rank) = rank else {
         return Ok(None);
     };
-    let panes: Vec<_> = row
-        .panes
-        .iter()
-        .filter_map(|(url, title)| {
-            url.clone().map(|url| phi_core::split_wire::ExtraPane {
-                url,
-                title: title.clone(),
-            })
-        })
-        .collect();
+    let panes = row.extra_panes();
     let local = Local {
         extra_panes: &panes,
         layout: row.layout.as_deref(),
@@ -224,6 +283,108 @@ fn project_with_identity(
         Err(projection::Error::Limit) => Err(Error::UnsupportedState),
         Err(_) => Err(Error::InvalidData),
     }
+}
+
+/// Stands for an identity that a publication has not given yet, at its length.
+pub(super) const UNKNOWN: &str = "00000000-0000-4000-8000-000000000000";
+
+/// A bookmark row with what its published wire value needs
+/// (`sync::capacity`).
+pub(super) struct Published {
+    pub identity: Option<BookmarkUuid>,
+    pub owner: SpaceUuid,
+    pub folder: bool,
+    /// The bytes of its texts.
+    pub text: usize,
+    row: Row,
+    parent: Option<BookmarkUuid>,
+    carriers: [Option<Vec<u8>>; 3],
+}
+impl Published {
+    /// The value that the row is published with under this identity, or
+    /// `None` when its content has no wire form.
+    pub fn payload(&self, id: &BookmarkUuid) -> Option<Vec<u8>> {
+        let panes = self.row.extra_panes();
+        let created = self.row.created.0;
+        let [pending, reconciled, server] = &self.carriers;
+        projection::project(
+            id,
+            Local {
+                extra_panes: &panes,
+                layout: self.row.layout.as_deref(),
+                folder: self.folder,
+                owner: &self.owner,
+                parent: self.parent.as_ref(),
+                title: &self.row.title,
+                url: &self.row.url,
+                secondary_url: self.row.secondary_url.as_deref(),
+                secondary_title: self.row.secondary_title.as_deref(),
+                rank: &self.row.rank.as_ref()?.0,
+                source: self.row.source,
+                created_at_ms: created
+                    .to_wire_milliseconds(MillisecondRounding::NearestTiesAwayFromZero)
+                    .ok()?,
+                creation_stamp: Some(self.row.content_stamp.unwrap_or(0)),
+                location_stamp: Some(self.row.location_stamp.unwrap_or(0)),
+            },
+            reconciled.as_deref(),
+            server.as_deref(),
+            pending.as_deref(),
+        )
+        .ok()
+        .map(|entity| entity.encode())
+    }
+}
+
+/// Every bookmark row, the roots included, as if its Space and its parent were
+/// published too. It decides nothing about a publication.
+pub(super) fn published(db: &Connection) -> Result<Vec<Published>, Error> {
+    let unknown = || SpaceUuid::new(UNKNOWN.into()).map_err(|_| Error::InvalidData);
+    let identity = |bytes: Option<Vec<u8>>| {
+        bytes
+            .map(|bytes| BookmarkUuid::from_utf8(&bytes).map_err(|_| Error::InvalidData))
+            .transpose()
+    };
+    let mut query = db.prepare(&format!("SELECT {},m.global_uuid,p.sync_uuid,t.parent_id IS NOT NULL AND r.root_id IS NULL,c.pending_outbound,c.reconciled_payload,c.server_payload FROM tab_rows t LEFT JOIN space_mappings m ON t.space_ref_kind=1 AND m.local_ref_kind=1 AND m.local_ref_id=t.space_id LEFT JOIN tab_rows p ON p.local_id=t.parent_id LEFT JOIN bookmark_roots r ON r.root_id=t.parent_id LEFT JOIN entity_cursors c ON c.kind=3 AND c.identity=t.sync_uuid WHERE t.row_kind IN(1,2)", columns("t.")))?;
+    let mut rows = query.query([])?;
+    let mut out = Vec::new();
+    while let Some(r) = rows.next()? {
+        let row = read_row(r)?;
+        let owner = if row.space_kind == 0 {
+            SpaceUuid::new("default-space".into()).map_err(|_| Error::InvalidData)?
+        } else {
+            r.get::<_, Option<Vec<u8>>>(20)?
+                .map(|bytes| SpaceUuid::from_utf8(&bytes).map_err(|_| Error::InvalidData))
+                .transpose()?
+                .map_or_else(unknown, Ok)?
+        };
+        let parent = if r.get(22)? {
+            Some(match identity(r.get(21)?)? {
+                Some(parent) => parent,
+                None => BookmarkUuid::new(UNKNOWN.into()).map_err(|_| Error::InvalidData)?,
+            })
+        } else {
+            None
+        };
+        let text = [&row.secondary_url, &row.secondary_title, &row.layout]
+            .into_iter()
+            .chain(row.panes.iter().flat_map(|(url, title)| [url, title]))
+            .flatten()
+            .map(String::len)
+            .sum::<usize>()
+            + row.title.len()
+            + row.url.len();
+        out.push(Published {
+            identity: identity(row.identity.clone())?,
+            owner,
+            folder: row.kind == 2,
+            text,
+            row,
+            parent,
+            carriers: [r.get(23)?, r.get(24)?, r.get(25)?],
+        });
+    }
+    Ok(out)
 }
 
 /// Called only after the complete local movement has been applied, inside its

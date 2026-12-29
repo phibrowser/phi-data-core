@@ -19,6 +19,8 @@ pub use bookmarks::expiry::Progress as BookmarkCursorRetentionProgress;
 pub use bookmarks::tombstones::{
     BookmarkDeletionWarning, BookmarkDeletionWarningCursor, BookmarkDeletionWarnings,
 };
+#[path = "data_sync_capacity.rs"]
+pub(super) mod capacity;
 #[path = "data_sync_journal.rs"]
 pub(super) mod journal;
 #[path = "data_sync_legacy_baseline.rs"]

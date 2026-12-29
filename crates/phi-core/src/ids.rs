@@ -171,6 +171,23 @@ pub fn generate_pairing_profile_effect(
     ))
 }
 
+/// The operation of one part of a guest transfer (`docs/guest-transfer.md`):
+/// from the account's store, the transfer ID and the part's ordinal alone, so
+/// that no part can be mistaken for a command of a host. The parts' new IDs
+/// are the planned IDs of these operations.
+pub fn generate_guest_transfer_operation(
+    store: StoreId,
+    transfer: OperationId,
+    ordinal: u64,
+) -> OperationId {
+    OperationId::from_bytes(allocated_uuid(
+        b"phi-guest-transfer-operation-v1\0",
+        store,
+        transfer,
+        ordinal,
+    ))
+}
+
 /// Runtime claim children use separate domains from setup pairing. The caller
 /// must reserve both with their parent before either can be used.
 pub fn generate_runtime_profile_key_operation(

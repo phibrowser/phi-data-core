@@ -1325,6 +1325,154 @@ public final class AccountSession: @unchecked Sendable {
         return replacement
     }
 
+    /// Names a guest's store for `transferGuest` as the request that opened it
+    /// named it.
+    public static func guestStore(_ request: Phi_Host_V1_OpenRequest) -> Phi_Host_V1_GuestStore {
+        var guest = Phi_Host_V1_GuestStore()
+        guest.backendIdentity = request.backendIdentity
+        guest.accountStorageID = request.accountStorageID
+        guest.controlDirectory = request.controlDirectory
+        guest.dataFile = request.dataFile
+        return guest
+    }
+
+    /// Moves a guest's data into the account of this mount (ABI 1.73), at a
+    /// sign-in from Guest Mode. The app first closes the guest's mount (else
+    /// `.refused` with `.guestBusy`), then opens the account's, and calls this
+    /// before anything of the setup of sync, whether or not the account
+    /// syncs. `folderTitle` is the localized title of the one folder that
+    /// takes the bookmarks of the guest's default Space.
+    ///
+    /// The app keeps `transfer` before it calls this, and sends the same one
+    /// after a lost answer: a transfer moves the data once.
+    /// `.alreadyTransferred` names the ID to go on with in
+    /// `report.transfer`. After `.committed`, `.alreadyTransferred` and
+    /// `.nothingToTransfer` the app moves its own data that names rows with
+    /// the pages of `guestTransferMappings`, and then calls
+    /// `finishGuestTransfer`. The change event of the moved rows arrives
+    /// before the answer.
+    public func transferGuest(
+        transfer: UUID, from guest: Phi_Host_V1_GuestStore, folderTitle: String
+    ) async throws -> Phi_Host_V1_GuestTransferred {
+        var submission = Phi_Host_V1_Submission()
+        submission.transferGuest.store = mounted.store
+        submission.transferGuest.transfer = Self.bytes(transfer)
+        submission.transferGuest.guest = guest
+        submission.transferGuest.folderTitle = folderTitle
+        guard case .guestTransferred(let answer)? = try await complete(submission).result else {
+            throw AccountSessionError.unexpectedAnswer
+        }
+        return answer
+    }
+
+    /// What the account's store recorded of a transfer (ABI 1.73), or `nil`
+    /// when it recorded none under this ID: nothing was moved by it then.
+    public func guestTransferStatus(transfer: UUID) async throws
+        -> Phi_Host_V1_GuestTransferReport?
+    {
+        try await guestTransferStatus(transfer: Self.bytes(transfer))
+    }
+
+    /// The same for the 16 bytes that a report carries.
+    public func guestTransferStatus(transfer: Data) async throws
+        -> Phi_Host_V1_GuestTransferReport?
+    {
+        var submission = Phi_Host_V1_Submission()
+        submission.guestTransferStatus.store = mounted.store
+        submission.guestTransferStatus.transfer = transfer
+        guard case .guestTransferState(let state)? = try await complete(submission).result else {
+            throw AccountSessionError.unexpectedAnswer
+        }
+        return state.hasReport ? state.report : nil
+    }
+
+    /// One page of the mappings from the guest's local IDs to the account's
+    /// (ABI 1.73), from `offset` on. The core bounds a page by its size, so a
+    /// page can hold fewer mappings than `limit` (0 sets no limit), and never
+    /// none before the end: go on at `offset + mappings.count` until it is
+    /// `total`. `found` is false for a transfer that is not recorded. The
+    /// mappings are kept until the finish.
+    public func guestTransferMappings(
+        transfer: Data, offset: UInt64 = 0, limit: UInt32 = 0
+    ) async throws -> Phi_Host_V1_GuestTransferMappings {
+        var submission = Phi_Host_V1_Submission()
+        submission.readGuestTransferMappings.store = mounted.store
+        submission.readGuestTransferMappings.transfer = transfer
+        submission.readGuestTransferMappings.offset = offset
+        submission.readGuestTransferMappings.limit = limit
+        guard case .guestTransferMappings(let page)? = try await complete(submission).result
+        else {
+            throw AccountSessionError.unexpectedAnswer
+        }
+        return page
+    }
+
+    /// Every mapping of a transfer, page after page, or `nil` when it is not
+    /// recorded (ABI 1.73). Throws `unexpectedAnswer` when the list changed
+    /// while it was read (a finish discards it): read again.
+    public func allGuestTransferMappings(transfer: UUID) async throws
+        -> [Phi_Host_V1_GuestTransferMapping]?
+    {
+        try await allGuestTransferMappings(transfer: Self.bytes(transfer))
+    }
+
+    /// The same for the 16 bytes that a report carries.
+    public func allGuestTransferMappings(transfer: Data) async throws
+        -> [Phi_Host_V1_GuestTransferMapping]?
+    {
+        try await Self.wholeGuestTransferMappings { offset in
+            try await guestTransferMappings(transfer: transfer, offset: offset)
+        }
+    }
+
+    /// Reads `page` until the first page's total is there. A list that changed
+    /// in between, as at a finish that runs beside the read, is an error and
+    /// never a shorter list.
+    static func wholeGuestTransferMappings(
+        page: (UInt64) async throws -> Phi_Host_V1_GuestTransferMappings
+    ) async throws -> [Phi_Host_V1_GuestTransferMapping]? {
+        let first = try await page(0)
+        guard first.found else { return nil }
+        var mappings = first.mappings
+        while UInt64(mappings.count) < first.total {
+            let next = try await page(UInt64(mappings.count))
+            guard next.found, next.total == first.total, !next.mappings.isEmpty else {
+                throw AccountSessionError.unexpectedAnswer
+            }
+            mappings += next.mappings
+        }
+        guard UInt64(mappings.count) == first.total else {
+            throw AccountSessionError.unexpectedAnswer
+        }
+        return mappings
+    }
+
+    /// Retires the guest's store of a transfer (ABI 1.73), after the app moved
+    /// its own data that names rows. `.retired`: the app deletes the guest's
+    /// whole directory; the same call again answers the same, also after the
+    /// deletion. `.sourceChanged`: the guest was used after the transfer, and
+    /// nothing is retired. `.unknown`: no such transfer is recorded.
+    /// `.refused`: `refusal` says why, and the call can be sent again.
+    public func finishGuestTransfer(transfer: UUID) async throws
+        -> Phi_Host_V1_GuestTransferFinished
+    {
+        try await finishGuestTransfer(transfer: Self.bytes(transfer))
+    }
+
+    /// The same for the 16 bytes that a report carries.
+    public func finishGuestTransfer(transfer: Data) async throws
+        -> Phi_Host_V1_GuestTransferFinished
+    {
+        var submission = Phi_Host_V1_Submission()
+        submission.finishGuestTransfer.store = mounted.store
+        submission.finishGuestTransfer.transfer = transfer
+        guard case .guestTransferFinished(let finished)? = try await complete(submission).result
+        else {
+            throw AccountSessionError.unexpectedAnswer
+        }
+        return finished
+    }
+
     /// Cancels the pairing of this account that was staged and has not
     /// completed, and forgets a review that waits: the way out of a pairing
     /// that cannot go on (`.profileNotCreated`, `.choicesDiffer`), and the

@@ -46,6 +46,11 @@ message OpenRequest {
   // none of their requests, and the account's join requests are listed,
   // approved and denied as before.
   bool start_over_requests = 7;
+  // The store is a guest's (nobody is signed in; ABI 1.73). A guest's store
+  // is never the target of TransferGuest: the core refuses it there with
+  // TARGET_IS_GUEST. Nothing else changes. Set it only when
+  // CoreInfo.abi_minor is 73 or more.
+  bool guest = 8;
 }
 
 message Submission {
@@ -105,6 +110,10 @@ message Submission {
     CancelStartOver cancel_start_over = 53;
     FinishStartOver finish_start_over = 54;
     MakeProfileDeviceOnly make_profile_device_only = 55;
+    TransferGuest transfer_guest = 56;
+    GuestTransferStatus guest_transfer_status = 57;
+    ReadGuestTransferMappings read_guest_transfer_mappings = 58;
+    FinishGuestTransfer finish_guest_transfer = 59;
   }
 }
 
@@ -646,6 +655,74 @@ message MakeProfileDeviceOnly {
   string profile = 2;
   // The user confirmed that a Profile in the account leaves it.
   bool remove_from_account = 3;
+}
+
+// Moves the data of a guest into this account's store (ABI 1.73;
+// docs/guest-transfer.md), after a sign-in from Guest Mode. The guest's mount
+// must be closed. The core takes the guest's account lock, reads one snapshot
+// and writes everything into the account in one transaction with a durable
+// record of the transfer: there is no partly transferred state, and nothing
+// is written into the guest. It works with or without a sync setup and asks
+// nothing of the host; the next round publishes the rows. The worker does
+// nothing else until the answer. The families that a transfer can change
+// (the Spaces, the Pins, the bookmarks and the rules) are announced with one
+// Changed event before the answer. The answer is GuestTransferred, or Failed;
+// what a Failed answer means is in docs/host-integration.md.
+message TransferGuest {
+  // The account's store, as MountReady named it.
+  bytes store = 1;
+  // 16 bytes, chosen and stored by the host before the first call. The same
+  // transfer gives the same answer for good, so a host repeats it after a
+  // lost answer.
+  bytes transfer = 2;
+  GuestStore guest = 3;
+  // The localized title of the folder that takes the bookmarks of the
+  // guest's default Space. Never empty.
+  string folder_title = 4;
+}
+
+// A guest's store, named as OpenRequest names a store.
+message GuestStore {
+  string backend_identity = 1;
+  string account_storage_id = 2;
+  string control_directory = 3;
+  string data_file = 4;
+}
+
+// Whether a transfer committed, by its ID (ABI 1.73): the call after a crash
+// or a lost answer. It reads the record and writes nothing. The answer is
+// GuestTransferState.
+message GuestTransferStatus {
+  bytes store = 1;
+  bytes transfer = 2;
+}
+
+// Reads where the rows of the guest are in the account (ABI 1.73), in pages.
+// The record keeps the mappings until FinishGuestTransfer retired the guest.
+// Start at `offset` 0 and go on at `offset` plus the number of mappings of
+// the answer until that is `total`. The answer is GuestTransferMappings.
+message ReadGuestTransferMappings {
+  bytes store = 1;
+  // GuestTransferReport.transfer, which for ALREADY_TRANSFERRED is not the
+  // ID that the host sent.
+  bytes transfer = 2;
+  uint64 offset = 3;
+  // The most mappings that the host wants; 0 for as many as the core puts
+  // into one message. The core can answer fewer, and at least one while one
+  // is left.
+  uint32 limit = 4;
+}
+
+// Retires the guest's store of a committed transfer (ABI 1.73), after the
+// host rebound its windows and moved its own files: the core checks that the
+// guest is still the snapshot that it read, marks its store as retired, so
+// that no mount opens it again, and drops the mappings. After RETIRED the
+// host deletes the guest's directory. A repeat gives the same answer, also
+// when the directory is gone. The answer is GuestTransferFinished.
+message FinishGuestTransfer {
+  bytes store = 1;
+  // GuestTransferReport.transfer.
+  bytes transfer = 2;
 }
 
 // Lists the user's deletions of Profiles that are not finished (ABI 1.45), for
@@ -3417,6 +3494,12 @@ enum MigrationRefusalReason {
   // Pins whose split links or member lists disagree, which the legacy grid
   // grouped by its own reading. Class DANGLING_REFERENCE.
   MIGRATION_REFUSAL_REASON_SPLIT_MEMBERS_INCONSISTENT = 108;
+  // A refusal again (ABI 1.72). A deleted URL rule without a sync identity
+  // whose target the export holds: the Store holds a deleted rule only with the
+  // stamp of its deletion's decision, which a rule without an identity has
+  // from nowhere, so a target with its row does not mount. The normalization
+  // drops the rule as not shown. Class UNSUPPORTED_VALUE.
+  MIGRATION_REFUSAL_REASON_RULE_DELETED_WITHOUT_IDENTITY = 109;
 }
 
 // The kind of a refused record (ABI 1.69). A record of the legacy Tab entity
@@ -3875,6 +3958,10 @@ message Completed {
     JoinRequestDecision join_request_decision = 51;
     StartOverState start_over = 52;
     ProfileDeviceOnly profile_device_only = 53;
+    GuestTransferred guest_transferred = 54;
+    GuestTransferState guest_transfer_state = 55;
+    GuestTransferMappings guest_transfer_mappings = 56;
+    GuestTransferFinished guest_transfer_finished = 57;
   }
 }
 
@@ -4468,6 +4555,186 @@ enum LocalProfileDeletionOutcome {
   // The operation names other work, or this operation's deletion of another
   // Profile.
   LOCAL_PROFILE_DELETION_OUTCOME_OPERATION_REUSED = 6;
+}
+
+// The answer to TransferGuest (ABI 1.73).
+message GuestTransferred {
+  GuestTransferOutcome outcome = 1;
+  // With REFUSED.
+  GuestTransferRefusal refusal = 2;
+  // With every other outcome.
+  GuestTransferReport report = 3;
+}
+
+enum GuestTransferOutcome {
+  GUEST_TRANSFER_OUTCOME_UNSPECIFIED = 0;
+  // Everything is in the account, by this call or by an earlier one with the
+  // same transfer.
+  GUEST_TRANSFER_OUTCOME_COMMITTED = 1;
+  // Another transfer moved exactly this guest before. `report` is that
+  // transfer's, and its ID is the one to read the mappings and to finish.
+  GUEST_TRANSFER_OUTCOME_ALREADY_TRANSFERRED = 2;
+  // The guest showed nothing that could move. Finish it like any other.
+  GUEST_TRANSFER_OUTCOME_NOTHING_TO_TRANSFER = 3;
+  // Nothing was written, for `refusal`. The guest is as it was.
+  GUEST_TRANSFER_OUTCOME_REFUSED = 4;
+}
+
+// Why TransferGuest or FinishGuestTransfer did nothing. Nothing was written
+// for any of them.
+enum GuestTransferRefusal {
+  GUEST_TRANSFER_REFUSAL_UNSPECIFIED = 0;
+  // The guest is mounted, or its lock is held. Close it and try again.
+  GUEST_TRANSFER_REFUSAL_GUEST_BUSY = 1;
+  // There is no guest's store at that place, or it cannot be read. A repeat
+  // does not help; keep the directory.
+  GUEST_TRANSFER_REFUSAL_GUEST_UNREADABLE = 2;
+  // A newer build wrote the guest's store. Keep it for that build.
+  GUEST_TRANSFER_REFUSAL_GUEST_NEWER = 3;
+  // The guest was moved, into this account or another one, and its store is
+  // retired: delete its directory.
+  GUEST_TRANSFER_REFUSAL_GUEST_RETIRED = 4;
+  // The account's store has no first rows yet, or it has not taken in a
+  // native Profile that the guest used. Try again after them.
+  GUEST_TRANSFER_REFUSAL_TARGET_NOT_READY = 5;
+  // A change of the Pin scope is open in the account. Try again after it.
+  GUEST_TRANSFER_REFUSAL_TARGET_SCOPE_CHANGE_PENDING = 6;
+  // The guest was moved into this account before and written afterwards. Its
+  // store keeps what is new; keep it.
+  GUEST_TRANSFER_REFUSAL_SOURCE_CHANGED_AFTER_TRANSFER = 7;
+  // The guest holds more rows than one transfer moves. Keep it.
+  GUEST_TRANSFER_REFUSAL_TOO_LARGE = 8;
+  // The mounted store is a guest's (OpenRequest.guest).
+  GUEST_TRANSFER_REFUSAL_TARGET_IS_GUEST = 9;
+  // The named guest is the mounted store itself.
+  GUEST_TRANSFER_REFUSAL_GUEST_IS_TARGET = 10;
+  // This is a migration session: it mounts no store. Import the account's
+  // legacy data, mount the account and try again.
+  GUEST_TRANSFER_REFUSAL_MIGRATION_SESSION = 11;
+}
+
+// What the record of a transfer says.
+message GuestTransferReport {
+  bytes transfer = 1;
+  // The UUID of the guest's store.
+  bytes guest_store = 2;
+  // False when the guest had nothing to transfer.
+  bool moved = 3;
+  // The guest is retired and the mappings are dropped.
+  bool finished = 4;
+  // What became of the guest's rows, by kind and fate, without zeros.
+  repeated GuestTransferCount counts = 5;
+  // How many mappings ReadGuestTransferMappings reads now; 0 after the
+  // finish.
+  uint64 mappings = 6;
+}
+
+message GuestTransferCount {
+  GuestTransferKind kind = 1;
+  GuestTransferFate fate = 2;
+  uint64 rows = 3;
+}
+
+enum GuestTransferKind {
+  GUEST_TRANSFER_KIND_UNSPECIFIED = 0;
+  GUEST_TRANSFER_KIND_SPACE = 1;
+  GUEST_TRANSFER_KIND_FOLDER = 2;
+  GUEST_TRANSFER_KIND_BOOKMARK = 3;
+  GUEST_TRANSFER_KIND_PIN = 4;
+  GUEST_TRANSFER_KIND_RULE = 5;
+}
+
+enum GuestTransferFate {
+  GUEST_TRANSFER_FATE_UNSPECIFIED = 0;
+  // A new row of the account; a Pin can have become several.
+  GUEST_TRANSFER_FATE_MOVED = 1;
+  // The account had it: its default Space, an equal Pin, a rule for the same
+  // target, host and path.
+  GUEST_TRANSFER_FATE_MERGED = 2;
+  // Left out: the guest did not show it.
+  GUEST_TRANSFER_FATE_NOT_SHOWN = 3;
+  // Left out: its Profile is not available on this device.
+  GUEST_TRANSFER_FATE_PROFILE_UNAVAILABLE = 4;
+  // Left out: it names a Space that the guest does not have.
+  GUEST_TRANSFER_FATE_SPACE_MISSING = 5;
+  // Left out: it belongs to a Profile that is kept on this device, and the
+  // account would publish it or show it with another Profile.
+  GUEST_TRANSFER_FATE_DEVICE_ONLY = 6;
+}
+
+// The answer to GuestTransferStatus (ABI 1.73).
+message GuestTransferState {
+  // Absent when this account has no record of the transfer: it did not
+  // commit.
+  GuestTransferReport report = 1;
+}
+
+// The answer to ReadGuestTransferMappings (ABI 1.73).
+message GuestTransferMappings {
+  // Whether this account has a record of the transfer. Without one, and
+  // after the finish, the page is empty.
+  bool found = 1;
+  // The offset of the request.
+  uint64 offset = 2;
+  // How many mappings the record holds.
+  uint64 total = 3;
+  repeated GuestTransferMapping mappings = 4;
+}
+
+// Where a row of the guest is in the account. What was left out has none.
+message GuestTransferMapping {
+  oneof kind {
+    LocalIdMapping profile = 1;
+    LocalIdMapping space = 2;
+    // A bookmark, a folder or the bookmark root of a Space. The root of the
+    // guest's default Space maps to the import folder.
+    LocalIdMapping bookmark = 3;
+    GuestPinMapping pin = 4;
+  }
+}
+
+message LocalIdMapping {
+  string from = 1;
+  string to = 2;
+}
+
+// One Pin of the guest with one owner of the account. A Pin of the guest has
+// one mapping for each owner that got it.
+message GuestPinMapping {
+  string from = 1;
+  string to = 2;
+  PinOwner owner = 3;
+  // An equal Pin of the owner took its place: one of the account, or one that
+  // another Pin of the guest became.
+  bool merged = 4;
+  // The Pin is kept for its Profile, which has no Space that shows it now.
+  bool dormant = 5;
+  // The Pins of the account's split in pane order, `to` included; empty for
+  // a Pin alone.
+  repeated string panes = 6;
+}
+
+// The answer to FinishGuestTransfer (ABI 1.73).
+message GuestTransferFinished {
+  GuestTransferFinish outcome = 1;
+  // With REFUSED: GUEST_BUSY, GUEST_UNREADABLE, GUEST_NEWER or
+  // MIGRATION_SESSION.
+  GuestTransferRefusal refusal = 2;
+}
+
+enum GuestTransferFinish {
+  GUEST_TRANSFER_FINISH_UNSPECIFIED = 0;
+  // The guest's store is retired, or it is gone already: delete its
+  // directory.
+  GUEST_TRANSFER_FINISH_RETIRED = 1;
+  // The guest was written after the transfer, or another store is in its
+  // place. Nothing is retired: keep the directory.
+  GUEST_TRANSFER_FINISH_SOURCE_CHANGED = 2;
+  // This account has no record of the transfer. Nothing is retired: keep the
+  // directory.
+  GUEST_TRANSFER_FINISH_UNKNOWN = 3;
+  // Nothing is retired, for `refusal`.
+  GUEST_TRANSFER_FINISH_REFUSED = 4;
 }
 
 // The answer to MakeProfileDeviceOnly (ABI 1.71).
@@ -6058,12 +6325,22 @@ enum StoreErrorCode {
   // Every other family: keys, pairing, sync and profile flows that no host
   // message can trigger yet.
   STORE_ERROR_CODE_OTHER = 19;
+  // The store is a guest's whose data was moved into an account
+  // (FinishGuestTransfer answered RETIRED; ABI 1.73). It never mounts again:
+  // delete its directory, and mount a new guest's store there.
+  STORE_ERROR_CODE_GUEST_RETIRED = 20;
+  // The account's store did not take a part of a guest's data, for
+  // `rejection` (ABI 1.73). Nothing was written. A repeat gives the same
+  // answer while both stores stay as they are.
+  STORE_ERROR_CODE_GUEST_TRANSFER_REJECTED = 21;
 }
 
 message StoreError {
   StoreErrorCode code = 1;
   // The incomplete cause for STORE_ERROR_CODE_VERIFICATION_INCOMPLETE.
   Incomplete incomplete = 2;
+  // With STORE_ERROR_CODE_GUEST_TRANSFER_REJECTED (ABI 1.73).
+  Rejection rejection = 3;
 }
 
 // What a host shows for an answer that is not a success (ABI 1.49; I-46;

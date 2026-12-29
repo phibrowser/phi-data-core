@@ -70,7 +70,11 @@ fn execute(operation: u8, store: u8, expected_revision: Option<i64>, space: &str
     }
 }
 fn failure(code: StoreErrorCode, incomplete: Incomplete) -> StoreError {
-    StoreError { code, incomplete }
+    StoreError {
+        code,
+        incomplete,
+        rejection: None,
+    }
 }
 
 #[test]
@@ -80,8 +84,8 @@ fn every_reference_case_decodes_and_encodes_to_the_reference_bytes() {
         "core_info",
         CoreInfo {
             abi_major: 1,
-            abi_minor: 71,
-            core_version: "0.8.0".into(),
+            abi_minor: 73,
+            core_version: "0.9.0".into(),
             host_schema: 1,
             data_schema: 13,
             max_message_bytes: 16_777_216,
@@ -97,6 +101,7 @@ fn every_reference_case_decodes_and_encodes_to_the_reference_bytes() {
             no_legacy_source: true,
             migration: false,
             start_over_requests: false,
+            guest: false,
         },
     );
     cases.check(
@@ -109,6 +114,7 @@ fn every_reference_case_decodes_and_encodes_to_the_reference_bytes() {
             no_legacy_source: false,
             migration: false,
             start_over_requests: false,
+            guest: false,
         },
     );
     // ABI 1.61: the host's service has the routes of a request to start over.
@@ -122,6 +128,7 @@ fn every_reference_case_decodes_and_encodes_to_the_reference_bytes() {
             no_legacy_source: false,
             migration: false,
             start_over_requests: true,
+            guest: false,
         },
     );
     // An explicit zero revision is present on the wire; an absent one is not.
@@ -3379,6 +3386,7 @@ fn every_reference_case_decodes_and_encodes_to_the_reference_bytes() {
             ),
         );
     }
+    guest_transfer_cases(&mut cases);
     cases.check(
         "submission_list_profile_deletions",
         Submission {
@@ -5895,6 +5903,7 @@ fn every_reference_case_decodes_and_encodes_to_the_reference_bytes() {
             no_legacy_source: false,
             migration: true,
             start_over_requests: false,
+            guest: false,
         },
     );
     let source = MigrationSource {
@@ -6494,10 +6503,10 @@ fn every_reference_case_decodes_and_encodes_to_the_reference_bytes() {
     assert_eq!(MigrationShownDifferenceKind::from_number(5), None);
     // Every reason, record kind and action has its number, and none is
     // unspecified.
-    for number in 1..=108 {
+    for number in 1..=109 {
         assert!(MigrationRefusalReason::from_number(number).is_some());
     }
-    assert_eq!(MigrationRefusalReason::from_number(109), None);
+    assert_eq!(MigrationRefusalReason::from_number(110), None);
     for number in 1..=5 {
         assert!(MigrationDispositionAction::from_number(number).is_some());
     }
@@ -6535,6 +6544,287 @@ fn every_reference_case_decodes_and_encodes_to_the_reference_bytes() {
         .map(|path| path.file_stem().unwrap().to_str().unwrap().to_owned())
         .collect();
     assert_eq!(cases.0, recorded);
+}
+
+/// The transfer of a guest (ABI 1.73).
+fn guest_transfer_cases(cases: &mut Cases) {
+    use GuestTransferFate as Fate;
+    use GuestTransferKind as Kind;
+    cases.check(
+        "open_request_guest",
+        OpenRequest {
+            backend_identity: "local".into(),
+            account_storage_id: "guest".into(),
+            control_directory: "/accounts/guest".into(),
+            data_file: "data.sqlite".into(),
+            no_legacy_source: false,
+            migration: false,
+            start_over_requests: false,
+            guest: true,
+        },
+    );
+    for (name, work) in [
+        (
+            "submission_transfer_guest",
+            SubmissionWork::TransferGuest(Box::new(TransferGuest {
+                store: id(2),
+                transfer: id(1),
+                guest: Some(GuestStore {
+                    backend_identity: "local".into(),
+                    account_storage_id: "guest".into(),
+                    control_directory: "/accounts/guest".into(),
+                    data_file: "data.sqlite".into(),
+                }),
+                folder_title: "Imported café".into(),
+            })),
+        ),
+        (
+            "submission_guest_transfer_status",
+            SubmissionWork::GuestTransferStatus(Box::new(GuestTransferStatus {
+                store: id(2),
+                transfer: id(1),
+            })),
+        ),
+        (
+            "submission_read_guest_transfer_mappings",
+            SubmissionWork::ReadGuestTransferMappings(Box::new(ReadGuestTransferMappings {
+                store: id(2),
+                transfer: id(1),
+                offset: 300,
+                limit: 200,
+            })),
+        ),
+        (
+            "submission_finish_guest_transfer",
+            SubmissionWork::FinishGuestTransfer(Box::new(FinishGuestTransfer {
+                store: id(2),
+                transfer: id(1),
+            })),
+        ),
+    ] {
+        cases.check(name, Submission { work: Some(work) });
+    }
+    let counts = |rows: &[(Kind, Fate, u64)]| -> Vec<GuestTransferCount> {
+        rows.iter()
+            .map(|&(kind, fate, rows)| GuestTransferCount { kind, fate, rows })
+            .collect()
+    };
+    let every = counts(&[
+        (Kind::Space, Fate::Moved, 2),
+        (Kind::Space, Fate::Merged, 1),
+        (Kind::Folder, Fate::NotShown, 4),
+        (Kind::Bookmark, Fate::ProfileUnavailable, 5),
+        (Kind::Pin, Fate::DeviceOnly, 6),
+        (Kind::Rule, Fate::SpaceMissing, 300),
+    ]);
+    let report = |transfer, moved, finished, counts, mappings| GuestTransferReport {
+        transfer: id(transfer),
+        guest_store: id(3),
+        moved,
+        finished,
+        counts,
+        mappings,
+    };
+    for (ticket, name, outcome, refusal, report) in [
+        (
+            600,
+            "committed",
+            GuestTransferOutcome::Committed,
+            GuestTransferRefusal::Unspecified,
+            Some(report(1, true, false, every.clone(), 1000)),
+        ),
+        (
+            601,
+            "already",
+            GuestTransferOutcome::AlreadyTransferred,
+            GuestTransferRefusal::Unspecified,
+            Some(report(4, true, true, every[..1].to_vec(), 0)),
+        ),
+        (
+            602,
+            "nothing",
+            GuestTransferOutcome::NothingToTransfer,
+            GuestTransferRefusal::Unspecified,
+            Some(report(1, false, false, every[1..2].to_vec(), 2)),
+        ),
+        (
+            603,
+            "refused",
+            GuestTransferOutcome::Refused,
+            GuestTransferRefusal::TargetScopeChangePending,
+            None,
+        ),
+    ] {
+        cases.check(
+            &format!("event_completed_guest_transferred_{name}"),
+            completed(
+                ticket,
+                CompletedResult::GuestTransferred(Box::new(GuestTransferred {
+                    outcome,
+                    refusal,
+                    report,
+                })),
+            ),
+        );
+    }
+    for (ticket, name, report) in [
+        (
+            604,
+            "committed",
+            Some(report(1, true, false, every[..1].to_vec(), 7)),
+        ),
+        (605, "none", None),
+    ] {
+        cases.check(
+            &format!("event_completed_guest_transfer_state_{name}"),
+            completed(
+                ticket,
+                CompletedResult::GuestTransferState(Box::new(GuestTransferState { report })),
+            ),
+        );
+    }
+    let ids = |from: &str, to: &str| {
+        Box::new(LocalIdMapping {
+            from: from.into(),
+            to: to.into(),
+        })
+    };
+    let pin = |to: &str, owner, merged, dormant, panes: &[&str]| {
+        GuestTransferMappingKind::Pin(Box::new(GuestPinMapping {
+            from: "pin-a".into(),
+            to: to.into(),
+            owner: Some(PinOwner { kind: Some(owner) }),
+            merged,
+            dormant,
+            panes: panes.iter().map(|&pane| pane.into()).collect(),
+        }))
+    };
+    cases.check(
+        "event_completed_guest_transfer_mappings",
+        completed(
+            606,
+            CompletedResult::GuestTransferMappings(Box::new(GuestTransferMappings {
+                found: true,
+                offset: 300,
+                total: 1000,
+                mappings: [
+                    GuestTransferMappingKind::Profile(ids("Default", "Default")),
+                    GuestTransferMappingKind::Space(ids("space-a", "space-b")),
+                    GuestTransferMappingKind::Bookmark(ids("tab-a", "tab-b")),
+                    pin(
+                        "pin-b",
+                        PinOwnerKind::App(Box::new(Empty {})),
+                        true,
+                        false,
+                        &[],
+                    ),
+                    pin(
+                        "pin-c",
+                        PinOwnerKind::Profile("Default".into()),
+                        false,
+                        true,
+                        &[],
+                    ),
+                    pin(
+                        "pin-d",
+                        PinOwnerKind::Space(Box::new(SpaceOwner {
+                            profile: "Default".into(),
+                            space: Some(SpaceRef {
+                                kind: Some(SpaceRefKind::Space("space-b".into())),
+                            }),
+                        })),
+                        false,
+                        false,
+                        &["pin-d", "pin-e"],
+                    ),
+                ]
+                .into_iter()
+                .map(|kind| GuestTransferMapping { kind: Some(kind) })
+                .collect(),
+            })),
+        ),
+    );
+    cases.check(
+        "event_completed_guest_transfer_mappings_unknown",
+        completed(
+            607,
+            CompletedResult::GuestTransferMappings(Box::new(GuestTransferMappings {
+                found: false,
+                offset: 5,
+                total: 0,
+                mappings: Vec::new(),
+            })),
+        ),
+    );
+    for (ticket, name, outcome, refusal) in [
+        (
+            608,
+            "retired",
+            GuestTransferFinish::Retired,
+            GuestTransferRefusal::Unspecified,
+        ),
+        (
+            609,
+            "source_changed",
+            GuestTransferFinish::SourceChanged,
+            GuestTransferRefusal::Unspecified,
+        ),
+        (
+            610,
+            "unknown",
+            GuestTransferFinish::Unknown,
+            GuestTransferRefusal::Unspecified,
+        ),
+        (
+            611,
+            "refused",
+            GuestTransferFinish::Refused,
+            GuestTransferRefusal::GuestBusy,
+        ),
+    ] {
+        cases.check(
+            &format!("event_completed_guest_transfer_finished_{name}"),
+            completed(
+                ticket,
+                CompletedResult::GuestTransferFinished(Box::new(GuestTransferFinished {
+                    outcome,
+                    refusal,
+                })),
+            ),
+        );
+    }
+    cases.check(
+        "event_mount_unavailable_guest_retired",
+        event(EventKind::MountUnavailable(Box::new(MountUnavailable {
+            failure: MountFailure::Store,
+            store: Some(failure(
+                StoreErrorCode::GuestRetired,
+                Incomplete::Unspecified,
+            )),
+            migration: None,
+        }))),
+    );
+    cases.check(
+        "event_completed_failed_guest_transfer_rejected",
+        completed(
+            612,
+            CompletedResult::Failed(Box::new(StoreError {
+                code: StoreErrorCode::GuestTransferRejected,
+                incomplete: Incomplete::Unspecified,
+                rejection: Some(Rejection {
+                    code: RejectionCode::PinIdentityRepairRequired,
+                    repair_case: id(5),
+                }),
+            })),
+        ),
+    );
+    // Every value has its number, and there is none after the last.
+    assert!((1..=11).all(|n| GuestTransferRefusal::from_number(n).is_some()));
+    assert_eq!(GuestTransferRefusal::from_number(12), None);
+    assert!((1..=4).all(|n| GuestTransferFinish::from_number(n).is_some()));
+    assert_eq!(GuestTransferFinish::from_number(5), None);
+    assert!((1..=6).all(|n| GuestTransferFate::from_number(n).is_some()));
+    assert_eq!(GuestTransferFate::from_number(7), None);
 }
 
 #[test]

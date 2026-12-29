@@ -51,6 +51,8 @@ mod editing;
 pub mod enrollment;
 #[path = "data_first_rows.rs"]
 mod first_rows;
+#[path = "data_guest_transfer.rs"]
+pub mod guest_transfer;
 #[path = "data_held_input.rs"]
 pub mod held_input;
 #[path = "data_images.rs"]
@@ -190,6 +192,32 @@ enum Mutation {
 struct Planned {
     mutation: Mutation,
     overwritten: Option<i64>,
+}
+/// What one command writes: the operation and the digest of its receipt, the
+/// request when a request was planned, and whether the caller holds the
+/// transaction.
+struct Entry<'a> {
+    operation: OperationId,
+    digest: [u8; 32],
+    /// `None` for a mutation that a transfer planned without a request.
+    request: Option<&'a Request>,
+    /// The write belongs to a transaction that the caller began and ends
+    /// (`guest_transfer`). A failure is then the caller's to roll back.
+    joined: bool,
+}
+/// The transaction of one command, or the caller's.
+enum Writer<'a> {
+    Own(rusqlite::Transaction<'a>),
+    Joined(&'a Connection),
+}
+impl std::ops::Deref for Writer<'_> {
+    type Target = Connection;
+    fn deref(&self) -> &Connection {
+        match self {
+            Self::Own(tx) => tx,
+            Self::Joined(db) => db,
+        }
+    }
 }
 
 fn plan(db: &Connection, request: &Request) -> Result<Result<Option<Planned>, Rejection>, Error> {
@@ -507,6 +535,13 @@ pub enum Error {
     /// The store is sealed for account deletion; sync, key use, enrollment,
     /// cleanup and rotation never resume on it.
     AccountDeleted,
+    /// The store was a guest's and its data was moved into an account
+    /// (`guest_transfer`): no mount opens it again, and the host deletes its
+    /// directory.
+    GuestRetired,
+    /// A part of a guest's transfer was refused by the Store's own rules, for
+    /// this reason. The whole transfer was rolled back.
+    GuestTransferRejected(Rejection),
     /// "Use your account's data" was refused before changing anything.
     LocalReplaceRefused(local_replace::ReplaceRefusal),
     Busy,
@@ -662,6 +697,12 @@ impl<'owner, 'lock> Store<'owner, 'lock> {
     ) -> Result<Self, Error> {
         if !path.starts_with(control.directory()) {
             return Err(Error::InvalidPath);
+        }
+        // Before the data file is looked at: a guest's store that was moved into
+        // an account holds what the account has now, and says so also when the
+        // host's deletion of the directory took the data file and then stopped.
+        if control.retirement()?.is_some() {
+            return Err(Error::GuestRetired);
         }
         locking::validate_path(path, false).map_err(|_| Error::InvalidPath)?;
         let name = path
@@ -949,6 +990,28 @@ impl<'owner, 'lock> Store<'owner, 'lock> {
         } else {
             plan(&self.db, request)?
         };
+        let entry = Entry {
+            operation: request.operation,
+            digest,
+            request: Some(request),
+            joined: false,
+        };
+        self.write_planned(&entry, revision, sequence, planned, date)
+    }
+    /// Writes what was planned at `revision` as the commit `sequence`, with
+    /// its receipt: in a transaction of its own, or as one part of the
+    /// caller's (`Entry::joined`).
+    fn write_planned(
+        &mut self,
+        entry: &Entry<'_>,
+        revision: StoreRevision,
+        sequence: i64,
+        planned: Result<Option<Planned>, Rejection>,
+        date: LocalTimestamp,
+    ) -> Result<Outcome, Error> {
+        if entry.joined == self.db.is_autocommit() {
+            return Err(Error::UnsupportedState);
+        }
         let mut mutation = None;
         let outcome = match planned {
             Err(reason) => Outcome::Rejected { revision, reason },
@@ -1045,9 +1108,14 @@ impl<'owner, 'lock> Store<'owner, 'lock> {
         self.fail(tests::Failure::Reservation)?;
         #[cfg(test)]
         let failure = self.failure;
-        let tx = self
-            .db
-            .transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
+        let tx = if entry.joined {
+            Writer::Joined(&self.db)
+        } else {
+            Writer::Own(
+                self.db
+                    .transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?,
+            )
+        };
         let write = (|| {
             if header(&tx)? != (revision.get(), sequence - 1) {
                 return Err(Error::RecoveryRequired);
@@ -1064,6 +1132,7 @@ impl<'owner, 'lock> Store<'owner, 'lock> {
                         tests::fail(failure, tests::Failure::Row)?;
                     }
                     Mutation::ChangePinScope(plan) => {
+                        let request = entry.request.ok_or(Error::InvalidData)?;
                         pin_scope::apply(&tx, plan, request, *stamp, outcome.revision().get())?;
                         #[cfg(test)]
                         tests::fail(failure, tests::Failure::Row)?;
@@ -1193,8 +1262,12 @@ impl<'owner, 'lock> Store<'owner, 'lock> {
                         tests::fail(failure, tests::Failure::Row)?;
                     }
                     Mutation::RecordPinRepairDecision(plan) => {
+                        // The decision is written inside a transaction of its own only.
+                        let (Writer::Own(tx), Some(request)) = (&tx, entry.request) else {
+                            return Err(Error::UnsupportedState);
+                        };
                         repairs::apply_decision(
-                            &tx,
+                            tx,
                             plan,
                             request.expected_revision,
                             outcome.revision(),
@@ -1774,6 +1847,7 @@ impl<'owner, 'lock> Store<'owner, 'lock> {
                 params![outcome.revision().get(), sequence],
             )?;
             if let Some((Mutation::ApplyPinRepair(plan), stamp)) = &mutation {
+                let request = entry.request.ok_or(Error::InvalidData)?;
                 pins::finish_repair(&tx, plan, request, *stamp, outcome.revision(), sequence)?;
             }
             #[cfg(test)]
@@ -1781,8 +1855,8 @@ impl<'owner, 'lock> Store<'owner, 'lock> {
             tx.execute(
                 "INSERT INTO command_receipts(operation_uuid,command_digest,status,result_version,result,committed_revision,committed_sequence) VALUES(?,?,1,1,?,?,?)",
                 params![
-                    &request.operation.as_bytes()[..],
-                    &digest[..],
+                    &entry.operation.as_bytes()[..],
+                    &entry.digest[..],
                     outcome.encode(),
                     outcome.revision().get(),
                     sequence
@@ -1811,6 +1885,11 @@ impl<'owner, 'lock> Store<'owner, 'lock> {
             }
             Ok(())
         })();
+        let tx = match tx {
+            Writer::Own(tx) => tx,
+            // The caller commits or rolls back the whole transaction.
+            Writer::Joined(_) => return write.map(|()| outcome),
+        };
         if let Err(error) = write {
             if tx.rollback().is_err() {
                 self.fenced = true;
@@ -2162,6 +2241,7 @@ fn validate_lifecycle(db: &Connection, security: i64) -> Result<(), Error> {
     account_deletion::validate(db, security)?;
     local_replace::validate(db, security)?;
     start_over::validate(db, security)?;
+    guest_transfer::record::validate(db)?;
     Ok(())
 }
 pub(crate) fn validate_local_subset(db: &Connection) -> Result<i64, Error> {

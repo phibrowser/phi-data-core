@@ -1,0 +1,43 @@
+# message: phi.host.v1.Event
+completed {
+  ticket: 600
+  guest_transferred {
+    outcome: GUEST_TRANSFER_OUTCOME_COMMITTED
+    report {
+      transfer: "\001\001\001\001\001\001\001\001\001\001\001\001\001\001\001\001"
+      guest_store: "\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003"
+      moved: true
+      counts {
+        kind: GUEST_TRANSFER_KIND_SPACE
+        fate: GUEST_TRANSFER_FATE_MOVED
+        rows: 2
+      }
+      counts {
+        kind: GUEST_TRANSFER_KIND_SPACE
+        fate: GUEST_TRANSFER_FATE_MERGED
+        rows: 1
+      }
+      counts {
+        kind: GUEST_TRANSFER_KIND_FOLDER
+        fate: GUEST_TRANSFER_FATE_NOT_SHOWN
+        rows: 4
+      }
+      counts {
+        kind: GUEST_TRANSFER_KIND_BOOKMARK
+        fate: GUEST_TRANSFER_FATE_PROFILE_UNAVAILABLE
+        rows: 5
+      }
+      counts {
+        kind: GUEST_TRANSFER_KIND_PIN
+        fate: GUEST_TRANSFER_FATE_DEVICE_ONLY
+        rows: 6
+      }
+      counts {
+        kind: GUEST_TRANSFER_KIND_RULE
+        fate: GUEST_TRANSFER_FATE_SPACE_MISSING
+        rows: 300
+      }
+      mappings: 1000
+    }
+  }
+}

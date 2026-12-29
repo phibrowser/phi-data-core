@@ -84,7 +84,7 @@ fn the_import_map_covers_exactly_the_reflected_inventory() {
 #[test]
 fn refusal_reason_and_record_kind_codes_are_stable() {
     let codes: Vec<i64> = RefusalReason::ALL.iter().map(|r| r.code()).collect();
-    assert_eq!(codes, (1..=108).collect::<Vec<i64>>());
+    assert_eq!(codes, (1..=109).collect::<Vec<i64>>());
     for reason in RefusalReason::ALL.iter().copied() {
         assert_eq!(RefusalReason::from_code(reason.code()), Some(reason));
         // Exactly one class, and one of the known classes.
@@ -98,7 +98,7 @@ fn refusal_reason_and_record_kind_codes_are_stable() {
         );
     }
     assert_eq!(RefusalReason::from_code(0), None);
-    assert_eq!(RefusalReason::from_code(109), None);
+    assert_eq!(RefusalReason::from_code(110), None);
     // The classes that this build never raises have no reason.
     let without: Vec<RefusalClass> = RefusalClass::ALL
         .into_iter()
@@ -1280,6 +1280,84 @@ fn a_deleted_rule_of_a_missing_space_is_not_planned_without_sync_state() {
             RefusedRecordKind::UrlRule,
             1
         )]
+    );
+}
+
+/// A deleted URL rule without a sync identity whose target the export holds
+/// (a Space, the default Space or a reserved target) is refused: its row
+/// would have no stamp of the deletion's decision, and no target with it
+/// mounts. With an identity it is planned, as a live rule without one is;
+/// of a missing Space it is not planned and not refused.
+#[test]
+fn a_deleted_rule_without_an_identity_is_refused_where_its_row_would_be_written() {
+    let edited = |edit: fn(&mut MacUrlRule)| {
+        let mut records = fixture_records(14);
+        for record in records.iter_mut() {
+            if let Body::MacUrlRule(rule) = &mut record.body
+                && rule.id == "deleted-rule"
+            {
+                assert!(rule.deleted_date.is_some() && rule.sync_id.is_some());
+                rule.merge_partner_sync_id = None;
+                edit(rule);
+            }
+        }
+        records
+    };
+    let targets: [fn(&mut MacUrlRule); 4] = [
+        |rule| rule.sync_id = None,
+        |rule| {
+            rule.sync_id = None;
+            rule.space_id = "default-space".into();
+        },
+        |rule| {
+            rule.sync_id = None;
+            rule.space_id = "__phi_kiosk__".into();
+        },
+        |rule| {
+            rule.sync_id = None;
+            rule.space_id = "space.incognito".into();
+        },
+    ];
+    for (index, edit) in targets.into_iter().enumerate() {
+        let records = edited(edit);
+        assert_eq!(
+            reasons(&records),
+            [(
+                RefusalReason::RuleDeletedWithoutIdentity,
+                RefusedRecordKind::UrlRule,
+                1
+            )],
+            "{index}"
+        );
+        assert_eq!(
+            refused(&records),
+            BTreeMap::from([(RefusalClass::UnsupportedValue, 1)]),
+            "{index}"
+        );
+    }
+    let ids = |records: &[Record]| -> Vec<String> {
+        planned(records)
+            .rules
+            .iter()
+            .map(|r| r.local_id.clone())
+            .collect()
+    };
+    // With its identity; live without one; deleted, without one, of a
+    // missing Space.
+    assert_eq!(ids(&edited(|_| {})), ["active-rule", "deleted-rule"]);
+    assert_eq!(
+        ids(&edited(|rule| {
+            rule.sync_id = None;
+            rule.deleted_date = None;
+        })),
+        ["active-rule", "deleted-rule"]
+    );
+    assert_eq!(
+        ids(&edited(|rule| {
+            rule.sync_id = None;
+            rule.space_id = "deleted-space".into();
+        })),
+        ["active-rule"]
     );
 }
 

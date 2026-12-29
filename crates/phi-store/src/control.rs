@@ -39,6 +39,61 @@ CREATE TABLE verified_checkpoint(singleton INTEGER NOT NULL PRIMARY KEY CHECK(si
 /// refusal class of a refused build.
 const JOURNAL_DDL: &str = "CREATE TABLE migration_journal(migration_uuid BLOB NOT NULL PRIMARY KEY CHECK(length(migration_uuid)=16), ordinal INTEGER NOT NULL UNIQUE CHECK(ordinal>0), source_digest BLOB NOT NULL CHECK(length(source_digest)=32), source_kind INTEGER NOT NULL CHECK(source_kind IN (1,2)), source_schema INTEGER NOT NULL CHECK(source_schema>0), stage INTEGER NOT NULL CHECK(stage BETWEEN 1 AND 7), prior_stage INTEGER CHECK(prior_stage BETWEEN 1 AND 4), blocked_reason INTEGER CHECK(blocked_reason IN (1,2)), abandoned INTEGER NOT NULL CHECK(abandoned IN (0,1)), export_digest BLOB CHECK(export_digest IS NULL OR length(export_digest)=32), target_uuid BLOB CHECK(target_uuid IS NULL OR length(target_uuid)=16), verification_digest BLOB CHECK(verification_digest IS NULL OR length(verification_digest)=32), begun_sequence INTEGER NOT NULL CHECK(begun_sequence>0), changed_sequence INTEGER NOT NULL CHECK(changed_sequence>=begun_sequence), CHECK((stage=5)=(prior_stage IS NOT NULL AND blocked_reason IS NOT NULL)), CHECK(abandoned=0 OR stage=5)) STRICT, WITHOUT ROWID; CREATE TABLE migration_refusals(migration_uuid BLOB NOT NULL CHECK(length(migration_uuid)=16), class INTEGER NOT NULL CHECK(class>0), count INTEGER NOT NULL CHECK(count>0), PRIMARY KEY(migration_uuid,class), FOREIGN KEY(migration_uuid) REFERENCES migration_journal(migration_uuid)) STRICT, WITHOUT ROWID;";
 
+/// The mark of a guest's store whose data was moved into an account's store
+/// (`docs/guest-transfer.md`, "Retirement"): created on demand by the finish
+/// of the transfer. A control file without it stays valid; one with it names
+/// a store that is never mounted again, and a build before the guest transfer
+/// refuses the file (`InvalidControl`), so no build opens it. It names the
+/// transfer, the account's store, and the snapshot that was moved.
+const RETIREMENT_DDL: &str = "CREATE TABLE guest_retirement(singleton INTEGER NOT NULL PRIMARY KEY CHECK(singleton=1), transfer_uuid BLOB NOT NULL CHECK(length(transfer_uuid)=16), target_uuid BLOB NOT NULL CHECK(length(target_uuid)=16), storage_commit_sequence INTEGER NOT NULL CHECK(storage_commit_sequence>=0), digest BLOB NOT NULL CHECK(length(digest)=32)) STRICT, WITHOUT ROWID;";
+
+/// What [`RETIREMENT_DDL`] holds.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(crate) struct Retirement {
+    pub transfer: [u8; 16],
+    pub target: [u8; 16],
+    pub storage_commit_sequence: i64,
+    pub digest: [u8; 32],
+}
+
+/// A control file as a reader that never writes it sees it.
+pub(crate) struct View {
+    pub state: State,
+    pub checkpoint: Option<Checkpoint>,
+    pub retirement: Option<Retirement>,
+}
+
+/// Reads the control file of a store that this process does not mount. The
+/// caller holds the store's account lock; nothing is written, and a file of a
+/// newer format is told from a damaged one (`UnsupportedFormat`).
+pub(crate) fn inspect(lock: &AccountLock, identity: &Identity) -> Result<View, Error> {
+    let path = lock.directory().join("control.sqlite");
+    validate_path(&path, false)?;
+    validate_sidecars(lock.directory(), false)?;
+    let mut reader = open(&path, true)?;
+    let tx = reader.transaction()?;
+    match verify(&tx, identity) {
+        Ok(()) => {}
+        Err(Error::UnsupportedFormat) => {
+            let own = tx.pragma_query_value(None, "application_id", |r| r.get::<_, i32>(0))?
+                == APPLICATION_ID;
+            return Err(if own {
+                Error::UnsupportedFormat
+            } else {
+                Error::InvalidControl
+            });
+        }
+        Err(error) => return Err(error),
+    }
+    let view = View {
+        state: read_state(&tx)?,
+        checkpoint: read_checkpoint(&tx, identity)?,
+        retirement: read_retirement(&tx)?,
+    };
+    tx.commit()?;
+    Ok(view)
+}
+
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Identity {
     backend: String,
@@ -407,6 +462,42 @@ impl<'lock> ControlStore<'lock> {
             {
                 return Err(Error::CheckpointConflict);
             }
+            Ok(())
+        })
+    }
+
+    /// The mark of a guest's store that was moved into an account.
+    pub(crate) fn retirement(&self) -> Result<Option<Retirement>, Error> {
+        self.ready()?;
+        read_retirement(&self.db)
+    }
+
+    /// Marks a guest's store as moved, so that no mount opens it again. The
+    /// caller has scanned the store under this lock and found the snapshot
+    /// that was moved. The same mark again changes nothing; another one is
+    /// refused.
+    pub(crate) fn retire_guest(&mut self, mark: &Retirement) -> Result<(), Error> {
+        self.write(|tx| {
+            if !matches!(read_state(tx)?.authority, Authority::Core { .. }) {
+                return Err(Error::NotCoreAuthority);
+            }
+            if let Some(present) = read_retirement(tx)? {
+                return if present == *mark {
+                    Ok(())
+                } else {
+                    Err(Error::JournalConflict)
+                };
+            }
+            tx.execute_batch(RETIREMENT_DDL)?;
+            tx.execute(
+                "INSERT INTO guest_retirement VALUES(1,?,?,?,?)",
+                params![
+                    &mark.transfer[..],
+                    &mark.target[..],
+                    mark.storage_commit_sequence,
+                    &mark.digest[..]
+                ],
+            )?;
             Ok(())
         })
     }
@@ -908,6 +999,34 @@ fn read_checkpoint(db: &Connection, identity: &Identity) -> Result<Option<Checkp
         )
         .transpose()
 }
+fn has_table(db: &Connection, name: &str) -> Result<bool, Error> {
+    Ok(db.query_row(
+        "SELECT EXISTS(SELECT 1 FROM sqlite_schema WHERE type='table' AND name=?)",
+        [name],
+        |r| r.get(0),
+    )?)
+}
+fn read_retirement(db: &Connection) -> Result<Option<Retirement>, Error> {
+    if !has_table(db, "guest_retirement")? {
+        return Ok(None);
+    }
+    type Row = (Vec<u8>, Vec<u8>, i64, Vec<u8>);
+    let (transfer, target, storage_commit_sequence, digest): Row = db
+        .query_row(
+            "SELECT transfer_uuid,target_uuid,storage_commit_sequence,digest FROM guest_retirement WHERE singleton=1",
+            [],
+            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)),
+        )
+        .optional()?
+        .ok_or(Error::InvalidControl)?;
+    let id = |bytes: Vec<u8>| bytes.try_into().map_err(|_| Error::InvalidControl);
+    Ok(Some(Retirement {
+        transfer: id(transfer)?,
+        target: id(target)?,
+        storage_commit_sequence,
+        digest: digest.try_into().map_err(|_| Error::InvalidControl)?,
+    }))
+}
 fn verify(db: &Connection, identity: &Identity) -> Result<(), Error> {
     if db.pragma_query_value(None, "application_id", |r| r.get::<_, i32>(0))? != APPLICATION_ID
         || db.pragma_query_value(None, "user_version", |r| r.get::<_, i64>(0))? != 1
@@ -921,17 +1040,27 @@ fn verify(db: &Connection, identity: &Identity) -> Result<(), Error> {
             .query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))?
             .collect::<Result<_, _>>()?)
     }
-    // The format without the journal, or with exactly the journal's tables
-    // (the journal and its refusal counts, M6-3).
+    // The format without additions, or with exactly the tables of the ones
+    // that it has: the journal and its refusal counts (M6-3), and the mark of
+    // a retired guest.
     let reference = Connection::open_in_memory()?;
     reference.execute_batch(DDL)?;
-    let actual = objects(db)?;
-    if actual != objects(&reference)? {
+    let journal = has_table(db, "migration_journal")?;
+    if journal {
         reference.execute_batch(JOURNAL_DDL)?;
-        if actual != objects(&reference)? {
-            return Err(Error::InvalidControl);
-        }
+    }
+    let retired = has_table(db, "guest_retirement")?;
+    if retired {
+        reference.execute_batch(RETIREMENT_DDL)?;
+    }
+    if objects(db)? != objects(&reference)? {
+        return Err(Error::InvalidControl);
+    }
+    if journal {
         crate::migration::validate_journal(db)?;
+    }
+    if retired {
+        read_retirement(db)?;
     }
     if db.query_row("PRAGMA quick_check", [], |r| r.get::<_, String>(0))? != "ok" {
         return Err(Error::InvalidControl);

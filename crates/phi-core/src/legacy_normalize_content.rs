@@ -199,6 +199,11 @@ impl Work {
                 // Store holds no rule without its Space.
                 self.drop_record(handle, reason, Action::DroppedAlthoughShown);
             }
+            (R::RuleDeletedWithoutIdentity, Body::MacUrlRule(_)) => {
+                // The legacy client lists no deleted rule, and no account
+                // awaits a deletion of a rule that has no identity.
+                self.drop_record(handle, reason, Action::DroppedNotShown);
+            }
             (R::RuleTombstoneSpaceMissing, Body::MacUrlRule(r)) => {
                 self.drop_record(handle, reason, Action::PendingDeletionGivenUp);
                 if let Some(id) = &r.sync_id {

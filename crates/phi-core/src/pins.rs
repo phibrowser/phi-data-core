@@ -18,6 +18,8 @@ mod split;
 pub use split::{BindingLayout, SetPinSplit, SplitBinding, plan_split};
 #[path = "pin_conversion.rs"]
 pub mod conversion;
+#[path = "pin_guest.rs"]
+pub mod guest;
 #[path = "pin_import.rs"]
 pub mod import;
 #[path = "pin_landing.rs"]
@@ -801,6 +803,28 @@ pub fn plan_create(
     command: &Create,
     allocated: &[(LocalTabId, PinLineage)],
 ) -> Result<CreatePlan, Error> {
+    plan_create_with(snapshot, command, allocated, |url| {
+        url.resolve().map_err(|_| Error::InvalidUrl)
+    })
+}
+/// [`plan_create`] for Pins that a store already held (a guest transfer):
+/// each URL is kept as the store held it, as an import keeps it, also one
+/// that a new Pin could not be made with.
+pub fn plan_create_retained(
+    snapshot: &Snapshot<'_>,
+    command: &Create,
+    allocated: &[(LocalTabId, PinLineage)],
+) -> Result<CreatePlan, Error> {
+    plan_create_with(snapshot, command, allocated, |url| match url {
+        UrlInput::UserText(raw) | UrlInput::Serialized(raw) => Ok(raw.clone()),
+    })
+}
+fn plan_create_with(
+    snapshot: &Snapshot<'_>,
+    command: &Create,
+    allocated: &[(LocalTabId, PinLineage)],
+    resolve: impl Fn(&UrlInput) -> Result<String, Error>,
+) -> Result<CreatePlan, Error> {
     if command.entries.is_empty() {
         return Err(Error::InvalidEdit);
     }
@@ -864,7 +888,7 @@ pub fn plan_create(
             owner: command.owner.clone(),
             content: Content {
                 title: entry.title.clone(),
-                url: entry.url.resolve().map_err(|_| Error::InvalidUrl)?,
+                url: resolve(&entry.url)?,
                 needs_metadata: false,
             },
             partner: entry.partner.map(|i| allocated[i].0.clone()),

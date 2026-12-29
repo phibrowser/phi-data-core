@@ -1,0 +1,7 @@
+# message: phi.host.v1.Event
+completed {
+  ticket: 609
+  guest_transfer_finished {
+    outcome: GUEST_TRANSFER_FINISH_SOURCE_CHANGED
+  }
+}

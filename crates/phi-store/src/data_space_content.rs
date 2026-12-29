@@ -95,6 +95,43 @@ fn write(db: &Connection, local: &str, state: &State) -> Result<(), Error> {
     }
     Ok(())
 }
+/// Gives the account's default Space what it lacks of a guest's looks, as far
+/// as they never leave the device: the theme (which is local for this Space
+/// alone), the slider, the saturations and the palette. The name, the colour,
+/// the icon and the opacities are in the Space's entity; they stay as they
+/// are, also when nobody edited them yet, because a value of the guest would
+/// have the same stamp zero as the account's own that is still to arrive.
+/// Answers whether something was filled.
+pub(super) fn fill_default(
+    db: &Connection,
+    guest: &Connection,
+    looks: &super::read::Space,
+    revision: i64,
+) -> Result<bool, Error> {
+    let id = phi_core::commands::InitializeAccount::SPACE_ID;
+    let own_theme = db.query_row(
+        "SELECT EXISTS(SELECT 1 FROM space_preferences WHERE space_id=? AND key='theme')",
+        [id],
+        |r| r.get(0),
+    )?;
+    let mut filled = super::space_presentation::copy(guest, looks.id.as_str(), db, id, own_theme)?;
+    if let Some(theme) = &looks.appearance.theme
+        && !own_theme
+    {
+        db.execute(
+            "INSERT INTO space_preferences(space_id,key,text_value) VALUES(?,'theme',?)",
+            params![id, theme],
+        )?;
+        filled = true;
+    }
+    if filled {
+        db.execute(
+            "UPDATE spaces SET revision=? WHERE local_id=?",
+            params![revision, id],
+        )?;
+    }
+    Ok(filled)
+}
 /// Test-only: takes both opacities out of a Space's seed, as a legacy
 /// client's baseline of a Space without a raw override carries none.
 #[cfg(test)]

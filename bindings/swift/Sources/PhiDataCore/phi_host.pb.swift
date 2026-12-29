@@ -1927,6 +1927,13 @@ public nonisolated enum Phi_Host_V1_MigrationRefusalReason: SwiftProtobuf.Enum, 
   /// Pins whose split links or member lists disagree, which the legacy grid
   /// grouped by its own reading. Class DANGLING_REFERENCE.
   case splitMembersInconsistent // = 108
+
+  /// A refusal again (ABI 1.72). A deleted URL rule without a sync identity
+  /// whose target the export holds: the Store holds a deleted rule only with the
+  /// stamp of its deletion's decision, which a rule without an identity has
+  /// from nowhere, so a target with its row does not mount. The normalization
+  /// drops the rule as not shown. Class UNSUPPORTED_VALUE.
+  case ruleDeletedWithoutIdentity // = 109
   case UNRECOGNIZED(Int)
 
   public init() {
@@ -2044,6 +2051,7 @@ public nonisolated enum Phi_Host_V1_MigrationRefusalReason: SwiftProtobuf.Enum, 
     case 106: self = .siblingIndexTie
     case 107: self = .splitPaneTitleEmpty
     case 108: self = .splitMembersInconsistent
+    case 109: self = .ruleDeletedWithoutIdentity
     default: self = .UNRECOGNIZED(rawValue)
     }
   }
@@ -2159,6 +2167,7 @@ public nonisolated enum Phi_Host_V1_MigrationRefusalReason: SwiftProtobuf.Enum, 
     case .siblingIndexTie: return 106
     case .splitPaneTitleEmpty: return 107
     case .splitMembersInconsistent: return 108
+    case .ruleDeletedWithoutIdentity: return 109
     case .UNRECOGNIZED(let i): return i
     }
   }
@@ -2274,6 +2283,7 @@ public nonisolated enum Phi_Host_V1_MigrationRefusalReason: SwiftProtobuf.Enum, 
     .siblingIndexTie,
     .splitPaneTitleEmpty,
     .splitMembersInconsistent,
+    .ruleDeletedWithoutIdentity,
   ]
 
 }
@@ -3992,6 +4002,340 @@ public nonisolated enum Phi_Host_V1_LocalProfileDeletionOutcome: SwiftProtobuf.E
     .unresolved,
     .unavailable,
     .operationReused,
+  ]
+
+}
+
+public nonisolated enum Phi_Host_V1_GuestTransferOutcome: SwiftProtobuf.Enum, Swift.CaseIterable {
+  public typealias RawValue = Int
+  case unspecified // = 0
+
+  /// Everything is in the account, by this call or by an earlier one with the
+  /// same transfer.
+  case committed // = 1
+
+  /// Another transfer moved exactly this guest before. `report` is that
+  /// transfer's, and its ID is the one to read the mappings and to finish.
+  case alreadyTransferred // = 2
+
+  /// The guest showed nothing that could move. Finish it like any other.
+  case nothingToTransfer // = 3
+
+  /// Nothing was written, for `refusal`. The guest is as it was.
+  case refused // = 4
+  case UNRECOGNIZED(Int)
+
+  public init() {
+    self = .unspecified
+  }
+
+  public init?(rawValue: Int) {
+    switch rawValue {
+    case 0: self = .unspecified
+    case 1: self = .committed
+    case 2: self = .alreadyTransferred
+    case 3: self = .nothingToTransfer
+    case 4: self = .refused
+    default: self = .UNRECOGNIZED(rawValue)
+    }
+  }
+
+  public var rawValue: Int {
+    switch self {
+    case .unspecified: return 0
+    case .committed: return 1
+    case .alreadyTransferred: return 2
+    case .nothingToTransfer: return 3
+    case .refused: return 4
+    case .UNRECOGNIZED(let i): return i
+    }
+  }
+
+  // The compiler won't synthesize support with the UNRECOGNIZED case.
+  public static let allCases: [Phi_Host_V1_GuestTransferOutcome] = [
+    .unspecified,
+    .committed,
+    .alreadyTransferred,
+    .nothingToTransfer,
+    .refused,
+  ]
+
+}
+
+/// Why TransferGuest or FinishGuestTransfer did nothing. Nothing was written
+/// for any of them.
+public nonisolated enum Phi_Host_V1_GuestTransferRefusal: SwiftProtobuf.Enum, Swift.CaseIterable {
+  public typealias RawValue = Int
+  case unspecified // = 0
+
+  /// The guest is mounted, or its lock is held. Close it and try again.
+  case guestBusy // = 1
+
+  /// There is no guest's store at that place, or it cannot be read. A repeat
+  /// does not help; keep the directory.
+  case guestUnreadable // = 2
+
+  /// A newer build wrote the guest's store. Keep it for that build.
+  case guestNewer // = 3
+
+  /// The guest was moved, into this account or another one, and its store is
+  /// retired: delete its directory.
+  case guestRetired // = 4
+
+  /// The account's store has no first rows yet, or it has not taken in a
+  /// native Profile that the guest used. Try again after them.
+  case targetNotReady // = 5
+
+  /// A change of the Pin scope is open in the account. Try again after it.
+  case targetScopeChangePending // = 6
+
+  /// The guest was moved into this account before and written afterwards. Its
+  /// store keeps what is new; keep it.
+  case sourceChangedAfterTransfer // = 7
+
+  /// The guest holds more rows than one transfer moves. Keep it.
+  case tooLarge // = 8
+
+  /// The mounted store is a guest's (OpenRequest.guest).
+  case targetIsGuest // = 9
+
+  /// The named guest is the mounted store itself.
+  case guestIsTarget // = 10
+
+  /// This is a migration session: it mounts no store. Import the account's
+  /// legacy data, mount the account and try again.
+  case migrationSession // = 11
+  case UNRECOGNIZED(Int)
+
+  public init() {
+    self = .unspecified
+  }
+
+  public init?(rawValue: Int) {
+    switch rawValue {
+    case 0: self = .unspecified
+    case 1: self = .guestBusy
+    case 2: self = .guestUnreadable
+    case 3: self = .guestNewer
+    case 4: self = .guestRetired
+    case 5: self = .targetNotReady
+    case 6: self = .targetScopeChangePending
+    case 7: self = .sourceChangedAfterTransfer
+    case 8: self = .tooLarge
+    case 9: self = .targetIsGuest
+    case 10: self = .guestIsTarget
+    case 11: self = .migrationSession
+    default: self = .UNRECOGNIZED(rawValue)
+    }
+  }
+
+  public var rawValue: Int {
+    switch self {
+    case .unspecified: return 0
+    case .guestBusy: return 1
+    case .guestUnreadable: return 2
+    case .guestNewer: return 3
+    case .guestRetired: return 4
+    case .targetNotReady: return 5
+    case .targetScopeChangePending: return 6
+    case .sourceChangedAfterTransfer: return 7
+    case .tooLarge: return 8
+    case .targetIsGuest: return 9
+    case .guestIsTarget: return 10
+    case .migrationSession: return 11
+    case .UNRECOGNIZED(let i): return i
+    }
+  }
+
+  // The compiler won't synthesize support with the UNRECOGNIZED case.
+  public static let allCases: [Phi_Host_V1_GuestTransferRefusal] = [
+    .unspecified,
+    .guestBusy,
+    .guestUnreadable,
+    .guestNewer,
+    .guestRetired,
+    .targetNotReady,
+    .targetScopeChangePending,
+    .sourceChangedAfterTransfer,
+    .tooLarge,
+    .targetIsGuest,
+    .guestIsTarget,
+    .migrationSession,
+  ]
+
+}
+
+public nonisolated enum Phi_Host_V1_GuestTransferKind: SwiftProtobuf.Enum, Swift.CaseIterable {
+  public typealias RawValue = Int
+  case unspecified // = 0
+  case space // = 1
+  case folder // = 2
+  case bookmark // = 3
+  case pin // = 4
+  case rule // = 5
+  case UNRECOGNIZED(Int)
+
+  public init() {
+    self = .unspecified
+  }
+
+  public init?(rawValue: Int) {
+    switch rawValue {
+    case 0: self = .unspecified
+    case 1: self = .space
+    case 2: self = .folder
+    case 3: self = .bookmark
+    case 4: self = .pin
+    case 5: self = .rule
+    default: self = .UNRECOGNIZED(rawValue)
+    }
+  }
+
+  public var rawValue: Int {
+    switch self {
+    case .unspecified: return 0
+    case .space: return 1
+    case .folder: return 2
+    case .bookmark: return 3
+    case .pin: return 4
+    case .rule: return 5
+    case .UNRECOGNIZED(let i): return i
+    }
+  }
+
+  // The compiler won't synthesize support with the UNRECOGNIZED case.
+  public static let allCases: [Phi_Host_V1_GuestTransferKind] = [
+    .unspecified,
+    .space,
+    .folder,
+    .bookmark,
+    .pin,
+    .rule,
+  ]
+
+}
+
+public nonisolated enum Phi_Host_V1_GuestTransferFate: SwiftProtobuf.Enum, Swift.CaseIterable {
+  public typealias RawValue = Int
+  case unspecified // = 0
+
+  /// A new row of the account; a Pin can have become several.
+  case moved // = 1
+
+  /// The account had it: its default Space, an equal Pin, a rule for the same
+  /// target, host and path.
+  case merged // = 2
+
+  /// Left out: the guest did not show it.
+  case notShown // = 3
+
+  /// Left out: its Profile is not available on this device.
+  case profileUnavailable // = 4
+
+  /// Left out: it names a Space that the guest does not have.
+  case spaceMissing // = 5
+
+  /// Left out: it belongs to a Profile that is kept on this device, and the
+  /// account would publish it or show it with another Profile.
+  case deviceOnly // = 6
+  case UNRECOGNIZED(Int)
+
+  public init() {
+    self = .unspecified
+  }
+
+  public init?(rawValue: Int) {
+    switch rawValue {
+    case 0: self = .unspecified
+    case 1: self = .moved
+    case 2: self = .merged
+    case 3: self = .notShown
+    case 4: self = .profileUnavailable
+    case 5: self = .spaceMissing
+    case 6: self = .deviceOnly
+    default: self = .UNRECOGNIZED(rawValue)
+    }
+  }
+
+  public var rawValue: Int {
+    switch self {
+    case .unspecified: return 0
+    case .moved: return 1
+    case .merged: return 2
+    case .notShown: return 3
+    case .profileUnavailable: return 4
+    case .spaceMissing: return 5
+    case .deviceOnly: return 6
+    case .UNRECOGNIZED(let i): return i
+    }
+  }
+
+  // The compiler won't synthesize support with the UNRECOGNIZED case.
+  public static let allCases: [Phi_Host_V1_GuestTransferFate] = [
+    .unspecified,
+    .moved,
+    .merged,
+    .notShown,
+    .profileUnavailable,
+    .spaceMissing,
+    .deviceOnly,
+  ]
+
+}
+
+public nonisolated enum Phi_Host_V1_GuestTransferFinish: SwiftProtobuf.Enum, Swift.CaseIterable {
+  public typealias RawValue = Int
+  case unspecified // = 0
+
+  /// The guest's store is retired, or it is gone already: delete its
+  /// directory.
+  case retired // = 1
+
+  /// The guest was written after the transfer, or another store is in its
+  /// place. Nothing is retired: keep the directory.
+  case sourceChanged // = 2
+
+  /// This account has no record of the transfer. Nothing is retired: keep the
+  /// directory.
+  case unknown // = 3
+
+  /// Nothing is retired, for `refusal`.
+  case refused // = 4
+  case UNRECOGNIZED(Int)
+
+  public init() {
+    self = .unspecified
+  }
+
+  public init?(rawValue: Int) {
+    switch rawValue {
+    case 0: self = .unspecified
+    case 1: self = .retired
+    case 2: self = .sourceChanged
+    case 3: self = .unknown
+    case 4: self = .refused
+    default: self = .UNRECOGNIZED(rawValue)
+    }
+  }
+
+  public var rawValue: Int {
+    switch self {
+    case .unspecified: return 0
+    case .retired: return 1
+    case .sourceChanged: return 2
+    case .unknown: return 3
+    case .refused: return 4
+    case .UNRECOGNIZED(let i): return i
+    }
+  }
+
+  // The compiler won't synthesize support with the UNRECOGNIZED case.
+  public static let allCases: [Phi_Host_V1_GuestTransferFinish] = [
+    .unspecified,
+    .retired,
+    .sourceChanged,
+    .unknown,
+    .refused,
   ]
 
 }
@@ -6465,6 +6809,16 @@ public nonisolated enum Phi_Host_V1_StoreErrorCode: SwiftProtobuf.Enum, Swift.Ca
   /// Every other family: keys, pairing, sync and profile flows that no host
   /// message can trigger yet.
   case other // = 19
+
+  /// The store is a guest's whose data was moved into an account
+  /// (FinishGuestTransfer answered RETIRED; ABI 1.73). It never mounts again:
+  /// delete its directory, and mount a new guest's store there.
+  case guestRetired // = 20
+
+  /// The account's store did not take a part of a guest's data, for
+  /// `rejection` (ABI 1.73). Nothing was written. A repeat gives the same
+  /// answer while both stores stay as they are.
+  case guestTransferRejected // = 21
   case UNRECOGNIZED(Int)
 
   public init() {
@@ -6493,6 +6847,8 @@ public nonisolated enum Phi_Host_V1_StoreErrorCode: SwiftProtobuf.Enum, Swift.Ca
     case 17: self = .storage
     case 18: self = .clock
     case 19: self = .other
+    case 20: self = .guestRetired
+    case 21: self = .guestTransferRejected
     default: self = .UNRECOGNIZED(rawValue)
     }
   }
@@ -6519,6 +6875,8 @@ public nonisolated enum Phi_Host_V1_StoreErrorCode: SwiftProtobuf.Enum, Swift.Ca
     case .storage: return 17
     case .clock: return 18
     case .other: return 19
+    case .guestRetired: return 20
+    case .guestTransferRejected: return 21
     case .UNRECOGNIZED(let i): return i
     }
   }
@@ -6545,6 +6903,8 @@ public nonisolated enum Phi_Host_V1_StoreErrorCode: SwiftProtobuf.Enum, Swift.Ca
     .storage,
     .clock,
     .other,
+    .guestRetired,
+    .guestTransferRejected,
   ]
 
 }
@@ -6783,6 +7143,12 @@ public nonisolated struct Phi_Host_V1_OpenRequest: Sendable {
   /// none of their requests, and the account's join requests are listed,
   /// approved and denied as before.
   public var startOverRequests: Bool = false
+
+  /// The store is a guest's (nobody is signed in; ABI 1.73). A guest's store
+  /// is never the target of TransferGuest: the core refuses it there with
+  /// TARGET_IS_GUEST. Nothing else changes. Set it only when
+  /// CoreInfo.abi_minor is 73 or more.
+  public var guest: Bool = false
 
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
@@ -7236,6 +7602,38 @@ public nonisolated struct Phi_Host_V1_Submission: Sendable {
     set {work = .makeProfileDeviceOnly(newValue)}
   }
 
+  public var transferGuest: Phi_Host_V1_TransferGuest {
+    get {
+      if case .transferGuest(let v)? = work {return v}
+      return Phi_Host_V1_TransferGuest()
+    }
+    set {work = .transferGuest(newValue)}
+  }
+
+  public var guestTransferStatus: Phi_Host_V1_GuestTransferStatus {
+    get {
+      if case .guestTransferStatus(let v)? = work {return v}
+      return Phi_Host_V1_GuestTransferStatus()
+    }
+    set {work = .guestTransferStatus(newValue)}
+  }
+
+  public var readGuestTransferMappings: Phi_Host_V1_ReadGuestTransferMappings {
+    get {
+      if case .readGuestTransferMappings(let v)? = work {return v}
+      return Phi_Host_V1_ReadGuestTransferMappings()
+    }
+    set {work = .readGuestTransferMappings(newValue)}
+  }
+
+  public var finishGuestTransfer: Phi_Host_V1_FinishGuestTransfer {
+    get {
+      if case .finishGuestTransfer(let v)? = work {return v}
+      return Phi_Host_V1_FinishGuestTransfer()
+    }
+    set {work = .finishGuestTransfer(newValue)}
+  }
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public nonisolated enum OneOf_Work: Equatable, Sendable {
@@ -7294,6 +7692,10 @@ public nonisolated struct Phi_Host_V1_Submission: Sendable {
     case cancelStartOver(Phi_Host_V1_CancelStartOver)
     case finishStartOver(Phi_Host_V1_FinishStartOver)
     case makeProfileDeviceOnly(Phi_Host_V1_MakeProfileDeviceOnly)
+    case transferGuest(Phi_Host_V1_TransferGuest)
+    case guestTransferStatus(Phi_Host_V1_GuestTransferStatus)
+    case readGuestTransferMappings(Phi_Host_V1_ReadGuestTransferMappings)
+    case finishGuestTransfer(Phi_Host_V1_FinishGuestTransfer)
 
   }
 
@@ -8205,6 +8607,134 @@ public nonisolated struct Phi_Host_V1_MakeProfileDeviceOnly: Sendable {
 
   /// The user confirmed that a Profile in the account leaves it.
   public var removeFromAccount: Bool = false
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+}
+
+/// Moves the data of a guest into this account's store (ABI 1.73;
+/// docs/guest-transfer.md), after a sign-in from Guest Mode. The guest's mount
+/// must be closed. The core takes the guest's account lock, reads one snapshot
+/// and writes everything into the account in one transaction with a durable
+/// record of the transfer: there is no partly transferred state, and nothing
+/// is written into the guest. It works with or without a sync setup and asks
+/// nothing of the host; the next round publishes the rows. The worker does
+/// nothing else until the answer. The families that a transfer can change
+/// (the Spaces, the Pins, the bookmarks and the rules) are announced with one
+/// Changed event before the answer. The answer is GuestTransferred, or Failed;
+/// what a Failed answer means is in docs/host-integration.md.
+public nonisolated struct Phi_Host_V1_TransferGuest: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  /// The account's store, as MountReady named it.
+  public var store: Data = Data()
+
+  /// 16 bytes, chosen and stored by the host before the first call. The same
+  /// transfer gives the same answer for good, so a host repeats it after a
+  /// lost answer.
+  public var transfer: Data = Data()
+
+  public var guest: Phi_Host_V1_GuestStore {
+    get {_guest ?? Phi_Host_V1_GuestStore()}
+    set {_guest = newValue}
+  }
+  /// Returns true if `guest` has been explicitly set.
+  public var hasGuest: Bool {self._guest != nil}
+  /// Clears the value of `guest`. Subsequent reads from it will return its default value.
+  public mutating func clearGuest() {self._guest = nil}
+
+  /// The localized title of the folder that takes the bookmarks of the
+  /// guest's default Space. Never empty.
+  public var folderTitle: String = String()
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _guest: Phi_Host_V1_GuestStore? = nil
+}
+
+/// A guest's store, named as OpenRequest names a store.
+public nonisolated struct Phi_Host_V1_GuestStore: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var backendIdentity: String = String()
+
+  public var accountStorageID: String = String()
+
+  public var controlDirectory: String = String()
+
+  public var dataFile: String = String()
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+}
+
+/// Whether a transfer committed, by its ID (ABI 1.73): the call after a crash
+/// or a lost answer. It reads the record and writes nothing. The answer is
+/// GuestTransferState.
+public nonisolated struct Phi_Host_V1_GuestTransferStatus: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var store: Data = Data()
+
+  public var transfer: Data = Data()
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+}
+
+/// Reads where the rows of the guest are in the account (ABI 1.73), in pages.
+/// The record keeps the mappings until FinishGuestTransfer retired the guest.
+/// Start at `offset` 0 and go on at `offset` plus the number of mappings of
+/// the answer until that is `total`. The answer is GuestTransferMappings.
+public nonisolated struct Phi_Host_V1_ReadGuestTransferMappings: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var store: Data = Data()
+
+  /// GuestTransferReport.transfer, which for ALREADY_TRANSFERRED is not the
+  /// ID that the host sent.
+  public var transfer: Data = Data()
+
+  public var offset: UInt64 = 0
+
+  /// The most mappings that the host wants; 0 for as many as the core puts
+  /// into one message. The core can answer fewer, and at least one while one
+  /// is left.
+  public var limit: UInt32 = 0
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+}
+
+/// Retires the guest's store of a committed transfer (ABI 1.73), after the
+/// host rebound its windows and moved its own files: the core checks that the
+/// guest is still the snapshot that it read, marks its store as retired, so
+/// that no mount opens it again, and drops the mappings. After RETIRED the
+/// host deletes the guest's directory. A repeat gives the same answer, also
+/// when the directory is gone. The answer is GuestTransferFinished.
+public nonisolated struct Phi_Host_V1_FinishGuestTransfer: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var store: Data = Data()
+
+  /// GuestTransferReport.transfer.
+  public var transfer: Data = Data()
 
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
@@ -15728,6 +16258,38 @@ public nonisolated struct Phi_Host_V1_Completed: Sendable {
     set {result = .profileDeviceOnly(newValue)}
   }
 
+  public var guestTransferred: Phi_Host_V1_GuestTransferred {
+    get {
+      if case .guestTransferred(let v)? = result {return v}
+      return Phi_Host_V1_GuestTransferred()
+    }
+    set {result = .guestTransferred(newValue)}
+  }
+
+  public var guestTransferState: Phi_Host_V1_GuestTransferState {
+    get {
+      if case .guestTransferState(let v)? = result {return v}
+      return Phi_Host_V1_GuestTransferState()
+    }
+    set {result = .guestTransferState(newValue)}
+  }
+
+  public var guestTransferMappings: Phi_Host_V1_GuestTransferMappings {
+    get {
+      if case .guestTransferMappings(let v)? = result {return v}
+      return Phi_Host_V1_GuestTransferMappings()
+    }
+    set {result = .guestTransferMappings(newValue)}
+  }
+
+  public var guestTransferFinished: Phi_Host_V1_GuestTransferFinished {
+    get {
+      if case .guestTransferFinished(let v)? = result {return v}
+      return Phi_Host_V1_GuestTransferFinished()
+    }
+    set {result = .guestTransferFinished(newValue)}
+  }
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public nonisolated enum OneOf_Result: Equatable, Sendable {
@@ -15788,6 +16350,10 @@ public nonisolated struct Phi_Host_V1_Completed: Sendable {
     case joinRequestDecision(Phi_Host_V1_JoinRequestDecision)
     case startOver(Phi_Host_V1_StartOverState)
     case profileDeviceOnly(Phi_Host_V1_ProfileDeviceOnly)
+    case guestTransferred(Phi_Host_V1_GuestTransferred)
+    case guestTransferState(Phi_Host_V1_GuestTransferState)
+    case guestTransferMappings(Phi_Host_V1_GuestTransferMappings)
+    case guestTransferFinished(Phi_Host_V1_GuestTransferFinished)
 
   }
 
@@ -16585,6 +17151,252 @@ public nonisolated struct Phi_Host_V1_LocalProfileDeletion: Sendable {
 
   /// With DELETED, the view revision of the deletion.
   public var revision: Int64 = 0
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+}
+
+/// The answer to TransferGuest (ABI 1.73).
+public nonisolated struct Phi_Host_V1_GuestTransferred: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var outcome: Phi_Host_V1_GuestTransferOutcome = .unspecified
+
+  /// With REFUSED.
+  public var refusal: Phi_Host_V1_GuestTransferRefusal = .unspecified
+
+  /// With every other outcome.
+  public var report: Phi_Host_V1_GuestTransferReport {
+    get {_report ?? Phi_Host_V1_GuestTransferReport()}
+    set {_report = newValue}
+  }
+  /// Returns true if `report` has been explicitly set.
+  public var hasReport: Bool {self._report != nil}
+  /// Clears the value of `report`. Subsequent reads from it will return its default value.
+  public mutating func clearReport() {self._report = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _report: Phi_Host_V1_GuestTransferReport? = nil
+}
+
+/// What the record of a transfer says.
+public nonisolated struct Phi_Host_V1_GuestTransferReport: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var transfer: Data = Data()
+
+  /// The UUID of the guest's store.
+  public var guestStore: Data = Data()
+
+  /// False when the guest had nothing to transfer.
+  public var moved: Bool = false
+
+  /// The guest is retired and the mappings are dropped.
+  public var finished: Bool = false
+
+  /// What became of the guest's rows, by kind and fate, without zeros.
+  public var counts: [Phi_Host_V1_GuestTransferCount] = []
+
+  /// How many mappings ReadGuestTransferMappings reads now; 0 after the
+  /// finish.
+  public var mappings: UInt64 = 0
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+}
+
+public nonisolated struct Phi_Host_V1_GuestTransferCount: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var kind: Phi_Host_V1_GuestTransferKind = .unspecified
+
+  public var fate: Phi_Host_V1_GuestTransferFate = .unspecified
+
+  public var rows: UInt64 = 0
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+}
+
+/// The answer to GuestTransferStatus (ABI 1.73).
+public nonisolated struct Phi_Host_V1_GuestTransferState: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  /// Absent when this account has no record of the transfer: it did not
+  /// commit.
+  public var report: Phi_Host_V1_GuestTransferReport {
+    get {_report ?? Phi_Host_V1_GuestTransferReport()}
+    set {_report = newValue}
+  }
+  /// Returns true if `report` has been explicitly set.
+  public var hasReport: Bool {self._report != nil}
+  /// Clears the value of `report`. Subsequent reads from it will return its default value.
+  public mutating func clearReport() {self._report = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _report: Phi_Host_V1_GuestTransferReport? = nil
+}
+
+/// The answer to ReadGuestTransferMappings (ABI 1.73).
+public nonisolated struct Phi_Host_V1_GuestTransferMappings: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  /// Whether this account has a record of the transfer. Without one, and
+  /// after the finish, the page is empty.
+  public var found: Bool = false
+
+  /// The offset of the request.
+  public var offset: UInt64 = 0
+
+  /// How many mappings the record holds.
+  public var total: UInt64 = 0
+
+  public var mappings: [Phi_Host_V1_GuestTransferMapping] = []
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+}
+
+/// Where a row of the guest is in the account. What was left out has none.
+public nonisolated struct Phi_Host_V1_GuestTransferMapping: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var kind: Phi_Host_V1_GuestTransferMapping.OneOf_Kind? = nil
+
+  public var profile: Phi_Host_V1_LocalIdMapping {
+    get {
+      if case .profile(let v)? = kind {return v}
+      return Phi_Host_V1_LocalIdMapping()
+    }
+    set {kind = .profile(newValue)}
+  }
+
+  public var space: Phi_Host_V1_LocalIdMapping {
+    get {
+      if case .space(let v)? = kind {return v}
+      return Phi_Host_V1_LocalIdMapping()
+    }
+    set {kind = .space(newValue)}
+  }
+
+  /// A bookmark, a folder or the bookmark root of a Space. The root of the
+  /// guest's default Space maps to the import folder.
+  public var bookmark: Phi_Host_V1_LocalIdMapping {
+    get {
+      if case .bookmark(let v)? = kind {return v}
+      return Phi_Host_V1_LocalIdMapping()
+    }
+    set {kind = .bookmark(newValue)}
+  }
+
+  public var pin: Phi_Host_V1_GuestPinMapping {
+    get {
+      if case .pin(let v)? = kind {return v}
+      return Phi_Host_V1_GuestPinMapping()
+    }
+    set {kind = .pin(newValue)}
+  }
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public nonisolated enum OneOf_Kind: Equatable, Sendable {
+    case profile(Phi_Host_V1_LocalIdMapping)
+    case space(Phi_Host_V1_LocalIdMapping)
+    /// A bookmark, a folder or the bookmark root of a Space. The root of the
+    /// guest's default Space maps to the import folder.
+    case bookmark(Phi_Host_V1_LocalIdMapping)
+    case pin(Phi_Host_V1_GuestPinMapping)
+
+  }
+
+  public init() {}
+}
+
+public nonisolated struct Phi_Host_V1_LocalIdMapping: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var from: String = String()
+
+  public var to: String = String()
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+}
+
+/// One Pin of the guest with one owner of the account. A Pin of the guest has
+/// one mapping for each owner that got it.
+public nonisolated struct Phi_Host_V1_GuestPinMapping: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var from: String = String()
+
+  public var to: String = String()
+
+  public var owner: Phi_Host_V1_PinOwner {
+    get {_owner ?? Phi_Host_V1_PinOwner()}
+    set {_owner = newValue}
+  }
+  /// Returns true if `owner` has been explicitly set.
+  public var hasOwner: Bool {self._owner != nil}
+  /// Clears the value of `owner`. Subsequent reads from it will return its default value.
+  public mutating func clearOwner() {self._owner = nil}
+
+  /// An equal Pin of the owner took its place: one of the account, or one that
+  /// another Pin of the guest became.
+  public var merged: Bool = false
+
+  /// The Pin is kept for its Profile, which has no Space that shows it now.
+  public var dormant: Bool = false
+
+  /// The Pins of the account's split in pane order, `to` included; empty for
+  /// a Pin alone.
+  public var panes: [String] = []
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _owner: Phi_Host_V1_PinOwner? = nil
+}
+
+/// The answer to FinishGuestTransfer (ABI 1.73).
+public nonisolated struct Phi_Host_V1_GuestTransferFinished: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var outcome: Phi_Host_V1_GuestTransferFinish = .unspecified
+
+  /// With REFUSED: GUEST_BUSY, GUEST_UNREADABLE, GUEST_NEWER or
+  /// MIGRATION_SESSION.
+  public var refusal: Phi_Host_V1_GuestTransferRefusal = .unspecified
 
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
@@ -18941,9 +19753,21 @@ public nonisolated struct Phi_Host_V1_StoreError: Sendable {
   /// The incomplete cause for STORE_ERROR_CODE_VERIFICATION_INCOMPLETE.
   public var incomplete: Phi_Host_V1_Incomplete = .unspecified
 
+  /// With STORE_ERROR_CODE_GUEST_TRANSFER_REJECTED (ABI 1.73).
+  public var rejection: Phi_Host_V1_Rejection {
+    get {_rejection ?? Phi_Host_V1_Rejection()}
+    set {_rejection = newValue}
+  }
+  /// Returns true if `rejection` has been explicitly set.
+  public var hasRejection: Bool {self._rejection != nil}
+  /// Clears the value of `rejection`. Subsequent reads from it will return its default value.
+  public mutating func clearRejection() {self._rejection = nil}
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
+
+  fileprivate var _rejection: Phi_Host_V1_Rejection? = nil
 }
 
 /// The form of the presentation table. The core never sends it: it is the
@@ -19171,7 +19995,7 @@ nonisolated extension Phi_Host_V1_MigrationRefusalClass: SwiftProtobuf._ProtoNam
 }
 
 nonisolated extension Phi_Host_V1_MigrationRefusalReason: SwiftProtobuf._ProtoNameProviding {
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0MIGRATION_REFUSAL_REASON_UNSPECIFIED\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_TABS_ENTRY_DANGLING\0\u{1}MIGRATION_REFUSAL_REASON_TAB_PROFILE_DANGLING\0\u{1}MIGRATION_REFUSAL_REASON_TAB_PARENT_DANGLING\0\u{1}MIGRATION_REFUSAL_REASON_TAB_CHILD_DANGLING\0\u{1}MIGRATION_REFUSAL_REASON_SPACE_ROOT_DANGLING\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_ROOT_DANGLING\0\u{1}MIGRATION_REFUSAL_REASON_SPACE_PROFILE_MISSING\0\u{1}MIGRATION_REFUSAL_REASON_TAB_PROFILE_ID_MISSING\0\u{1}MIGRATION_REFUSAL_REASON_TAB_SPACE_ID_MISSING\0\u{1}MIGRATION_REFUSAL_REASON_SPLIT_PARTNER_MISSING\0\u{1}MIGRATION_REFUSAL_REASON_RULE_SPACE_MISSING\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_MAPPING_LOCAL_MISSING\0\u{1}MIGRATION_REFUSAL_REASON_SPACE_MAPPING_LOCAL_MISSING\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_TABS_ENTRY_NOT_TAB\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_TABS_ENTRY_REPEATED\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_TABS_MISMATCH\0\u{1}MIGRATION_REFUSAL_REASON_TAB_PROFILE_NOT_PROFILE\0\u{1}MIGRATION_REFUSAL_REASON_TAB_PROFILE_ID_DISAGREES\0\u{1}MIGRATION_REFUSAL_REASON_TAB_PARENT_NOT_TAB\0\u{1}MIGRATION_REFUSAL_REASON_TAB_CHILD_NOT_TAB\0\u{1}MIGRATION_REFUSAL_REASON_TAB_CHILDREN_ENTRY_REPEATED\0\u{1}MIGRATION_REFUSAL_REASON_TAB_CHILDREN_MISMATCH\0\u{1}MIGRATION_REFUSAL_REASON_SPLIT_PARTNER_KIND_MISMATCH\0\u{1}MIGRATION_REFUSAL_REASON_BOOKMARK_PARENT_NOT_FOLDER\0\u{1}MIGRATION_REFUSAL_REASON_PIN_HAS_PARENT\0\u{1}MIGRATION_REFUSAL_REASON_TAB_PARENT_WRONG_KIND\0\u{1}MIGRATION_REFUSAL_REASON_SPACE_ROOT_NOT_TAB\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_ROOT_NOT_TAB\0\u{1}MIGRATION_REFUSAL_REASON_ROOT_NOT_TOP_LEVEL_FOLDER\0\u{1}MIGRATION_REFUSAL_REASON_SPACE_ROOT_OTHER_PLACE\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_ROOT_OTHER_PROFILE\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_ROOT_OTHER_SPACE\0\u{1}MIGRATION_REFUSAL_REASON_PARENT_CYCLE\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_ID_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_GUID_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_SYNC_ID_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_SPACE_ID_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_TAB_GUID_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_BOOKMARK_SYNC_ID_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_SETTINGS_RECORD_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_SPACE_ROOT_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_PIN_LINEAGE_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_RULE_ID_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_RULE_IDENTITY_SPELLINGS\0\u{1}MIGRATION_REFUSAL_REASON_RULE_SYNC_ID_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_MAPPING_GLOBAL_EMPTY\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_MAPPING_GLOBAL_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_SPACE_MAPPING_GLOBAL_EMPTY\0\u{1}MIGRATION_REFUSAL_REASON_SPACE_MAPPING_GLOBAL_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_BOOKMARK_CURSOR_CLAIM_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_PIN_CURSOR_CLAIM_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_RULE_CURSOR_CLAIM_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_DEFAULT_SPACE_ROOT_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_DEFAULT_SPACE_ID_MISSING\0\u{1}MIGRATION_REFUSAL_REASON_DATE_UNREPRESENTABLE\0\u{1}MIGRATION_REFUSAL_REASON_SYNC_ID_EMPTY\0\u{1}MIGRATION_REFUSAL_REASON_PIN_LINEAGE_EMPTY\0\u{1}MIGRATION_REFUSAL_REASON_MERGE_PARTNER_EMPTY\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_ID_EMPTY\0\u{1}MIGRATION_REFUSAL_REASON_SPACE_ID_EMPTY\0\u{1}MIGRATION_REFUSAL_REASON_TAB_GUID_EMPTY\0\u{1}MIGRATION_REFUSAL_REASON_RULE_ID_EMPTY\0\u{1}MIGRATION_REFUSAL_REASON_PIN_SCOPE_UNKNOWN\0\u{1}MIGRATION_REFUSAL_REASON_BOOKMARK_SYNC_ID_INVALID\0\u{1}MIGRATION_REFUSAL_REASON_PIN_LINEAGE_MISSING\0\u{1}MIGRATION_REFUSAL_REASON_PIN_LINEAGE_INVALID\0\u{1}MIGRATION_REFUSAL_REASON_ROOT_HAS_SYNC_ID\0\u{1}MIGRATION_REFUSAL_REASON_RULE_TARGET_INCOGNITO_VARIANT\0\u{1}MIGRATION_REFUSAL_REASON_RULE_SYNC_ID_INVALID\0\u{1}MIGRATION_REFUSAL_REASON_RULE_MERGE_PARTNER_INVALID\0\u{1}MIGRATION_REFUSAL_REASON_RULE_STAMP_UNREPRESENTABLE\0\u{1}MIGRATION_REFUSAL_REASON_DEFAULT_SPACE_ID_NOT_TEXT\0\u{1}MIGRATION_REFUSAL_REASON_UNPUBLISHED_TAB_STAMP_UNREPRESENTABLE\0\u{1}MIGRATION_REFUSAL_REASON_UNPUBLISHED_PIN_INTENT_REFUSED\0\u{1}MIGRATION_REFUSAL_REASON_UNPUBLISHED_SPACE_STATE_REFUSED\0\u{1}MIGRATION_REFUSAL_REASON_DEVICE_SETTING_VALUE_INVALID\0\u{1}MIGRATION_REFUSAL_REASON_BOOKMARK_WITHOUT_PLACE\0\u{1}MIGRATION_REFUSAL_REASON_BOOKMARK_SPACE_OTHER_PROFILE\0\u{1}MIGRATION_REFUSAL_REASON_BOOKMARK_PARENT_OTHER_PLACE\0\u{1}MIGRATION_REFUSAL_REASON_BOOKMARK_UNROOTED\0\u{1}MIGRATION_REFUSAL_REASON_PIN_SPACE_WITHOUT_PROFILE\0\u{1}MIGRATION_REFUSAL_REASON_PIN_SPACE_OTHER_PROFILE\0\u{1}MIGRATION_REFUSAL_REASON_DORMANT_PIN_MISPLACED\0\u{1}MIGRATION_REFUSAL_REASON_TAB_SPACE_WITHOUT_PROFILE\0\u{1}MIGRATION_REFUSAL_REASON_TAB_PARENT_OTHER_PLACE\0\u{1}MIGRATION_REFUSAL_REASON_SPLIT_PAIR_MISMATCH\0\u{1}MIGRATION_REFUSAL_REASON_SPLIT_PARTNER_SHARED\0\u{1}MIGRATION_REFUSAL_REASON_PIN_CURSOR_KEY_NOT_IDENTITY\0\u{1}MIGRATION_REFUSAL_REASON_PIN_CURSOR_OWNER_UNMAPPED\0\u{1}MIGRATION_REFUSAL_REASON_SYNC_PART_MALFORMED\0\u{1}MIGRATION_REFUSAL_REASON_SYNC_PART_FORMAT_UNKNOWN\0\u{1}MIGRATION_REFUSAL_REASON_SYNC_PARTS_DISJOINT\0\u{1}MIGRATION_REFUSAL_REASON_BOOKMARK_CURSOR_MISSING\0\u{1}MIGRATION_REFUSAL_REASON_BOOKMARK_CURSOR_DELETE_INCONSISTENT\0\u{1}MIGRATION_REFUSAL_REASON_PIN_CURSOR_DELETE_INCONSISTENT\0\u{1}MIGRATION_REFUSAL_REASON_RULE_CURSOR_DELETE_INCONSISTENT\0\u{1}MIGRATION_REFUSAL_REASON_BOOKMARK_CURSOR_PAYLOAD_UNREADABLE\0\u{1}MIGRATION_REFUSAL_REASON_BOOKMARK_CURSOR_STATE_UNSUPPORTED\0\u{1}MIGRATION_REFUSAL_REASON_PIN_CURSOR_PAYLOAD_UNREADABLE\0\u{1}MIGRATION_REFUSAL_REASON_PIN_CURSOR_STATE_UNSUPPORTED\0\u{1}MIGRATION_REFUSAL_REASON_RULE_CURSOR_PAYLOAD_UNREADABLE\0\u{1}MIGRATION_REFUSAL_REASON_RULE_CURSOR_STATE_UNSUPPORTED\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_CURSOR_PAYLOAD_UNREADABLE\0\u{1}MIGRATION_REFUSAL_REASON_SPACE_EDIT_STAMP_UNREPRESENTABLE\0\u{1}MIGRATION_REFUSAL_REASON_RULE_TOMBSTONE_SPACE_MISSING\0\u{1}MIGRATION_REFUSAL_REASON_SIBLING_INDEX_TIE\0\u{1}MIGRATION_REFUSAL_REASON_SPLIT_PANE_TITLE_EMPTY\0\u{1}MIGRATION_REFUSAL_REASON_SPLIT_MEMBERS_INCONSISTENT\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0MIGRATION_REFUSAL_REASON_UNSPECIFIED\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_TABS_ENTRY_DANGLING\0\u{1}MIGRATION_REFUSAL_REASON_TAB_PROFILE_DANGLING\0\u{1}MIGRATION_REFUSAL_REASON_TAB_PARENT_DANGLING\0\u{1}MIGRATION_REFUSAL_REASON_TAB_CHILD_DANGLING\0\u{1}MIGRATION_REFUSAL_REASON_SPACE_ROOT_DANGLING\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_ROOT_DANGLING\0\u{1}MIGRATION_REFUSAL_REASON_SPACE_PROFILE_MISSING\0\u{1}MIGRATION_REFUSAL_REASON_TAB_PROFILE_ID_MISSING\0\u{1}MIGRATION_REFUSAL_REASON_TAB_SPACE_ID_MISSING\0\u{1}MIGRATION_REFUSAL_REASON_SPLIT_PARTNER_MISSING\0\u{1}MIGRATION_REFUSAL_REASON_RULE_SPACE_MISSING\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_MAPPING_LOCAL_MISSING\0\u{1}MIGRATION_REFUSAL_REASON_SPACE_MAPPING_LOCAL_MISSING\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_TABS_ENTRY_NOT_TAB\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_TABS_ENTRY_REPEATED\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_TABS_MISMATCH\0\u{1}MIGRATION_REFUSAL_REASON_TAB_PROFILE_NOT_PROFILE\0\u{1}MIGRATION_REFUSAL_REASON_TAB_PROFILE_ID_DISAGREES\0\u{1}MIGRATION_REFUSAL_REASON_TAB_PARENT_NOT_TAB\0\u{1}MIGRATION_REFUSAL_REASON_TAB_CHILD_NOT_TAB\0\u{1}MIGRATION_REFUSAL_REASON_TAB_CHILDREN_ENTRY_REPEATED\0\u{1}MIGRATION_REFUSAL_REASON_TAB_CHILDREN_MISMATCH\0\u{1}MIGRATION_REFUSAL_REASON_SPLIT_PARTNER_KIND_MISMATCH\0\u{1}MIGRATION_REFUSAL_REASON_BOOKMARK_PARENT_NOT_FOLDER\0\u{1}MIGRATION_REFUSAL_REASON_PIN_HAS_PARENT\0\u{1}MIGRATION_REFUSAL_REASON_TAB_PARENT_WRONG_KIND\0\u{1}MIGRATION_REFUSAL_REASON_SPACE_ROOT_NOT_TAB\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_ROOT_NOT_TAB\0\u{1}MIGRATION_REFUSAL_REASON_ROOT_NOT_TOP_LEVEL_FOLDER\0\u{1}MIGRATION_REFUSAL_REASON_SPACE_ROOT_OTHER_PLACE\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_ROOT_OTHER_PROFILE\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_ROOT_OTHER_SPACE\0\u{1}MIGRATION_REFUSAL_REASON_PARENT_CYCLE\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_ID_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_GUID_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_SYNC_ID_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_SPACE_ID_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_TAB_GUID_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_BOOKMARK_SYNC_ID_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_SETTINGS_RECORD_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_SPACE_ROOT_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_PIN_LINEAGE_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_RULE_ID_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_RULE_IDENTITY_SPELLINGS\0\u{1}MIGRATION_REFUSAL_REASON_RULE_SYNC_ID_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_MAPPING_GLOBAL_EMPTY\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_MAPPING_GLOBAL_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_SPACE_MAPPING_GLOBAL_EMPTY\0\u{1}MIGRATION_REFUSAL_REASON_SPACE_MAPPING_GLOBAL_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_BOOKMARK_CURSOR_CLAIM_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_PIN_CURSOR_CLAIM_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_RULE_CURSOR_CLAIM_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_DEFAULT_SPACE_ROOT_DUPLICATE\0\u{1}MIGRATION_REFUSAL_REASON_DEFAULT_SPACE_ID_MISSING\0\u{1}MIGRATION_REFUSAL_REASON_DATE_UNREPRESENTABLE\0\u{1}MIGRATION_REFUSAL_REASON_SYNC_ID_EMPTY\0\u{1}MIGRATION_REFUSAL_REASON_PIN_LINEAGE_EMPTY\0\u{1}MIGRATION_REFUSAL_REASON_MERGE_PARTNER_EMPTY\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_ID_EMPTY\0\u{1}MIGRATION_REFUSAL_REASON_SPACE_ID_EMPTY\0\u{1}MIGRATION_REFUSAL_REASON_TAB_GUID_EMPTY\0\u{1}MIGRATION_REFUSAL_REASON_RULE_ID_EMPTY\0\u{1}MIGRATION_REFUSAL_REASON_PIN_SCOPE_UNKNOWN\0\u{1}MIGRATION_REFUSAL_REASON_BOOKMARK_SYNC_ID_INVALID\0\u{1}MIGRATION_REFUSAL_REASON_PIN_LINEAGE_MISSING\0\u{1}MIGRATION_REFUSAL_REASON_PIN_LINEAGE_INVALID\0\u{1}MIGRATION_REFUSAL_REASON_ROOT_HAS_SYNC_ID\0\u{1}MIGRATION_REFUSAL_REASON_RULE_TARGET_INCOGNITO_VARIANT\0\u{1}MIGRATION_REFUSAL_REASON_RULE_SYNC_ID_INVALID\0\u{1}MIGRATION_REFUSAL_REASON_RULE_MERGE_PARTNER_INVALID\0\u{1}MIGRATION_REFUSAL_REASON_RULE_STAMP_UNREPRESENTABLE\0\u{1}MIGRATION_REFUSAL_REASON_DEFAULT_SPACE_ID_NOT_TEXT\0\u{1}MIGRATION_REFUSAL_REASON_UNPUBLISHED_TAB_STAMP_UNREPRESENTABLE\0\u{1}MIGRATION_REFUSAL_REASON_UNPUBLISHED_PIN_INTENT_REFUSED\0\u{1}MIGRATION_REFUSAL_REASON_UNPUBLISHED_SPACE_STATE_REFUSED\0\u{1}MIGRATION_REFUSAL_REASON_DEVICE_SETTING_VALUE_INVALID\0\u{1}MIGRATION_REFUSAL_REASON_BOOKMARK_WITHOUT_PLACE\0\u{1}MIGRATION_REFUSAL_REASON_BOOKMARK_SPACE_OTHER_PROFILE\0\u{1}MIGRATION_REFUSAL_REASON_BOOKMARK_PARENT_OTHER_PLACE\0\u{1}MIGRATION_REFUSAL_REASON_BOOKMARK_UNROOTED\0\u{1}MIGRATION_REFUSAL_REASON_PIN_SPACE_WITHOUT_PROFILE\0\u{1}MIGRATION_REFUSAL_REASON_PIN_SPACE_OTHER_PROFILE\0\u{1}MIGRATION_REFUSAL_REASON_DORMANT_PIN_MISPLACED\0\u{1}MIGRATION_REFUSAL_REASON_TAB_SPACE_WITHOUT_PROFILE\0\u{1}MIGRATION_REFUSAL_REASON_TAB_PARENT_OTHER_PLACE\0\u{1}MIGRATION_REFUSAL_REASON_SPLIT_PAIR_MISMATCH\0\u{1}MIGRATION_REFUSAL_REASON_SPLIT_PARTNER_SHARED\0\u{1}MIGRATION_REFUSAL_REASON_PIN_CURSOR_KEY_NOT_IDENTITY\0\u{1}MIGRATION_REFUSAL_REASON_PIN_CURSOR_OWNER_UNMAPPED\0\u{1}MIGRATION_REFUSAL_REASON_SYNC_PART_MALFORMED\0\u{1}MIGRATION_REFUSAL_REASON_SYNC_PART_FORMAT_UNKNOWN\0\u{1}MIGRATION_REFUSAL_REASON_SYNC_PARTS_DISJOINT\0\u{1}MIGRATION_REFUSAL_REASON_BOOKMARK_CURSOR_MISSING\0\u{1}MIGRATION_REFUSAL_REASON_BOOKMARK_CURSOR_DELETE_INCONSISTENT\0\u{1}MIGRATION_REFUSAL_REASON_PIN_CURSOR_DELETE_INCONSISTENT\0\u{1}MIGRATION_REFUSAL_REASON_RULE_CURSOR_DELETE_INCONSISTENT\0\u{1}MIGRATION_REFUSAL_REASON_BOOKMARK_CURSOR_PAYLOAD_UNREADABLE\0\u{1}MIGRATION_REFUSAL_REASON_BOOKMARK_CURSOR_STATE_UNSUPPORTED\0\u{1}MIGRATION_REFUSAL_REASON_PIN_CURSOR_PAYLOAD_UNREADABLE\0\u{1}MIGRATION_REFUSAL_REASON_PIN_CURSOR_STATE_UNSUPPORTED\0\u{1}MIGRATION_REFUSAL_REASON_RULE_CURSOR_PAYLOAD_UNREADABLE\0\u{1}MIGRATION_REFUSAL_REASON_RULE_CURSOR_STATE_UNSUPPORTED\0\u{1}MIGRATION_REFUSAL_REASON_PROFILE_CURSOR_PAYLOAD_UNREADABLE\0\u{1}MIGRATION_REFUSAL_REASON_SPACE_EDIT_STAMP_UNREPRESENTABLE\0\u{1}MIGRATION_REFUSAL_REASON_RULE_TOMBSTONE_SPACE_MISSING\0\u{1}MIGRATION_REFUSAL_REASON_SIBLING_INDEX_TIE\0\u{1}MIGRATION_REFUSAL_REASON_SPLIT_PANE_TITLE_EMPTY\0\u{1}MIGRATION_REFUSAL_REASON_SPLIT_MEMBERS_INCONSISTENT\0\u{1}MIGRATION_REFUSAL_REASON_RULE_DELETED_WITHOUT_IDENTITY\0")
 }
 
 nonisolated extension Phi_Host_V1_MigrationRecordKind: SwiftProtobuf._ProtoNameProviding {
@@ -19280,6 +20104,26 @@ nonisolated extension Phi_Host_V1_RowImageOutcome: SwiftProtobuf._ProtoNameProvi
 
 nonisolated extension Phi_Host_V1_LocalProfileDeletionOutcome: SwiftProtobuf._ProtoNameProviding {
   public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0LOCAL_PROFILE_DELETION_OUTCOME_UNSPECIFIED\0\u{1}LOCAL_PROFILE_DELETION_OUTCOME_DELETED\0\u{1}LOCAL_PROFILE_DELETION_OUTCOME_REFUSED\0\u{1}LOCAL_PROFILE_DELETION_OUTCOME_NOT_DELETED\0\u{1}LOCAL_PROFILE_DELETION_OUTCOME_UNRESOLVED\0\u{1}LOCAL_PROFILE_DELETION_OUTCOME_UNAVAILABLE\0\u{1}LOCAL_PROFILE_DELETION_OUTCOME_OPERATION_REUSED\0")
+}
+
+nonisolated extension Phi_Host_V1_GuestTransferOutcome: SwiftProtobuf._ProtoNameProviding {
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0GUEST_TRANSFER_OUTCOME_UNSPECIFIED\0\u{1}GUEST_TRANSFER_OUTCOME_COMMITTED\0\u{1}GUEST_TRANSFER_OUTCOME_ALREADY_TRANSFERRED\0\u{1}GUEST_TRANSFER_OUTCOME_NOTHING_TO_TRANSFER\0\u{1}GUEST_TRANSFER_OUTCOME_REFUSED\0")
+}
+
+nonisolated extension Phi_Host_V1_GuestTransferRefusal: SwiftProtobuf._ProtoNameProviding {
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0GUEST_TRANSFER_REFUSAL_UNSPECIFIED\0\u{1}GUEST_TRANSFER_REFUSAL_GUEST_BUSY\0\u{1}GUEST_TRANSFER_REFUSAL_GUEST_UNREADABLE\0\u{1}GUEST_TRANSFER_REFUSAL_GUEST_NEWER\0\u{1}GUEST_TRANSFER_REFUSAL_GUEST_RETIRED\0\u{1}GUEST_TRANSFER_REFUSAL_TARGET_NOT_READY\0\u{1}GUEST_TRANSFER_REFUSAL_TARGET_SCOPE_CHANGE_PENDING\0\u{1}GUEST_TRANSFER_REFUSAL_SOURCE_CHANGED_AFTER_TRANSFER\0\u{1}GUEST_TRANSFER_REFUSAL_TOO_LARGE\0\u{1}GUEST_TRANSFER_REFUSAL_TARGET_IS_GUEST\0\u{1}GUEST_TRANSFER_REFUSAL_GUEST_IS_TARGET\0\u{1}GUEST_TRANSFER_REFUSAL_MIGRATION_SESSION\0")
+}
+
+nonisolated extension Phi_Host_V1_GuestTransferKind: SwiftProtobuf._ProtoNameProviding {
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0GUEST_TRANSFER_KIND_UNSPECIFIED\0\u{1}GUEST_TRANSFER_KIND_SPACE\0\u{1}GUEST_TRANSFER_KIND_FOLDER\0\u{1}GUEST_TRANSFER_KIND_BOOKMARK\0\u{1}GUEST_TRANSFER_KIND_PIN\0\u{1}GUEST_TRANSFER_KIND_RULE\0")
+}
+
+nonisolated extension Phi_Host_V1_GuestTransferFate: SwiftProtobuf._ProtoNameProviding {
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0GUEST_TRANSFER_FATE_UNSPECIFIED\0\u{1}GUEST_TRANSFER_FATE_MOVED\0\u{1}GUEST_TRANSFER_FATE_MERGED\0\u{1}GUEST_TRANSFER_FATE_NOT_SHOWN\0\u{1}GUEST_TRANSFER_FATE_PROFILE_UNAVAILABLE\0\u{1}GUEST_TRANSFER_FATE_SPACE_MISSING\0\u{1}GUEST_TRANSFER_FATE_DEVICE_ONLY\0")
+}
+
+nonisolated extension Phi_Host_V1_GuestTransferFinish: SwiftProtobuf._ProtoNameProviding {
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0GUEST_TRANSFER_FINISH_UNSPECIFIED\0\u{1}GUEST_TRANSFER_FINISH_RETIRED\0\u{1}GUEST_TRANSFER_FINISH_SOURCE_CHANGED\0\u{1}GUEST_TRANSFER_FINISH_UNKNOWN\0\u{1}GUEST_TRANSFER_FINISH_REFUSED\0")
 }
 
 nonisolated extension Phi_Host_V1_ProfileDeviceOnlyOutcome: SwiftProtobuf._ProtoNameProviding {
@@ -19395,7 +20239,7 @@ nonisolated extension Phi_Host_V1_RejectionCode: SwiftProtobuf._ProtoNameProvidi
 }
 
 nonisolated extension Phi_Host_V1_StoreErrorCode: SwiftProtobuf._ProtoNameProviding {
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0STORE_ERROR_CODE_UNSPECIFIED\0\u{1}STORE_ERROR_CODE_CONTROL\0\u{1}STORE_ERROR_CODE_VERIFICATION_INCOMPLETE\0\u{1}STORE_ERROR_CODE_VERIFICATION_UNCLASSIFIED\0\u{1}STORE_ERROR_CODE_UNCLEAN_CLOSE\0\u{1}STORE_ERROR_CODE_INVALID_PATH\0\u{1}STORE_ERROR_CODE_INVALID_DATA\0\u{1}STORE_ERROR_CODE_UNSUPPORTED_STATE\0\u{1}STORE_ERROR_CODE_RECOVERY_REQUIRED\0\u{1}STORE_ERROR_CODE_CLEANUP_PENDING\0\u{1}STORE_ERROR_CODE_STALE_SESSION\0\u{1}STORE_ERROR_CODE_OPERATION_ID_CONFLICT\0\u{1}STORE_ERROR_CODE_ACCOUNT_DELETED\0\u{1}STORE_ERROR_CODE_BUSY\0\u{1}STORE_ERROR_CODE_EXHAUSTED\0\u{1}STORE_ERROR_CODE_FENCED\0\u{1}STORE_ERROR_CODE_COMMIT_OUTCOME_UNKNOWN\0\u{1}STORE_ERROR_CODE_STORAGE\0\u{1}STORE_ERROR_CODE_CLOCK\0\u{1}STORE_ERROR_CODE_OTHER\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0STORE_ERROR_CODE_UNSPECIFIED\0\u{1}STORE_ERROR_CODE_CONTROL\0\u{1}STORE_ERROR_CODE_VERIFICATION_INCOMPLETE\0\u{1}STORE_ERROR_CODE_VERIFICATION_UNCLASSIFIED\0\u{1}STORE_ERROR_CODE_UNCLEAN_CLOSE\0\u{1}STORE_ERROR_CODE_INVALID_PATH\0\u{1}STORE_ERROR_CODE_INVALID_DATA\0\u{1}STORE_ERROR_CODE_UNSUPPORTED_STATE\0\u{1}STORE_ERROR_CODE_RECOVERY_REQUIRED\0\u{1}STORE_ERROR_CODE_CLEANUP_PENDING\0\u{1}STORE_ERROR_CODE_STALE_SESSION\0\u{1}STORE_ERROR_CODE_OPERATION_ID_CONFLICT\0\u{1}STORE_ERROR_CODE_ACCOUNT_DELETED\0\u{1}STORE_ERROR_CODE_BUSY\0\u{1}STORE_ERROR_CODE_EXHAUSTED\0\u{1}STORE_ERROR_CODE_FENCED\0\u{1}STORE_ERROR_CODE_COMMIT_OUTCOME_UNKNOWN\0\u{1}STORE_ERROR_CODE_STORAGE\0\u{1}STORE_ERROR_CODE_CLOCK\0\u{1}STORE_ERROR_CODE_OTHER\0\u{1}STORE_ERROR_CODE_GUEST_RETIRED\0\u{1}STORE_ERROR_CODE_GUEST_TRANSFER_REJECTED\0")
 }
 
 nonisolated extension Phi_Host_V1_Presentation: SwiftProtobuf._ProtoNameProviding {
@@ -19463,7 +20307,7 @@ nonisolated extension Phi_Host_V1_CoreInfo: SwiftProtobuf.Message, SwiftProtobuf
 
 nonisolated extension Phi_Host_V1_OpenRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".OpenRequest"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}backend_identity\0\u{3}account_storage_id\0\u{3}control_directory\0\u{3}data_file\0\u{3}no_legacy_source\0\u{1}migration\0\u{3}start_over_requests\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}backend_identity\0\u{3}account_storage_id\0\u{3}control_directory\0\u{3}data_file\0\u{3}no_legacy_source\0\u{1}migration\0\u{3}start_over_requests\0\u{1}guest\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -19478,6 +20322,7 @@ nonisolated extension Phi_Host_V1_OpenRequest: SwiftProtobuf.Message, SwiftProto
       case 5: try { try decoder.decodeSingularBoolField(value: &self.noLegacySource) }()
       case 6: try { try decoder.decodeSingularBoolField(value: &self.migration) }()
       case 7: try { try decoder.decodeSingularBoolField(value: &self.startOverRequests) }()
+      case 8: try { try decoder.decodeSingularBoolField(value: &self.guest) }()
       default: break
       }
     }
@@ -19505,6 +20350,9 @@ nonisolated extension Phi_Host_V1_OpenRequest: SwiftProtobuf.Message, SwiftProto
     if self.startOverRequests != false {
       try visitor.visitSingularBoolField(value: self.startOverRequests, fieldNumber: 7)
     }
+    if self.guest != false {
+      try visitor.visitSingularBoolField(value: self.guest, fieldNumber: 8)
+    }
     try unknownFields.traverse(visitor: &visitor)
   }
 
@@ -19516,6 +20364,7 @@ nonisolated extension Phi_Host_V1_OpenRequest: SwiftProtobuf.Message, SwiftProto
     if lhs.noLegacySource != rhs.noLegacySource {return false}
     if lhs.migration != rhs.migration {return false}
     if lhs.startOverRequests != rhs.startOverRequests {return false}
+    if lhs.guest != rhs.guest {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }
@@ -19523,7 +20372,7 @@ nonisolated extension Phi_Host_V1_OpenRequest: SwiftProtobuf.Message, SwiftProto
 
 nonisolated extension Phi_Host_V1_Submission: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".Submission"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}execute\0\u{1}receipt\0\u{1}read\0\u{3}delete_space\0\u{3}unlock_sync\0\u{3}request_sync\0\u{3}create_account_keys\0\u{3}confirm_recovery\0\u{3}register_device\0\u{3}review_pairing\0\u{3}confirm_pairing\0\u{3}join_with_recovery\0\u{3}cancel_pairing\0\u{3}evaluate_pairing\0\u{3}preview_replace\0\u{3}replace_local_data\0\u{3}inspect_setup\0\u{3}cancel_join\0\u{3}add_profile\0\u{3}list_profile_additions\0\u{3}stream_bytes\0\u{3}stream_ended\0\u{3}rename_local_profile\0\u{3}mark_row_seen\0\u{3}set_row_images\0\u{3}read_row_images\0\u{3}read_pin_id_changes\0\u{3}read_last_pin_scope_conversion\0\u{3}follow_native_profiles\0\u{3}set_pin_icon\0\u{3}read_chromium_passphrase\0\u{3}list_account_devices\0\u{3}remove_this_device\0\u{3}reset_account_sync_data\0\u{3}reconfigure_sync\0\u{3}preview_profile_deletion\0\u{3}delete_local_profile\0\u{3}list_profile_deletions\0\u{3}read_held_input\0\u{3}preview_bookmark_deletion\0\u{3}read_bookmark_deletion_warnings\0\u{3}delete_account_data\0\u{3}read_pin_repair_cases\0\u{3}cancel_local_profile_deletion\0\u{1}migration\0\u{3}join_by_approval\0\u{3}check_join_approval\0\u{3}list_join_requests\0\u{3}approve_join_request\0\u{3}deny_join_request\0\u{3}start_over\0\u{3}read_start_over\0\u{3}cancel_start_over\0\u{3}finish_start_over\0\u{3}make_profile_device_only\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}execute\0\u{1}receipt\0\u{1}read\0\u{3}delete_space\0\u{3}unlock_sync\0\u{3}request_sync\0\u{3}create_account_keys\0\u{3}confirm_recovery\0\u{3}register_device\0\u{3}review_pairing\0\u{3}confirm_pairing\0\u{3}join_with_recovery\0\u{3}cancel_pairing\0\u{3}evaluate_pairing\0\u{3}preview_replace\0\u{3}replace_local_data\0\u{3}inspect_setup\0\u{3}cancel_join\0\u{3}add_profile\0\u{3}list_profile_additions\0\u{3}stream_bytes\0\u{3}stream_ended\0\u{3}rename_local_profile\0\u{3}mark_row_seen\0\u{3}set_row_images\0\u{3}read_row_images\0\u{3}read_pin_id_changes\0\u{3}read_last_pin_scope_conversion\0\u{3}follow_native_profiles\0\u{3}set_pin_icon\0\u{3}read_chromium_passphrase\0\u{3}list_account_devices\0\u{3}remove_this_device\0\u{3}reset_account_sync_data\0\u{3}reconfigure_sync\0\u{3}preview_profile_deletion\0\u{3}delete_local_profile\0\u{3}list_profile_deletions\0\u{3}read_held_input\0\u{3}preview_bookmark_deletion\0\u{3}read_bookmark_deletion_warnings\0\u{3}delete_account_data\0\u{3}read_pin_repair_cases\0\u{3}cancel_local_profile_deletion\0\u{1}migration\0\u{3}join_by_approval\0\u{3}check_join_approval\0\u{3}list_join_requests\0\u{3}approve_join_request\0\u{3}deny_join_request\0\u{3}start_over\0\u{3}read_start_over\0\u{3}cancel_start_over\0\u{3}finish_start_over\0\u{3}make_profile_device_only\0\u{3}transfer_guest\0\u{3}guest_transfer_status\0\u{3}read_guest_transfer_mappings\0\u{3}finish_guest_transfer\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -20246,6 +21095,58 @@ nonisolated extension Phi_Host_V1_Submission: SwiftProtobuf.Message, SwiftProtob
           self.work = .makeProfileDeviceOnly(v)
         }
       }()
+      case 56: try {
+        var v: Phi_Host_V1_TransferGuest?
+        var hadOneofValue = false
+        if let current = self.work {
+          hadOneofValue = true
+          if case .transferGuest(let m) = current {v = m}
+        }
+        try decoder.decodeSingularMessageField(value: &v)
+        if let v = v {
+          if hadOneofValue {try decoder.handleConflictingOneOf()}
+          self.work = .transferGuest(v)
+        }
+      }()
+      case 57: try {
+        var v: Phi_Host_V1_GuestTransferStatus?
+        var hadOneofValue = false
+        if let current = self.work {
+          hadOneofValue = true
+          if case .guestTransferStatus(let m) = current {v = m}
+        }
+        try decoder.decodeSingularMessageField(value: &v)
+        if let v = v {
+          if hadOneofValue {try decoder.handleConflictingOneOf()}
+          self.work = .guestTransferStatus(v)
+        }
+      }()
+      case 58: try {
+        var v: Phi_Host_V1_ReadGuestTransferMappings?
+        var hadOneofValue = false
+        if let current = self.work {
+          hadOneofValue = true
+          if case .readGuestTransferMappings(let m) = current {v = m}
+        }
+        try decoder.decodeSingularMessageField(value: &v)
+        if let v = v {
+          if hadOneofValue {try decoder.handleConflictingOneOf()}
+          self.work = .readGuestTransferMappings(v)
+        }
+      }()
+      case 59: try {
+        var v: Phi_Host_V1_FinishGuestTransfer?
+        var hadOneofValue = false
+        if let current = self.work {
+          hadOneofValue = true
+          if case .finishGuestTransfer(let m) = current {v = m}
+        }
+        try decoder.decodeSingularMessageField(value: &v)
+        if let v = v {
+          if hadOneofValue {try decoder.handleConflictingOneOf()}
+          self.work = .finishGuestTransfer(v)
+        }
+      }()
       default: break
       }
     }
@@ -20476,6 +21377,22 @@ nonisolated extension Phi_Host_V1_Submission: SwiftProtobuf.Message, SwiftProtob
     case .makeProfileDeviceOnly?: try {
       guard case .makeProfileDeviceOnly(let v)? = self.work else { preconditionFailure() }
       try visitor.visitSingularMessageField(value: v, fieldNumber: 55)
+    }()
+    case .transferGuest?: try {
+      guard case .transferGuest(let v)? = self.work else { preconditionFailure() }
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 56)
+    }()
+    case .guestTransferStatus?: try {
+      guard case .guestTransferStatus(let v)? = self.work else { preconditionFailure() }
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 57)
+    }()
+    case .readGuestTransferMappings?: try {
+      guard case .readGuestTransferMappings(let v)? = self.work else { preconditionFailure() }
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 58)
+    }()
+    case .finishGuestTransfer?: try {
+      guard case .finishGuestTransfer(let v)? = self.work else { preconditionFailure() }
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 59)
     }()
     case nil: break
     }
@@ -21789,6 +22706,215 @@ nonisolated extension Phi_Host_V1_MakeProfileDeviceOnly: SwiftProtobuf.Message, 
     if lhs.store != rhs.store {return false}
     if lhs.profile != rhs.profile {return false}
     if lhs.removeFromAccount != rhs.removeFromAccount {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Phi_Host_V1_TransferGuest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".TransferGuest"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}store\0\u{1}transfer\0\u{1}guest\0\u{3}folder_title\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularBytesField(value: &self.store) }()
+      case 2: try { try decoder.decodeSingularBytesField(value: &self.transfer) }()
+      case 3: try { try decoder.decodeSingularMessageField(value: &self._guest) }()
+      case 4: try { try decoder.decodeSingularStringField(value: &self.folderTitle) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    if !self.store.isEmpty {
+      try visitor.visitSingularBytesField(value: self.store, fieldNumber: 1)
+    }
+    if !self.transfer.isEmpty {
+      try visitor.visitSingularBytesField(value: self.transfer, fieldNumber: 2)
+    }
+    try { if let v = self._guest {
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 3)
+    } }()
+    if !self.folderTitle.isEmpty {
+      try visitor.visitSingularStringField(value: self.folderTitle, fieldNumber: 4)
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Phi_Host_V1_TransferGuest, rhs: Phi_Host_V1_TransferGuest) -> Bool {
+    if lhs.store != rhs.store {return false}
+    if lhs.transfer != rhs.transfer {return false}
+    if lhs._guest != rhs._guest {return false}
+    if lhs.folderTitle != rhs.folderTitle {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Phi_Host_V1_GuestStore: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".GuestStore"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{3}backend_identity\0\u{3}account_storage_id\0\u{3}control_directory\0\u{3}data_file\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularStringField(value: &self.backendIdentity) }()
+      case 2: try { try decoder.decodeSingularStringField(value: &self.accountStorageID) }()
+      case 3: try { try decoder.decodeSingularStringField(value: &self.controlDirectory) }()
+      case 4: try { try decoder.decodeSingularStringField(value: &self.dataFile) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    if !self.backendIdentity.isEmpty {
+      try visitor.visitSingularStringField(value: self.backendIdentity, fieldNumber: 1)
+    }
+    if !self.accountStorageID.isEmpty {
+      try visitor.visitSingularStringField(value: self.accountStorageID, fieldNumber: 2)
+    }
+    if !self.controlDirectory.isEmpty {
+      try visitor.visitSingularStringField(value: self.controlDirectory, fieldNumber: 3)
+    }
+    if !self.dataFile.isEmpty {
+      try visitor.visitSingularStringField(value: self.dataFile, fieldNumber: 4)
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Phi_Host_V1_GuestStore, rhs: Phi_Host_V1_GuestStore) -> Bool {
+    if lhs.backendIdentity != rhs.backendIdentity {return false}
+    if lhs.accountStorageID != rhs.accountStorageID {return false}
+    if lhs.controlDirectory != rhs.controlDirectory {return false}
+    if lhs.dataFile != rhs.dataFile {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Phi_Host_V1_GuestTransferStatus: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".GuestTransferStatus"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}store\0\u{1}transfer\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularBytesField(value: &self.store) }()
+      case 2: try { try decoder.decodeSingularBytesField(value: &self.transfer) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    if !self.store.isEmpty {
+      try visitor.visitSingularBytesField(value: self.store, fieldNumber: 1)
+    }
+    if !self.transfer.isEmpty {
+      try visitor.visitSingularBytesField(value: self.transfer, fieldNumber: 2)
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Phi_Host_V1_GuestTransferStatus, rhs: Phi_Host_V1_GuestTransferStatus) -> Bool {
+    if lhs.store != rhs.store {return false}
+    if lhs.transfer != rhs.transfer {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Phi_Host_V1_ReadGuestTransferMappings: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".ReadGuestTransferMappings"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}store\0\u{1}transfer\0\u{1}offset\0\u{1}limit\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularBytesField(value: &self.store) }()
+      case 2: try { try decoder.decodeSingularBytesField(value: &self.transfer) }()
+      case 3: try { try decoder.decodeSingularUInt64Field(value: &self.offset) }()
+      case 4: try { try decoder.decodeSingularUInt32Field(value: &self.limit) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    if !self.store.isEmpty {
+      try visitor.visitSingularBytesField(value: self.store, fieldNumber: 1)
+    }
+    if !self.transfer.isEmpty {
+      try visitor.visitSingularBytesField(value: self.transfer, fieldNumber: 2)
+    }
+    if self.offset != 0 {
+      try visitor.visitSingularUInt64Field(value: self.offset, fieldNumber: 3)
+    }
+    if self.limit != 0 {
+      try visitor.visitSingularUInt32Field(value: self.limit, fieldNumber: 4)
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Phi_Host_V1_ReadGuestTransferMappings, rhs: Phi_Host_V1_ReadGuestTransferMappings) -> Bool {
+    if lhs.store != rhs.store {return false}
+    if lhs.transfer != rhs.transfer {return false}
+    if lhs.offset != rhs.offset {return false}
+    if lhs.limit != rhs.limit {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Phi_Host_V1_FinishGuestTransfer: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".FinishGuestTransfer"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}store\0\u{1}transfer\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularBytesField(value: &self.store) }()
+      case 2: try { try decoder.decodeSingularBytesField(value: &self.transfer) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    if !self.store.isEmpty {
+      try visitor.visitSingularBytesField(value: self.store, fieldNumber: 1)
+    }
+    if !self.transfer.isEmpty {
+      try visitor.visitSingularBytesField(value: self.transfer, fieldNumber: 2)
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Phi_Host_V1_FinishGuestTransfer, rhs: Phi_Host_V1_FinishGuestTransfer) -> Bool {
+    if lhs.store != rhs.store {return false}
+    if lhs.transfer != rhs.transfer {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }
@@ -32860,7 +33986,7 @@ nonisolated extension Phi_Host_V1_Empty: SwiftProtobuf.Message, SwiftProtobuf._M
 
 nonisolated extension Phi_Host_V1_Completed: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".Completed"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}ticket\0\u{1}outcome\0\u{1}receipt\0\u{1}failed\0\u{1}cancelled\0\u{1}interrupted\0\u{1}retired\0\u{1}snapshot\0\u{3}space_deletion\0\u{3}sync_unlock\0\u{3}sync_requested\0\u{3}account_keys\0\u{1}recovery\0\u{3}device_registration\0\u{3}pairing_review\0\u{1}pairing\0\u{1}join\0\u{3}pairing_cancellation\0\u{3}pairing_evaluation\0\u{3}replace_preview\0\u{3}local_replacement\0\u{3}setup_state\0\u{3}join_cancellation\0\u{3}profile_addition\0\u{3}profile_additions\0\u{1}stream\0\u{3}local_profile_rename\0\u{3}row_seen\0\u{3}row_images_written\0\u{3}row_images\0\u{3}bookmarks_imported\0\u{3}pins_imported\0\u{3}pin_id_changes\0\u{3}last_pin_scope_conversion\0\u{3}native_profiles_followed\0\u{3}pin_icon_set\0\u{3}chromium_passphrase\0\u{3}account_devices\0\u{3}sync_cleanup\0\u{3}profile_deletion_preview\0\u{3}local_profile_deletion\0\u{3}profile_deletions\0\u{3}held_input\0\u{3}bookmark_deletion_preview\0\u{3}bookmark_deletion_warnings\0\u{3}account_data_deletion\0\u{3}pin_repair_cases\0\u{1}migration\0\u{3}join_approval\0\u{3}join_requests\0\u{3}join_request_decision\0\u{3}start_over\0\u{3}profile_device_only\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}ticket\0\u{1}outcome\0\u{1}receipt\0\u{1}failed\0\u{1}cancelled\0\u{1}interrupted\0\u{1}retired\0\u{1}snapshot\0\u{3}space_deletion\0\u{3}sync_unlock\0\u{3}sync_requested\0\u{3}account_keys\0\u{1}recovery\0\u{3}device_registration\0\u{3}pairing_review\0\u{1}pairing\0\u{1}join\0\u{3}pairing_cancellation\0\u{3}pairing_evaluation\0\u{3}replace_preview\0\u{3}local_replacement\0\u{3}setup_state\0\u{3}join_cancellation\0\u{3}profile_addition\0\u{3}profile_additions\0\u{1}stream\0\u{3}local_profile_rename\0\u{3}row_seen\0\u{3}row_images_written\0\u{3}row_images\0\u{3}bookmarks_imported\0\u{3}pins_imported\0\u{3}pin_id_changes\0\u{3}last_pin_scope_conversion\0\u{3}native_profiles_followed\0\u{3}pin_icon_set\0\u{3}chromium_passphrase\0\u{3}account_devices\0\u{3}sync_cleanup\0\u{3}profile_deletion_preview\0\u{3}local_profile_deletion\0\u{3}profile_deletions\0\u{3}held_input\0\u{3}bookmark_deletion_preview\0\u{3}bookmark_deletion_warnings\0\u{3}account_data_deletion\0\u{3}pin_repair_cases\0\u{1}migration\0\u{3}join_approval\0\u{3}join_requests\0\u{3}join_request_decision\0\u{3}start_over\0\u{3}profile_device_only\0\u{3}guest_transferred\0\u{3}guest_transfer_state\0\u{3}guest_transfer_mappings\0\u{3}guest_transfer_finished\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -33545,6 +34671,58 @@ nonisolated extension Phi_Host_V1_Completed: SwiftProtobuf.Message, SwiftProtobu
           self.result = .profileDeviceOnly(v)
         }
       }()
+      case 54: try {
+        var v: Phi_Host_V1_GuestTransferred?
+        var hadOneofValue = false
+        if let current = self.result {
+          hadOneofValue = true
+          if case .guestTransferred(let m) = current {v = m}
+        }
+        try decoder.decodeSingularMessageField(value: &v)
+        if let v = v {
+          if hadOneofValue {try decoder.handleConflictingOneOf()}
+          self.result = .guestTransferred(v)
+        }
+      }()
+      case 55: try {
+        var v: Phi_Host_V1_GuestTransferState?
+        var hadOneofValue = false
+        if let current = self.result {
+          hadOneofValue = true
+          if case .guestTransferState(let m) = current {v = m}
+        }
+        try decoder.decodeSingularMessageField(value: &v)
+        if let v = v {
+          if hadOneofValue {try decoder.handleConflictingOneOf()}
+          self.result = .guestTransferState(v)
+        }
+      }()
+      case 56: try {
+        var v: Phi_Host_V1_GuestTransferMappings?
+        var hadOneofValue = false
+        if let current = self.result {
+          hadOneofValue = true
+          if case .guestTransferMappings(let m) = current {v = m}
+        }
+        try decoder.decodeSingularMessageField(value: &v)
+        if let v = v {
+          if hadOneofValue {try decoder.handleConflictingOneOf()}
+          self.result = .guestTransferMappings(v)
+        }
+      }()
+      case 57: try {
+        var v: Phi_Host_V1_GuestTransferFinished?
+        var hadOneofValue = false
+        if let current = self.result {
+          hadOneofValue = true
+          if case .guestTransferFinished(let m) = current {v = m}
+        }
+        try decoder.decodeSingularMessageField(value: &v)
+        if let v = v {
+          if hadOneofValue {try decoder.handleConflictingOneOf()}
+          self.result = .guestTransferFinished(v)
+        }
+      }()
       default: break
       }
     }
@@ -33766,6 +34944,22 @@ nonisolated extension Phi_Host_V1_Completed: SwiftProtobuf.Message, SwiftProtobu
     case .profileDeviceOnly?: try {
       guard case .profileDeviceOnly(let v)? = self.result else { preconditionFailure() }
       try visitor.visitSingularMessageField(value: v, fieldNumber: 53)
+    }()
+    case .guestTransferred?: try {
+      guard case .guestTransferred(let v)? = self.result else { preconditionFailure() }
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 54)
+    }()
+    case .guestTransferState?: try {
+      guard case .guestTransferState(let v)? = self.result else { preconditionFailure() }
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 55)
+    }()
+    case .guestTransferMappings?: try {
+      guard case .guestTransferMappings(let v)? = self.result else { preconditionFailure() }
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 56)
+    }()
+    case .guestTransferFinished?: try {
+      guard case .guestTransferFinished(let v)? = self.result else { preconditionFailure() }
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 57)
     }()
     case nil: break
     }
@@ -35165,6 +36359,454 @@ nonisolated extension Phi_Host_V1_LocalProfileDeletion: SwiftProtobuf.Message, S
     if lhs.refusal != rhs.refusal {return false}
     if lhs.space != rhs.space {return false}
     if lhs.revision != rhs.revision {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Phi_Host_V1_GuestTransferred: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".GuestTransferred"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}outcome\0\u{1}refusal\0\u{1}report\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularEnumField(value: &self.outcome) }()
+      case 2: try { try decoder.decodeSingularEnumField(value: &self.refusal) }()
+      case 3: try { try decoder.decodeSingularMessageField(value: &self._report) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    if self.outcome != .unspecified {
+      try visitor.visitSingularEnumField(value: self.outcome, fieldNumber: 1)
+    }
+    if self.refusal != .unspecified {
+      try visitor.visitSingularEnumField(value: self.refusal, fieldNumber: 2)
+    }
+    try { if let v = self._report {
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 3)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Phi_Host_V1_GuestTransferred, rhs: Phi_Host_V1_GuestTransferred) -> Bool {
+    if lhs.outcome != rhs.outcome {return false}
+    if lhs.refusal != rhs.refusal {return false}
+    if lhs._report != rhs._report {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Phi_Host_V1_GuestTransferReport: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".GuestTransferReport"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}transfer\0\u{3}guest_store\0\u{1}moved\0\u{1}finished\0\u{1}counts\0\u{1}mappings\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularBytesField(value: &self.transfer) }()
+      case 2: try { try decoder.decodeSingularBytesField(value: &self.guestStore) }()
+      case 3: try { try decoder.decodeSingularBoolField(value: &self.moved) }()
+      case 4: try { try decoder.decodeSingularBoolField(value: &self.finished) }()
+      case 5: try { try decoder.decodeRepeatedMessageField(value: &self.counts) }()
+      case 6: try { try decoder.decodeSingularUInt64Field(value: &self.mappings) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    if !self.transfer.isEmpty {
+      try visitor.visitSingularBytesField(value: self.transfer, fieldNumber: 1)
+    }
+    if !self.guestStore.isEmpty {
+      try visitor.visitSingularBytesField(value: self.guestStore, fieldNumber: 2)
+    }
+    if self.moved != false {
+      try visitor.visitSingularBoolField(value: self.moved, fieldNumber: 3)
+    }
+    if self.finished != false {
+      try visitor.visitSingularBoolField(value: self.finished, fieldNumber: 4)
+    }
+    if !self.counts.isEmpty {
+      try visitor.visitRepeatedMessageField(value: self.counts, fieldNumber: 5)
+    }
+    if self.mappings != 0 {
+      try visitor.visitSingularUInt64Field(value: self.mappings, fieldNumber: 6)
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Phi_Host_V1_GuestTransferReport, rhs: Phi_Host_V1_GuestTransferReport) -> Bool {
+    if lhs.transfer != rhs.transfer {return false}
+    if lhs.guestStore != rhs.guestStore {return false}
+    if lhs.moved != rhs.moved {return false}
+    if lhs.finished != rhs.finished {return false}
+    if lhs.counts != rhs.counts {return false}
+    if lhs.mappings != rhs.mappings {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Phi_Host_V1_GuestTransferCount: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".GuestTransferCount"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}kind\0\u{1}fate\0\u{1}rows\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularEnumField(value: &self.kind) }()
+      case 2: try { try decoder.decodeSingularEnumField(value: &self.fate) }()
+      case 3: try { try decoder.decodeSingularUInt64Field(value: &self.rows) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    if self.kind != .unspecified {
+      try visitor.visitSingularEnumField(value: self.kind, fieldNumber: 1)
+    }
+    if self.fate != .unspecified {
+      try visitor.visitSingularEnumField(value: self.fate, fieldNumber: 2)
+    }
+    if self.rows != 0 {
+      try visitor.visitSingularUInt64Field(value: self.rows, fieldNumber: 3)
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Phi_Host_V1_GuestTransferCount, rhs: Phi_Host_V1_GuestTransferCount) -> Bool {
+    if lhs.kind != rhs.kind {return false}
+    if lhs.fate != rhs.fate {return false}
+    if lhs.rows != rhs.rows {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Phi_Host_V1_GuestTransferState: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".GuestTransferState"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}report\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularMessageField(value: &self._report) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._report {
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 1)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Phi_Host_V1_GuestTransferState, rhs: Phi_Host_V1_GuestTransferState) -> Bool {
+    if lhs._report != rhs._report {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Phi_Host_V1_GuestTransferMappings: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".GuestTransferMappings"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}found\0\u{1}offset\0\u{1}total\0\u{1}mappings\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularBoolField(value: &self.found) }()
+      case 2: try { try decoder.decodeSingularUInt64Field(value: &self.offset) }()
+      case 3: try { try decoder.decodeSingularUInt64Field(value: &self.total) }()
+      case 4: try { try decoder.decodeRepeatedMessageField(value: &self.mappings) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    if self.found != false {
+      try visitor.visitSingularBoolField(value: self.found, fieldNumber: 1)
+    }
+    if self.offset != 0 {
+      try visitor.visitSingularUInt64Field(value: self.offset, fieldNumber: 2)
+    }
+    if self.total != 0 {
+      try visitor.visitSingularUInt64Field(value: self.total, fieldNumber: 3)
+    }
+    if !self.mappings.isEmpty {
+      try visitor.visitRepeatedMessageField(value: self.mappings, fieldNumber: 4)
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Phi_Host_V1_GuestTransferMappings, rhs: Phi_Host_V1_GuestTransferMappings) -> Bool {
+    if lhs.found != rhs.found {return false}
+    if lhs.offset != rhs.offset {return false}
+    if lhs.total != rhs.total {return false}
+    if lhs.mappings != rhs.mappings {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Phi_Host_V1_GuestTransferMapping: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".GuestTransferMapping"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}profile\0\u{1}space\0\u{1}bookmark\0\u{1}pin\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try {
+        var v: Phi_Host_V1_LocalIdMapping?
+        var hadOneofValue = false
+        if let current = self.kind {
+          hadOneofValue = true
+          if case .profile(let m) = current {v = m}
+        }
+        try decoder.decodeSingularMessageField(value: &v)
+        if let v = v {
+          if hadOneofValue {try decoder.handleConflictingOneOf()}
+          self.kind = .profile(v)
+        }
+      }()
+      case 2: try {
+        var v: Phi_Host_V1_LocalIdMapping?
+        var hadOneofValue = false
+        if let current = self.kind {
+          hadOneofValue = true
+          if case .space(let m) = current {v = m}
+        }
+        try decoder.decodeSingularMessageField(value: &v)
+        if let v = v {
+          if hadOneofValue {try decoder.handleConflictingOneOf()}
+          self.kind = .space(v)
+        }
+      }()
+      case 3: try {
+        var v: Phi_Host_V1_LocalIdMapping?
+        var hadOneofValue = false
+        if let current = self.kind {
+          hadOneofValue = true
+          if case .bookmark(let m) = current {v = m}
+        }
+        try decoder.decodeSingularMessageField(value: &v)
+        if let v = v {
+          if hadOneofValue {try decoder.handleConflictingOneOf()}
+          self.kind = .bookmark(v)
+        }
+      }()
+      case 4: try {
+        var v: Phi_Host_V1_GuestPinMapping?
+        var hadOneofValue = false
+        if let current = self.kind {
+          hadOneofValue = true
+          if case .pin(let m) = current {v = m}
+        }
+        try decoder.decodeSingularMessageField(value: &v)
+        if let v = v {
+          if hadOneofValue {try decoder.handleConflictingOneOf()}
+          self.kind = .pin(v)
+        }
+      }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    switch self.kind {
+    case .profile?: try {
+      guard case .profile(let v)? = self.kind else { preconditionFailure() }
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 1)
+    }()
+    case .space?: try {
+      guard case .space(let v)? = self.kind else { preconditionFailure() }
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 2)
+    }()
+    case .bookmark?: try {
+      guard case .bookmark(let v)? = self.kind else { preconditionFailure() }
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 3)
+    }()
+    case .pin?: try {
+      guard case .pin(let v)? = self.kind else { preconditionFailure() }
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 4)
+    }()
+    case nil: break
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Phi_Host_V1_GuestTransferMapping, rhs: Phi_Host_V1_GuestTransferMapping) -> Bool {
+    if lhs.kind != rhs.kind {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Phi_Host_V1_LocalIdMapping: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".LocalIdMapping"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}from\0\u{1}to\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularStringField(value: &self.from) }()
+      case 2: try { try decoder.decodeSingularStringField(value: &self.to) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    if !self.from.isEmpty {
+      try visitor.visitSingularStringField(value: self.from, fieldNumber: 1)
+    }
+    if !self.to.isEmpty {
+      try visitor.visitSingularStringField(value: self.to, fieldNumber: 2)
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Phi_Host_V1_LocalIdMapping, rhs: Phi_Host_V1_LocalIdMapping) -> Bool {
+    if lhs.from != rhs.from {return false}
+    if lhs.to != rhs.to {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Phi_Host_V1_GuestPinMapping: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".GuestPinMapping"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}from\0\u{1}to\0\u{1}owner\0\u{1}merged\0\u{1}dormant\0\u{1}panes\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularStringField(value: &self.from) }()
+      case 2: try { try decoder.decodeSingularStringField(value: &self.to) }()
+      case 3: try { try decoder.decodeSingularMessageField(value: &self._owner) }()
+      case 4: try { try decoder.decodeSingularBoolField(value: &self.merged) }()
+      case 5: try { try decoder.decodeSingularBoolField(value: &self.dormant) }()
+      case 6: try { try decoder.decodeRepeatedStringField(value: &self.panes) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    if !self.from.isEmpty {
+      try visitor.visitSingularStringField(value: self.from, fieldNumber: 1)
+    }
+    if !self.to.isEmpty {
+      try visitor.visitSingularStringField(value: self.to, fieldNumber: 2)
+    }
+    try { if let v = self._owner {
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 3)
+    } }()
+    if self.merged != false {
+      try visitor.visitSingularBoolField(value: self.merged, fieldNumber: 4)
+    }
+    if self.dormant != false {
+      try visitor.visitSingularBoolField(value: self.dormant, fieldNumber: 5)
+    }
+    if !self.panes.isEmpty {
+      try visitor.visitRepeatedStringField(value: self.panes, fieldNumber: 6)
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Phi_Host_V1_GuestPinMapping, rhs: Phi_Host_V1_GuestPinMapping) -> Bool {
+    if lhs.from != rhs.from {return false}
+    if lhs.to != rhs.to {return false}
+    if lhs._owner != rhs._owner {return false}
+    if lhs.merged != rhs.merged {return false}
+    if lhs.dormant != rhs.dormant {return false}
+    if lhs.panes != rhs.panes {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Phi_Host_V1_GuestTransferFinished: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".GuestTransferFinished"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}outcome\0\u{1}refusal\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularEnumField(value: &self.outcome) }()
+      case 2: try { try decoder.decodeSingularEnumField(value: &self.refusal) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    if self.outcome != .unspecified {
+      try visitor.visitSingularEnumField(value: self.outcome, fieldNumber: 1)
+    }
+    if self.refusal != .unspecified {
+      try visitor.visitSingularEnumField(value: self.refusal, fieldNumber: 2)
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Phi_Host_V1_GuestTransferFinished, rhs: Phi_Host_V1_GuestTransferFinished) -> Bool {
+    if lhs.outcome != rhs.outcome {return false}
+    if lhs.refusal != rhs.refusal {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }
@@ -39000,7 +40642,7 @@ nonisolated extension Phi_Host_V1_Outcome: SwiftProtobuf.Message, SwiftProtobuf.
 
 nonisolated extension Phi_Host_V1_StoreError: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".StoreError"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}code\0\u{1}incomplete\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}code\0\u{1}incomplete\0\u{1}rejection\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -39010,24 +40652,33 @@ nonisolated extension Phi_Host_V1_StoreError: SwiftProtobuf.Message, SwiftProtob
       switch fieldNumber {
       case 1: try { try decoder.decodeSingularEnumField(value: &self.code) }()
       case 2: try { try decoder.decodeSingularEnumField(value: &self.incomplete) }()
+      case 3: try { try decoder.decodeSingularMessageField(value: &self._rejection) }()
       default: break
       }
     }
   }
 
   public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
     if self.code != .unspecified {
       try visitor.visitSingularEnumField(value: self.code, fieldNumber: 1)
     }
     if self.incomplete != .unspecified {
       try visitor.visitSingularEnumField(value: self.incomplete, fieldNumber: 2)
     }
+    try { if let v = self._rejection {
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 3)
+    } }()
     try unknownFields.traverse(visitor: &visitor)
   }
 
   public static func ==(lhs: Phi_Host_V1_StoreError, rhs: Phi_Host_V1_StoreError) -> Bool {
     if lhs.code != rhs.code {return false}
     if lhs.incomplete != rhs.incomplete {return false}
+    if lhs._rejection != rhs._rejection {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }

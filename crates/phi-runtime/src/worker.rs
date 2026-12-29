@@ -27,6 +27,8 @@ use std::{
 mod addition;
 #[path = "local_profile_deletion.rs"]
 mod deleting;
+#[path = "guest_transfer.rs"]
+pub(crate) mod guest_transfer;
 #[path = "native_profiles.rs"]
 mod natives;
 #[path = "pin_scope_follower.rs"]
@@ -567,6 +569,8 @@ struct Session<'a, 'owner, 'lock> {
     /// The host offers what the routes of a request to start over serve
     /// (`Policy::start_over_requests`).
     start_over: bool,
+    /// Where the mounted store is, for a guest's transfer.
+    place: guest_transfer::Place,
 }
 
 impl Session<'_, '_, '_> {
@@ -920,6 +924,7 @@ fn serve(mount: &Mount, config: Config) -> End {
         data_file,
         no_legacy_source,
         migration: migration_session,
+        guest,
         policy,
         probe,
     } = config;
@@ -997,7 +1002,12 @@ fn serve(mount: &Mount, config: Config) -> End {
         });
         match opened {
             Ok(store) => {
-                return session(mount, store, &policy, &probe);
+                let place = guest_transfer::Place {
+                    path,
+                    guest,
+                    deadline: probe.guest_scan(policy.verification_deadline),
+                };
+                return session(mount, store, &policy, &probe, place);
             }
             Err(data::Error::VerificationIncomplete(cause))
                 if retryable(cause) && usize::from(attempt) <= policy.retry_delays.len() =>
@@ -1029,7 +1039,8 @@ fn serve(mount: &Mount, config: Config) -> End {
 
 /// A migration session (M6-1): the account lock is held for the session, no
 /// store is opened, and each [`Work::Migration`] runs one step of the journal
-/// under that lock. Other work is answered `Failed(StaleSession)`. The close
+/// under that lock. A guest's transfer and its finish are refused, and other
+/// work is answered `Failed(StaleSession)`. The close
 /// reports `NotMounted`: no store was mounted.
 fn serve_migration(
     mount: &Mount,
@@ -1060,6 +1071,12 @@ fn serve_migration(
             Work::Migration(request) => {
                 Completion::Migration(migration_step(&mut lock, identity, path, request, deadline))
             }
+            Work::TransferGuest { .. } => Completion::GuestTransferred(
+                crate::GuestTransferred::Refused(crate::GuestRefusal::MigrationSession),
+            ),
+            Work::FinishGuestTransfer { .. } => Completion::GuestTransferFinished(
+                crate::GuestTransferFinish::Refused(crate::GuestRefusal::MigrationSession),
+            ),
             _ => Completion::Failed(data::Error::StaleSession),
         };
         mount.completed(ticket, completion);
@@ -1200,7 +1217,13 @@ fn retryable(cause: snapshot::Incomplete) -> bool {
     )
 }
 
-fn session(mount: &Mount, store: Store<'_, '_>, policy: &Policy, probe: &Probe) -> End {
+fn session(
+    mount: &Mount,
+    store: Store<'_, '_>,
+    policy: &Policy,
+    probe: &Probe,
+    place: guest_transfer::Place,
+) -> End {
     let token = store.token();
     let revision = match store.revision(token) {
         Ok(revision) => revision,
@@ -1236,6 +1259,7 @@ fn session(mount: &Mount, store: Store<'_, '_>, policy: &Policy, probe: &Probe) 
         natives: natives::Natives::default(),
         deletions: deleting::Deletions::default(),
         start_over: policy.start_over_requests,
+        place,
     };
     // The store follows the device's native Profiles: the first effect of
     // the mount asks for the list, and the mount does not wait for it.
@@ -1519,6 +1543,19 @@ fn session(mount: &Mount, store: Store<'_, '_>, policy: &Policy, probe: &Probe) 
                 profile,
                 remove_from_account,
             } => session.make_profile_device_only(store, &profile, remove_from_account),
+            Work::TransferGuest { store, transfer } => session.transfer_guest(store, &transfer),
+            Work::GuestTransferStatus { store, transfer } => {
+                session.guest_transfer_status(store, transfer)
+            }
+            Work::GuestTransferMappings {
+                store,
+                transfer,
+                offset,
+                limit,
+            } => session.guest_transfer_mappings(store, transfer, offset, limit),
+            Work::FinishGuestTransfer { store, transfer } => {
+                session.finish_guest_transfer(store, transfer)
+            }
             Work::ListProfileDeletions { store } => session.list_profile_deletions(store),
             Work::ReadHeldInput { store } if store != token.store() => {
                 Completion::Failed(phi_store::data::Error::StaleSession)

@@ -55,6 +55,8 @@ mod discovery_tests;
 mod folder_bookmarks_replica;
 #[path = "data_sync_follow_up_tests.rs"]
 mod follow_up_tests;
+#[path = "data_sync_guest_transfer_replica_tests.rs"]
+mod guest_transfer_replica;
 #[path = "data_imported_enrollment_tests.rs"]
 mod imported_enrollment_tests;
 #[path = "data_sync_journal_tests.rs"]

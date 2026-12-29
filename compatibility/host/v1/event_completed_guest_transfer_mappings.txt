@@ -1,0 +1,64 @@
+# message: phi.host.v1.Event
+completed {
+  ticket: 606
+  guest_transfer_mappings {
+    found: true
+    offset: 300
+    total: 1000
+    mappings {
+      profile {
+        from: "Default"
+        to: "Default"
+      }
+    }
+    mappings {
+      space {
+        from: "space-a"
+        to: "space-b"
+      }
+    }
+    mappings {
+      bookmark {
+        from: "tab-a"
+        to: "tab-b"
+      }
+    }
+    mappings {
+      pin {
+        from: "pin-a"
+        to: "pin-b"
+        owner {
+          app {
+          }
+        }
+        merged: true
+      }
+    }
+    mappings {
+      pin {
+        from: "pin-a"
+        to: "pin-c"
+        owner {
+          profile: "Default"
+        }
+        dormant: true
+      }
+    }
+    mappings {
+      pin {
+        from: "pin-a"
+        to: "pin-d"
+        owner {
+          space {
+            profile: "Default"
+            space {
+              space: "space-b"
+            }
+          }
+        }
+        panes: "pin-d"
+        panes: "pin-e"
+      }
+    }
+  }
+}

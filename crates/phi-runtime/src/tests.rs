@@ -26,6 +26,8 @@ pub(crate) mod bookmark_cloning;
 pub(crate) mod bookmark_import;
 #[path = "folder_bookmarks_tests.rs"]
 pub(crate) mod folder_bookmarks;
+#[path = "guest_transfer_tests.rs"]
+mod guest_transfer;
 #[path = "last_seen_tests.rs"]
 mod last_seen;
 #[path = "measurement_tests.rs"]

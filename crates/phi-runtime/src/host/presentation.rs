@@ -59,7 +59,9 @@ pub fn store_error(code: StoreErrorCode) -> Presentation {
         C::StaleSession => P::RefreshAndRetry,
         C::AccountDeleted => P::AccountDeleted,
         C::CommitOutcomeUnknown => P::OutcomeUnknown,
-        C::Other => P::Failed,
+        // The guest is in the account already; the host deletes its directory.
+        C::GuestRetired => P::AlreadyDone,
+        C::GuestTransferRejected | C::Other => P::Failed,
     }
 }
 
@@ -152,7 +154,7 @@ mod tests {
     fn every_code_has_a_category() {
         let table = map();
         assert_eq!(table.rejections.len(), 22);
-        assert_eq!(table.store_errors.len(), 19);
+        assert_eq!(table.store_errors.len(), 21);
         assert_eq!(table.mount_failures.len(), 10);
         assert!(
             table

@@ -1,0 +1,11 @@
+# message: phi.host.v1.Event
+completed {
+  ticket: 612
+  failed {
+    code: STORE_ERROR_CODE_GUEST_TRANSFER_REJECTED
+    rejection {
+      code: REJECTION_CODE_PIN_IDENTITY_REPAIR_REQUIRED
+      repair_case: "\005\005\005\005\005\005\005\005\005\005\005\005\005\005\005\005"
+    }
+  }
+}

@@ -1,0 +1,17 @@
+# message: phi.host.v1.Event
+completed {
+  ticket: 602
+  guest_transferred {
+    outcome: GUEST_TRANSFER_OUTCOME_NOTHING_TO_TRANSFER
+    report {
+      transfer: "\001\001\001\001\001\001\001\001\001\001\001\001\001\001\001\001"
+      guest_store: "\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003"
+      counts {
+        kind: GUEST_TRANSFER_KIND_SPACE
+        fate: GUEST_TRANSFER_FATE_MERGED
+        rows: 1
+      }
+      mappings: 2
+    }
+  }
+}

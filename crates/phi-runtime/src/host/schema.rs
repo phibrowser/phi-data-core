@@ -835,6 +835,7 @@ pub enum MigrationRefusalReason {
     SiblingIndexTie = 106,
     SplitPaneTitleEmpty = 107,
     SplitMembersInconsistent = 108,
+    RuleDeletedWithoutIdentity = 109,
 }
 impl Enumeration for MigrationRefusalReason {
     fn number(self) -> u64 {
@@ -951,6 +952,7 @@ impl Enumeration for MigrationRefusalReason {
             106 => Some(Self::SiblingIndexTie),
             107 => Some(Self::SplitPaneTitleEmpty),
             108 => Some(Self::SplitMembersInconsistent),
+            109 => Some(Self::RuleDeletedWithoutIdentity),
             _ => None,
         }
     }
@@ -1720,6 +1722,151 @@ impl Enumeration for LocalProfileDeletionOutcome {
             4 => Some(Self::Unresolved),
             5 => Some(Self::Unavailable),
             6 => Some(Self::OperationReused),
+            _ => None,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum GuestTransferOutcome {
+    #[default]
+    Unspecified = 0,
+    Committed = 1,
+    AlreadyTransferred = 2,
+    NothingToTransfer = 3,
+    Refused = 4,
+}
+impl Enumeration for GuestTransferOutcome {
+    fn number(self) -> u64 {
+        self as u64
+    }
+    fn from_number(number: u64) -> Option<Self> {
+        match number {
+            0 => Some(Self::Unspecified),
+            1 => Some(Self::Committed),
+            2 => Some(Self::AlreadyTransferred),
+            3 => Some(Self::NothingToTransfer),
+            4 => Some(Self::Refused),
+            _ => None,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum GuestTransferRefusal {
+    #[default]
+    Unspecified = 0,
+    GuestBusy = 1,
+    GuestUnreadable = 2,
+    GuestNewer = 3,
+    GuestRetired = 4,
+    TargetNotReady = 5,
+    TargetScopeChangePending = 6,
+    SourceChangedAfterTransfer = 7,
+    TooLarge = 8,
+    TargetIsGuest = 9,
+    GuestIsTarget = 10,
+    MigrationSession = 11,
+}
+impl Enumeration for GuestTransferRefusal {
+    fn number(self) -> u64 {
+        self as u64
+    }
+    fn from_number(number: u64) -> Option<Self> {
+        match number {
+            0 => Some(Self::Unspecified),
+            1 => Some(Self::GuestBusy),
+            2 => Some(Self::GuestUnreadable),
+            3 => Some(Self::GuestNewer),
+            4 => Some(Self::GuestRetired),
+            5 => Some(Self::TargetNotReady),
+            6 => Some(Self::TargetScopeChangePending),
+            7 => Some(Self::SourceChangedAfterTransfer),
+            8 => Some(Self::TooLarge),
+            9 => Some(Self::TargetIsGuest),
+            10 => Some(Self::GuestIsTarget),
+            11 => Some(Self::MigrationSession),
+            _ => None,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum GuestTransferKind {
+    #[default]
+    Unspecified = 0,
+    Space = 1,
+    Folder = 2,
+    Bookmark = 3,
+    Pin = 4,
+    Rule = 5,
+}
+impl Enumeration for GuestTransferKind {
+    fn number(self) -> u64 {
+        self as u64
+    }
+    fn from_number(number: u64) -> Option<Self> {
+        match number {
+            0 => Some(Self::Unspecified),
+            1 => Some(Self::Space),
+            2 => Some(Self::Folder),
+            3 => Some(Self::Bookmark),
+            4 => Some(Self::Pin),
+            5 => Some(Self::Rule),
+            _ => None,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum GuestTransferFate {
+    #[default]
+    Unspecified = 0,
+    Moved = 1,
+    Merged = 2,
+    NotShown = 3,
+    ProfileUnavailable = 4,
+    SpaceMissing = 5,
+    DeviceOnly = 6,
+}
+impl Enumeration for GuestTransferFate {
+    fn number(self) -> u64 {
+        self as u64
+    }
+    fn from_number(number: u64) -> Option<Self> {
+        match number {
+            0 => Some(Self::Unspecified),
+            1 => Some(Self::Moved),
+            2 => Some(Self::Merged),
+            3 => Some(Self::NotShown),
+            4 => Some(Self::ProfileUnavailable),
+            5 => Some(Self::SpaceMissing),
+            6 => Some(Self::DeviceOnly),
+            _ => None,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum GuestTransferFinish {
+    #[default]
+    Unspecified = 0,
+    Retired = 1,
+    SourceChanged = 2,
+    Unknown = 3,
+    Refused = 4,
+}
+impl Enumeration for GuestTransferFinish {
+    fn number(self) -> u64 {
+        self as u64
+    }
+    fn from_number(number: u64) -> Option<Self> {
+        match number {
+            0 => Some(Self::Unspecified),
+            1 => Some(Self::Retired),
+            2 => Some(Self::SourceChanged),
+            3 => Some(Self::Unknown),
+            4 => Some(Self::Refused),
             _ => None,
         }
     }
@@ -2726,6 +2873,8 @@ pub enum StoreErrorCode {
     Storage = 17,
     Clock = 18,
     Other = 19,
+    GuestRetired = 20,
+    GuestTransferRejected = 21,
 }
 impl Enumeration for StoreErrorCode {
     fn number(self) -> u64 {
@@ -2753,6 +2902,8 @@ impl Enumeration for StoreErrorCode {
             17 => Some(Self::Storage),
             18 => Some(Self::Clock),
             19 => Some(Self::Other),
+            20 => Some(Self::GuestRetired),
+            21 => Some(Self::GuestTransferRejected),
             _ => None,
         }
     }
@@ -2872,6 +3023,7 @@ pub struct OpenRequest {
     pub no_legacy_source: bool,
     pub migration: bool,
     pub start_over_requests: bool,
+    pub guest: bool,
 }
 impl Message for OpenRequest {
     fn encode_into(&self, out: &mut Vec<u8>) {
@@ -2882,6 +3034,7 @@ impl Message for OpenRequest {
         wire::put_bool(out, 5, &self.no_legacy_source);
         wire::put_bool(out, 6, &self.migration);
         wire::put_bool(out, 7, &self.start_over_requests);
+        wire::put_bool(out, 8, &self.guest);
     }
     fn merge_field(&mut self, field: Field<'_>, depth: usize) -> Result<(), DecodeError> {
         let _ = depth;
@@ -2893,6 +3046,7 @@ impl Message for OpenRequest {
             5 => self.no_legacy_source = field.boolean()?,
             6 => self.migration = field.boolean()?,
             7 => self.start_over_requests = field.boolean()?,
+            8 => self.guest = field.boolean()?,
             _ => return Err(DecodeError::UnknownField),
         }
         Ok(())
@@ -2956,6 +3110,10 @@ pub enum SubmissionWork {
     CancelStartOver(Box<CancelStartOver>),
     FinishStartOver(Box<FinishStartOver>),
     MakeProfileDeviceOnly(Box<MakeProfileDeviceOnly>),
+    TransferGuest(Box<TransferGuest>),
+    GuestTransferStatus(Box<GuestTransferStatus>),
+    ReadGuestTransferMappings(Box<ReadGuestTransferMappings>),
+    FinishGuestTransfer(Box<FinishGuestTransfer>),
 }
 
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
@@ -3128,6 +3286,18 @@ impl Message for Submission {
         }
         if let Some(SubmissionWork::MakeProfileDeviceOnly(value)) = &self.work {
             wire::put_message(out, 55, value);
+        }
+        if let Some(SubmissionWork::TransferGuest(value)) = &self.work {
+            wire::put_message(out, 56, value);
+        }
+        if let Some(SubmissionWork::GuestTransferStatus(value)) = &self.work {
+            wire::put_message(out, 57, value);
+        }
+        if let Some(SubmissionWork::ReadGuestTransferMappings(value)) = &self.work {
+            wire::put_message(out, 58, value);
+        }
+        if let Some(SubmissionWork::FinishGuestTransfer(value)) = &self.work {
+            wire::put_message(out, 59, value);
         }
     }
     fn merge_field(&mut self, field: Field<'_>, depth: usize) -> Result<(), DecodeError> {
@@ -3349,6 +3519,26 @@ impl Message for Submission {
             }
             55 => {
                 self.work = Some(SubmissionWork::MakeProfileDeviceOnly(Box::new(
+                    field.message(depth)?,
+                )))
+            }
+            56 => {
+                self.work = Some(SubmissionWork::TransferGuest(Box::new(
+                    field.message(depth)?,
+                )))
+            }
+            57 => {
+                self.work = Some(SubmissionWork::GuestTransferStatus(Box::new(
+                    field.message(depth)?,
+                )))
+            }
+            58 => {
+                self.work = Some(SubmissionWork::ReadGuestTransferMappings(Box::new(
+                    field.message(depth)?,
+                )))
+            }
+            59 => {
+                self.work = Some(SubmissionWork::FinishGuestTransfer(Box::new(
                     field.message(depth)?,
                 )))
             }
@@ -4134,6 +4324,131 @@ impl Message for MakeProfileDeviceOnly {
             1 => self.store = field.bytes()?,
             2 => self.profile = field.string()?,
             3 => self.remove_from_account = field.boolean()?,
+            _ => return Err(DecodeError::UnknownField),
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct TransferGuest {
+    pub store: Vec<u8>,
+    pub transfer: Vec<u8>,
+    pub guest: Option<GuestStore>,
+    pub folder_title: String,
+}
+impl Message for TransferGuest {
+    fn encode_into(&self, out: &mut Vec<u8>) {
+        wire::put_bytes(out, 1, &self.store);
+        wire::put_bytes(out, 2, &self.transfer);
+        if let Some(value) = &self.guest {
+            wire::put_message(out, 3, value);
+        }
+        wire::put_string(out, 4, &self.folder_title);
+    }
+    fn merge_field(&mut self, field: Field<'_>, depth: usize) -> Result<(), DecodeError> {
+        let _ = depth;
+        match field.number() {
+            1 => self.store = field.bytes()?,
+            2 => self.transfer = field.bytes()?,
+            3 => self.guest = Some(field.message(depth)?),
+            4 => self.folder_title = field.string()?,
+            _ => return Err(DecodeError::UnknownField),
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct GuestStore {
+    pub backend_identity: String,
+    pub account_storage_id: String,
+    pub control_directory: String,
+    pub data_file: String,
+}
+impl Message for GuestStore {
+    fn encode_into(&self, out: &mut Vec<u8>) {
+        wire::put_string(out, 1, &self.backend_identity);
+        wire::put_string(out, 2, &self.account_storage_id);
+        wire::put_string(out, 3, &self.control_directory);
+        wire::put_string(out, 4, &self.data_file);
+    }
+    fn merge_field(&mut self, field: Field<'_>, depth: usize) -> Result<(), DecodeError> {
+        let _ = depth;
+        match field.number() {
+            1 => self.backend_identity = field.string()?,
+            2 => self.account_storage_id = field.string()?,
+            3 => self.control_directory = field.string()?,
+            4 => self.data_file = field.string()?,
+            _ => return Err(DecodeError::UnknownField),
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct GuestTransferStatus {
+    pub store: Vec<u8>,
+    pub transfer: Vec<u8>,
+}
+impl Message for GuestTransferStatus {
+    fn encode_into(&self, out: &mut Vec<u8>) {
+        wire::put_bytes(out, 1, &self.store);
+        wire::put_bytes(out, 2, &self.transfer);
+    }
+    fn merge_field(&mut self, field: Field<'_>, depth: usize) -> Result<(), DecodeError> {
+        let _ = depth;
+        match field.number() {
+            1 => self.store = field.bytes()?,
+            2 => self.transfer = field.bytes()?,
+            _ => return Err(DecodeError::UnknownField),
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct ReadGuestTransferMappings {
+    pub store: Vec<u8>,
+    pub transfer: Vec<u8>,
+    pub offset: u64,
+    pub limit: u32,
+}
+impl Message for ReadGuestTransferMappings {
+    fn encode_into(&self, out: &mut Vec<u8>) {
+        wire::put_bytes(out, 1, &self.store);
+        wire::put_bytes(out, 2, &self.transfer);
+        wire::put_u64(out, 3, &self.offset);
+        wire::put_u32(out, 4, &self.limit);
+    }
+    fn merge_field(&mut self, field: Field<'_>, depth: usize) -> Result<(), DecodeError> {
+        let _ = depth;
+        match field.number() {
+            1 => self.store = field.bytes()?,
+            2 => self.transfer = field.bytes()?,
+            3 => self.offset = field.u64()?,
+            4 => self.limit = field.u32()?,
+            _ => return Err(DecodeError::UnknownField),
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct FinishGuestTransfer {
+    pub store: Vec<u8>,
+    pub transfer: Vec<u8>,
+}
+impl Message for FinishGuestTransfer {
+    fn encode_into(&self, out: &mut Vec<u8>) {
+        wire::put_bytes(out, 1, &self.store);
+        wire::put_bytes(out, 2, &self.transfer);
+    }
+    fn merge_field(&mut self, field: Field<'_>, depth: usize) -> Result<(), DecodeError> {
+        let _ = depth;
+        match field.number() {
+            1 => self.store = field.bytes()?,
+            2 => self.transfer = field.bytes()?,
             _ => return Err(DecodeError::UnknownField),
         }
         Ok(())
@@ -10449,6 +10764,10 @@ pub enum CompletedResult {
     JoinRequestDecision(Box<JoinRequestDecision>),
     StartOver(Box<StartOverState>),
     ProfileDeviceOnly(Box<ProfileDeviceOnly>),
+    GuestTransferred(Box<GuestTransferred>),
+    GuestTransferState(Box<GuestTransferState>),
+    GuestTransferMappings(Box<GuestTransferMappings>),
+    GuestTransferFinished(Box<GuestTransferFinished>),
 }
 
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
@@ -10614,6 +10933,18 @@ impl Message for Completed {
         }
         if let Some(CompletedResult::ProfileDeviceOnly(value)) = &self.result {
             wire::put_message(out, 53, value);
+        }
+        if let Some(CompletedResult::GuestTransferred(value)) = &self.result {
+            wire::put_message(out, 54, value);
+        }
+        if let Some(CompletedResult::GuestTransferState(value)) = &self.result {
+            wire::put_message(out, 55, value);
+        }
+        if let Some(CompletedResult::GuestTransferMappings(value)) = &self.result {
+            wire::put_message(out, 56, value);
+        }
+        if let Some(CompletedResult::GuestTransferFinished(value)) = &self.result {
+            wire::put_message(out, 57, value);
         }
     }
     fn merge_field(&mut self, field: Field<'_>, depth: usize) -> Result<(), DecodeError> {
@@ -10805,6 +11136,26 @@ impl Message for Completed {
             52 => self.result = Some(CompletedResult::StartOver(Box::new(field.message(depth)?))),
             53 => {
                 self.result = Some(CompletedResult::ProfileDeviceOnly(Box::new(
+                    field.message(depth)?,
+                )))
+            }
+            54 => {
+                self.result = Some(CompletedResult::GuestTransferred(Box::new(
+                    field.message(depth)?,
+                )))
+            }
+            55 => {
+                self.result = Some(CompletedResult::GuestTransferState(Box::new(
+                    field.message(depth)?,
+                )))
+            }
+            56 => {
+                self.result = Some(CompletedResult::GuestTransferMappings(Box::new(
+                    field.message(depth)?,
+                )))
+            }
+            57 => {
+                self.result = Some(CompletedResult::GuestTransferFinished(Box::new(
                     field.message(depth)?,
                 )))
             }
@@ -11663,6 +12014,275 @@ impl Message for LocalProfileDeletion {
             2 => self.refusal = field.enumeration()?,
             3 => self.space = field.string()?,
             4 => self.revision = field.i64()?,
+            _ => return Err(DecodeError::UnknownField),
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct GuestTransferred {
+    pub outcome: GuestTransferOutcome,
+    pub refusal: GuestTransferRefusal,
+    pub report: Option<GuestTransferReport>,
+}
+impl Message for GuestTransferred {
+    fn encode_into(&self, out: &mut Vec<u8>) {
+        wire::put_enum(out, 1, &self.outcome);
+        wire::put_enum(out, 2, &self.refusal);
+        if let Some(value) = &self.report {
+            wire::put_message(out, 3, value);
+        }
+    }
+    fn merge_field(&mut self, field: Field<'_>, depth: usize) -> Result<(), DecodeError> {
+        let _ = depth;
+        match field.number() {
+            1 => self.outcome = field.enumeration()?,
+            2 => self.refusal = field.enumeration()?,
+            3 => self.report = Some(field.message(depth)?),
+            _ => return Err(DecodeError::UnknownField),
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct GuestTransferReport {
+    pub transfer: Vec<u8>,
+    pub guest_store: Vec<u8>,
+    pub moved: bool,
+    pub finished: bool,
+    pub counts: Vec<GuestTransferCount>,
+    pub mappings: u64,
+}
+impl Message for GuestTransferReport {
+    fn encode_into(&self, out: &mut Vec<u8>) {
+        wire::put_bytes(out, 1, &self.transfer);
+        wire::put_bytes(out, 2, &self.guest_store);
+        wire::put_bool(out, 3, &self.moved);
+        wire::put_bool(out, 4, &self.finished);
+        for value in &self.counts {
+            wire::put_message(out, 5, value);
+        }
+        wire::put_u64(out, 6, &self.mappings);
+    }
+    fn merge_field(&mut self, field: Field<'_>, depth: usize) -> Result<(), DecodeError> {
+        let _ = depth;
+        match field.number() {
+            1 => self.transfer = field.bytes()?,
+            2 => self.guest_store = field.bytes()?,
+            3 => self.moved = field.boolean()?,
+            4 => self.finished = field.boolean()?,
+            5 => self.counts.push(field.message(depth)?),
+            6 => self.mappings = field.u64()?,
+            _ => return Err(DecodeError::UnknownField),
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct GuestTransferCount {
+    pub kind: GuestTransferKind,
+    pub fate: GuestTransferFate,
+    pub rows: u64,
+}
+impl Message for GuestTransferCount {
+    fn encode_into(&self, out: &mut Vec<u8>) {
+        wire::put_enum(out, 1, &self.kind);
+        wire::put_enum(out, 2, &self.fate);
+        wire::put_u64(out, 3, &self.rows);
+    }
+    fn merge_field(&mut self, field: Field<'_>, depth: usize) -> Result<(), DecodeError> {
+        let _ = depth;
+        match field.number() {
+            1 => self.kind = field.enumeration()?,
+            2 => self.fate = field.enumeration()?,
+            3 => self.rows = field.u64()?,
+            _ => return Err(DecodeError::UnknownField),
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct GuestTransferState {
+    pub report: Option<GuestTransferReport>,
+}
+impl Message for GuestTransferState {
+    fn encode_into(&self, out: &mut Vec<u8>) {
+        if let Some(value) = &self.report {
+            wire::put_message(out, 1, value);
+        }
+    }
+    fn merge_field(&mut self, field: Field<'_>, depth: usize) -> Result<(), DecodeError> {
+        let _ = depth;
+        match field.number() {
+            1 => self.report = Some(field.message(depth)?),
+            _ => return Err(DecodeError::UnknownField),
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct GuestTransferMappings {
+    pub found: bool,
+    pub offset: u64,
+    pub total: u64,
+    pub mappings: Vec<GuestTransferMapping>,
+}
+impl Message for GuestTransferMappings {
+    fn encode_into(&self, out: &mut Vec<u8>) {
+        wire::put_bool(out, 1, &self.found);
+        wire::put_u64(out, 2, &self.offset);
+        wire::put_u64(out, 3, &self.total);
+        for value in &self.mappings {
+            wire::put_message(out, 4, value);
+        }
+    }
+    fn merge_field(&mut self, field: Field<'_>, depth: usize) -> Result<(), DecodeError> {
+        let _ = depth;
+        match field.number() {
+            1 => self.found = field.boolean()?,
+            2 => self.offset = field.u64()?,
+            3 => self.total = field.u64()?,
+            4 => self.mappings.push(field.message(depth)?),
+            _ => return Err(DecodeError::UnknownField),
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum GuestTransferMappingKind {
+    Profile(Box<LocalIdMapping>),
+    Space(Box<LocalIdMapping>),
+    Bookmark(Box<LocalIdMapping>),
+    Pin(Box<GuestPinMapping>),
+}
+
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct GuestTransferMapping {
+    pub kind: Option<GuestTransferMappingKind>,
+}
+impl Message for GuestTransferMapping {
+    fn encode_into(&self, out: &mut Vec<u8>) {
+        if let Some(GuestTransferMappingKind::Profile(value)) = &self.kind {
+            wire::put_message(out, 1, value);
+        }
+        if let Some(GuestTransferMappingKind::Space(value)) = &self.kind {
+            wire::put_message(out, 2, value);
+        }
+        if let Some(GuestTransferMappingKind::Bookmark(value)) = &self.kind {
+            wire::put_message(out, 3, value);
+        }
+        if let Some(GuestTransferMappingKind::Pin(value)) = &self.kind {
+            wire::put_message(out, 4, value);
+        }
+    }
+    fn merge_field(&mut self, field: Field<'_>, depth: usize) -> Result<(), DecodeError> {
+        let _ = depth;
+        match field.number() {
+            1 => {
+                self.kind = Some(GuestTransferMappingKind::Profile(Box::new(
+                    field.message(depth)?,
+                )))
+            }
+            2 => {
+                self.kind = Some(GuestTransferMappingKind::Space(Box::new(
+                    field.message(depth)?,
+                )))
+            }
+            3 => {
+                self.kind = Some(GuestTransferMappingKind::Bookmark(Box::new(
+                    field.message(depth)?,
+                )))
+            }
+            4 => {
+                self.kind = Some(GuestTransferMappingKind::Pin(Box::new(
+                    field.message(depth)?,
+                )))
+            }
+            _ => return Err(DecodeError::UnknownField),
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct LocalIdMapping {
+    pub from: String,
+    pub to: String,
+}
+impl Message for LocalIdMapping {
+    fn encode_into(&self, out: &mut Vec<u8>) {
+        wire::put_string(out, 1, &self.from);
+        wire::put_string(out, 2, &self.to);
+    }
+    fn merge_field(&mut self, field: Field<'_>, depth: usize) -> Result<(), DecodeError> {
+        let _ = depth;
+        match field.number() {
+            1 => self.from = field.string()?,
+            2 => self.to = field.string()?,
+            _ => return Err(DecodeError::UnknownField),
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct GuestPinMapping {
+    pub from: String,
+    pub to: String,
+    pub owner: Option<PinOwner>,
+    pub merged: bool,
+    pub dormant: bool,
+    pub panes: Vec<String>,
+}
+impl Message for GuestPinMapping {
+    fn encode_into(&self, out: &mut Vec<u8>) {
+        wire::put_string(out, 1, &self.from);
+        wire::put_string(out, 2, &self.to);
+        if let Some(value) = &self.owner {
+            wire::put_message(out, 3, value);
+        }
+        wire::put_bool(out, 4, &self.merged);
+        wire::put_bool(out, 5, &self.dormant);
+        for value in &self.panes {
+            wire::put_string_always(out, 6, value);
+        }
+    }
+    fn merge_field(&mut self, field: Field<'_>, depth: usize) -> Result<(), DecodeError> {
+        let _ = depth;
+        match field.number() {
+            1 => self.from = field.string()?,
+            2 => self.to = field.string()?,
+            3 => self.owner = Some(field.message(depth)?),
+            4 => self.merged = field.boolean()?,
+            5 => self.dormant = field.boolean()?,
+            6 => self.panes.push(field.string()?),
+            _ => return Err(DecodeError::UnknownField),
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct GuestTransferFinished {
+    pub outcome: GuestTransferFinish,
+    pub refusal: GuestTransferRefusal,
+}
+impl Message for GuestTransferFinished {
+    fn encode_into(&self, out: &mut Vec<u8>) {
+        wire::put_enum(out, 1, &self.outcome);
+        wire::put_enum(out, 2, &self.refusal);
+    }
+    fn merge_field(&mut self, field: Field<'_>, depth: usize) -> Result<(), DecodeError> {
+        let _ = depth;
+        match field.number() {
+            1 => self.outcome = field.enumeration()?,
+            2 => self.refusal = field.enumeration()?,
             _ => return Err(DecodeError::UnknownField),
         }
         Ok(())
@@ -13864,17 +14484,22 @@ impl Message for Outcome {
 pub struct StoreError {
     pub code: StoreErrorCode,
     pub incomplete: Incomplete,
+    pub rejection: Option<Rejection>,
 }
 impl Message for StoreError {
     fn encode_into(&self, out: &mut Vec<u8>) {
         wire::put_enum(out, 1, &self.code);
         wire::put_enum(out, 2, &self.incomplete);
+        if let Some(value) = &self.rejection {
+            wire::put_message(out, 3, value);
+        }
     }
     fn merge_field(&mut self, field: Field<'_>, depth: usize) -> Result<(), DecodeError> {
         let _ = depth;
         match field.number() {
             1 => self.code = field.enumeration()?,
             2 => self.incomplete = field.enumeration()?,
+            3 => self.rejection = Some(field.message(depth)?),
             _ => return Err(DecodeError::UnknownField),
         }
         Ok(())

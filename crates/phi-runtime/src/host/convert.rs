@@ -23,6 +23,7 @@ use crate::{
     SyncRequest, SyncStatus, UnlockStart, Work,
 };
 use crate::{ChromiumInvalidation, ChromiumPassphrase, StreamDelivery, StreamHead};
+use crate::{GuestRefusal, GuestTransferFinish, GuestTransferred};
 use crate::{
     JoinApproval, JoinCancellation, JoinRequestDecision, JoinRequests, SetupStage, SetupState,
     StartOverState,
@@ -68,7 +69,7 @@ use phi_store::{
     activation::NoLegacySource,
     control::Identity,
     data::{
-        self,
+        self, guest_transfer,
         read::{Appearance, Content, Family, Number, Snapshot},
         space_deletion,
     },
@@ -174,7 +175,17 @@ pub const ABI_MAJOR: u32 = 1;
 /// in the account out of it, `MakeProfileDeviceOnly` with its answer
 /// `ProfileDeviceOnly`, and the fields `in_account` and `leaving_account` of
 /// `ProfileRow`.
-pub const ABI_MINOR: u32 = 71;
+/// Minor 72 adds one value of `MigrationRefusalReason`: a deleted URL rule
+/// without a sync identity (109), which the import's normalization drops as
+/// not shown.
+/// Minor 73 adds the transfer of a guest's data into an account
+/// (`docs/guest-transfer.md`): `TransferGuest` with its answer
+/// `GuestTransferred`, `GuestTransferStatus` with `GuestTransferState`,
+/// `ReadGuestTransferMappings` with `GuestTransferMappings`, and
+/// `FinishGuestTransfer` with `GuestTransferFinished`; the member
+/// `OpenRequest.guest`; and the store errors `GUEST_RETIRED` and
+/// `GUEST_TRANSFER_REJECTED`, the second with `StoreError.rejection`.
+pub const ABI_MINOR: u32 = 73;
 pub const HOST_SCHEMA: u32 = 1;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -206,18 +217,12 @@ pub fn core_info() -> Vec<u8> {
 /// and the data file a single file name; the account lock validates the rest.
 pub fn open_request(bytes: &[u8]) -> Result<Config, Refusal> {
     let message = pb::OpenRequest::decode(bytes)?;
-    let identity = Identity::new(message.backend_identity, message.account_storage_id)
-        .map_err(|_| Refusal::Invalid)?;
-    let directory = PathBuf::from(message.control_directory);
-    if !directory.is_absolute() {
-        return Err(Refusal::Invalid);
-    }
-    let mut components = Path::new(&message.data_file).components();
-    let single_name = matches!(components.next(), Some(Component::Normal(name)) if name == message.data_file.as_str())
-        && components.next().is_none();
-    if !single_name {
-        return Err(Refusal::Invalid);
-    }
+    let (identity, directory) = named_store(
+        message.backend_identity,
+        message.account_storage_id,
+        message.control_directory,
+        &message.data_file,
+    )?;
     let mut config = Config::new(identity, directory, message.data_file);
     // A migration session belongs to an account with a legacy source.
     if message.no_legacy_source && message.migration {
@@ -227,8 +232,171 @@ pub fn open_request(bytes: &[u8]) -> Result<Config, Refusal> {
         config.no_legacy_source = Some(NoLegacySource::attested_by_host_discovery());
     }
     config.migration = message.migration;
+    config.guest = message.guest;
     config.policy.start_over_requests = message.start_over_requests;
     Ok(config)
+}
+
+/// The identity and the directory of a store that a host names. The data
+/// file is a name inside the directory.
+fn named_store(
+    backend: String,
+    storage: String,
+    directory: String,
+    data_file: &str,
+) -> Result<(Identity, PathBuf), Refusal> {
+    let identity = Identity::new(backend, storage).map_err(|_| Refusal::Invalid)?;
+    let directory = PathBuf::from(directory);
+    if !directory.is_absolute() {
+        return Err(Refusal::Invalid);
+    }
+    let mut components = Path::new(data_file).components();
+    let single_name = matches!(components.next(), Some(Component::Normal(name)) if name == data_file)
+        && components.next().is_none();
+    if !single_name {
+        return Err(Refusal::Invalid);
+    }
+    Ok((identity, directory))
+}
+
+/// The transfer of a guest (ABI 1.73).
+fn guest_transfer_work(message: pb::TransferGuest) -> Result<Work, Refusal> {
+    let guest = message.guest.ok_or(Refusal::Invalid)?;
+    let (identity, directory) = named_store(
+        guest.backend_identity,
+        guest.account_storage_id,
+        guest.control_directory,
+        &guest.data_file,
+    )?;
+    if message.folder_title.is_empty() {
+        return Err(Refusal::Invalid);
+    }
+    Ok(Work::TransferGuest {
+        store: StoreId::from_bytes(identifier(&message.store)?),
+        transfer: Box::new(guest_transfer::Transfer {
+            id: OperationId::from_bytes(identifier(&message.transfer)?),
+            guest: guest_transfer::GuestStore {
+                identity,
+                path: directory.join(guest.data_file),
+            },
+            folder_title: message.folder_title,
+        }),
+    })
+}
+
+fn guest_refusal(refusal: GuestRefusal) -> pb::GuestTransferRefusal {
+    use guest_transfer::Refusal as Store;
+    use pb::GuestTransferRefusal as R;
+    match refusal {
+        GuestRefusal::Store(refusal) => match refusal {
+            Store::GuestBusy => R::GuestBusy,
+            Store::GuestUnreadable => R::GuestUnreadable,
+            Store::GuestNewer => R::GuestNewer,
+            Store::GuestRetired => R::GuestRetired,
+            Store::TargetNotReady => R::TargetNotReady,
+            Store::TargetScopeChangePending => R::TargetScopeChangePending,
+            Store::SourceChangedAfterTransfer => R::SourceChangedAfterTransfer,
+            Store::TooLarge => R::TooLarge,
+        },
+        GuestRefusal::TargetIsGuest => R::TargetIsGuest,
+        GuestRefusal::GuestIsTarget => R::GuestIsTarget,
+        GuestRefusal::MigrationSession => R::MigrationSession,
+    }
+}
+
+fn guest_report(report: guest_transfer::Report) -> pb::GuestTransferReport {
+    use guest_transfer::{Fate, Kind};
+    pb::GuestTransferReport {
+        transfer: report.transfer.as_bytes().to_vec(),
+        guest_store: report.guest.as_bytes().to_vec(),
+        moved: report.moved,
+        finished: report.finished,
+        counts: report
+            .counts
+            .into_iter()
+            .map(|count| pb::GuestTransferCount {
+                kind: match count.kind {
+                    Kind::Space => pb::GuestTransferKind::Space,
+                    Kind::Folder => pb::GuestTransferKind::Folder,
+                    Kind::Bookmark => pb::GuestTransferKind::Bookmark,
+                    Kind::Pin => pb::GuestTransferKind::Pin,
+                    Kind::Rule => pb::GuestTransferKind::Rule,
+                },
+                fate: match count.fate {
+                    Fate::Moved => pb::GuestTransferFate::Moved,
+                    Fate::Merged => pb::GuestTransferFate::Merged,
+                    Fate::NotShown => pb::GuestTransferFate::NotShown,
+                    Fate::ProfileUnavailable => pb::GuestTransferFate::ProfileUnavailable,
+                    Fate::SpaceMissing => pb::GuestTransferFate::SpaceMissing,
+                    Fate::DeviceOnly => pb::GuestTransferFate::DeviceOnly,
+                },
+                rows: count.rows,
+            })
+            .collect(),
+        mappings: report.mappings as u64,
+    }
+}
+
+fn guest_transferred(answer: GuestTransferred) -> pb::GuestTransferred {
+    use pb::GuestTransferOutcome as O;
+    let (outcome, refusal, report) = match answer {
+        GuestTransferred::Committed(report) => (O::Committed, None, Some(report)),
+        GuestTransferred::AlreadyTransferred(report) => (O::AlreadyTransferred, None, Some(report)),
+        GuestTransferred::NothingToTransfer(report) => (O::NothingToTransfer, None, Some(report)),
+        GuestTransferred::Refused(refusal) => (O::Refused, Some(refusal), None),
+    };
+    pb::GuestTransferred {
+        outcome,
+        refusal: refusal.map_or(pb::GuestTransferRefusal::Unspecified, guest_refusal),
+        report: report.map(guest_report),
+    }
+}
+
+fn guest_finished(finish: GuestTransferFinish) -> pb::GuestTransferFinished {
+    use pb::GuestTransferFinish as F;
+    let (outcome, refusal) = match finish {
+        GuestTransferFinish::Retired => (F::Retired, None),
+        GuestTransferFinish::SourceChanged => (F::SourceChanged, None),
+        GuestTransferFinish::Unknown => (F::Unknown, None),
+        GuestTransferFinish::Refused(refusal) => (F::Refused, Some(refusal)),
+    };
+    pb::GuestTransferFinished {
+        outcome,
+        refusal: refusal.map_or(pb::GuestTransferRefusal::Unspecified, guest_refusal),
+    }
+}
+
+fn guest_mapping(mapping: guest_transfer::Mapping) -> pb::GuestTransferMapping {
+    use guest_transfer::Mapping;
+    use pb::GuestTransferMappingKind as K;
+    let ids = |from: &str, to: &str| {
+        Box::new(pb::LocalIdMapping {
+            from: from.to_owned(),
+            to: to.to_owned(),
+        })
+    };
+    pb::GuestTransferMapping {
+        kind: Some(match mapping {
+            Mapping::Profile { from, to } => K::Profile(ids(from.as_str(), to.as_str())),
+            Mapping::Space { from, to } => K::Space(ids(from.as_str(), to.as_str())),
+            Mapping::Bookmark { from, to } => K::Bookmark(ids(from.as_str(), to.as_str())),
+            Mapping::Pin {
+                from,
+                to,
+                owner,
+                merged,
+                dormant,
+                panes,
+            } => K::Pin(Box::new(pb::GuestPinMapping {
+                from: from.as_str().into(),
+                to: to.as_str().into(),
+                owner: Some(pin_owner_message(owner)),
+                merged,
+                dormant,
+                panes: panes.iter().map(|pane| pane.as_str().into()).collect(),
+            })),
+        }),
+    }
 }
 
 /// A step of the migration journal (ABI 1.53; the export's steps 1.54).
@@ -850,6 +1018,21 @@ pub fn submission(bytes: &[u8]) -> Result<Work, Refusal> {
                 remove_from_account,
             })
         }
+        pb::SubmissionWork::TransferGuest(transfer) => guest_transfer_work(*transfer),
+        pb::SubmissionWork::GuestTransferStatus(status) => Ok(Work::GuestTransferStatus {
+            store: StoreId::from_bytes(identifier(&status.store)?),
+            transfer: OperationId::from_bytes(identifier(&status.transfer)?),
+        }),
+        pb::SubmissionWork::ReadGuestTransferMappings(read) => Ok(Work::GuestTransferMappings {
+            store: StoreId::from_bytes(identifier(&read.store)?),
+            transfer: OperationId::from_bytes(identifier(&read.transfer)?),
+            offset: read.offset,
+            limit: read.limit,
+        }),
+        pb::SubmissionWork::FinishGuestTransfer(finish) => Ok(Work::FinishGuestTransfer {
+            store: StoreId::from_bytes(identifier(&finish.store)?),
+            transfer: OperationId::from_bytes(identifier(&finish.transfer)?),
+        }),
         pb::SubmissionWork::Migration(request) => migration_work(*request),
         pb::SubmissionWork::ListProfileDeletions(list) => Ok(Work::ListProfileDeletions {
             store: StoreId::from_bytes(identifier(&list.store)?),
@@ -3174,6 +3357,27 @@ fn event_message(event: Event) -> pb::Event {
                             profile_device_only_message(outcome),
                         ))
                     }
+                    Completion::GuestTransferred(answer) => {
+                        pb::CompletedResult::GuestTransferred(Box::new(guest_transferred(answer)))
+                    }
+                    Completion::GuestTransferState(report) => {
+                        pb::CompletedResult::GuestTransferState(Box::new(pb::GuestTransferState {
+                            report: report.map(guest_report),
+                        }))
+                    }
+                    Completion::GuestTransferMappings(page) => {
+                        pb::CompletedResult::GuestTransferMappings(Box::new(
+                            pb::GuestTransferMappings {
+                                found: page.found,
+                                offset: page.offset,
+                                total: page.total,
+                                mappings: page.mappings.into_iter().map(guest_mapping).collect(),
+                            },
+                        ))
+                    }
+                    Completion::GuestTransferFinished(finish) => {
+                        pb::CompletedResult::GuestTransferFinished(Box::new(guest_finished(finish)))
+                    }
                     Completion::HeldInput(held) => {
                         pb::CompletedResult::HeldInput(Box::new(held_input_message(*held)))
                     }
@@ -4055,6 +4259,7 @@ fn mount_error(error: &MountError) -> pb::MountUnavailable {
 fn store_error(error: &data::Error) -> pb::StoreError {
     use pb::StoreErrorCode as Code;
     let mut cause = pb::Incomplete::Unspecified;
+    let mut refused = None;
     let code = match error {
         data::Error::Control(_) => Code::Control,
         data::Error::VerificationIncomplete(incomplete_cause) => {
@@ -4080,11 +4285,17 @@ fn store_error(error: &data::Error) -> pb::StoreError {
         data::Error::CommitOutcomeUnknown => Code::CommitOutcomeUnknown,
         data::Error::Storage(_) => Code::Storage,
         data::Error::Clock => Code::Clock,
+        data::Error::GuestRetired => Code::GuestRetired,
+        data::Error::GuestTransferRejected(reason) => {
+            refused = Some(rejection(*reason));
+            Code::GuestTransferRejected
+        }
         _ => Code::Other,
     };
     pb::StoreError {
         code,
         incomplete: cause,
+        rejection: refused,
     }
 }
 

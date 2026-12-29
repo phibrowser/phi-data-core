@@ -95,6 +95,14 @@ fn account_default(key: &str, json: &str) -> Record {
     }
 }
 
+/// The setup of a device that was registered and never paired.
+pub(crate) fn unpaired() -> Record {
+    account_default(
+        "sync.pairingEnrollment",
+        &format!(r#"{{"version":1,"deviceKeyID":"{DEVICE}","paired":false}}"#),
+    )
+}
+
 fn file(name: &str, json: &str) -> Record {
     Record {
         handle: phi_core::legacy_export::file_part_handle(FileKind::MacSync, name, 0),

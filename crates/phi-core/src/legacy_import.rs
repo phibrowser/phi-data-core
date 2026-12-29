@@ -793,6 +793,14 @@ refusal_reasons! {
     /// which the legacy grid still grouped by its own reading. Never a
     /// refusal: only the normalization reports it (import as shown).
     SplitMembersInconsistent = 108, DanglingReference;
+    /// A deleted URL rule without a sync identity whose target the export
+    /// holds (ABI 1.72). The Store holds a deleted rule only with the stamp
+    /// of its deletion's decision, which the import takes from the rule's
+    /// carried cursor or derives for a never-published identity; a rule
+    /// without an identity has neither, and a target with its row does not
+    /// mount. Nothing is owed to the account for it, and the legacy client
+    /// does not show it.
+    RuleDeletedWithoutIdentity = 109, UnsupportedValue;
 }
 
 /// The kind of a refused record (ABI 1.69). Codes are stable and never
@@ -2436,6 +2444,14 @@ impl<'a> Planner<'a> {
                     (1, Some(other.to_owned()))
                 }
             };
+            // A deleted rule of a missing Space is never written, so only a
+            // rule whose row would be written is refused here.
+            if rule.deleted_date.is_some()
+                && rule.sync_id.is_none()
+                && !self.orphan_rules.contains_key(&rule.id)
+            {
+                self.refuse(RefusalReason::RuleDeletedWithoutIdentity, record);
+            }
             let sync_uuid = self.identity(record, &rule.sync_id, RefusalReason::SyncIdEmpty);
             let partner = self.identity(
                 record,

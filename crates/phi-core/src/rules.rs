@@ -66,7 +66,8 @@ pub struct Content {
     pub ask: bool,
 }
 impl Content {
-    fn normalized(&self) -> Self {
+    /// The spelling that a creation or an edit stores.
+    pub fn normalized(&self) -> Self {
         Self {
             host: normalize::host(&self.host),
             path: normalize::path_prefix(self.path.as_deref()),

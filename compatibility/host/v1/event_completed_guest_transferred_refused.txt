@@ -1,0 +1,8 @@
+# message: phi.host.v1.Event
+completed {
+  ticket: 603
+  guest_transferred {
+    outcome: GUEST_TRANSFER_OUTCOME_REFUSED
+    refusal: GUEST_TRANSFER_REFUSAL_TARGET_SCOPE_CHANGE_PENDING
+  }
+}

@@ -142,6 +142,37 @@ pub fn longest_increasing_kept_set(order: &[RankedItem]) -> BTreeSet<usize> {
     kept
 }
 
+/// Ranks for a whole new sibling group of `count` rows at once, in order:
+/// evenly spread over the alphabet and short, four characters at most up to
+/// 238,000 rows, so that a row between any two of them needs at most one
+/// character more. An append after an append ([`between`]) grows by one
+/// character for every six rows instead, so it is no way to place a large
+/// group. One row gets the rank that an append to an empty group gets.
+pub fn spread(count: usize) -> Vec<String> {
+    let base = ALPHABET.len() as u128;
+    let slots = count as u128 + 1;
+    let (mut width, mut size) = (1, base);
+    while size < slots * base {
+        size *= base;
+        width += 1;
+    }
+    (1..slots)
+        .map(|n| {
+            let mut value = n * size / slots;
+            let mut digits = vec![0; width];
+            for digit in digits.iter_mut().rev() {
+                *digit = ALPHABET[(value % base) as usize];
+                value /= base;
+            }
+            // A legal rank has no zero at its end; the order does not change.
+            while digits.last() == Some(&b'0') {
+                digits.pop();
+            }
+            digits.into_iter().map(char::from).collect()
+        })
+        .collect()
+}
+
 /// Returns only changed ranks. Identity must be unique in the input collection.
 pub fn assign(order: &[RankedItem]) -> Result<BTreeMap<String, String>, RankError> {
     let mut identities = BTreeSet::new();
@@ -182,4 +213,40 @@ pub fn assign(order: &[RankedItem]) -> Result<BTreeMap<String, String>, RankErro
         assigned.insert(item.uuid.clone(), between(left.as_deref(), right)?);
     }
     Ok(assigned)
+}
+
+#[cfg(test)]
+mod spread_tests {
+    use super::*;
+
+    #[test]
+    fn a_group_is_spread_in_order_with_short_legal_ranks_and_room_between() {
+        assert_eq!(spread(0), Vec::<String>::new());
+        assert_eq!(spread(1), [between(None, None).unwrap()]);
+        // A group that fills its places exactly has the shortest ranks.
+        for (count, longest) in [
+            (1, 1),
+            (2, 2),
+            (61, 1),
+            (62, 3),
+            (3_843, 2),
+            (3_844, 4),
+            (50_000, 4),
+            (238_327, 3),
+        ] {
+            let ranks = spread(count);
+            assert_eq!(ranks.len(), count);
+            assert!(ranks.iter().all(|rank| is_legal(rank)));
+            assert!(ranks.windows(2).all(|pair| pair[0] < pair[1]));
+            assert_eq!(
+                ranks.iter().map(String::len).max(),
+                Some(longest),
+                "{count}"
+            );
+            for pair in ranks.windows(2) {
+                let inner = between(Some(&pair[0]), Some(&pair[1])).unwrap();
+                assert!(inner.len() <= longest + 1, "{count} {pair:?} {inner}");
+            }
+        }
+    }
 }

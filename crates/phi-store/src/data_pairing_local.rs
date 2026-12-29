@@ -16,7 +16,7 @@ use rusqlite::{
 };
 use std::collections::{BTreeMap, BTreeSet};
 
-const MAX_BYTES: usize = 16 * 1024 * 1024;
+const MAX_BYTES: usize = phi_core::wire::MAX_MESSAGE_BYTES;
 const MAX_ROWS: usize = 200_000;
 /// A device-only Profile (`scope=1`) and its Spaces take no part in a
 /// pairing: they are not review evidence, as the native list without them is

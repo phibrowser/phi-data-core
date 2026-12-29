@@ -1,0 +1,12 @@
+# message: phi.host.v1.Submission
+transfer_guest {
+  store: "\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002"
+  transfer: "\001\001\001\001\001\001\001\001\001\001\001\001\001\001\001\001"
+  guest {
+    backend_identity: "local"
+    account_storage_id: "guest"
+    control_directory: "/accounts/guest"
+    data_file: "data.sqlite"
+  }
+  folder_title: "Imported caf\303\251"
+}

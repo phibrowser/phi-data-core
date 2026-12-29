@@ -34,7 +34,8 @@ public enum PhiPresentation {
         case .staleSession: return .refreshAndRetry
         case .accountDeleted: return .accountDeleted
         case .commitOutcomeUnknown: return .outcomeUnknown
-        case .other: return .failed
+        case .guestRetired: return .alreadyDone
+        case .guestTransferRejected, .other: return .failed
         case .unspecified, .UNRECOGNIZED: return .unspecified
         }
     }

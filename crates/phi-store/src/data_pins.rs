@@ -33,6 +33,8 @@ pub(super) use cursors::payload as validate_payload;
 pub(super) mod choice_reservations;
 #[path = "data_pin_ended_backups.rs"]
 pub(super) mod ended_backups;
+#[path = "data_pin_guest.rs"]
+pub(super) mod guest;
 #[path = "data_pin_import.rs"]
 pub(super) mod import;
 #[path = "data_pin_kept_backups.rs"]

@@ -32,6 +32,8 @@ pub mod movement;
 pub mod projection;
 #[path = "bookmark_selection.rs"]
 pub mod selection;
+#[path = "bookmark_transfer.rs"]
+pub mod transfer;
 
 /// Local row identity, never a wire sync ID or a pin lineage ID.
 #[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]

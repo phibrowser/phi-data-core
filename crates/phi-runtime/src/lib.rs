@@ -152,6 +152,9 @@ pub struct Config {
     /// [`MountStatus::Migration`] and takes only [`Work::Migration`] until
     /// close. Never together with `no_legacy_source`.
     pub migration: bool,
+    /// The store is a guest's (ABI 1.73), so it is never the target of
+    /// [`Work::TransferGuest`]. Nothing else depends on it.
+    pub guest: bool,
     pub policy: Policy,
     pub(crate) probe: Probe,
 }
@@ -163,6 +166,7 @@ impl Config {
             data_file,
             no_legacy_source: None,
             migration: false,
+            guest: false,
             policy: Policy::default(),
             probe: Probe::default(),
         }
@@ -186,8 +190,22 @@ pub(crate) struct Probe {
     /// Counts the namings of this device's key state.
     #[cfg(test)]
     pub(crate) key_state_named: Option<Arc<std::sync::atomic::AtomicU32>>,
+    /// The deadline of a scan of a guest's store, in place of the policy's.
+    #[cfg(test)]
+    pub(crate) guest_scan: Option<Duration>,
 }
 impl Probe {
+    /// How long a scan of a guest's store may take.
+    pub(crate) fn guest_scan(&self, policy: Duration) -> Duration {
+        #[cfg(test)]
+        {
+            if let Some(deadline) = self.guest_scan {
+                return deadline;
+            }
+        }
+        policy
+    }
+
     /// Runs on the worker thread just before accepted work starts.
     pub(crate) fn before(&self, _work: &Work) {
         #[cfg(test)]
@@ -577,6 +595,35 @@ pub enum Work {
         profile: LocalProfileId,
         remove_from_account: bool,
     },
+    /// Moves a guest's closed store into this one, in one transaction with a
+    /// durable record (ABI 1.73; `docs/guest-transfer.md`). It needs no sync
+    /// setup and asks nothing of the host. The answer is
+    /// [`Completion::GuestTransferred`].
+    TransferGuest {
+        store: StoreId,
+        transfer: Box<phi_store::data::guest_transfer::Transfer>,
+    },
+    /// The record of a transfer (ABI 1.73). The answer is
+    /// [`Completion::GuestTransferState`].
+    GuestTransferStatus {
+        store: StoreId,
+        transfer: OperationId,
+    },
+    /// A page of the ID mappings of a transfer (ABI 1.73), from `offset`; a
+    /// `limit` of 0 is none. The answer is
+    /// [`Completion::GuestTransferMappings`].
+    GuestTransferMappings {
+        store: StoreId,
+        transfer: OperationId,
+        offset: u64,
+        limit: u32,
+    },
+    /// Retires the guest's store of a transfer and drops the mappings
+    /// (ABI 1.73). The answer is [`Completion::GuestTransferFinished`].
+    FinishGuestTransfer {
+        store: StoreId,
+        transfer: OperationId,
+    },
     /// The user's deletions of Profiles that are not finished (ABI 1.45).
     /// The answer is [`Completion::ProfileDeletions`].
     ListProfileDeletions {
@@ -757,6 +804,47 @@ pub enum MigrationWork {
         migration: [u8; 16],
         verification_digest: [u8; 32],
     },
+}
+
+/// Why a guest's transfer or its finish did nothing.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum GuestRefusal {
+    /// The Store's reason.
+    Store(phi_store::data::guest_transfer::Refusal),
+    /// The host opened the mounted store as a guest's ([`Config::guest`]).
+    TargetIsGuest,
+    /// The named guest is the mounted store itself.
+    GuestIsTarget,
+    /// A migration session mounts no store.
+    MigrationSession,
+}
+/// The answer to [`Work::TransferGuest`]; see
+/// [`phi_store::data::guest_transfer::Outcome`].
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum GuestTransferred {
+    Committed(phi_store::data::guest_transfer::Report),
+    AlreadyTransferred(phi_store::data::guest_transfer::Report),
+    NothingToTransfer(phi_store::data::guest_transfer::Report),
+    Refused(GuestRefusal),
+}
+/// The answer to [`Work::GuestTransferMappings`].
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct GuestMappings {
+    /// Whether this store has a record of the transfer.
+    pub found: bool,
+    pub offset: u64,
+    /// How many mappings the record holds; none after the finish.
+    pub total: u64,
+    pub mappings: Vec<phi_store::data::guest_transfer::Mapping>,
+}
+/// The answer to [`Work::FinishGuestTransfer`]; see
+/// [`phi_store::data::guest_transfer::Finish`].
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum GuestTransferFinish {
+    Retired,
+    SourceChanged,
+    Unknown,
+    Refused(GuestRefusal),
 }
 
 /// The answer to [`Work::Migration`]: what the step did, and the status
@@ -2871,6 +2959,15 @@ pub enum Completion {
     LocalProfileDeletion(LocalProfileDeletion),
     /// The answer to [`Work::MakeProfileDeviceOnly`].
     ProfileDeviceOnly(phi_store::data::profile_deletion::removal::Outcome),
+    /// The answer to [`Work::TransferGuest`].
+    GuestTransferred(GuestTransferred),
+    /// The answer to [`Work::GuestTransferStatus`]; `None` when the transfer
+    /// did not commit.
+    GuestTransferState(Option<phi_store::data::guest_transfer::Report>),
+    /// The answer to [`Work::GuestTransferMappings`].
+    GuestTransferMappings(GuestMappings),
+    /// The answer to [`Work::FinishGuestTransfer`].
+    GuestTransferFinished(GuestTransferFinish),
     /// The answer to [`Work::ListProfileDeletions`].
     ProfileDeletions(Vec<phi_store::data::profile_deletion::user::OpenDeletion>),
     /// The answer to [`Work::ReadHeldInput`].

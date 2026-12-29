@@ -1,0 +1,8 @@
+# message: phi.host.v1.Event
+completed {
+  ticket: 611
+  guest_transfer_finished {
+    outcome: GUEST_TRANSFER_FINISH_REFUSED
+    refusal: GUEST_TRANSFER_REFUSAL_GUEST_BUSY
+  }
+}

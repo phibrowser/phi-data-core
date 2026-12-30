@@ -18,6 +18,7 @@ use phi_core::{
         self as core_pins,
         conversion::{BookmarksToPins, MAX_CONVERTED_BOOKMARKS, MAX_CONVERTED_PINS, PinToBookmark},
     },
+    row_icons::RowIcons,
 };
 
 /// Both halves of a conversion, each the mutation of its single command.
@@ -27,8 +28,20 @@ pub(super) struct Plan {
     /// The primary favicon of each converted bookmark and the Pin that takes
     /// it: (from, to). Copied before the bookmarks are deleted.
     pub assets: Vec<(LocalTabId, LocalTabId)>,
+    /// The icon columns of the new rows that have an icon.
+    pub icons: Vec<(LocalTabId, String)>,
     /// The IDs that the answer names, in order.
     pub created: Vec<LocalTabId>,
+}
+
+/// The new rows that have an icon, with their columns.
+fn icon_columns(
+    rows: impl IntoIterator<Item = (LocalTabId, RowIcons)>,
+) -> Vec<(LocalTabId, String)> {
+    rows.into_iter()
+        .filter(|(_, icons)| *icons != RowIcons::default())
+        .map(|(id, icons)| (id, icons.to_column()))
+        .collect()
 }
 
 fn tree_owner(profile: String, kind: i64, space: Option<String>) -> Result<TreeOwner, Error> {
@@ -64,6 +77,7 @@ pub(super) fn plan_to_pins(
     }
     let mut entries = Vec::with_capacity(command.pin_count());
     let mut primaries = Vec::with_capacity(count);
+    let mut icons = Vec::with_capacity(command.pin_count());
     for bookmark in &command.bookmarks {
         type Source = (
             i64,
@@ -75,10 +89,11 @@ pub(super) fn plan_to_pins(
             Option<String>,
             Option<String>,
             Option<String>,
+            String,
         );
         let row: Option<Source> = db
             .query_row(
-                "SELECT row_kind,profile_id,space_ref_kind,space_id,title,url,secondary_url,secondary_title,layout FROM tab_rows WHERE local_id=?",
+                "SELECT row_kind,profile_id,space_ref_kind,space_id,title,url,secondary_url,secondary_title,layout,icon FROM tab_rows WHERE local_id=?",
                 [bookmark.id.as_str()],
                 |r| {
                     Ok((
@@ -91,12 +106,23 @@ pub(super) fn plan_to_pins(
                         r.get(6)?,
                         r.get(7)?,
                         r.get(8)?,
+                        r.get(9)?,
                     ))
                 },
             )
             .optional()?;
-        let Some((kind, profile, space_kind, space, title, url, second_url, second_title, layout)) =
-            row
+        let Some((
+            kind,
+            profile,
+            space_kind,
+            space,
+            title,
+            url,
+            second_url,
+            second_title,
+            layout,
+            icon,
+        )) = row
         else {
             return Ok(Err(Rejection::NotFound));
         };
@@ -120,6 +146,15 @@ pub(super) fn plan_to_pins(
         }
         let primary = entries.len();
         primaries.push((bookmark.id.clone(), primary));
+        // Each page's icon goes to its Pin, the split's to every member.
+        let RowIcons { panes, split, .. } = RowIcons::from_column(&icon);
+        let split = split.filter(|_| bookmark.split);
+        let pages = 1 + usize::from(bookmark.split) + extra.len();
+        icons.extend(panes.into_iter().take(pages).map(|own| RowIcons {
+            panes: [own, None, None, None],
+            split: split.clone(),
+            ..RowIcons::default()
+        }));
         match second_url {
             None => entries.push(core_pins::NewPin {
                 title,
@@ -212,6 +247,7 @@ pub(super) fn plan_to_pins(
             create: created.mutation,
             delete: Mutation::Delete(deletion),
             assets,
+            icons: icon_columns(ids.iter().cloned().zip(icons)),
             created: ids,
         })),
         overwritten,
@@ -248,12 +284,22 @@ pub(super) fn plan_to_bookmark(
         return Err(Error::InvalidData);
     }
     let mut panes = Vec::with_capacity(unit.removed.len());
-    for id in &unit.removed {
-        let (title, url, layout): (String, String, Option<String>) = db.query_row(
-            "SELECT title,url,layout FROM tab_rows WHERE local_id=? AND row_kind=3",
+    let mut icons = RowIcons::default();
+    for (pane, id) in unit.removed.iter().enumerate() {
+        let (title, url, layout, icon): (String, String, Option<String>, String) = db.query_row(
+            "SELECT title,url,layout,icon FROM tab_rows WHERE local_id=? AND row_kind=3",
             [id.as_str()],
-            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)),
         )?;
+        let RowIcons {
+            panes: [own, ..],
+            split,
+            ..
+        } = RowIcons::from_column(&icon);
+        icons.panes[pane] = own;
+        if unit.removed.len() > 1 {
+            icons.split = icons.split.or(split);
+        }
         panes.push((id.clone(), title, url, layout));
     }
     let (primary_id, title, url, layout) = panes[0].clone();
@@ -324,10 +370,22 @@ pub(super) fn plan_to_bookmark(
             create: Mutation::CreateBookmark(Box::new(plan)),
             delete: deleted.mutation,
             assets: Vec::new(),
+            icons: icon_columns([(id.clone(), icons)]),
             created: vec![id],
         })),
         overwritten,
     })))
+}
+
+/// Writes the icons of the new rows.
+pub(super) fn write_icons(db: &Connection, icons: &[(LocalTabId, String)]) -> Result<(), Error> {
+    for (id, column) in icons {
+        db.execute(
+            "UPDATE tab_rows SET icon=? WHERE local_id=?",
+            params![column, id.as_str()],
+        )?;
+    }
+    Ok(())
 }
 
 /// Copies the primary favicon of each converted bookmark to its Pin, before

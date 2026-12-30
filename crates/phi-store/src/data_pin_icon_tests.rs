@@ -362,13 +362,10 @@ fn every_copy_of_a_scope_change_keeps_the_icon_and_then_changes_alone() {
     assert_eq!(stored(&store, "pin-a").0, "phi:pin");
 }
 
-/// The Mac's `convertPinnedTabToBookmark` and `convertBookmarksToPinnedTabs`
-/// (`LocalStore+Bookmark.swift`) build new rows that keep the default icon:
-/// a Pin's icon does not reach the bookmark, and a bookmark's column does not
-/// reach the Pins. The import of another browser's Pins and a new Pin write
-/// none either.
+/// Since ABI 1.74 a conversion carries the icon over, in both directions. The
+/// import of another browser's Pins writes none.
 #[test]
-fn conversions_with_bookmarks_and_the_import_write_no_icon() {
+fn conversions_with_bookmarks_carry_the_icon_and_the_import_writes_none() {
     use super::conversion::{bookmark, to_bookmark, to_pins};
     let fixture = fixture(1);
     let mut lock = locking::AccountLock::acquire(&fixture.dir).unwrap();
@@ -384,7 +381,7 @@ fn conversions_with_bookmarks_and_the_import_write_no_icon() {
         Outcome::Created { ids, .. } => ids,
         other => panic!("{other:?}"),
     };
-    // A Pin with an icon becomes a bookmark without one.
+    // A Pin's icon goes to the bookmark.
     let made = created(
         store
             .execute_at(
@@ -394,8 +391,8 @@ fn conversions_with_bookmarks_and_the_import_write_no_icon() {
             )
             .unwrap(),
     );
-    assert_eq!(stored(&store, made[0].as_str()).0, NO_PIN_ICON);
-    // A bookmark whose column holds a value becomes a Pin without one.
+    assert_eq!(stored(&store, made[0].as_str()).0, "phi:pin");
+    // A bookmark's icon goes to the Pin.
     let mark = created(
         store
             .execute_at(
@@ -417,7 +414,7 @@ fn conversions_with_bookmarks_and_the_import_write_no_icon() {
             .execute_at(store.token(), &at(72, to_pins(&mark, &[false])), date())
             .unwrap(),
     );
-    assert_eq!(stored(&store, pins[0].as_str()).0, NO_PIN_ICON);
+    assert_eq!(stored(&store, pins[0].as_str()).0, "phi:folder");
     // The import of another browser's Pins.
     let imported = created(
         store
@@ -442,10 +439,4 @@ fn conversions_with_bookmarks_and_the_import_write_no_icon() {
             .unwrap(),
     );
     assert_eq!(stored(&store, imported[0].as_str()).0, NO_PIN_ICON);
-    // Neither shows an icon.
-    assert!(
-        shown(&store).iter().all(|(_, icon)| icon.is_none()),
-        "{:?}",
-        shown(&store)
-    );
 }

@@ -1,0 +1,19 @@
+# message: phi.host.v1.Event
+completed {
+  ticket: 49
+  snapshot {
+    store: "\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002"
+    revision: 9
+    pins {
+      scope: PIN_SCOPE_PROFILE
+      scope_generation: 1
+      pins {
+        id: "pin-a"
+        title: "Rocket"
+        url: "https://rocket.test/"
+        partner: "pin-b"
+        split_icon: "phi:star"
+      }
+    }
+  }
+}

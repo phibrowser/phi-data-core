@@ -1,0 +1,8 @@
+# message: phi.host.v1.Event
+completed {
+  ticket: 45
+  row_icons_set {
+    outcome: ROW_ICONS_OUTCOME_SET
+    revision: 9
+  }
+}

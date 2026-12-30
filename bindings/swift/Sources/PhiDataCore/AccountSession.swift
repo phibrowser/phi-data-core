@@ -873,6 +873,29 @@ public final class AccountSession: @unchecked Sendable {
         return set
     }
 
+    /// Sets every custom icon of a folder or a bookmark on this device, or the
+    /// icon of the split that a Pin is in (ABI 1.74); what `icons` leaves out
+    /// is removed. An icon is a value as `setPinIcon` takes it, a color is
+    /// "#RRGGBB". Device-local and without an operation, as `setPinIcon`; a
+    /// change names the Bookmarks family, or the Pins family for a split. The
+    /// icons are read back as `customIcons` and `folderColor` of a bookmark's
+    /// row and `customSplitIcon` of a Pin's. `.refused` with `rejection`: no
+    /// such row of that kind, the root, more icons than pages, a split icon
+    /// without a split, or as `setPinIcon` is. An invalid value throws
+    /// `CoreStatusError.invalidArgument`.
+    public func setRowIcons(
+        row: String, _ icons: Phi_Host_V1_SetRowIcons.OneOf_Icons
+    ) async throws -> Phi_Host_V1_RowIconsSet {
+        var submission = Phi_Host_V1_Submission()
+        submission.setRowIcons.store = mounted.store
+        submission.setRowIcons.row = row
+        submission.setRowIcons.icons = icons
+        guard case .rowIconsSet(let set)? = try await complete(submission).result else {
+            throw AccountSessionError.unexpectedAnswer
+        }
+        return set
+    }
+
     /// A write of `setRowImages`: the encoded image `encoded` into pane
     /// `pane` (0 the primary, 1 a bookmark's second) of the bookmark or the
     /// Pin `row`, or a clear of that pane when `encoded` is nil. With
@@ -2800,7 +2823,39 @@ extension Phi_Host_V1_ExtraPanesPatch {
     }
 }
 
+extension Phi_Host_V1_SetRowIcons.OneOf_Icons {
+    /// A folder's icon and color; nil for none.
+    public static func folder(icon: String?, color: String?) -> Self {
+        var icons = Phi_Host_V1_FolderIcons()
+        if let icon { icons.icon = icon }
+        if let color { icons.color = color }
+        return .folder(icons)
+    }
+
+    /// The icon of each page of a bookmark in pane order, and the one shown
+    /// for the whole split; nil for none.
+    public static func bookmark(panes: [String?], split: String?) -> Self {
+        var icons = Phi_Host_V1_BookmarkIcons()
+        icons.panes = panes.map { $0 ?? "" }
+        if let split { icons.split = split }
+        return .bookmark(icons)
+    }
+
+    /// The icon shown for a whole pinned split; nil for none.
+    public static func pinSplit(icon: String?) -> Self {
+        var icons = Phi_Host_V1_PinSplitIcon()
+        if let icon { icons.icon = icon }
+        return .pinSplit(icons)
+    }
+}
+
 extension Phi_Host_V1_PinRow {
+    /// The icon of the Pin's whole split, or nil when this member has none
+    /// (ABI 1.74). A host shows the first member's that has one.
+    public var customSplitIcon: String? {
+        hasSplitIcon ? splitIcon : nil
+    }
+
     /// The Pin's custom icon, the icon picker's storage value, or nil when it
     /// has none and shows its favicon (ABI 1.37).
     public var customIcon: String? {
@@ -2827,6 +2882,14 @@ extension Phi_Host_V1_PinRow {
 }
 
 extension Phi_Host_V1_BookmarkRow {
+    /// The custom icon of the folder, or of each page of the bookmark in pane
+    /// order without the empty end, and of the whole split (ABI 1.74).
+    public var customIcons: (panes: [String?], split: String?) {
+        var panes = ([icon == "default" ? "" : icon] + paneIcons).map { $0.isEmpty ? nil : $0 }
+        while let last = panes.last, last == nil { panes.removeLast() }
+        return (panes, hasSplitIcon ? splitIcon : nil)
+    }
+
     /// What `bookmarksToPins` states for this bookmark (ABI 1.35): whether it
     /// has a second pane and how many panes after the second.
     public var conversionStatement: (id: String, split: Bool, extraPanes: UInt32) {

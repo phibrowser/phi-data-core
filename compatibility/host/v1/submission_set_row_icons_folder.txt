@@ -1,0 +1,9 @@
+# message: phi.host.v1.Submission
+set_row_icons {
+  store: "\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002"
+  row: "folder-a"
+  folder {
+    icon: "emoji:1F680"
+    color: "#A1B2C3"
+  }
+}

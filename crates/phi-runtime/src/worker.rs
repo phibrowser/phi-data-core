@@ -714,6 +714,38 @@ impl Session<'_, '_, '_> {
         }
     }
 
+    /// Sets the custom icons of a folder, a bookmark or a pinned split; see
+    /// [`Work::SetRowIcons`]. A change is told as a Pin's icon is.
+    fn set_row_icons(
+        &mut self,
+        store: phi_core::ids::StoreId,
+        row: &phi_core::ids::LocalTabId,
+        icons: &data::row_icons::Icons,
+    ) -> Completion {
+        use data::row_icons::IconsSet;
+        if store != self.token.store() {
+            return Completion::Failed(data::Error::StaleSession);
+        }
+        match self.store.set_row_icons(self.token, row, icons) {
+            Ok(IconsSet::Set { revision, pins }) => {
+                let family = if pins {
+                    Family::Pins
+                } else {
+                    Family::Bookmarks
+                };
+                self.announce_local(revision, &[family]);
+                Completion::RowIconsSet(crate::RowIconsSet::Set(revision))
+            }
+            Ok(IconsSet::Unchanged(revision)) => {
+                Completion::RowIconsSet(crate::RowIconsSet::Unchanged(revision))
+            }
+            Ok(IconsSet::Refused(revision, reason)) => {
+                Completion::RowIconsSet(crate::RowIconsSet::Refused(revision, reason))
+            }
+            Err(error) => Completion::Failed(error),
+        }
+    }
+
     /// Writes images of rows' panes; see [`Work::SetRowImages`].
     fn set_row_images(
         &mut self,
@@ -1598,6 +1630,7 @@ fn session(
             Work::SetPinIcon { store, pin, icon } => {
                 session.set_pin_icon(store, &pin, icon.as_deref())
             }
+            Work::SetRowIcons { store, row, icons } => session.set_row_icons(store, &row, &icons),
             Work::ReadRowImages { store, rows } => session.read_row_images(store, &rows),
         };
         mount.completed(ticket, completion);

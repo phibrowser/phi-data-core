@@ -84,8 +84,8 @@ fn every_reference_case_decodes_and_encodes_to_the_reference_bytes() {
         "core_info",
         CoreInfo {
             abi_major: 1,
-            abi_minor: 73,
-            core_version: "0.9.0".into(),
+            abi_minor: 74,
+            core_version: "0.10.0".into(),
             host_schema: 1,
             data_schema: 13,
             max_message_bytes: 16_777_216,
@@ -1728,6 +1728,9 @@ fn every_reference_case_decodes_and_encodes_to_the_reference_bytes() {
                         source: 0,
                         created_ms: 0,
                         updated_ms: 0,
+                        folder_color: None,
+                        pane_icons: Vec::new(),
+                        split_icon: None,
                     },
                     folder_root(
                         "root-2",
@@ -5450,6 +5453,122 @@ fn every_reference_case_decodes_and_encodes_to_the_reference_bytes() {
                             ..PinRow::default()
                         },
                     ],
+                }))),
+            })),
+        ),
+    );
+    // ABI 1.74: the icons of a folder, a bookmark and a pinned split, the three
+    // answers, and rows that carry them.
+    for (name, row, icons) in [
+        (
+            "folder",
+            "folder-a",
+            SetRowIconsIcons::Folder(Box::new(FolderIcons {
+                icon: Some("emoji:1F680".into()),
+                color: Some("#A1B2C3".into()),
+            })),
+        ),
+        (
+            "bookmark",
+            "tab-1",
+            SetRowIconsIcons::Bookmark(Box::new(BookmarkIcons {
+                panes: vec![String::new(), "emoji:1F3AF".into()],
+                split: Some("phi:star".into()),
+            })),
+        ),
+        (
+            "pin_split_reset",
+            "pin-a",
+            SetRowIconsIcons::PinSplit(Box::new(PinSplitIcon { icon: None })),
+        ),
+    ] {
+        cases.check(
+            &format!("submission_set_row_icons_{name}"),
+            Submission {
+                work: Some(SubmissionWork::SetRowIcons(Box::new(SetRowIcons {
+                    store: id(2),
+                    row: row.into(),
+                    icons: Some(icons),
+                }))),
+            },
+        );
+    }
+    for (ticket, name, outcome, rejection) in [
+        (45, "set", RowIconsOutcome::Set, None),
+        (46, "unchanged", RowIconsOutcome::Unchanged, None),
+        (
+            47,
+            "refused",
+            RowIconsOutcome::Refused,
+            Some(Rejection {
+                code: RejectionCode::InvalidState,
+                repair_case: Vec::new(),
+            }),
+        ),
+    ] {
+        cases.check(
+            &format!("event_completed_row_icons_{name}"),
+            completed(
+                ticket,
+                CompletedResult::RowIconsSet(Box::new(RowIconsSet {
+                    outcome,
+                    revision: 9,
+                    rejection,
+                })),
+            ),
+        );
+    }
+    cases.check(
+        "event_completed_snapshot_bookmarks_icons",
+        completed(
+            48,
+            CompletedResult::Snapshot(Box::new(Snapshot {
+                store: id(2),
+                revision: 9,
+                content: Some(SnapshotContent::Bookmarks(Box::new(BookmarksSnapshot {
+                    bookmarks: vec![
+                        BookmarkRow {
+                            id: "folder-a".into(),
+                            folder: true,
+                            title: "Folder".into(),
+                            icon: "emoji:1F680".into(),
+                            folder_color: Some("#A1B2C3".into()),
+                            ..BookmarkRow::default()
+                        },
+                        BookmarkRow {
+                            id: "tab-1".into(),
+                            title: "Split".into(),
+                            url: "https://a.test/".into(),
+                            icon: "default".into(),
+                            secondary_url: Some("https://b.test/".into()),
+                            pane_icons: vec!["emoji:1F3AF".into()],
+                            split_icon: Some("phi:star".into()),
+                            ..BookmarkRow::default()
+                        },
+                    ],
+                }))),
+            })),
+        ),
+    );
+    cases.check(
+        "event_completed_snapshot_pins_split_icon",
+        completed(
+            49,
+            CompletedResult::Snapshot(Box::new(Snapshot {
+                store: id(2),
+                revision: 9,
+                content: Some(SnapshotContent::Pins(Box::new(PinsSnapshot {
+                    scope: PinScope::Profile,
+                    scope_generation: 1,
+                    pending: None,
+                    pins: vec![PinRow {
+                        id: "pin-a".into(),
+                        title: "Rocket".into(),
+                        url: "https://rocket.test/".into(),
+                        partner: Some("pin-b".into()),
+                        split_icon: Some("phi:star".into()),
+                        ..PinRow::default()
+                    }],
                 }))),
             })),
         ),

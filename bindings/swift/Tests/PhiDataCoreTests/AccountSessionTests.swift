@@ -172,7 +172,7 @@ final class AccountSessionTests: XCTestCase {
     func testTheLibraryReportsTheVersionsOfThisBinding() throws {
         let info = try CoreClient.info()
         XCTAssertEqual(info.abiMajor, 1)
-        XCTAssertEqual(info.abiMinor, 73)
+        XCTAssertEqual(info.abiMinor, 74)
         XCTAssertEqual(info.hostSchema, 1)
         XCTAssertEqual(info.dataSchema, 13)
         XCTAssertEqual(info.maxMessageBytes, 16 * 1024 * 1024)
@@ -1936,6 +1936,95 @@ final class AccountSessionTests: XCTestCase {
         let none = try await session.pinIDChanges(operation: UUID())
         XCTAssertFalse(none.converted)
         XCTAssertTrue(none.owners.isEmpty)
+        let report = try await session.close()
+        XCTAssertEqual(report, .clean)
+    }
+
+    /// ABI 1.74: the icons of a bookmark and a folder, the icon of a pinned
+    /// split that a conversion carries over, a refusal and an invalid value.
+    func testTheCustomIconsOfFoldersBookmarksAndSplits() async throws {
+        let session = try await AccountSession.open(request(try account(), empty: true))
+        _ = try await firstRows(session)
+        var tree = Phi_Host_V1_SpaceOwner()
+        tree.profile = "Default"
+        tree.space.defaultSpace = Phi_Host_V1_Empty()
+        var destination = Phi_Host_V1_BookmarkDestination()
+        destination.owner = tree
+        destination.useRoot = Phi_Host_V1_Empty()
+        let createdFolder = try await session.execute(operation: UUID()) {
+            $0.createFolder.title = "F"
+            $0.createFolder.destination = destination
+        }
+        let createdMark = try await session.execute(operation: UUID()) {
+            $0.createBookmark.url.serialized = "https://a.test/"
+            $0.createBookmark.title = "A"
+            $0.createBookmark.emptyTitle = .preserve
+            $0.createBookmark.secondary.url.serialized = "https://b.test/"
+            $0.createBookmark.destination = destination
+        }
+        guard case .created(let folders)? = createdFolder.kind,
+            case .created(let marks)? = createdMark.kind
+        else { return XCTFail("\(createdFolder) \(createdMark)") }
+        let folder = folders.ids[0]
+        let mark = marks.ids[0]
+        func row(_ id: String) async throws -> Phi_Host_V1_BookmarkRow {
+            let rows = try await session.refresh(.bookmarks).bookmarks.bookmarks
+            return try XCTUnwrap(rows.first { $0.id == id })
+        }
+        let changes = Changes()
+        session.onChange { families, revision in changes.add(families, revision) }
+
+        let colored = try await session.setRowIcons(
+            row: folder, .folder(icon: nil, color: "#A1B2C3"))
+        XCTAssertEqual(colored.outcome, .set)
+        XCTAssertEqual(changes.all.last?.0, [.bookmarks])
+        let folderRow = try await row(folder)
+        XCTAssertEqual(folderRow.folderColor, "#A1B2C3")
+        XCTAssertEqual(folderRow.customIcons.panes, [])
+
+        let icons = Phi_Host_V1_SetRowIcons.OneOf_Icons.bookmark(
+            panes: [nil, "emoji:1F680"], split: "phi:star")
+        let set = try await session.setRowIcons(row: mark, icons)
+        XCTAssertEqual(set.outcome, .set)
+        let again = try await session.setRowIcons(row: mark, icons)
+        XCTAssertEqual(again.outcome, .unchanged)
+        let markRow = try await row(mark)
+        XCTAssertEqual(markRow.customIcons.panes, [nil, "emoji:1F680"])
+        XCTAssertEqual(markRow.customIcons.split, "phi:star")
+
+        let refused = try await session.setRowIcons(
+            row: mark, .bookmark(panes: [nil, nil, "phi:star"], split: nil))
+        XCTAssertEqual(refused.outcome, .refused)
+        XCTAssertEqual(refused.rejection.code, .invalidState)
+        do {
+            _ = try await session.setRowIcons(row: folder, .folder(icon: nil, color: "red"))
+            XCTFail("a name is no color")
+        } catch {
+            XCTAssertEqual(error as? CoreStatusError, .invalidArgument)
+        }
+
+        var owner = Phi_Host_V1_PinOwner()
+        owner.profile = "Default"
+        let generation = try await session.refresh(.pins).pins.scopeGeneration
+        let converted = try await session.execute(operation: UUID()) {
+            var bookmark = Phi_Host_V1_ConvertedBookmark()
+            bookmark.id = mark
+            bookmark.split = true
+            $0.convertBookmarksToPins.bookmarks = [bookmark]
+            $0.convertBookmarksToPins.source = tree
+            $0.convertBookmarksToPins.target = owner
+            $0.convertBookmarksToPins.scopeGeneration = generation
+        }
+        guard case .created(let ids)? = converted.kind else { return XCTFail("\(converted)") }
+        let pins = try await session.refresh(.pins).pins.pins
+        XCTAssertEqual(pins.map(\.id), ids.ids)
+        XCTAssertEqual(pins.map(\.customIcon), [nil, "emoji:1F680"])
+        XCTAssertEqual(pins.map(\.customSplitIcon), ["phi:star", "phi:star"])
+        let reset = try await session.setRowIcons(row: ids.ids[1], .pinSplit(icon: nil))
+        XCTAssertEqual(reset.outcome, .set)
+        XCTAssertEqual(changes.all.last?.0, [.pins])
+        let plain = try await session.refresh(.pins).pins.pins
+        XCTAssertEqual(plain.map(\.customSplitIcon), [nil, nil])
         let report = try await session.close()
         XCTAssertEqual(report, .clean)
     }

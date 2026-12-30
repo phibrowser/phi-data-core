@@ -99,3 +99,127 @@ fn a_pin_icon_publishes_nothing_and_survives_a_landed_change() {
         assert_eq!(icons(b), [("Rocket two".into(), None)]);
     })
 }
+
+/// ABI 1.74: a change of a bookmark's pages on another device keeps each icon
+/// with its page, and the icons themselves publish nothing.
+#[test]
+fn the_icons_of_a_bookmark_follow_its_pages_through_a_landed_change() {
+    use crate::data::row_icons::{Icons, IconsSet};
+    use phi_core::{
+        bookmarks::{
+            creation::{CreateBookmark, SecondaryBookmark},
+            editing::{EditBookmark, Patch},
+            movement::{Destination, Parent},
+        },
+        commands::EmptyTitle,
+    };
+    fn rows(store: &Store<'_, '_>) -> Vec<crate::data::read::Bookmark> {
+        match store
+            .read(store.token(), Family::Bookmarks)
+            .unwrap()
+            .content
+        {
+            Content::Bookmarks(rows) => rows,
+            other => panic!("{other:?}"),
+        }
+    }
+    fn split(store: &Store<'_, '_>) -> crate::data::read::Bookmark {
+        rows(store)
+            .into_iter()
+            .find(|row| row.title == "Split")
+            .unwrap()
+    }
+    with_pair_in(1, |a, ka, b, kb, server, ops| {
+        // The Space that the two replicas share.
+        let owner = rows(a)
+            .into_iter()
+            .map(|row| row.owner)
+            .find(|owner| owner.space != SpaceRef::Default)
+            .unwrap();
+        let url = |url: &str| UrlInput::Serialized(url.into());
+        let run = |store: &mut Store<'_, '_>, ops: &mut Operations, command: Command| {
+            let request = Request {
+                store: store.token.store,
+                operation: ops.next(),
+                expected_revision: None,
+                command,
+            };
+            let outcome = store.execute_at(store.token(), &request, date()).unwrap();
+            assert!(!matches!(outcome, Outcome::Rejected { .. }), "{outcome:?}");
+        };
+        run(
+            a,
+            ops,
+            Command::CreateBookmark(CreateBookmark {
+                extra_panes: Vec::new(),
+                url: url("https://a.test/"),
+                title: Some("Split".into()),
+                empty_title: EmptyTitle::Preserve,
+                secondary: Some(SecondaryBookmark {
+                    url: url("https://b.test/"),
+                    title: None,
+                    layout: None,
+                }),
+                assets: [None, None],
+                destination: Destination {
+                    owner,
+                    parent: Parent::UseRoot,
+                },
+                index: None,
+            }),
+        );
+        replica::settle(a, ka, b, kb, server, ops, 25);
+        let on_server = served(server);
+        let icon = |value: &str| Some(value.to_owned());
+        let id = split(a).id;
+        assert!(matches!(
+            a.set_row_icons(
+                a.token(),
+                &id,
+                &Icons::Bookmark {
+                    panes: vec![icon("emoji:a"), None],
+                    split: icon("phi:split"),
+                },
+            )
+            .unwrap(),
+            IconsSet::Set { .. }
+        ));
+        replica::settle(a, ka, b, kb, server, ops, 25);
+        assert_eq!(served(server), on_server, "the icons published nothing");
+        assert_eq!(split(b).split_icon, None);
+
+        let edit = |row: crate::data::read::Bookmark, first: &str, secondary_url| {
+            Command::EditBookmark(EditBookmark {
+                id: row.id,
+                owner: row.owner,
+                title: None,
+                url: Some(url(first)),
+                empty_title: EmptyTitle::Preserve,
+                secondary_url,
+                secondary_title: Patch::Keep,
+                layout: Patch::Keep,
+                icon: None,
+                assets: [Patch::Keep, Patch::Keep],
+                extra_panes: Patch::Keep,
+            })
+        };
+        let swap = edit(
+            split(b),
+            "https://b.test/",
+            Patch::Set(url("https://a.test/")),
+        );
+        run(b, ops, swap);
+        replica::settle(a, ka, b, kb, server, ops, 25);
+        let landed = split(a);
+        assert_eq!(landed.url, "https://b.test/");
+        assert_eq!(landed.icon, "default");
+        assert_eq!(landed.pane_icons, [icon("emoji:a")]);
+        assert_eq!(landed.split_icon, icon("phi:split"));
+
+        run(b, ops, edit(split(b), "https://b.test/", Patch::Clear));
+        replica::settle(a, ka, b, kb, server, ops, 25);
+        let landed = split(a);
+        assert_eq!(landed.secondary_url, None);
+        assert_eq!((landed.pane_icons, landed.split_icon), (Vec::new(), None));
+    })
+}

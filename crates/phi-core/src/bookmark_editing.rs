@@ -6,6 +6,7 @@ use super::{
 use crate::{
     commands::{EmptyTitle, Rejection},
     ids::LocalTabId,
+    row_icons::{self, RowIcons},
     text,
 };
 
@@ -44,6 +45,7 @@ pub struct Content {
     pub secondary_url: Option<String>,
     pub secondary_title: Option<String>,
     pub layout: Option<String>,
+    /// The row's `icon` column (`row_icons`).
     pub icon: String,
     pub assets: [Option<LocalAsset>; 2],
     /// Panes 3 and 4, in order; empty without them.
@@ -78,6 +80,15 @@ impl SyncChanges {
     /// (the layout alone does not, as on the Mac).
     pub fn content(self) -> bool {
         self.title || self.url || self.secondary_url || self.secondary_title || self.extra_panes
+    }
+}
+impl Content {
+    /// The pages of a bookmark, in pane order.
+    fn pages(&self) -> Vec<&str> {
+        std::iter::once(self.url.as_str())
+            .chain(self.secondary_url.as_deref())
+            .chain(self.extra_panes.iter().map(|pane| pane.url.as_str()))
+            .collect()
     }
 }
 /// The panes and layout that a bookmark's content puts on the wire.
@@ -173,11 +184,19 @@ pub fn plan_edit(
             }
         }
     }
-    if target.folder
-        && let Some(icon) = &command.icon
-        && !text::content_equal(icon, &next.icon)
-    {
-        next.icon = icon.clone();
+    if target.folder {
+        if let Some(icon) = &command.icon {
+            let icon = row_icons::with_first(&next.icon, icon);
+            if !text::content_equal(&icon, &next.icon) {
+                next.icon = icon.into_owned();
+            }
+        }
+    } else if next.pages() != old.pages() {
+        let icons = RowIcons::from_column(&old.icon);
+        let following = icons.clone().following(&old.pages(), &next.pages());
+        if following != icons {
+            next.icon = following.to_column();
+        }
     }
     for (pane, patch) in command.assets.iter().enumerate() {
         if pane == 1 && matches!(command.secondary_url, Patch::Clear) {

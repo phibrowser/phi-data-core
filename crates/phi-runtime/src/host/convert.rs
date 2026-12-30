@@ -185,7 +185,11 @@ pub const ABI_MAJOR: u32 = 1;
 /// `FinishGuestTransfer` with `GuestTransferFinished`; the member
 /// `OpenRequest.guest`; and the store errors `GUEST_RETIRED` and
 /// `GUEST_TRANSFER_REJECTED`, the second with `StoreError.rejection`.
-pub const ABI_MINOR: u32 = 73;
+/// Minor 74 adds the custom icons of folders, bookmarks and splits:
+/// `SetRowIcons` with its answer `RowIconsSet`, `PinRow.split_icon`, and
+/// `BookmarkRow.folder_color`, `pane_icons` and `split_icon`. A conversion
+/// between bookmarks and Pins carries the icons.
+pub const ABI_MINOR: u32 = 74;
 pub const HOST_SCHEMA: u32 = 1;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -1091,6 +1095,33 @@ pub fn submission(bytes: &[u8]) -> Result<Work, Refusal> {
                 store: StoreId::from_bytes(identifier(&store)?),
                 pin: LocalTabId::new(pin).map_err(|_| Refusal::Invalid)?,
                 icon,
+            })
+        }
+        pb::SubmissionWork::SetRowIcons(set) => {
+            use phi_store::data::row_icons::Icons;
+            let pb::SetRowIcons { store, row, icons } = *set;
+            let icons = match icons.ok_or(Refusal::Invalid)? {
+                pb::SetRowIconsIcons::Folder(folder) => Icons::Folder {
+                    icon: folder.icon,
+                    color: folder.color,
+                },
+                pb::SetRowIconsIcons::Bookmark(bookmark) => Icons::Bookmark {
+                    panes: bookmark
+                        .panes
+                        .into_iter()
+                        .map(|icon| Some(icon).filter(|icon| !icon.is_empty()))
+                        .collect(),
+                    split: bookmark.split,
+                },
+                pb::SetRowIconsIcons::PinSplit(split) => Icons::PinSplit(split.icon),
+            };
+            if !icons.valid() {
+                return Err(Refusal::Invalid);
+            }
+            Ok(Work::SetRowIcons {
+                store: StoreId::from_bytes(identifier(&store)?),
+                row: LocalTabId::new(row).map_err(|_| Refusal::Invalid)?,
+                icons,
             })
         }
         pb::SubmissionWork::SetRowImages(set) => {
@@ -3120,6 +3151,24 @@ fn event_message(event: Event) -> pb::Event {
                             rejection,
                         }))
                     }
+                    Completion::RowIconsSet(set) => {
+                        use crate::RowIconsSet;
+                        use pb::RowIconsOutcome as Outcome;
+                        let (outcome, revision, rejection) = match set {
+                            RowIconsSet::Set(revision) => (Outcome::Set, revision, None),
+                            RowIconsSet::Unchanged(revision) => {
+                                (Outcome::Unchanged, revision, None)
+                            }
+                            RowIconsSet::Refused(revision, reason) => {
+                                (Outcome::Refused, revision, Some(rejection(reason)))
+                            }
+                        };
+                        pb::CompletedResult::RowIconsSet(Box::new(pb::RowIconsSet {
+                            outcome,
+                            revision: revision.get(),
+                            rejection,
+                        }))
+                    }
                     Completion::RowSeen(seen) => {
                         use pb::RowSeenOutcome as Outcome;
                         let (outcome, revision, rejection) = match seen {
@@ -4109,6 +4158,7 @@ fn snapshot_message(value: Snapshot) -> pb::Snapshot {
                         updated_ms: pin.updated_ms,
                         icon: pin.icon,
                         override_title: pin.override_title,
+                        split_icon: pin.split_icon,
                     })
                     .collect(),
             })),
@@ -4125,6 +4175,13 @@ fn snapshot_message(value: Snapshot) -> pb::Snapshot {
                             url: row.url,
                             override_title: row.override_title,
                             icon: row.icon,
+                            folder_color: row.folder_color,
+                            pane_icons: row
+                                .pane_icons
+                                .into_iter()
+                                .map(Option::unwrap_or_default)
+                                .collect(),
+                            split_icon: row.split_icon,
                             secondary_url: row.secondary_url,
                             secondary_title: row.secondary_title,
                             layout: row.layout,

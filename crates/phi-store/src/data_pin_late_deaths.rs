@@ -279,6 +279,9 @@ pub(in crate::data) fn apply(
                         id.as_str()
                     ],
                 )?;
+                if unit.is_none() {
+                    row_icons::clear_split(db, id)?;
+                }
             }
         }
     }
@@ -324,6 +327,7 @@ pub(in crate::data) fn apply(
             "UPDATE tab_rows SET split_partner=NULL,layout=NULL,revision=? WHERE local_id=?",
             params![revision, partner.as_str()],
         )?;
+        row_icons::clear_split(db, partner)?;
     }
     let rows = read(db)?;
     let actual = row.owner.scope();

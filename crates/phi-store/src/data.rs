@@ -111,6 +111,8 @@ mod repairs;
 mod retirement;
 #[path = "data_rotation.rs"]
 pub mod rotation;
+#[path = "data_row_icons.rs"]
+pub mod row_icons;
 #[path = "data_rules.rs"]
 mod rules;
 #[path = "data_pin_scope_conversion.rs"]
@@ -1699,6 +1701,7 @@ impl<'owner, 'lock> Store<'owner, 'lock> {
                         #[cfg(test)]
                         tests::fail(failure, tests::Failure::Row)?;
                         pin_conversion::copy_assets(&tx, &plan.assets)?;
+                        pin_conversion::write_icons(&tx, &plan.icons)?;
                         #[cfg(test)]
                         tests::fail(failure, tests::Failure::ConversionAssets)?;
                         match &plan.delete {

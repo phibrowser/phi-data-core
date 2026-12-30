@@ -18,7 +18,11 @@ out="${1:-.local/host/mac}"
 export MACOSX_DEPLOYMENT_TARGET="$deployment"
 # Objects built for another deployment target must not be reused.
 build="target/mac-$deployment"
-CARGO_TARGET_DIR="$build" cargo build --locked --release -p phi-ffi
+# Keep Rust source locations for the dSYM generated when the Mac app links this library.
+CARGO_TARGET_DIR="$build" \
+  CARGO_PROFILE_RELEASE_DEBUG="${CARGO_PROFILE_RELEASE_DEBUG:-line-tables-only}" \
+  CARGO_PROFILE_RELEASE_STRIP=none \
+  cargo build --locked --release -p phi-ffi
 mkdir -p "$out"
 cp "$build/release/libphi_ffi.a" include/phi_core.h include/module.modulemap include/phi_host.proto "$out/"
 python3 -I scripts/write_host_manifest.py "$out" "$deployment"

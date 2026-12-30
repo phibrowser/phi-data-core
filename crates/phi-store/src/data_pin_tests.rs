@@ -28,6 +28,8 @@ pub(super) mod import;
 pub(super) mod pin_import;
 #[path = "data_pin_repair_tests.rs"]
 mod repairs;
+#[path = "data_row_icons_tests.rs"]
+mod row_icons;
 #[path = "data_pin_scope_tests.rs"]
 mod scope;
 #[path = "data_pin_wide_tests.rs"]

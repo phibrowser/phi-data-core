@@ -25,6 +25,7 @@ pub mod pin_identity;
 pub mod pins;
 pub mod projection;
 pub mod rank;
+pub mod row_icons;
 pub mod rules;
 pub mod settings;
 pub mod split_wire;

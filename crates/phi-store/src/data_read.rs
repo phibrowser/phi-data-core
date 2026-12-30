@@ -9,6 +9,7 @@ use phi_core::{
     ids::{Generation, LocalRuleId, LocalTabId},
     metadata_intent::Field,
     pins::{Owner as PinOwner, Scope},
+    row_icons::{self, RowIcons},
     rules::Target as RuleTarget,
 };
 use std::collections::BTreeMap;
@@ -150,7 +151,16 @@ pub struct Bookmark {
     pub title: String,
     pub url: String,
     pub override_title: Option<String>,
+    /// The custom icon of the folder or of the bookmark's first page, or
+    /// `"default"`. Device-local, as the next three.
     pub icon: String,
+    /// The color of a folder (ABI 1.74).
+    pub folder_color: Option<String>,
+    /// The custom icons of the pages after the first, in pane order and
+    /// without the empty end (ABI 1.74).
+    pub pane_icons: Vec<Option<String>>,
+    /// The icon of the whole split (ABI 1.74).
+    pub split_icon: Option<String>,
     pub secondary_url: Option<String>,
     pub secondary_title: Option<String>,
     pub layout: Option<String>,
@@ -220,6 +230,9 @@ pub struct Pin {
     /// The Pin's custom icon, the host's storage value (ABI 1.37); `None`
     /// when it has none (`"default"` in the column). Device-local.
     pub icon: Option<String>,
+    /// The icon of the Pin's whole split (ABI 1.74); `None` for a Pin in no
+    /// split. A member that joined after it was set has none. Device-local.
+    pub split_icon: Option<String>,
     /// The title that the row holds in place of `title` for the host's search
     /// (ABI 1.70), as a bookmark's; a Pin has one only from the import of a
     /// legacy store. Device-local.
@@ -569,6 +582,11 @@ fn pins(db: &Connection, scope: Scope) -> Result<Vec<Pin>, Error> {
             _ => return Err(Error::InvalidData),
         };
         let index: i64 = row.get(10)?;
+        let RowIcons {
+            panes: [icon, ..],
+            split: split_icon,
+            ..
+        } = RowIcons::from_column(&row.get::<_, String>(19)?);
         pins.push((
             index,
             Pin {
@@ -589,8 +607,8 @@ fn pins(db: &Connection, scope: Scope) -> Result<Vec<Pin>, Error> {
                 panes: Vec::new(),
                 created_ms: date_ms(row.get(17)?)?,
                 updated_ms: date_ms(row.get(18)?)?,
-                icon: Some(row.get::<_, String>(19)?)
-                    .filter(|icon| !icon.is_empty() && icon != pin_icon::NO_PIN_ICON),
+                icon,
+                split_icon,
                 override_title: row.get(20)?,
             },
         ));
@@ -612,6 +630,9 @@ fn pins(db: &Connection, scope: Scope) -> Result<Vec<Pin>, Error> {
             let mut members = members.clone();
             members.sort();
             pin.panes = members.into_iter().map(|(_, id)| id).collect();
+        }
+        if pin.partner.is_none() && pin.panes.is_empty() {
+            pin.split_icon = None;
         }
     }
     pins.sort_by(|(a_index, a), (b_index, b)| {
@@ -682,6 +703,16 @@ fn bookmarks(db: &Connection) -> Result<Vec<Bookmark>, Error> {
                 });
             }
         }
+        let column: String = row.get(10)?;
+        let RowIcons {
+            panes: [_, pane_icons @ ..],
+            folder_color,
+            split: split_icon,
+        } = RowIcons::from_column(&column);
+        let mut pane_icons = pane_icons.to_vec();
+        while pane_icons.last().is_some_and(Option::is_none) {
+            pane_icons.pop();
+        }
         nodes.insert(
             id.clone(),
             Bookmark {
@@ -695,7 +726,10 @@ fn bookmarks(db: &Connection) -> Result<Vec<Bookmark>, Error> {
                 title: row.get(7)?,
                 url: row.get(8)?,
                 override_title: row.get(9)?,
-                icon: row.get(10)?,
+                icon: row_icons::first(&column).into_owned(),
+                folder_color,
+                pane_icons,
+                split_icon,
                 secondary_url: row.get(11)?,
                 secondary_title: row.get(12)?,
                 layout: row.get(13)?,

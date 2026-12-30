@@ -1,0 +1,10 @@
+# message: phi.host.v1.Submission
+set_row_icons {
+  store: "\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002"
+  row: "tab-1"
+  bookmark {
+    panes: ""
+    panes: "emoji:1F3AF"
+    split: "phi:star"
+  }
+}

@@ -345,6 +345,14 @@ pub(super) fn payload(
             )?;
         }
     }
+    if !b.is_folder {
+        let old: Vec<&str> = [Some(url.as_str()), secondary_url.as_deref()]
+            .into_iter()
+            .chain(panes.iter().map(|(url, _)| url.as_deref()))
+            .flatten()
+            .collect();
+        row_icons::follow_pages(db, local, &old)?;
+    }
     Ok(())
 }
 #[cfg(test)]

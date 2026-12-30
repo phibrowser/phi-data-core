@@ -14,28 +14,19 @@
 //! moves the row and view revisions and the raw `updated_at`, as the Mac's
 //! `updatePinnedTabIcon` sets `updatedDate`. Each row has its own icon, also a
 //! member of a split. A transfer, a scope conversion and a repair carry the
-//! column as they carry every local column; a creation, a landing, an import
-//! and both conversions with bookmarks write none.
+//! column as they carry every local column, and a conversion with a bookmark
+//! carries the icon over (ABI 1.74); a creation, a landing and an import
+//! write none. The column also holds the icon of the Pin's split
+//! (`row_icons`), which a write of the Pin's own icon keeps.
 use super::*;
-
+use phi_core::row_icons::RowIcons;
 /// The longest icon value, in UTF-8 bytes. A storage value is a short prefix
 /// and a catalog ID (an asset name, or an emoji's code points joined by
 /// dashes; the longest emoji sequences are well under 100 bytes). The bound
 /// keeps the row image and the read model small and refuses arbitrary text.
-pub const MAX_PIN_ICON_BYTES: usize = 256;
-
-/// The column value of a Pin without a custom icon.
-pub const NO_PIN_ICON: &str = "default";
-
-/// Whether `icon` is a value that a host may set: non-empty, at most
-/// [`MAX_PIN_ICON_BYTES`], not the no-icon marker, and without control
-/// characters.
-pub fn valid_pin_icon(icon: &str) -> bool {
-    !icon.is_empty()
-        && icon.len() <= MAX_PIN_ICON_BYTES
-        && icon != NO_PIN_ICON
-        && !icon.chars().any(char::is_control)
-}
+pub use phi_core::row_icons::{
+    MAX_ICON_BYTES as MAX_PIN_ICON_BYTES, NO_ICON as NO_PIN_ICON, valid_icon as valid_pin_icon,
+};
 
 /// What a write of a Pin's icon did.
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -65,7 +56,6 @@ impl Store<'_, '_> {
         if icon.is_some_and(|icon| !valid_pin_icon(icon)) {
             return Err(Error::InvalidData);
         }
-        let value = icon.unwrap_or(NO_PIN_ICON);
         let (view, sequence) = header(&self.db)?;
         let revision = StoreRevision::new(view).map_err(|_| Error::InvalidData)?;
         let target: Option<(i64, String)> = self
@@ -88,14 +78,10 @@ impl Store<'_, '_> {
         }
         // A stored empty value (rows written before the column was read)
         // also means no custom icon.
-        let current = if stored.is_empty() {
-            NO_PIN_ICON
-        } else {
-            stored.as_str()
-        };
-        if current == value {
+        if RowIcons::from_column(&stored).panes[0].as_deref() == icon {
             return Ok(PinIcon::Unchanged(revision));
         }
+        let value = phi_core::row_icons::with_first(&stored, icon.unwrap_or(NO_PIN_ICON));
         let now = SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .map_err(|_| Error::Clock)?;

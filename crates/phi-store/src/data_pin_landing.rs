@@ -2078,6 +2078,9 @@ fn write(
         }) || clear
         {
             db.execute("UPDATE tab_rows SET local_index=?,split_partner=?,split_anchor=?,split_slot=?,layout=CASE WHEN ? THEN NULL ELSE layout END,updated_at=?,revision=? WHERE local_id=?",params![p.index,p.split_partner.as_ref().map(LocalTabId::as_str),p.split_unit.as_ref().map(|(a,_)|a.as_str()),p.split_unit.as_ref().map(|(_,s)|i64::from(*s)),clear,date,revision,p.id.as_str()])?;
+            if clear {
+                row_icons::clear_split(db, &p.id)?;
+            }
             after()?;
         }
         let Some(key) = &row.identity else {

@@ -15,6 +15,8 @@ struct Change {
     /// The row leaves every split: its orientation intent is dropped and the
     /// baseline's value re-emitted, as the Mac does for a Pin in no split.
     drop_layout: bool,
+    /// The row does not stay in its split: that split's icon goes.
+    drop_split_icon: bool,
     intent: Intents,
     carrier: Option<wire::SettingValue>,
 }
@@ -219,6 +221,12 @@ pub(in crate::data) fn plan_split(
             panes_value,
             layout_value,
             drop_layout: !in_split && row.intent.get(Field::SplitLayout).is_some(),
+            drop_split_icon: !in_split
+                || match (&row.partner, &binding.partner) {
+                    (Some(old), Some(new)) => old != new,
+                    (None, _) => row.unit.is_none(),
+                    (Some(_), None) => false,
+                },
             binding,
             layout,
             wire_value: (next != previous).then_some(next),
@@ -299,6 +307,9 @@ pub(in crate::data) fn apply_split(
                 change.binding.id.as_str()
             ],
         )?;
+        if change.drop_split_icon {
+            row_icons::clear_split(db, &change.binding.id)?;
+        }
         after(SplitStage::Row(index))?;
         let mut intent = change.intent.clone();
         let mut written = false;

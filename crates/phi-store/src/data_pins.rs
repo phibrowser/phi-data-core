@@ -869,6 +869,9 @@ pub(super) fn apply_delete(
         {
             return Err(Error::InvalidData);
         }
+        if relink.clear_layout {
+            row_icons::clear_split(db, &relink.id)?;
+        }
         let survivor = rows
             .iter()
             .find(|r| r.id == relink.id)

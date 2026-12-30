@@ -1,0 +1,26 @@
+# message: phi.host.v1.Event
+completed {
+  ticket: 48
+  snapshot {
+    store: "\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002\002"
+    revision: 9
+    bookmarks {
+      bookmarks {
+        id: "folder-a"
+        folder: true
+        title: "Folder"
+        icon: "emoji:1F680"
+        folder_color: "#A1B2C3"
+      }
+      bookmarks {
+        id: "tab-1"
+        title: "Split"
+        url: "https://a.test/"
+        icon: "default"
+        secondary_url: "https://b.test/"
+        pane_icons: "emoji:1F3AF"
+        split_icon: "phi:star"
+      }
+    }
+  }
+}

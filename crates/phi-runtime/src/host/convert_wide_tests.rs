@@ -705,6 +705,7 @@ fn the_rows_the_id_changes_and_the_follower_event_use_the_reference_messages() {
         created_ms: 1_763_337_600_000,
         updated_ms: 1_763_337_600_500,
         icon: None,
+        split_icon: None,
         override_title: None,
     };
     assert_eq!(
@@ -733,6 +734,9 @@ fn the_rows_the_id_changes_and_the_follower_event_use_the_reference_messages() {
         url: "https://bookmark.phi/folder".into(),
         override_title: None,
         icon: "default".into(),
+        folder_color: None,
+        pane_icons: Vec::new(),
+        split_icon: None,
         secondary_url: None,
         secondary_title: None,
         layout: None,
@@ -893,6 +897,64 @@ fn a_pin_icon_decodes_and_an_invalid_value_is_refused() {
                 store: vec![2; 16],
                 pin: "pin-a".into(),
                 icon: Some(bad.into()),
+            }))),
+        }
+        .encode();
+        assert_eq!(
+            submission(&encoded).err(),
+            Some(Refusal::Invalid),
+            "{bad:?}"
+        );
+    }
+}
+
+/// ABI 1.74: `SetRowIcons` decodes to the work, and a value that is no icon or
+/// no color, a fifth page and an absent kind are `INVALID_ARGUMENT` before any
+/// work.
+#[test]
+fn row_icons_decode_and_an_invalid_value_is_refused() {
+    use phi_store::data::row_icons::Icons;
+    let decoded = |name: &str| match submission(&reference(name)) {
+        Ok(Work::SetRowIcons { icons, .. }) => icons,
+        other => panic!("{:?}", other.err()),
+    };
+    let icon = |value: &str| Some(value.to_owned());
+    assert_eq!(
+        decoded("submission_set_row_icons_folder"),
+        Icons::Folder {
+            icon: icon("emoji:1F680"),
+            color: icon("#A1B2C3"),
+        }
+    );
+    assert_eq!(
+        decoded("submission_set_row_icons_bookmark"),
+        Icons::Bookmark {
+            panes: vec![None, icon("emoji:1F3AF")],
+            split: icon("phi:star"),
+        }
+    );
+    assert_eq!(
+        decoded("submission_set_row_icons_pin_split_reset"),
+        Icons::PinSplit(None)
+    );
+    let folder = |icon: Option<String>, color: Option<String>| {
+        pb::SetRowIconsIcons::Folder(Box::new(pb::FolderIcons { icon, color }))
+    };
+    let pages = |panes: Vec<String>| {
+        pb::SetRowIconsIcons::Bookmark(Box::new(pb::BookmarkIcons { panes, split: None }))
+    };
+    for bad in [
+        None,
+        Some(folder(icon("default"), None)),
+        Some(folder(None, icon("red"))),
+        Some(pages(vec!["a\u{1f}b".into()])),
+        Some(pages(vec!["phi:star".into(); 5])),
+    ] {
+        let encoded = pb::Submission {
+            work: Some(pb::SubmissionWork::SetRowIcons(Box::new(pb::SetRowIcons {
+                store: vec![2; 16],
+                row: "tab-1".into(),
+                icons: bad.clone(),
             }))),
         }
         .encode();

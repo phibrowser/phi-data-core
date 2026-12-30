@@ -682,6 +682,15 @@ pub enum Work {
         pin: phi_core::ids::LocalTabId,
         icon: Option<String>,
     },
+    /// Sets every custom icon of a folder or a bookmark on this device, or the
+    /// icon of the split that a Pin is in (ABI 1.74). Device-local and told as
+    /// [`Work::SetPinIcon`] is; the change names the Bookmarks or the Pins
+    /// family. The answer is [`RowIconsSet`].
+    SetRowIcons {
+        store: StoreId,
+        row: phi_core::ids::LocalTabId,
+        icons: phi_store::data::row_icons::Icons,
+    },
     /// Writes device-local images of rows' panes, 1 to
     /// `phi_store::data::images::MAX_IMAGE_WRITES` writes, each with its own
     /// outcome. The writes that change something move the changed rows'
@@ -1799,6 +1808,16 @@ pub enum NativeProfilesFollowed {
     /// The host could not read its list. Nothing was written; the mount's
     /// lane asks again later.
     Unavailable,
+}
+
+/// What [`Work::SetRowIcons`] did (ABI 1.74).
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum RowIconsSet {
+    /// The view after the write.
+    Set(StoreRevision),
+    /// The row has those icons already.
+    Unchanged(StoreRevision),
+    Refused(StoreRevision, phi_core::commands::Rejection),
 }
 
 /// What [`Work::SetPinIcon`] did (ABI 1.37).
@@ -2989,6 +3008,8 @@ pub enum Completion {
     PinIdChanges(Option<Vec<phi_core::pins::scope::IdChanges>>),
     /// The answer to [`Work::SetPinIcon`].
     PinIconSet(PinIconSet),
+    /// The answer to [`Work::SetRowIcons`].
+    RowIconsSet(RowIconsSet),
     /// The answer to [`Work::LastPinScopeConversion`].
     LastPinScopeConversion(Option<OperationId>),
     /// The answer to [`Work::ChromiumPassphrase`].

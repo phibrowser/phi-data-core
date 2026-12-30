@@ -3831,6 +3831,54 @@ public nonisolated enum Phi_Host_V1_PinIconOutcome: SwiftProtobuf.Enum, Swift.Ca
 
 }
 
+public nonisolated enum Phi_Host_V1_RowIconsOutcome: SwiftProtobuf.Enum, Swift.CaseIterable {
+  public typealias RawValue = Int
+  case unspecified // = 0
+
+  /// The row, or every member of the split, has the new icons.
+  case set // = 1
+
+  /// It has those icons already. Nothing was written.
+  case unchanged // = 2
+
+  /// Nothing was written; `rejection` says why.
+  case refused // = 3
+  case UNRECOGNIZED(Int)
+
+  public init() {
+    self = .unspecified
+  }
+
+  public init?(rawValue: Int) {
+    switch rawValue {
+    case 0: self = .unspecified
+    case 1: self = .set
+    case 2: self = .unchanged
+    case 3: self = .refused
+    default: self = .UNRECOGNIZED(rawValue)
+    }
+  }
+
+  public var rawValue: Int {
+    switch self {
+    case .unspecified: return 0
+    case .set: return 1
+    case .unchanged: return 2
+    case .refused: return 3
+    case .UNRECOGNIZED(let i): return i
+    }
+  }
+
+  // The compiler won't synthesize support with the UNRECOGNIZED case.
+  public static let allCases: [Phi_Host_V1_RowIconsOutcome] = [
+    .unspecified,
+    .set,
+    .unchanged,
+    .refused,
+  ]
+
+}
+
 public nonisolated enum Phi_Host_V1_RowSeenOutcome: SwiftProtobuf.Enum, Swift.CaseIterable {
   public typealias RawValue = Int
   case unspecified // = 0
@@ -7634,6 +7682,14 @@ public nonisolated struct Phi_Host_V1_Submission: Sendable {
     set {work = .finishGuestTransfer(newValue)}
   }
 
+  public var setRowIcons: Phi_Host_V1_SetRowIcons {
+    get {
+      if case .setRowIcons(let v)? = work {return v}
+      return Phi_Host_V1_SetRowIcons()
+    }
+    set {work = .setRowIcons(newValue)}
+  }
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public nonisolated enum OneOf_Work: Equatable, Sendable {
@@ -7696,6 +7752,7 @@ public nonisolated struct Phi_Host_V1_Submission: Sendable {
     case guestTransferStatus(Phi_Host_V1_GuestTransferStatus)
     case readGuestTransferMappings(Phi_Host_V1_ReadGuestTransferMappings)
     case finishGuestTransfer(Phi_Host_V1_FinishGuestTransfer)
+    case setRowIcons(Phi_Host_V1_SetRowIcons)
 
   }
 
@@ -8321,8 +8378,9 @@ public nonisolated struct Phi_Host_V1_MarkRowSeen: Sendable {
 /// icon that changed the Pin moves the view revision, and the change names the
 /// Pins family, as a local-only edit of the row does. Each Pin has its own
 /// icon, also a member of a split; a copy that a transfer or a change of the
-/// Pin scope makes keeps it, and a new Pin, a Pin of another device and a
-/// conversion between bookmarks and Pins have none. Refused (the answer says
+/// Pin scope makes keeps it, a conversion between bookmarks and Pins carries it
+/// over (since ABI 1.74; before, it had none), and a new Pin and a Pin of
+/// another device have none. Refused (the answer says
 /// why) for a Pin under a pending Pin repair, while a scope choice is pending,
 /// for a Pin that is not shown in the actual scope, and for an unavailable
 /// owner. The answer is PinIconSet.
@@ -8341,6 +8399,149 @@ public nonisolated struct Phi_Host_V1_SetPinIcon: Sendable {
   /// "phi:<asset>"); the core keeps it as text. 1 to 256 UTF-8 bytes, no
   /// control character, not "default". Absent: reset to no custom icon.
   /// Anything else is INVALID_ARGUMENT.
+  public var icon: String {
+    get {_icon ?? String()}
+    set {_icon = newValue}
+  }
+  /// Returns true if `icon` has been explicitly set.
+  public var hasIcon: Bool {self._icon != nil}
+  /// Clears the value of `icon`. Subsequent reads from it will return its default value.
+  public mutating func clearIcon() {self._icon = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _icon: String? = nil
+}
+
+/// Sets every custom icon of a folder or a bookmark on this device, or the icon
+/// of a pinned split (ABI 1.74). What the request leaves out is removed. Like
+/// SetPinIcon it is device-local, takes no operation, and changes nothing when
+/// the icons are the same; a change names the Bookmarks family, or the Pins
+/// family for a split. The icons stay with the row: a move, a copy, a transfer,
+/// a change of the Pin scope and a guest's transfer keep them, and a conversion
+/// between bookmarks and Pins carries a page's icon to its Pin and back, and
+/// the split's to the split. When a bookmark's pages change order, here or on
+/// another device, each icon follows its page; the icon of a page that is gone
+/// goes with it, and the split's icon goes with the second page. A Pin that
+/// leaves its split loses the split's icon. Refused for a row of another kind
+/// (NOT_FOUND), the root (PROTECTED_ROOT), more icons than pages or a split
+/// icon without a split (INVALID_STATE), and as SetPinIcon is. An icon is a
+/// value as SetPinIcon takes it; anything else is INVALID_ARGUMENT. The answer
+/// is RowIconsSet.
+public nonisolated struct Phi_Host_V1_SetRowIcons: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var store: Data = Data()
+
+  /// The ID of the folder, the bookmark or any member of the pinned split.
+  public var row: String = String()
+
+  public var icons: Phi_Host_V1_SetRowIcons.OneOf_Icons? = nil
+
+  public var folder: Phi_Host_V1_FolderIcons {
+    get {
+      if case .folder(let v)? = icons {return v}
+      return Phi_Host_V1_FolderIcons()
+    }
+    set {icons = .folder(newValue)}
+  }
+
+  public var bookmark: Phi_Host_V1_BookmarkIcons {
+    get {
+      if case .bookmark(let v)? = icons {return v}
+      return Phi_Host_V1_BookmarkIcons()
+    }
+    set {icons = .bookmark(newValue)}
+  }
+
+  public var pinSplit: Phi_Host_V1_PinSplitIcon {
+    get {
+      if case .pinSplit(let v)? = icons {return v}
+      return Phi_Host_V1_PinSplitIcon()
+    }
+    set {icons = .pinSplit(newValue)}
+  }
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public nonisolated enum OneOf_Icons: Equatable, Sendable {
+    case folder(Phi_Host_V1_FolderIcons)
+    case bookmark(Phi_Host_V1_BookmarkIcons)
+    case pinSplit(Phi_Host_V1_PinSplitIcon)
+
+  }
+
+  public init() {}
+}
+
+public nonisolated struct Phi_Host_V1_FolderIcons: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var icon: String {
+    get {_icon ?? String()}
+    set {_icon = newValue}
+  }
+  /// Returns true if `icon` has been explicitly set.
+  public var hasIcon: Bool {self._icon != nil}
+  /// Clears the value of `icon`. Subsequent reads from it will return its default value.
+  public mutating func clearIcon() {self._icon = nil}
+
+  /// "#RRGGBB".
+  public var color: String {
+    get {_color ?? String()}
+    set {_color = newValue}
+  }
+  /// Returns true if `color` has been explicitly set.
+  public var hasColor: Bool {self._color != nil}
+  /// Clears the value of `color`. Subsequent reads from it will return its default value.
+  public mutating func clearColor() {self._color = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _icon: String? = nil
+  fileprivate var _color: String? = nil
+}
+
+public nonisolated struct Phi_Host_V1_BookmarkIcons: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  /// One per page in pane order, empty for none; pages past the end have none.
+  public var panes: [String] = []
+
+  /// Shown for the whole split in place of its pages.
+  public var split: String {
+    get {_split ?? String()}
+    set {_split = newValue}
+  }
+  /// Returns true if `split` has been explicitly set.
+  public var hasSplit: Bool {self._split != nil}
+  /// Clears the value of `split`. Subsequent reads from it will return its default value.
+  public mutating func clearSplit() {self._split = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _split: String? = nil
+}
+
+public nonisolated struct Phi_Host_V1_PinSplitIcon: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  /// Shown for the whole split in place of its Pins, whose own icons are
+  /// SetPinIcon's.
   public var icon: String {
     get {_icon ?? String()}
     set {_icon = newValue}
@@ -11829,13 +12030,14 @@ public nonisolated struct Phi_Host_V1_ConvertedBookmark: Sendable {
 /// Pins in pane order, each titled by its pane or else by the bookmark, each
 /// with the bookmark's layout), at `index` among the target's Pins, and the
 /// bookmarks as DeleteBookmarks deletes them. The primary favicon of a
-/// bookmark goes to its first Pin. A folder, a Pin, a repeated or an unknown
-/// ID, an empty list, more than 1000 bookmarks and, since ABI 1.35, more than
-/// 2000 new Pins (the sum of 1 + split + extra_panes over the bookmarks) are
-/// refused with INVALID_STATE before anything is read or written; a host
-/// splits a larger conversion into several commands. The answer is Created
-/// with the Pins' IDs in order, each bookmark's Pins in pane order; planned
-/// IDs name them before.
+/// bookmark goes to its first Pin; since ABI 1.74 each page's custom icon goes
+/// to its Pin and the split's icon to the split. A folder, a Pin, a repeated or
+/// an unknown ID, an empty list, more than 1000 bookmarks and, since ABI 1.35,
+/// more than 2000 new Pins (the sum of 1 + split + extra_panes over the
+/// bookmarks) are refused with INVALID_STATE before anything is read or
+/// written; a host splits a larger conversion into several commands. The answer
+/// is Created with the Pins' IDs in order, each bookmark's Pins in pane order;
+/// planned IDs name them before.
 public nonisolated struct Phi_Host_V1_ConvertBookmarksToPins: Sendable {
   // SwiftProtobuf.Message conformance is added in an extension below. See the
   // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
@@ -11888,8 +12090,9 @@ public nonisolated struct Phi_Host_V1_ConvertBookmarksToPins: Sendable {
 /// the second pane), and the Pins as DeletePin deletes them. A split of three
 /// or four Pins becomes one bookmark of three or four panes, whichever member
 /// is named: its Pins in grid order (index, then ID; not pane order) are the
-/// primary pane, the second pane and panes 3 and 4. The answer is Created with
-/// the bookmark's ID; planned IDs name it before.
+/// primary pane, the second pane and panes 3 and 4. Since ABI 1.74 each Pin's
+/// custom icon goes to its page and the split's icon to the bookmark. The
+/// answer is Created with the bookmark's ID; planned IDs name it before.
 public nonisolated struct Phi_Host_V1_ConvertPinToBookmark: Sendable {
   // SwiftProtobuf.Message conformance is added in an extension below. See the
   // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
@@ -16290,6 +16493,14 @@ public nonisolated struct Phi_Host_V1_Completed: Sendable {
     set {result = .guestTransferFinished(newValue)}
   }
 
+  public var rowIconsSet: Phi_Host_V1_RowIconsSet {
+    get {
+      if case .rowIconsSet(let v)? = result {return v}
+      return Phi_Host_V1_RowIconsSet()
+    }
+    set {result = .rowIconsSet(newValue)}
+  }
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public nonisolated enum OneOf_Result: Equatable, Sendable {
@@ -16354,6 +16565,7 @@ public nonisolated struct Phi_Host_V1_Completed: Sendable {
     case guestTransferState(Phi_Host_V1_GuestTransferState)
     case guestTransferMappings(Phi_Host_V1_GuestTransferMappings)
     case guestTransferFinished(Phi_Host_V1_GuestTransferFinished)
+    case rowIconsSet(Phi_Host_V1_RowIconsSet)
 
   }
 
@@ -16778,6 +16990,34 @@ public nonisolated struct Phi_Host_V1_PinIconSet: Sendable {
 
   /// With REFUSED: why. NOT_FOUND also for a bookmark, a folder and a deleted
   /// Pin.
+  public var rejection: Phi_Host_V1_Rejection {
+    get {_rejection ?? Phi_Host_V1_Rejection()}
+    set {_rejection = newValue}
+  }
+  /// Returns true if `rejection` has been explicitly set.
+  public var hasRejection: Bool {self._rejection != nil}
+  /// Clears the value of `rejection`. Subsequent reads from it will return its default value.
+  public mutating func clearRejection() {self._rejection = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _rejection: Phi_Host_V1_Rejection? = nil
+}
+
+/// The answer to SetRowIcons.
+public nonisolated struct Phi_Host_V1_RowIconsSet: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var outcome: Phi_Host_V1_RowIconsOutcome = .unspecified
+
+  /// The view revision after the write.
+  public var revision: Int64 = 0
+
+  /// With REFUSED: why.
   public var rejection: Phi_Host_V1_Rejection {
     get {_rejection ?? Phi_Host_V1_Rejection()}
     set {_rejection = newValue}
@@ -18938,6 +19178,18 @@ public nonisolated struct Phi_Host_V1_PinRow: @unchecked Sendable {
   /// Clears the value of `overrideTitle`. Subsequent reads from it will return its default value.
   public mutating func clearOverrideTitle() {_uniqueStorage()._overrideTitle = nil}
 
+  /// The icon of the Pin's whole split (SetRowIcons, ABI 1.74). Absent: none,
+  /// or a Pin in no split. A member that joined the split after it was set has
+  /// none: a host takes the first member that has one. Device-local.
+  public var splitIcon: String {
+    get {_storage._splitIcon ?? String()}
+    set {_uniqueStorage()._splitIcon = newValue}
+  }
+  /// Returns true if `splitIcon` has been explicitly set.
+  public var hasSplitIcon: Bool {_storage._splitIcon != nil}
+  /// Clears the value of `splitIcon`. Subsequent reads from it will return its default value.
+  public mutating func clearSplitIcon() {_uniqueStorage()._splitIcon = nil}
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
@@ -19013,6 +19265,8 @@ public nonisolated struct Phi_Host_V1_BookmarkRow: @unchecked Sendable {
   /// Clears the value of `overrideTitle`. Subsequent reads from it will return its default value.
   public mutating func clearOverrideTitle() {_uniqueStorage()._overrideTitle = nil}
 
+  /// The custom icon of the folder or, since ABI 1.74, of the bookmark's first
+  /// page (SetRowIcons); "default" for none. Device-local.
   public var icon: String {
     get {_storage._icon}
     set {_uniqueStorage()._icon = newValue}
@@ -19116,6 +19370,34 @@ public nonisolated struct Phi_Host_V1_BookmarkRow: @unchecked Sendable {
     get {_storage._updatedMs}
     set {_uniqueStorage()._updatedMs = newValue}
   }
+
+  /// The color of a folder, "#RRGGBB" (SetRowIcons, ABI 1.74). Absent: none.
+  /// Device-local, as the next two.
+  public var folderColor: String {
+    get {_storage._folderColor ?? String()}
+    set {_uniqueStorage()._folderColor = newValue}
+  }
+  /// Returns true if `folderColor` has been explicitly set.
+  public var hasFolderColor: Bool {_storage._folderColor != nil}
+  /// Clears the value of `folderColor`. Subsequent reads from it will return its default value.
+  public mutating func clearFolderColor() {_uniqueStorage()._folderColor = nil}
+
+  /// The custom icons of the pages after the first, in pane order, empty for
+  /// none; pages past the end have none (ABI 1.74).
+  public var paneIcons: [String] {
+    get {_storage._paneIcons}
+    set {_uniqueStorage()._paneIcons = newValue}
+  }
+
+  /// The icon of the whole split bookmark (ABI 1.74). Absent: none.
+  public var splitIcon: String {
+    get {_storage._splitIcon ?? String()}
+    set {_uniqueStorage()._splitIcon = newValue}
+  }
+  /// Returns true if `splitIcon` has been explicitly set.
+  public var hasSplitIcon: Bool {_storage._splitIcon != nil}
+  /// Clears the value of `splitIcon`. Subsequent reads from it will return its default value.
+  public mutating func clearSplitIcon() {_uniqueStorage()._splitIcon = nil}
 
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
@@ -20094,6 +20376,10 @@ nonisolated extension Phi_Host_V1_PinIconOutcome: SwiftProtobuf._ProtoNameProvid
   public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0PIN_ICON_OUTCOME_UNSPECIFIED\0\u{1}PIN_ICON_OUTCOME_SET\0\u{1}PIN_ICON_OUTCOME_UNCHANGED\0\u{1}PIN_ICON_OUTCOME_REFUSED\0")
 }
 
+nonisolated extension Phi_Host_V1_RowIconsOutcome: SwiftProtobuf._ProtoNameProviding {
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0ROW_ICONS_OUTCOME_UNSPECIFIED\0\u{1}ROW_ICONS_OUTCOME_SET\0\u{1}ROW_ICONS_OUTCOME_UNCHANGED\0\u{1}ROW_ICONS_OUTCOME_REFUSED\0")
+}
+
 nonisolated extension Phi_Host_V1_RowSeenOutcome: SwiftProtobuf._ProtoNameProviding {
   public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0ROW_SEEN_OUTCOME_UNSPECIFIED\0\u{1}ROW_SEEN_OUTCOME_MARKED\0\u{1}ROW_SEEN_OUTCOME_UNCHANGED\0\u{1}ROW_SEEN_OUTCOME_REFUSED\0")
 }
@@ -20372,7 +20658,7 @@ nonisolated extension Phi_Host_V1_OpenRequest: SwiftProtobuf.Message, SwiftProto
 
 nonisolated extension Phi_Host_V1_Submission: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".Submission"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}execute\0\u{1}receipt\0\u{1}read\0\u{3}delete_space\0\u{3}unlock_sync\0\u{3}request_sync\0\u{3}create_account_keys\0\u{3}confirm_recovery\0\u{3}register_device\0\u{3}review_pairing\0\u{3}confirm_pairing\0\u{3}join_with_recovery\0\u{3}cancel_pairing\0\u{3}evaluate_pairing\0\u{3}preview_replace\0\u{3}replace_local_data\0\u{3}inspect_setup\0\u{3}cancel_join\0\u{3}add_profile\0\u{3}list_profile_additions\0\u{3}stream_bytes\0\u{3}stream_ended\0\u{3}rename_local_profile\0\u{3}mark_row_seen\0\u{3}set_row_images\0\u{3}read_row_images\0\u{3}read_pin_id_changes\0\u{3}read_last_pin_scope_conversion\0\u{3}follow_native_profiles\0\u{3}set_pin_icon\0\u{3}read_chromium_passphrase\0\u{3}list_account_devices\0\u{3}remove_this_device\0\u{3}reset_account_sync_data\0\u{3}reconfigure_sync\0\u{3}preview_profile_deletion\0\u{3}delete_local_profile\0\u{3}list_profile_deletions\0\u{3}read_held_input\0\u{3}preview_bookmark_deletion\0\u{3}read_bookmark_deletion_warnings\0\u{3}delete_account_data\0\u{3}read_pin_repair_cases\0\u{3}cancel_local_profile_deletion\0\u{1}migration\0\u{3}join_by_approval\0\u{3}check_join_approval\0\u{3}list_join_requests\0\u{3}approve_join_request\0\u{3}deny_join_request\0\u{3}start_over\0\u{3}read_start_over\0\u{3}cancel_start_over\0\u{3}finish_start_over\0\u{3}make_profile_device_only\0\u{3}transfer_guest\0\u{3}guest_transfer_status\0\u{3}read_guest_transfer_mappings\0\u{3}finish_guest_transfer\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}execute\0\u{1}receipt\0\u{1}read\0\u{3}delete_space\0\u{3}unlock_sync\0\u{3}request_sync\0\u{3}create_account_keys\0\u{3}confirm_recovery\0\u{3}register_device\0\u{3}review_pairing\0\u{3}confirm_pairing\0\u{3}join_with_recovery\0\u{3}cancel_pairing\0\u{3}evaluate_pairing\0\u{3}preview_replace\0\u{3}replace_local_data\0\u{3}inspect_setup\0\u{3}cancel_join\0\u{3}add_profile\0\u{3}list_profile_additions\0\u{3}stream_bytes\0\u{3}stream_ended\0\u{3}rename_local_profile\0\u{3}mark_row_seen\0\u{3}set_row_images\0\u{3}read_row_images\0\u{3}read_pin_id_changes\0\u{3}read_last_pin_scope_conversion\0\u{3}follow_native_profiles\0\u{3}set_pin_icon\0\u{3}read_chromium_passphrase\0\u{3}list_account_devices\0\u{3}remove_this_device\0\u{3}reset_account_sync_data\0\u{3}reconfigure_sync\0\u{3}preview_profile_deletion\0\u{3}delete_local_profile\0\u{3}list_profile_deletions\0\u{3}read_held_input\0\u{3}preview_bookmark_deletion\0\u{3}read_bookmark_deletion_warnings\0\u{3}delete_account_data\0\u{3}read_pin_repair_cases\0\u{3}cancel_local_profile_deletion\0\u{1}migration\0\u{3}join_by_approval\0\u{3}check_join_approval\0\u{3}list_join_requests\0\u{3}approve_join_request\0\u{3}deny_join_request\0\u{3}start_over\0\u{3}read_start_over\0\u{3}cancel_start_over\0\u{3}finish_start_over\0\u{3}make_profile_device_only\0\u{3}transfer_guest\0\u{3}guest_transfer_status\0\u{3}read_guest_transfer_mappings\0\u{3}finish_guest_transfer\0\u{3}set_row_icons\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -21147,6 +21433,19 @@ nonisolated extension Phi_Host_V1_Submission: SwiftProtobuf.Message, SwiftProtob
           self.work = .finishGuestTransfer(v)
         }
       }()
+      case 60: try {
+        var v: Phi_Host_V1_SetRowIcons?
+        var hadOneofValue = false
+        if let current = self.work {
+          hadOneofValue = true
+          if case .setRowIcons(let m) = current {v = m}
+        }
+        try decoder.decodeSingularMessageField(value: &v)
+        if let v = v {
+          if hadOneofValue {try decoder.handleConflictingOneOf()}
+          self.work = .setRowIcons(v)
+        }
+      }()
       default: break
       }
     }
@@ -21393,6 +21692,10 @@ nonisolated extension Phi_Host_V1_Submission: SwiftProtobuf.Message, SwiftProtob
     case .finishGuestTransfer?: try {
       guard case .finishGuestTransfer(let v)? = self.work else { preconditionFailure() }
       try visitor.visitSingularMessageField(value: v, fieldNumber: 59)
+    }()
+    case .setRowIcons?: try {
+      guard case .setRowIcons(let v)? = self.work else { preconditionFailure() }
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 60)
     }()
     case nil: break
     }
@@ -22343,6 +22646,212 @@ nonisolated extension Phi_Host_V1_SetPinIcon: SwiftProtobuf.Message, SwiftProtob
   public static func ==(lhs: Phi_Host_V1_SetPinIcon, rhs: Phi_Host_V1_SetPinIcon) -> Bool {
     if lhs.store != rhs.store {return false}
     if lhs.pin != rhs.pin {return false}
+    if lhs._icon != rhs._icon {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Phi_Host_V1_SetRowIcons: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".SetRowIcons"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}store\0\u{1}row\0\u{1}folder\0\u{1}bookmark\0\u{3}pin_split\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularBytesField(value: &self.store) }()
+      case 2: try { try decoder.decodeSingularStringField(value: &self.row) }()
+      case 3: try {
+        var v: Phi_Host_V1_FolderIcons?
+        var hadOneofValue = false
+        if let current = self.icons {
+          hadOneofValue = true
+          if case .folder(let m) = current {v = m}
+        }
+        try decoder.decodeSingularMessageField(value: &v)
+        if let v = v {
+          if hadOneofValue {try decoder.handleConflictingOneOf()}
+          self.icons = .folder(v)
+        }
+      }()
+      case 4: try {
+        var v: Phi_Host_V1_BookmarkIcons?
+        var hadOneofValue = false
+        if let current = self.icons {
+          hadOneofValue = true
+          if case .bookmark(let m) = current {v = m}
+        }
+        try decoder.decodeSingularMessageField(value: &v)
+        if let v = v {
+          if hadOneofValue {try decoder.handleConflictingOneOf()}
+          self.icons = .bookmark(v)
+        }
+      }()
+      case 5: try {
+        var v: Phi_Host_V1_PinSplitIcon?
+        var hadOneofValue = false
+        if let current = self.icons {
+          hadOneofValue = true
+          if case .pinSplit(let m) = current {v = m}
+        }
+        try decoder.decodeSingularMessageField(value: &v)
+        if let v = v {
+          if hadOneofValue {try decoder.handleConflictingOneOf()}
+          self.icons = .pinSplit(v)
+        }
+      }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    if !self.store.isEmpty {
+      try visitor.visitSingularBytesField(value: self.store, fieldNumber: 1)
+    }
+    if !self.row.isEmpty {
+      try visitor.visitSingularStringField(value: self.row, fieldNumber: 2)
+    }
+    switch self.icons {
+    case .folder?: try {
+      guard case .folder(let v)? = self.icons else { preconditionFailure() }
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 3)
+    }()
+    case .bookmark?: try {
+      guard case .bookmark(let v)? = self.icons else { preconditionFailure() }
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 4)
+    }()
+    case .pinSplit?: try {
+      guard case .pinSplit(let v)? = self.icons else { preconditionFailure() }
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 5)
+    }()
+    case nil: break
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Phi_Host_V1_SetRowIcons, rhs: Phi_Host_V1_SetRowIcons) -> Bool {
+    if lhs.store != rhs.store {return false}
+    if lhs.row != rhs.row {return false}
+    if lhs.icons != rhs.icons {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Phi_Host_V1_FolderIcons: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".FolderIcons"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}icon\0\u{1}color\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularStringField(value: &self._icon) }()
+      case 2: try { try decoder.decodeSingularStringField(value: &self._color) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._icon {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 1)
+    } }()
+    try { if let v = self._color {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 2)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Phi_Host_V1_FolderIcons, rhs: Phi_Host_V1_FolderIcons) -> Bool {
+    if lhs._icon != rhs._icon {return false}
+    if lhs._color != rhs._color {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Phi_Host_V1_BookmarkIcons: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".BookmarkIcons"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}panes\0\u{1}split\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeRepeatedStringField(value: &self.panes) }()
+      case 2: try { try decoder.decodeSingularStringField(value: &self._split) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    if !self.panes.isEmpty {
+      try visitor.visitRepeatedStringField(value: self.panes, fieldNumber: 1)
+    }
+    try { if let v = self._split {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 2)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Phi_Host_V1_BookmarkIcons, rhs: Phi_Host_V1_BookmarkIcons) -> Bool {
+    if lhs.panes != rhs.panes {return false}
+    if lhs._split != rhs._split {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Phi_Host_V1_PinSplitIcon: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".PinSplitIcon"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}icon\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularStringField(value: &self._icon) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._icon {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 1)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Phi_Host_V1_PinSplitIcon, rhs: Phi_Host_V1_PinSplitIcon) -> Bool {
     if lhs._icon != rhs._icon {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
@@ -33986,7 +34495,7 @@ nonisolated extension Phi_Host_V1_Empty: SwiftProtobuf.Message, SwiftProtobuf._M
 
 nonisolated extension Phi_Host_V1_Completed: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".Completed"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}ticket\0\u{1}outcome\0\u{1}receipt\0\u{1}failed\0\u{1}cancelled\0\u{1}interrupted\0\u{1}retired\0\u{1}snapshot\0\u{3}space_deletion\0\u{3}sync_unlock\0\u{3}sync_requested\0\u{3}account_keys\0\u{1}recovery\0\u{3}device_registration\0\u{3}pairing_review\0\u{1}pairing\0\u{1}join\0\u{3}pairing_cancellation\0\u{3}pairing_evaluation\0\u{3}replace_preview\0\u{3}local_replacement\0\u{3}setup_state\0\u{3}join_cancellation\0\u{3}profile_addition\0\u{3}profile_additions\0\u{1}stream\0\u{3}local_profile_rename\0\u{3}row_seen\0\u{3}row_images_written\0\u{3}row_images\0\u{3}bookmarks_imported\0\u{3}pins_imported\0\u{3}pin_id_changes\0\u{3}last_pin_scope_conversion\0\u{3}native_profiles_followed\0\u{3}pin_icon_set\0\u{3}chromium_passphrase\0\u{3}account_devices\0\u{3}sync_cleanup\0\u{3}profile_deletion_preview\0\u{3}local_profile_deletion\0\u{3}profile_deletions\0\u{3}held_input\0\u{3}bookmark_deletion_preview\0\u{3}bookmark_deletion_warnings\0\u{3}account_data_deletion\0\u{3}pin_repair_cases\0\u{1}migration\0\u{3}join_approval\0\u{3}join_requests\0\u{3}join_request_decision\0\u{3}start_over\0\u{3}profile_device_only\0\u{3}guest_transferred\0\u{3}guest_transfer_state\0\u{3}guest_transfer_mappings\0\u{3}guest_transfer_finished\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}ticket\0\u{1}outcome\0\u{1}receipt\0\u{1}failed\0\u{1}cancelled\0\u{1}interrupted\0\u{1}retired\0\u{1}snapshot\0\u{3}space_deletion\0\u{3}sync_unlock\0\u{3}sync_requested\0\u{3}account_keys\0\u{1}recovery\0\u{3}device_registration\0\u{3}pairing_review\0\u{1}pairing\0\u{1}join\0\u{3}pairing_cancellation\0\u{3}pairing_evaluation\0\u{3}replace_preview\0\u{3}local_replacement\0\u{3}setup_state\0\u{3}join_cancellation\0\u{3}profile_addition\0\u{3}profile_additions\0\u{1}stream\0\u{3}local_profile_rename\0\u{3}row_seen\0\u{3}row_images_written\0\u{3}row_images\0\u{3}bookmarks_imported\0\u{3}pins_imported\0\u{3}pin_id_changes\0\u{3}last_pin_scope_conversion\0\u{3}native_profiles_followed\0\u{3}pin_icon_set\0\u{3}chromium_passphrase\0\u{3}account_devices\0\u{3}sync_cleanup\0\u{3}profile_deletion_preview\0\u{3}local_profile_deletion\0\u{3}profile_deletions\0\u{3}held_input\0\u{3}bookmark_deletion_preview\0\u{3}bookmark_deletion_warnings\0\u{3}account_data_deletion\0\u{3}pin_repair_cases\0\u{1}migration\0\u{3}join_approval\0\u{3}join_requests\0\u{3}join_request_decision\0\u{3}start_over\0\u{3}profile_device_only\0\u{3}guest_transferred\0\u{3}guest_transfer_state\0\u{3}guest_transfer_mappings\0\u{3}guest_transfer_finished\0\u{3}row_icons_set\0")
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -34723,6 +35232,19 @@ nonisolated extension Phi_Host_V1_Completed: SwiftProtobuf.Message, SwiftProtobu
           self.result = .guestTransferFinished(v)
         }
       }()
+      case 58: try {
+        var v: Phi_Host_V1_RowIconsSet?
+        var hadOneofValue = false
+        if let current = self.result {
+          hadOneofValue = true
+          if case .rowIconsSet(let m) = current {v = m}
+        }
+        try decoder.decodeSingularMessageField(value: &v)
+        if let v = v {
+          if hadOneofValue {try decoder.handleConflictingOneOf()}
+          self.result = .rowIconsSet(v)
+        }
+      }()
       default: break
       }
     }
@@ -34960,6 +35482,10 @@ nonisolated extension Phi_Host_V1_Completed: SwiftProtobuf.Message, SwiftProtobu
     case .guestTransferFinished?: try {
       guard case .guestTransferFinished(let v)? = self.result else { preconditionFailure() }
       try visitor.visitSingularMessageField(value: v, fieldNumber: 57)
+    }()
+    case .rowIconsSet?: try {
+      guard case .rowIconsSet(let v)? = self.result else { preconditionFailure() }
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 58)
     }()
     case nil: break
     }
@@ -35730,6 +36256,50 @@ nonisolated extension Phi_Host_V1_PinIconSet: SwiftProtobuf.Message, SwiftProtob
   }
 
   public static func ==(lhs: Phi_Host_V1_PinIconSet, rhs: Phi_Host_V1_PinIconSet) -> Bool {
+    if lhs.outcome != rhs.outcome {return false}
+    if lhs.revision != rhs.revision {return false}
+    if lhs._rejection != rhs._rejection {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension Phi_Host_V1_RowIconsSet: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".RowIconsSet"
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}outcome\0\u{1}revision\0\u{1}rejection\0")
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularEnumField(value: &self.outcome) }()
+      case 2: try { try decoder.decodeSingularInt64Field(value: &self.revision) }()
+      case 3: try { try decoder.decodeSingularMessageField(value: &self._rejection) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    if self.outcome != .unspecified {
+      try visitor.visitSingularEnumField(value: self.outcome, fieldNumber: 1)
+    }
+    if self.revision != 0 {
+      try visitor.visitSingularInt64Field(value: self.revision, fieldNumber: 2)
+    }
+    try { if let v = self._rejection {
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 3)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Phi_Host_V1_RowIconsSet, rhs: Phi_Host_V1_RowIconsSet) -> Bool {
     if lhs.outcome != rhs.outcome {return false}
     if lhs.revision != rhs.revision {return false}
     if lhs._rejection != rhs._rejection {return false}
@@ -39249,7 +39819,7 @@ nonisolated extension Phi_Host_V1_PendingPinScope: SwiftProtobuf.Message, SwiftP
 
 nonisolated extension Phi_Host_V1_PinRow: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".PinRow"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}id\0\u{1}owner\0\u{1}title\0\u{1}url\0\u{3}needs_metadata\0\u{1}partner\0\u{1}layout\0\u{3}last_seen_ms\0\u{3}image_primary\0\u{3}image_secondary\0\u{1}revision\0\u{1}panes\0\u{3}created_ms\0\u{3}updated_ms\0\u{1}icon\0\u{3}override_title\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}id\0\u{1}owner\0\u{1}title\0\u{1}url\0\u{3}needs_metadata\0\u{1}partner\0\u{1}layout\0\u{3}last_seen_ms\0\u{3}image_primary\0\u{3}image_secondary\0\u{1}revision\0\u{1}panes\0\u{3}created_ms\0\u{3}updated_ms\0\u{1}icon\0\u{3}override_title\0\u{3}split_icon\0")
 
   fileprivate class _StorageClass {
     var _id: String = String()
@@ -39268,6 +39838,7 @@ nonisolated extension Phi_Host_V1_PinRow: SwiftProtobuf.Message, SwiftProtobuf._
     var _updatedMs: Int64 = 0
     var _icon: String? = nil
     var _overrideTitle: String? = nil
+    var _splitIcon: String? = nil
 
       // This property is used as the initial default value for new instances of the type.
       // The type itself is protecting the reference to its storage via CoW semantics.
@@ -39294,6 +39865,7 @@ nonisolated extension Phi_Host_V1_PinRow: SwiftProtobuf.Message, SwiftProtobuf._
       _updatedMs = source._updatedMs
       _icon = source._icon
       _overrideTitle = source._overrideTitle
+      _splitIcon = source._splitIcon
     }
   }
 
@@ -39328,6 +39900,7 @@ nonisolated extension Phi_Host_V1_PinRow: SwiftProtobuf.Message, SwiftProtobuf._
         case 14: try { try decoder.decodeSingularInt64Field(value: &_storage._updatedMs) }()
         case 15: try { try decoder.decodeSingularStringField(value: &_storage._icon) }()
         case 16: try { try decoder.decodeSingularStringField(value: &_storage._overrideTitle) }()
+        case 17: try { try decoder.decodeSingularStringField(value: &_storage._splitIcon) }()
         default: break
         }
       }
@@ -39388,6 +39961,9 @@ nonisolated extension Phi_Host_V1_PinRow: SwiftProtobuf.Message, SwiftProtobuf._
       try { if let v = _storage._overrideTitle {
         try visitor.visitSingularStringField(value: v, fieldNumber: 16)
       } }()
+      try { if let v = _storage._splitIcon {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 17)
+      } }()
     }
     try unknownFields.traverse(visitor: &visitor)
   }
@@ -39413,6 +39989,7 @@ nonisolated extension Phi_Host_V1_PinRow: SwiftProtobuf.Message, SwiftProtobuf._
         if _storage._updatedMs != rhs_storage._updatedMs {return false}
         if _storage._icon != rhs_storage._icon {return false}
         if _storage._overrideTitle != rhs_storage._overrideTitle {return false}
+        if _storage._splitIcon != rhs_storage._splitIcon {return false}
         return true
       }
       if !storagesAreEqual {return false}
@@ -39454,7 +40031,7 @@ nonisolated extension Phi_Host_V1_BookmarksSnapshot: SwiftProtobuf.Message, Swif
 
 nonisolated extension Phi_Host_V1_BookmarkRow: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".BookmarkRow"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}id\0\u{1}parent\0\u{1}owner\0\u{1}folder\0\u{1}title\0\u{1}url\0\u{3}override_title\0\u{1}icon\0\u{3}secondary_url\0\u{3}secondary_title\0\u{1}layout\0\u{3}needs_metadata\0\u{3}last_seen_ms\0\u{3}image_primary\0\u{3}image_secondary\0\u{1}revision\0\u{3}extra_panes\0\u{1}source\0\u{3}created_ms\0\u{3}updated_ms\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}id\0\u{1}parent\0\u{1}owner\0\u{1}folder\0\u{1}title\0\u{1}url\0\u{3}override_title\0\u{1}icon\0\u{3}secondary_url\0\u{3}secondary_title\0\u{1}layout\0\u{3}needs_metadata\0\u{3}last_seen_ms\0\u{3}image_primary\0\u{3}image_secondary\0\u{1}revision\0\u{3}extra_panes\0\u{1}source\0\u{3}created_ms\0\u{3}updated_ms\0\u{3}folder_color\0\u{3}pane_icons\0\u{3}split_icon\0")
 
   fileprivate class _StorageClass {
     var _id: String = String()
@@ -39477,6 +40054,9 @@ nonisolated extension Phi_Host_V1_BookmarkRow: SwiftProtobuf.Message, SwiftProto
     var _source: Int64 = 0
     var _createdMs: Int64 = 0
     var _updatedMs: Int64 = 0
+    var _folderColor: String? = nil
+    var _paneIcons: [String] = []
+    var _splitIcon: String? = nil
 
       // This property is used as the initial default value for new instances of the type.
       // The type itself is protecting the reference to its storage via CoW semantics.
@@ -39507,6 +40087,9 @@ nonisolated extension Phi_Host_V1_BookmarkRow: SwiftProtobuf.Message, SwiftProto
       _source = source._source
       _createdMs = source._createdMs
       _updatedMs = source._updatedMs
+      _folderColor = source._folderColor
+      _paneIcons = source._paneIcons
+      _splitIcon = source._splitIcon
     }
   }
 
@@ -39545,6 +40128,9 @@ nonisolated extension Phi_Host_V1_BookmarkRow: SwiftProtobuf.Message, SwiftProto
         case 18: try { try decoder.decodeSingularInt64Field(value: &_storage._source) }()
         case 19: try { try decoder.decodeSingularInt64Field(value: &_storage._createdMs) }()
         case 20: try { try decoder.decodeSingularInt64Field(value: &_storage._updatedMs) }()
+        case 21: try { try decoder.decodeSingularStringField(value: &_storage._folderColor) }()
+        case 22: try { try decoder.decodeRepeatedStringField(value: &_storage._paneIcons) }()
+        case 23: try { try decoder.decodeSingularStringField(value: &_storage._splitIcon) }()
         default: break
         }
       }
@@ -39617,6 +40203,15 @@ nonisolated extension Phi_Host_V1_BookmarkRow: SwiftProtobuf.Message, SwiftProto
       if _storage._updatedMs != 0 {
         try visitor.visitSingularInt64Field(value: _storage._updatedMs, fieldNumber: 20)
       }
+      try { if let v = _storage._folderColor {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 21)
+      } }()
+      if !_storage._paneIcons.isEmpty {
+        try visitor.visitRepeatedStringField(value: _storage._paneIcons, fieldNumber: 22)
+      }
+      try { if let v = _storage._splitIcon {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 23)
+      } }()
     }
     try unknownFields.traverse(visitor: &visitor)
   }
@@ -39646,6 +40241,9 @@ nonisolated extension Phi_Host_V1_BookmarkRow: SwiftProtobuf.Message, SwiftProto
         if _storage._source != rhs_storage._source {return false}
         if _storage._createdMs != rhs_storage._createdMs {return false}
         if _storage._updatedMs != rhs_storage._updatedMs {return false}
+        if _storage._folderColor != rhs_storage._folderColor {return false}
+        if _storage._paneIcons != rhs_storage._paneIcons {return false}
+        if _storage._splitIcon != rhs_storage._splitIcon {return false}
         return true
       }
       if !storagesAreEqual {return false}

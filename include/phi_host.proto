@@ -114,6 +114,7 @@ message Submission {
     GuestTransferStatus guest_transfer_status = 57;
     ReadGuestTransferMappings read_guest_transfer_mappings = 58;
     FinishGuestTransfer finish_guest_transfer = 59;
+    SetRowIcons set_row_icons = 60;
   }
 }
 
@@ -494,8 +495,9 @@ message MarkRowSeen {
 // icon that changed the Pin moves the view revision, and the change names the
 // Pins family, as a local-only edit of the row does. Each Pin has its own
 // icon, also a member of a split; a copy that a transfer or a change of the
-// Pin scope makes keeps it, and a new Pin, a Pin of another device and a
-// conversion between bookmarks and Pins have none. Refused (the answer says
+// Pin scope makes keeps it, a conversion between bookmarks and Pins carries it
+// over (since ABI 1.74; before, it had none), and a new Pin and a Pin of
+// another device have none. Refused (the answer says
 // why) for a Pin under a pending Pin repair, while a scope choice is pending,
 // for a Pin that is not shown in the actual scope, and for an unavailable
 // owner. The answer is PinIconSet.
@@ -509,6 +511,51 @@ message SetPinIcon {
   // control character, not "default". Absent: reset to no custom icon.
   // Anything else is INVALID_ARGUMENT.
   optional string icon = 3;
+}
+
+// Sets every custom icon of a folder or a bookmark on this device, or the icon
+// of a pinned split (ABI 1.74). What the request leaves out is removed. Like
+// SetPinIcon it is device-local, takes no operation, and changes nothing when
+// the icons are the same; a change names the Bookmarks family, or the Pins
+// family for a split. The icons stay with the row: a move, a copy, a transfer,
+// a change of the Pin scope and a guest's transfer keep them, and a conversion
+// between bookmarks and Pins carries a page's icon to its Pin and back, and
+// the split's to the split. When a bookmark's pages change order, here or on
+// another device, each icon follows its page; the icon of a page that is gone
+// goes with it, and the split's icon goes with the second page. A Pin that
+// leaves its split loses the split's icon. Refused for a row of another kind
+// (NOT_FOUND), the root (PROTECTED_ROOT), more icons than pages or a split
+// icon without a split (INVALID_STATE), and as SetPinIcon is. An icon is a
+// value as SetPinIcon takes it; anything else is INVALID_ARGUMENT. The answer
+// is RowIconsSet.
+message SetRowIcons {
+  bytes store = 1;
+  // The ID of the folder, the bookmark or any member of the pinned split.
+  string row = 2;
+  oneof icons {
+    FolderIcons folder = 3;
+    BookmarkIcons bookmark = 4;
+    PinSplitIcon pin_split = 5;
+  }
+}
+
+message FolderIcons {
+  optional string icon = 1;
+  // "#RRGGBB".
+  optional string color = 2;
+}
+
+message BookmarkIcons {
+  // One per page in pane order, empty for none; pages past the end have none.
+  repeated string panes = 1;
+  // Shown for the whole split in place of its pages.
+  optional string split = 2;
+}
+
+message PinSplitIcon {
+  // Shown for the whole split in place of its Pins, whose own icons are
+  // SetPinIcon's.
+  optional string icon = 1;
 }
 
 // One write of SetRowImages: the image of one pane of a bookmark or a Pin.
@@ -1697,13 +1744,14 @@ message ConvertedBookmark {
 // Pins in pane order, each titled by its pane or else by the bookmark, each
 // with the bookmark's layout), at `index` among the target's Pins, and the
 // bookmarks as DeleteBookmarks deletes them. The primary favicon of a
-// bookmark goes to its first Pin. A folder, a Pin, a repeated or an unknown
-// ID, an empty list, more than 1000 bookmarks and, since ABI 1.35, more than
-// 2000 new Pins (the sum of 1 + split + extra_panes over the bookmarks) are
-// refused with INVALID_STATE before anything is read or written; a host
-// splits a larger conversion into several commands. The answer is Created
-// with the Pins' IDs in order, each bookmark's Pins in pane order; planned
-// IDs name them before.
+// bookmark goes to its first Pin; since ABI 1.74 each page's custom icon goes
+// to its Pin and the split's icon to the split. A folder, a Pin, a repeated or
+// an unknown ID, an empty list, more than 1000 bookmarks and, since ABI 1.35,
+// more than 2000 new Pins (the sum of 1 + split + extra_panes over the
+// bookmarks) are refused with INVALID_STATE before anything is read or
+// written; a host splits a larger conversion into several commands. The answer
+// is Created with the Pins' IDs in order, each bookmark's Pins in pane order;
+// planned IDs name them before.
 message ConvertBookmarksToPins {
   repeated ConvertedBookmark bookmarks = 1;
   SpaceOwner source = 2;
@@ -1719,8 +1767,9 @@ message ConvertBookmarksToPins {
 // the second pane), and the Pins as DeletePin deletes them. A split of three
 // or four Pins becomes one bookmark of three or four panes, whichever member
 // is named: its Pins in grid order (index, then ID; not pane order) are the
-// primary pane, the second pane and panes 3 and 4. The answer is Created with
-// the bookmark's ID; planned IDs name it before.
+// primary pane, the second pane and panes 3 and 4. Since ABI 1.74 each Pin's
+// custom icon goes to its page and the split's icon to the bookmark. The
+// answer is Created with the bookmark's ID; planned IDs name it before.
 message ConvertPinToBookmark {
   string pin = 1;
   PinOwner owner = 2;
@@ -3962,6 +4011,7 @@ message Completed {
     GuestTransferState guest_transfer_state = 55;
     GuestTransferMappings guest_transfer_mappings = 56;
     GuestTransferFinished guest_transfer_finished = 57;
+    RowIconsSet row_icons_set = 58;
   }
 }
 
@@ -4370,6 +4420,25 @@ enum PinIconOutcome {
   PIN_ICON_OUTCOME_UNCHANGED = 2;
   // Nothing was written; `rejection` says why.
   PIN_ICON_OUTCOME_REFUSED = 3;
+}
+
+// The answer to SetRowIcons.
+message RowIconsSet {
+  RowIconsOutcome outcome = 1;
+  // The view revision after the write.
+  int64 revision = 2;
+  // With REFUSED: why.
+  Rejection rejection = 3;
+}
+
+enum RowIconsOutcome {
+  ROW_ICONS_OUTCOME_UNSPECIFIED = 0;
+  // The row, or every member of the split, has the new icons.
+  ROW_ICONS_OUTCOME_SET = 1;
+  // It has those icons already. Nothing was written.
+  ROW_ICONS_OUTCOME_UNCHANGED = 2;
+  // Nothing was written; `rejection` says why.
+  ROW_ICONS_OUTCOME_REFUSED = 3;
 }
 
 // The answer to MarkRowSeen.
@@ -6047,6 +6116,10 @@ message PinRow {
   // reads in place of `title`; the Pin grid shows `title`. Only a Pin of an
   // imported legacy store has one. Absent: none. Device-local.
   optional string override_title = 16;
+  // The icon of the Pin's whole split (SetRowIcons, ABI 1.74). Absent: none,
+  // or a Pin in no split. A member that joined the split after it was set has
+  // none: a host takes the first member that has one. Device-local.
+  optional string split_icon = 17;
 }
 
 // Every bookmark tree that has a root: the roots in owner order, each followed
@@ -6065,6 +6138,8 @@ message BookmarkRow {
   string title = 5;
   string url = 6;
   optional string override_title = 7;
+  // The custom icon of the folder or, since ABI 1.74, of the bookmark's first
+  // page (SetRowIcons); "default" for none. Device-local.
   string icon = 8;
   optional string secondary_url = 9;
   optional string secondary_title = 10;
@@ -6101,6 +6176,14 @@ message BookmarkRow {
   // writes a folder's as LAST_MODIFIED and no entry's, because a seen mark
   // moves an entry's.
   int64 updated_ms = 20;
+  // The color of a folder, "#RRGGBB" (SetRowIcons, ABI 1.74). Absent: none.
+  // Device-local, as the next two.
+  optional string folder_color = 21;
+  // The custom icons of the pages after the first, in pane order, empty for
+  // none; pages past the end have none (ABI 1.74).
+  repeated string pane_icons = 22;
+  // The icon of the whole split bookmark (ABI 1.74). Absent: none.
+  optional string split_icon = 23;
 }
 
 // Pane 3 or 4 of a bookmark row: its stored URL and title.

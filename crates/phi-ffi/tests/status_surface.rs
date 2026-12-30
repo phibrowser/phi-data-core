@@ -661,6 +661,14 @@
 //! account. They count no held input and say nothing about a round, and the
 //! mapping lists what one transfer wrote and is no listing of the account's
 //! Pins, so the rule holds.
+//!
+//! Revisited for the custom icons of folders, bookmarks and splits (ABI 1.74,
+//! 2026-12-30). `SetRowIcons` names the store and one row and carries the
+//! icons in `FolderIcons`, `BookmarkIcons` or `PinSplitIcon`; `RowIconsSet`
+//! answers with an outcome, a revision and a rejection. `PinRow` and
+//! `BookmarkRow` show the icons. They are device-local values of the host's
+//! icon picker. Five messages and one `bytes` member, the store, were added.
+//! No call was added, and the rule holds.
 
 const EXPORTED: [&str; 21] = [
     "phi_core_abi_version",
@@ -691,7 +699,7 @@ const EXPORTED: [&str; 21] = [
 /// input, and none carries a secret. The read model has six families: Profiles, Spaces, Pins, Bookmarks,
 /// Rules and Settings. The Pins family lists materialized Pins of the actual
 /// scope only.
-const HOST_MESSAGES: [&str; 358] = [
+const HOST_MESSAGES: [&str; 363] = [
     "CoreInfo",
     "OpenRequest",
     "Submission",
@@ -723,6 +731,10 @@ const HOST_MESSAGES: [&str; 358] = [
     "AddProfile",
     "MarkRowSeen",
     "SetPinIcon",
+    "SetRowIcons",
+    "FolderIcons",
+    "BookmarkIcons",
+    "PinSplitIcon",
     "RowImageWrite",
     "SetRowImages",
     "ReadRowImages",
@@ -950,6 +962,7 @@ const HOST_MESSAGES: [&str; 358] = [
     "PairingCancellation",
     "ProfileAddition",
     "PinIconSet",
+    "RowIconsSet",
     "RowSeen",
     "BookmarksImported",
     "ImportedRowResult",
@@ -1241,7 +1254,7 @@ fn the_host_schema_has_one_unlock_status_one_reviewed_held_input_read_and_one_re
 /// image, an opaque repair or transition reference, or the body of a request
 /// to the key service and of its answer, which hold sealed envelopes and
 /// public keys. None is a key, a recovery code or a token.
-const BYTES_MEMBERS: [&str; 149] = [
+const BYTES_MEMBERS: [&str; 150] = [
     "ReadPinIdChanges.operation",
     "ReadLastPinScopeConversion.store",
     "FollowNativeProfiles.store",
@@ -1272,6 +1285,7 @@ const BYTES_MEMBERS: [&str; 149] = [
     "AddProfile.store",
     "MarkRowSeen.store",
     "SetPinIcon.store",
+    "SetRowIcons.store",
     "SetRowImages.store",
     "ReadRowImages.store",
     "RenameLocalProfile.operation",

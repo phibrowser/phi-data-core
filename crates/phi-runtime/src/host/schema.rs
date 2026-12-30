@@ -1651,6 +1651,29 @@ impl Enumeration for PinIconOutcome {
 }
 
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum RowIconsOutcome {
+    #[default]
+    Unspecified = 0,
+    Set = 1,
+    Unchanged = 2,
+    Refused = 3,
+}
+impl Enumeration for RowIconsOutcome {
+    fn number(self) -> u64 {
+        self as u64
+    }
+    fn from_number(number: u64) -> Option<Self> {
+        match number {
+            0 => Some(Self::Unspecified),
+            1 => Some(Self::Set),
+            2 => Some(Self::Unchanged),
+            3 => Some(Self::Refused),
+            _ => None,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub enum RowSeenOutcome {
     #[default]
     Unspecified = 0,
@@ -3114,6 +3137,7 @@ pub enum SubmissionWork {
     GuestTransferStatus(Box<GuestTransferStatus>),
     ReadGuestTransferMappings(Box<ReadGuestTransferMappings>),
     FinishGuestTransfer(Box<FinishGuestTransfer>),
+    SetRowIcons(Box<SetRowIcons>),
 }
 
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
@@ -3298,6 +3322,9 @@ impl Message for Submission {
         }
         if let Some(SubmissionWork::FinishGuestTransfer(value)) = &self.work {
             wire::put_message(out, 59, value);
+        }
+        if let Some(SubmissionWork::SetRowIcons(value)) = &self.work {
+            wire::put_message(out, 60, value);
         }
     }
     fn merge_field(&mut self, field: Field<'_>, depth: usize) -> Result<(), DecodeError> {
@@ -3542,6 +3569,7 @@ impl Message for Submission {
                     field.message(depth)?,
                 )))
             }
+            60 => self.work = Some(SubmissionWork::SetRowIcons(Box::new(field.message(depth)?))),
             _ => return Err(DecodeError::UnknownField),
         }
         Ok(())
@@ -4109,6 +4137,117 @@ impl Message for SetPinIcon {
             1 => self.store = field.bytes()?,
             2 => self.pin = field.string()?,
             3 => self.icon = Some(field.string()?),
+            _ => return Err(DecodeError::UnknownField),
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum SetRowIconsIcons {
+    Folder(Box<FolderIcons>),
+    Bookmark(Box<BookmarkIcons>),
+    PinSplit(Box<PinSplitIcon>),
+}
+
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct SetRowIcons {
+    pub store: Vec<u8>,
+    pub row: String,
+    pub icons: Option<SetRowIconsIcons>,
+}
+impl Message for SetRowIcons {
+    fn encode_into(&self, out: &mut Vec<u8>) {
+        wire::put_bytes(out, 1, &self.store);
+        wire::put_string(out, 2, &self.row);
+        if let Some(SetRowIconsIcons::Folder(value)) = &self.icons {
+            wire::put_message(out, 3, value);
+        }
+        if let Some(SetRowIconsIcons::Bookmark(value)) = &self.icons {
+            wire::put_message(out, 4, value);
+        }
+        if let Some(SetRowIconsIcons::PinSplit(value)) = &self.icons {
+            wire::put_message(out, 5, value);
+        }
+    }
+    fn merge_field(&mut self, field: Field<'_>, depth: usize) -> Result<(), DecodeError> {
+        let _ = depth;
+        match field.number() {
+            1 => self.store = field.bytes()?,
+            2 => self.row = field.string()?,
+            3 => self.icons = Some(SetRowIconsIcons::Folder(Box::new(field.message(depth)?))),
+            4 => self.icons = Some(SetRowIconsIcons::Bookmark(Box::new(field.message(depth)?))),
+            5 => self.icons = Some(SetRowIconsIcons::PinSplit(Box::new(field.message(depth)?))),
+            _ => return Err(DecodeError::UnknownField),
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct FolderIcons {
+    pub icon: Option<String>,
+    pub color: Option<String>,
+}
+impl Message for FolderIcons {
+    fn encode_into(&self, out: &mut Vec<u8>) {
+        if let Some(value) = &self.icon {
+            wire::put_string_always(out, 1, value);
+        }
+        if let Some(value) = &self.color {
+            wire::put_string_always(out, 2, value);
+        }
+    }
+    fn merge_field(&mut self, field: Field<'_>, depth: usize) -> Result<(), DecodeError> {
+        let _ = depth;
+        match field.number() {
+            1 => self.icon = Some(field.string()?),
+            2 => self.color = Some(field.string()?),
+            _ => return Err(DecodeError::UnknownField),
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct BookmarkIcons {
+    pub panes: Vec<String>,
+    pub split: Option<String>,
+}
+impl Message for BookmarkIcons {
+    fn encode_into(&self, out: &mut Vec<u8>) {
+        for value in &self.panes {
+            wire::put_string_always(out, 1, value);
+        }
+        if let Some(value) = &self.split {
+            wire::put_string_always(out, 2, value);
+        }
+    }
+    fn merge_field(&mut self, field: Field<'_>, depth: usize) -> Result<(), DecodeError> {
+        let _ = depth;
+        match field.number() {
+            1 => self.panes.push(field.string()?),
+            2 => self.split = Some(field.string()?),
+            _ => return Err(DecodeError::UnknownField),
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct PinSplitIcon {
+    pub icon: Option<String>,
+}
+impl Message for PinSplitIcon {
+    fn encode_into(&self, out: &mut Vec<u8>) {
+        if let Some(value) = &self.icon {
+            wire::put_string_always(out, 1, value);
+        }
+    }
+    fn merge_field(&mut self, field: Field<'_>, depth: usize) -> Result<(), DecodeError> {
+        let _ = depth;
+        match field.number() {
+            1 => self.icon = Some(field.string()?),
             _ => return Err(DecodeError::UnknownField),
         }
         Ok(())
@@ -10768,6 +10907,7 @@ pub enum CompletedResult {
     GuestTransferState(Box<GuestTransferState>),
     GuestTransferMappings(Box<GuestTransferMappings>),
     GuestTransferFinished(Box<GuestTransferFinished>),
+    RowIconsSet(Box<RowIconsSet>),
 }
 
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
@@ -10945,6 +11085,9 @@ impl Message for Completed {
         }
         if let Some(CompletedResult::GuestTransferFinished(value)) = &self.result {
             wire::put_message(out, 57, value);
+        }
+        if let Some(CompletedResult::RowIconsSet(value)) = &self.result {
+            wire::put_message(out, 58, value);
         }
     }
     fn merge_field(&mut self, field: Field<'_>, depth: usize) -> Result<(), DecodeError> {
@@ -11156,6 +11299,11 @@ impl Message for Completed {
             }
             57 => {
                 self.result = Some(CompletedResult::GuestTransferFinished(Box::new(
+                    field.message(depth)?,
+                )))
+            }
+            58 => {
+                self.result = Some(CompletedResult::RowIconsSet(Box::new(
                     field.message(depth)?,
                 )))
             }
@@ -11624,6 +11772,32 @@ pub struct PinIconSet {
     pub rejection: Option<Rejection>,
 }
 impl Message for PinIconSet {
+    fn encode_into(&self, out: &mut Vec<u8>) {
+        wire::put_enum(out, 1, &self.outcome);
+        wire::put_i64(out, 2, &self.revision);
+        if let Some(value) = &self.rejection {
+            wire::put_message(out, 3, value);
+        }
+    }
+    fn merge_field(&mut self, field: Field<'_>, depth: usize) -> Result<(), DecodeError> {
+        let _ = depth;
+        match field.number() {
+            1 => self.outcome = field.enumeration()?,
+            2 => self.revision = field.i64()?,
+            3 => self.rejection = Some(field.message(depth)?),
+            _ => return Err(DecodeError::UnknownField),
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct RowIconsSet {
+    pub outcome: RowIconsOutcome,
+    pub revision: i64,
+    pub rejection: Option<Rejection>,
+}
+impl Message for RowIconsSet {
     fn encode_into(&self, out: &mut Vec<u8>) {
         wire::put_enum(out, 1, &self.outcome);
         wire::put_i64(out, 2, &self.revision);
@@ -13773,6 +13947,7 @@ pub struct PinRow {
     pub updated_ms: i64,
     pub icon: Option<String>,
     pub override_title: Option<String>,
+    pub split_icon: Option<String>,
 }
 impl Message for PinRow {
     fn encode_into(&self, out: &mut Vec<u8>) {
@@ -13806,6 +13981,9 @@ impl Message for PinRow {
         if let Some(value) = &self.override_title {
             wire::put_string_always(out, 16, value);
         }
+        if let Some(value) = &self.split_icon {
+            wire::put_string_always(out, 17, value);
+        }
     }
     fn merge_field(&mut self, field: Field<'_>, depth: usize) -> Result<(), DecodeError> {
         let _ = depth;
@@ -13826,6 +14004,7 @@ impl Message for PinRow {
             14 => self.updated_ms = field.i64()?,
             15 => self.icon = Some(field.string()?),
             16 => self.override_title = Some(field.string()?),
+            17 => self.split_icon = Some(field.string()?),
             _ => return Err(DecodeError::UnknownField),
         }
         Ok(())
@@ -13874,6 +14053,9 @@ pub struct BookmarkRow {
     pub source: i64,
     pub created_ms: i64,
     pub updated_ms: i64,
+    pub folder_color: Option<String>,
+    pub pane_icons: Vec<String>,
+    pub split_icon: Option<String>,
 }
 impl Message for BookmarkRow {
     fn encode_into(&self, out: &mut Vec<u8>) {
@@ -13913,6 +14095,15 @@ impl Message for BookmarkRow {
         wire::put_i64(out, 18, &self.source);
         wire::put_i64(out, 19, &self.created_ms);
         wire::put_i64(out, 20, &self.updated_ms);
+        if let Some(value) = &self.folder_color {
+            wire::put_string_always(out, 21, value);
+        }
+        for value in &self.pane_icons {
+            wire::put_string_always(out, 22, value);
+        }
+        if let Some(value) = &self.split_icon {
+            wire::put_string_always(out, 23, value);
+        }
     }
     fn merge_field(&mut self, field: Field<'_>, depth: usize) -> Result<(), DecodeError> {
         let _ = depth;
@@ -13937,6 +14128,9 @@ impl Message for BookmarkRow {
             18 => self.source = field.i64()?,
             19 => self.created_ms = field.i64()?,
             20 => self.updated_ms = field.i64()?,
+            21 => self.folder_color = Some(field.string()?),
+            22 => self.pane_icons.push(field.string()?),
+            23 => self.split_icon = Some(field.string()?),
             _ => return Err(DecodeError::UnknownField),
         }
         Ok(())

@@ -228,6 +228,8 @@ impl<'a> Verifier<'a> {
     fn extension(&mut self, source: &str, record: &[u8], field: &str) -> Option<&'a Row> {
         let source = if self.windows_dates && source == SOURCE_RECORD {
             "windows"
+        } else if self.windows_dates && source == "mac-device-defaults" {
+            "windows-device-defaults"
         } else {
             source
         };

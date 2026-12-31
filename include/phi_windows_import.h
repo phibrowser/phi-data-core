@@ -6,7 +6,7 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-// Separately negotiated extension. The main wire ABI is 1.71.
+// Separately negotiated extension. The main wire ABI is 1.73.
 // Not enabled by CoreInfo or by a host journal. Link only the exact pinned core.
 typedef struct PhiWindowsTextV1 { const uint8_t* data; size_t len; } PhiWindowsTextV1;
 typedef struct PhiWindowsImportRequestV1 {
@@ -24,8 +24,11 @@ uint32_t phi_windows_import_abi_version_v1(void);
 // Additional extension statuses. Retry IO_ERROR after restoring access or space.
 // RECOVERY_REQUIRED means stop and inspect the existing attempt and backup.
 // INVALID_ARGUMENT indicates a bad request/path, INVALID_PAYLOAD an unreadable
-// backup or a refused attempt, INCOMPATIBLE_ENTITY an unsupported store layout.
+// backup or a refused attempt, INCOMPATIBLE_ENTITY an unsupported store layout
+// or a Space table format newer than 2. Preserve the backup for a newer core.
 // TOO_LARGE indicates oversized text. BUSY means retry after releasing the lock.
+// Activation can take effect before INTERNAL_ERROR during first open/close.
+// Repeating action 2 with the same inputs is safe.
 static const uint32_t PHI_WINDOWS_IO_ERROR = 100;
 static const uint32_t PHI_WINDOWS_RECOVERY_REQUIRED = 101;
 // Blocking worker-only call. Host must hold the full-user-data writer fence,
@@ -37,6 +40,8 @@ static const uint32_t PHI_WINDOWS_RECOVERY_REQUIRED = 101;
 // unchanged but may leave durable progress. Resume with the same identity,
 // backup and attempt; never fall back to legacy. The kernel owns its account
 // lock for the entire call. No mounted runtime, network or secret calls here.
+// V1 neither exposes nor enforces replayedKinds coverage. Successful import
+// does not authorize sync writers. Coverage requires a separate host contract.
 uint32_t phi_windows_import_v1(const PhiWindowsImportRequestV1*, PhiWindowsImportResultV1*);
 // Optional synchronous report. Arguments after context are category, x, y, z,
 // count. Codes follow the migration enums in phi_host.proto.

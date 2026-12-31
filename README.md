@@ -70,7 +70,7 @@ replacement library accompanied by a rewritten manifest.
     python scripts/write_host_manifest.py --check .local/host/windows --manifest-sha256 HEX
 
 The [Windows import header](include/phi_windows_import.h) describes an
-offline extension to ABI 1.71. This temporary exception to the runtime's
+offline extension to ABI 1.73. This temporary exception to the runtime's
 worker model calls the store directly and only ships on Windows. Run it on
 a blocking worker before mounting an account. There is no guest transfer,
 online sync authorization or reverse export in this package.
@@ -93,9 +93,11 @@ account ID because different IDs can map to the same folder name.
 * Use `phi_windows_import_report_v1` on the initial prepare for counts of
   repairs, discarded records and visible differences. Confirm core authority
   before mounting. A rollback to the host backup loses subsequent edits.
-* Data schema 13 is unchanged. **Core 0.8.0 and older cannot safely mount a
+* Data schema 13 is unchanged. **Core 0.9.0 and older cannot safely mount a
   Windows import with Windows-provenance cursors.** Keep the reviewed core
-  pinned when opening these stores.
+  pinned when opening these stores. On every platform, mount now accepts
+  cursor provenance 2 (Windows) alongside 1 (Mac). Payloads are checked
+  using the corresponding encoding.
 
 ### Windows import rules
 
@@ -106,6 +108,17 @@ with negative values inheriting the global slider. It keeps the displayed
 layout and theme. The per-account engine file cannot establish ownership of
 device-wide preferences or sidecars, so these values start with stamp zero
 and no pending edit.
+
+A Space table with `formatVersion` above 2 stops import with
+`PHI_CORE_INCOMPATIBLE_ENTITY` before the migration journal or target is
+written. Keep the backup intact and use a core that supports that format.
+Discarding a newer table could cause hidden Spaces to be published as new.
+
+The v1 bridge does not expose `replayedKinds` or check whether the source
+replayed every kind registered by the new runtime. A successful import or
+a shared marker cannot establish that coverage. Keep sync writers disabled
+until a separate host contract defines how to verify coverage and replay
+missing kinds.
 
 The Windows Space writer reviewed here emits `cursors`. The reader also
 accepts `profileCursors` if present. Each Pin's server and reconciled
@@ -123,6 +136,11 @@ one cursor per sampled table, replaces the device and entity identifiers,
 and omits opaque payloads, owner IDs and unrelated preferences. Both Pin
 cursors in that capture had server bytes. The reconciled-only regression
 and malformed input cases are synthetic.
+On Linux, run `python3 scripts/test_windows_import.py` to compile the C layout
+probe and exercise prepare, inspect and activate on those 42 snapshots.
+The bridge is linked into the test executable only. This check does not
+exercise Windows file locking or NTFS durability.
+
 For a native integration check, link
 [the C smoke test](tests/bindings/windows_import_smoke.c) with the packaged
 library and run it with a fenced synthetic Windows backup, its raw test

@@ -4,6 +4,7 @@ use phi_core::legacy_import::plist::Value;
 use std::collections::BTreeMap;
 #[derive(Debug, PartialEq)]
 pub enum Error {
+    FutureSpaceFormat,
     UnknownKey,
     Malformed,
 }
@@ -80,7 +81,8 @@ mod tests {
                 serde_json::to_vec(&value).unwrap(),
                 &mut records,
                 &mut dropped,
-            );
+            )
+            .unwrap();
         }
         assert!(dropped.is_empty());
         let state = phi_core::legacy_sync::read(&records).unwrap();
@@ -128,9 +130,9 @@ mod tests {
         for value in [
             br#"{"phi.sync.pendingDeviceRegistration.id":"opaque"}"#.as_slice(),
             br#"{"sync.pairingEnrollment":{},"sync.pairingEnrollment":{}}"#.as_slice(),
-            br#"{"sync.profileGlobalUuids":{"p":false}}"#.as_slice(),
-            br#"{"sync.pairingEnrollment":{"version":1,"deviceKeyID":"id","paired":true,"future":true}}"#.as_slice(),
-        ] { assert!(key_state_records(value).is_err()); }
+        ] {
+            assert!(key_state_records(value).is_err());
+        }
         assert!(
             engine_json_records("a", br#"{"phi.sync.version":"1","phi.sync.version":"2"}"#)
                 .is_err()
@@ -150,9 +152,8 @@ mod tests {
     }
 }
 
-/// Converted sync records plus Windows-only replay coverage. The host must
-/// compare that coverage with the new runtime's registered kinds before any
-/// writer is allowed; it must not infer that a shared marker covers new kinds.
+/// Windows-only replay coverage is retained as local evidence. The v1
+/// import result does not expose it or authorize sync cutover.
 #[derive(Debug)]
 pub struct ConvertedFiles {
     pub records: Vec<phi_core::legacy_export::Record>,
@@ -224,6 +225,19 @@ pub fn engine_records(
         .collect()
 }
 
+// A newer table may hide Spaces that must never be published as new.
+// Reject it before any repair, pruning or fallback to an empty table.
+fn check_space_format(table: &serde_json::Value) -> Result<(), Error> {
+    if table
+        .get("formatVersion")
+        .and_then(serde_json::Value::as_f64)
+        .is_some_and(|version| version > phi_core::legacy_sync::SPACE_TABLE_FORMAT as f64)
+    {
+        return Err(Error::FutureSpaceFormat);
+    }
+    Ok(())
+}
+
 /// Key-state objects are inline JSON on Windows, not account-defaults data.
 /// The caller isolates and counts unrecognized entries. This decoder never
 /// infers a completed enrollment from pending registration.
@@ -236,16 +250,20 @@ pub fn key_state_records(bytes: &[u8]) -> Result<Vec<phi_core::legacy_export::Re
     let object = value.as_object().ok_or(Error::Malformed)?;
     let mut records = vec![];
     for (key, value) in object {
-        if ![
-            "sync.profileGlobalUuids",
-            "sync.spaceGlobalUuids",
-            "sync.pairingEnrollment",
-        ]
-        .contains(&key.as_str())
-        {
+        if !phi_core::legacy_sync::ACCOUNT_KEYS.contains(&key.as_str()) {
             return Err(Error::UnknownKey);
         }
-        let bytes = serde_json::to_vec(value).map_err(|_| Error::Malformed)?;
+        if key == phi_core::legacy_sync::SPACE_TABLE_KEY {
+            check_space_format(value)?;
+        }
+        let mut value = value.clone();
+        if key == phi_core::legacy_sync::LOCAL_RESET_KEY
+            && let Some(v) = value.get_mut("startedAtMs")
+            && v.is_string()
+        {
+            number(v)?;
+        }
+        let bytes = serde_json::to_vec(&value).map_err(|_| Error::Malformed)?;
         records.push(Record {
             handle: format!("key-state:{key}").into_bytes(),
             extensions: vec![],
@@ -256,7 +274,7 @@ pub fn key_state_records(bytes: &[u8]) -> Result<Vec<phi_core::legacy_export::Re
             }),
         });
     }
-    phi_core::legacy_sync::read(&records).map_err(|_| Error::Malformed)?;
+    // Keep unknown fields for shared, counted normalization.
     Ok(records)
 }
 
@@ -272,6 +290,16 @@ pub fn engine_json_records(
     engine_records(account, &values)
 }
 
+fn number(v: &mut serde_json::Value) -> Result<(), Error> {
+    let text = v.as_str().ok_or(Error::Malformed)?;
+    let n = text.parse::<i64>().map_err(|_| Error::Malformed)?;
+    if n.to_string() != text {
+        return Err(Error::Malformed);
+    }
+    *v = serde_json::Value::from(n);
+    Ok(())
+}
+
 /// Read the reviewed Windows JSON files without truncating 64-bit numbers,
 /// accepting duplicate keys, dropping future fields, or mutating source bytes.
 /// `spaces.json` uses a file on Windows and one account defaults value on Mac.
@@ -279,15 +307,6 @@ pub fn engine_json_records(
 pub fn convert_files(input: &BTreeMap<String, Vec<u8>>) -> Result<ConvertedFiles, Error> {
     use phi_core::{legacy_export::*, legacy_sync};
     use serde_json::Value as J;
-    fn number(v: &mut J) -> Result<(), Error> {
-        let text = v.as_str().ok_or(Error::Malformed)?;
-        let n = text.parse::<i64>().map_err(|_| Error::Malformed)?;
-        if n.to_string() != text {
-            return Err(Error::Malformed);
-        }
-        *v = J::from(n);
-        Ok(())
-    }
     let mut out = ConvertedFiles {
         records: vec![],
         discarded: 0,
@@ -305,10 +324,13 @@ pub fn convert_files(input: &BTreeMap<String, Vec<u8>>) -> Result<ConvertedFiles
         {
             return Err(Error::UnknownKey);
         }
+        let mut value: J = serde_json::from_slice(bytes).map_err(|_| Error::Malformed)?;
+        if name == "spaces.json" {
+            check_space_format(&value)?;
+        }
         if legacy_sync::repeats_a_key(bytes) {
             return Err(Error::Malformed);
         }
-        let mut value: J = serde_json::from_slice(bytes).map_err(|_| Error::Malformed)?;
         let object = value.as_object_mut().ok_or(Error::Malformed)?;
         let mut extensions = vec![];
         if name != "marker.json" {
@@ -335,13 +357,26 @@ pub fn convert_files(input: &BTreeMap<String, Vec<u8>>) -> Result<ConvertedFiles
                 .as_object_mut()
                 .ok_or(Error::Malformed)?;
             hashes.retain(|_, v| {
-                if number(v).is_ok() {
+                if v.is_i64() || number(v).is_ok() {
                     true
                 } else {
                     out.discarded += 1;
                     false
                 }
             });
+            if let Some(entries) = object
+                .get_mut("unmatchedTombstones")
+                .and_then(J::as_array_mut)
+            {
+                for entry in entries {
+                    if let Some(v) = entry.get_mut("version")
+                        && v.is_string()
+                    {
+                        // Leave invalid entries for the shared normalizer.
+                        let _ = number(v);
+                    }
+                }
+            }
             if let Some(kinds) = object.remove("replayedKinds") {
                 let mut set = std::collections::BTreeSet::new();
                 for kind in kinds.as_array().ok_or(Error::Malformed)? {
@@ -462,6 +497,21 @@ mod file_tests {
         assert_eq!(table.cursors.len(), 1);
         assert_eq!(table.cursors["ok"].version, 7);
         assert_eq!(out.discarded, 2);
+    }
+    #[test]
+    fn string_versions_preserve_tombstones_and_account_journals() {
+        let bytes = br#"{"formatVersion":2,"unmatchedTombstones":[{"version":"9007199254740993","entityId":"id","clientTagHash":"tag"}]}"#;
+        let mut records = convert_files(&[("spaces.json".into(), bytes.to_vec())].into())
+            .unwrap()
+            .records;
+        records.extend(key_state_records(br#"{"sync.pairingLocalReset":{"v":1,"deviceKeyID":"AAAAAAAAAAAAAAAAAAAAAA","deleteProfileIds":[],"startedAtMs":"123"},"sync.profileDeletionIntents":{"uuid":"local"}}"#).unwrap());
+        let state = phi_core::legacy_sync::read(&records).unwrap();
+        assert_eq!(
+            state.spaces.unwrap().unmatched_tombstones[0].version,
+            9007199254740993
+        );
+        assert_eq!(state.local_reset.unwrap().started_at_ms, 123);
+        assert_eq!(state.deletion_intents.unwrap()["uuid"], "local");
     }
     #[test]
     fn converts_spaces_and_preserves_windows_replay_coverage() {
@@ -594,6 +644,38 @@ pub fn settings_records(
 #[cfg(test)]
 mod settings_tests {
     use super::*;
+    #[test]
+    fn damaged_setting_does_not_discard_siblings_or_saturations() {
+        let mut rows = Vec::new();
+        let mut dropped = Vec::new();
+        append(
+            "PhiPreferences.json",
+            "account",
+            br#"{"layoutMode":"balanced","layoutMode":"comfortable","alwaysShowURLPath":true}"#
+                .to_vec(),
+            &mut rows,
+            &mut dropped,
+        )
+        .unwrap();
+        append(
+            "defaults/account_defaults.json",
+            "account",
+            br#"{"spaceThemeSaturations":false,"winSpaceSaturations":{"work":75}}"#.to_vec(),
+            &mut rows,
+            &mut dropped,
+        )
+        .unwrap();
+        let keys: Vec<_> = rows
+            .iter()
+            .filter_map(|r| match &r.body {
+                phi_core::legacy_export::Body::Default(d) => Some(d.key.as_str()),
+                _ => None,
+            })
+            .collect();
+        assert!(keys.contains(&"alwaysShowURLPath"));
+        assert!(keys.contains(&"spaceThemeSaturations"));
+        assert_eq!(dropped.iter().map(|d| d.count).sum::<u64>(), 2);
+    }
     #[test]
     fn keeps_displayed_value_and_full_width_sidecars() {
         use phi_core::legacy_export::Body;
@@ -785,7 +867,7 @@ pub(crate) fn append(
     bytes: Vec<u8>,
     records: &mut Vec<phi_core::legacy_export::Record>,
     dropped: &mut Vec<phi_core::legacy_normalize::Disposition>,
-) {
+) -> Result<(), Error> {
     use phi_core::{
         legacy_import::{RefusalReason as R, RefusedRecordKind as K},
         legacy_normalize::{Action, Disposition},
@@ -805,7 +887,7 @@ pub(crate) fn append(
                 content: bytes,
             }),
         });
-        return;
+        return Ok(());
     }
     let mut count = |record, reason, action, n| {
         if let Some(d) = dropped
@@ -837,6 +919,7 @@ pub(crate) fn append(
                 }
                 records.extend(files.records);
             }
+            Err(Error::FutureSpaceFormat) => return Err(Error::FutureSpaceFormat),
             Err(_) => count(
                 K::FilePart,
                 R::SyncPartMalformed,
@@ -844,7 +927,7 @@ pub(crate) fn append(
                 1,
             ),
         }
-        return;
+        return Ok(());
     }
     let defaults = relative.starts_with("defaults/") || relative == "PhiPreferences.json";
     let mut invalid = || {
@@ -866,11 +949,13 @@ pub(crate) fn append(
     };
     if phi_core::legacy_sync::repeats_a_key(&bytes) {
         invalid();
-        return;
+        if !defaults {
+            return Ok(());
+        }
     }
-    let Ok(J::Object(mut object)) = serde_json::from_slice(&bytes) else {
+    let Some(J::Object(mut object)) = phi_core::legacy_sync::first_of_repeated(&bytes) else {
         invalid();
-        return;
+        return Ok(());
     };
     if relative.starts_with("defaults/")
         && let Some(J::Object(values)) = object.remove("winSpaceSaturations")
@@ -880,6 +965,10 @@ pub(crate) fn append(
         let nested = object
             .entry("spaceThemeSaturations")
             .or_insert_with(|| serde_json::json!({}));
+        if !nested.is_object() {
+            invalid();
+            *nested = serde_json::json!({});
+        }
         if let Some(map) = nested.as_object_mut() {
             for (id, value) in values {
                 let Some(n) = value.as_i64() else {
@@ -908,7 +997,9 @@ pub(crate) fn append(
         };
         match converted {
             Ok(rows) => records.extend(rows),
+            Err(Error::FutureSpaceFormat) => return Err(Error::FutureSpaceFormat),
             Err(_) => invalid(),
         }
     }
+    Ok(())
 }

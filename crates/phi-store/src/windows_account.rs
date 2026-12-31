@@ -26,6 +26,8 @@ pub enum Error {
     Invalid,
     Unsupported,
     Unreadable,
+    /// Unpublishable bookmarks, Pins, Spaces and rules, in that order.
+    Unpublishable([u64; 4]),
     Migration(migration::Error),
     Verification(windows_verify::Error),
 }
@@ -148,7 +150,14 @@ impl AccountExport {
             let Some(bytes) = optional(&root.join(relative), &mut hash)? else {
                 continue;
             };
-            windows_sync::append(relative, account, bytes, &mut records, &mut dropped);
+            windows_sync::append(relative, account, bytes, &mut records, &mut dropped).map_err(
+                |e| match e {
+                    windows_sync::Error::FutureSpaceFormat => Error::Unsupported,
+                    windows_sync::Error::Malformed | windows_sync::Error::UnknownKey => {
+                        Error::Unreadable
+                    }
+                },
+            )?;
         }
         Ok(Self {
             source,
@@ -187,6 +196,9 @@ impl AccountExport {
             }
         }
         m
+    }
+    pub fn converted_cells(&self) -> u64 {
+        self.source.converted_cells
     }
     pub fn matches(&self, a: &migration::Attempt, attempt: [u8; 16]) -> bool {
         !a.abandoned
@@ -315,8 +327,13 @@ impl AccountExport {
                     &plan,
                     security,
                     halt,
-                )? || build::sync_refused(&building, records, security)?
-                {
+                )? {
+                    if kept == SyncKept::Nothing {
+                        return Err(Error::Unreadable);
+                    }
+                    continue;
+                }
+                if kept != SyncKept::Nothing && build::sync_refused(&building, records, security)? {
                     continue;
                 }
             }
@@ -337,6 +354,12 @@ impl AccountExport {
                     continue;
                 }
                 return Err(Error::Verification(e));
+            }
+            let withheld = phi_core::legacy_verify::withheld_spaces(records);
+            let counts = crate::data::import_gate::unpublishable(&building, &withheld)
+                .map_err(|_| migration::Error::Target)?;
+            if counts.iter().any(|&n| n != 0) {
+                return Err(Error::Unpublishable(counts));
             }
             if !complete {
                 build::accept(&dir, &building)?;
@@ -444,7 +467,7 @@ mod tests {
             let clock = payload.join("Phi/syncstate/synthetic_user.json");
             fs::write(
                 &clock,
-                br#"{"phi.sync.hlcMax":"42","phi.sync.hasAdopted":"1"}"#,
+                br#"{"phi.sync.hlcMax":"42000","phi.sync.hasAdopted":"1"}"#,
             )
             .unwrap();
             fs::write(
@@ -507,6 +530,7 @@ mod tests {
             )
             .unwrap();
             let mut control = ControlStore::open(&mut lock, &f.identity).unwrap();
+            assert!(control.state().unwrap().high_water >= 42000);
             let store = crate::data::Store::open(&mut control, &f.data()).unwrap();
             store.close(&scan, |_| {}).unwrap();
             drop(control);
@@ -586,6 +610,105 @@ mod tests {
             assert!(!f.root.join("windows-read-v1").exists());
         }
     }
+    #[test]
+    fn shared_normalizer_keeps_enrollment_when_key_state_has_unknown_fields() {
+        let f = Fixture::new(7);
+        let path = f
+            .root
+            .join("payload/Phi/users/synthetic_user/sync/key_state.json");
+        fs::write(path,br#"{"sync.pairingEnrollment":{"version":1,"deviceKeyID":"AAAAAAAAAAAAAAAAAAAAAA","paired":true,"future":true},"sync.profileGlobalUuids":{"p":false}}"#).unwrap();
+        let lock = f.lock();
+        let captured = f.read(&lock);
+        let normalized = normalize_keeping(
+            &captured.manifest([1; 16]),
+            &captured.records,
+            Some(ACCOUNT),
+            SyncKept::All,
+        );
+        let state = phi_core::legacy_sync::read(&normalized.records).unwrap();
+        assert!(state.enrollment.unwrap().paired());
+        assert!(state.profile_mappings.is_none_or(|m| !m.contains_key("p")));
+        assert!(!normalized.dispositions.is_empty());
+    }
+
+    #[test]
+    fn odd_cells_follow_windows_reader_conversions() {
+        let f = Fixture::new(7);
+        let user = f.root.join("payload/Phi/users/synthetic_user");
+        rusqlite::Connection::open(user.join("localDB/LocalStore.sqlite"))
+            .unwrap()
+            .execute_batch(
+                "UPDATE tab SET isOpenned=2, title=NULL, icon=NULL WHERE type=2;
+             UPDATE space SET sortOrder=1.5;
+             CREATE TABLE unused(value TEXT); INSERT INTO unused VALUES(CAST(x'ff' AS TEXT));",
+            )
+            .unwrap();
+        let mut lock = f.lock();
+        let captured = f.read(&lock);
+        assert!(captured.converted_cells() >= 3);
+        assert!(captured.records.iter().any(|r| matches!(&r.body,Body::MacTab(t) if t.kind==2 && t.is_openned && t.title.is_empty() && t.icon.is_empty())));
+        let status = captured
+            .prepare_kernel(&mut lock, &f.identity, &f.data(), [1; 16], [2; 16], 1000)
+            .unwrap();
+        assert_eq!(status.attempt.unwrap().stage, Stage::Verified);
+    }
+
+    #[test]
+    fn unpublished_bookmark_is_counted_as_invalid_input() {
+        let f = Fixture::new(7);
+        rusqlite::Connection::open(
+            f.root
+                .join("payload/Phi/users/synthetic_user/localDB/LocalStore.sqlite"),
+        )
+        .unwrap()
+        .execute("UPDATE tab SET url='' WHERE type=2", [])
+        .unwrap();
+        let mut lock = f.lock();
+        let captured = f.read(&lock);
+        let error = captured
+            .prepare_kernel(&mut lock, &f.identity, &f.data(), [1; 16], [2; 16], 1000)
+            .unwrap_err();
+        assert!(
+            matches!(error, Error::Unpublishable([1, 0, 0, 0])),
+            "{error:?}"
+        );
+    }
+
+    #[test]
+    fn future_space_format_stops_capture_before_migration() {
+        let f = Fixture::new(7);
+        let payload = f.root.join("payload");
+        let sync = payload.join("Phi/users/synthetic_user/sync");
+        let lock = f.lock();
+        for (name, contents) in [
+            (
+                "spaces.json",
+                r#"{"formatVersion":3,"cursors":{"hidden":{"hidden":true}}}"#,
+            ),
+            (
+                "spaces.json",
+                r#"{"formatVersion":99,"unreadableTagHashes":false}"#,
+            ),
+            (
+                "key_state.json",
+                r#"{"sync.phiSpaces":{"formatVersion":3}}"#,
+            ),
+        ] {
+            let path = sync.join(name);
+            let original = fs::read(&path).unwrap();
+            fs::write(&path, contents).unwrap();
+            assert!(matches!(
+                AccountExport::capture_user_data(&lock, &payload, ACCOUNT),
+                Err(Error::Unsupported)
+            ));
+            assert_eq!(fs::read_to_string(&path).unwrap(), contents);
+            assert!(!f.root.join("control.sqlite").exists());
+            assert!(!f.building().exists() && !f.data().exists());
+            fs::write(path, original).unwrap();
+        }
+        f.read(&lock);
+    }
+
     #[test]
     fn unsupported_schema_is_distinct_from_a_missing_backup() {
         let f = Fixture::new(4);

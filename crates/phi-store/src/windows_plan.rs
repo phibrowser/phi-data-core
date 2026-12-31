@@ -44,11 +44,7 @@ impl Row<'_> {
         }
     }
     fn flag(&self, k: &str) -> Result<bool, Error> {
-        match self.int(k)? {
-            0 => Ok(false),
-            1 => Ok(true),
-            _ => Err(Error::Shape),
-        }
+        Ok(self.int(k)? != 0)
     }
     fn date(&self, k: &str) -> Result<u64, Error> {
         Ok(self.int(k)? as u64)
@@ -322,6 +318,9 @@ pub(crate) mod tests {
                 .collect();
             tables.insert(name.clone(), Table { columns, rows });
         }
-        Source { tables }
+        Source {
+            tables,
+            converted_cells: 0,
+        }
     }
 }

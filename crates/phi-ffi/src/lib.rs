@@ -41,7 +41,7 @@ impl Default for PhiSecretBuffer {
     }
 }
 
-#[cfg(windows)]
+#[cfg(any(windows, test))]
 mod windows_import;
 #[cfg(windows)]
 pub use windows_import::*;

@@ -83,7 +83,7 @@ fn import_error(e: phi_store::windows_account::Error) -> u32 {
         Error::Io(_) => IO_ERROR,
         Error::Invalid => INVALID_ARGUMENT,
         Error::Unsupported => INCOMPATIBLE_ENTITY,
-        Error::Unreadable => INVALID_PAYLOAD,
+        Error::Unreadable | Error::Unpublishable(_) => INVALID_PAYLOAD,
         Error::Migration(e) => migration_error(e),
         Error::Verification(_) => RECOVERY_REQUIRED,
     }

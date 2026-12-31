@@ -413,7 +413,21 @@ pub(crate) fn write(
     file.sync_all()?;
     drop(file);
     let mut db = writable(building)?;
-    schema::create_data(&mut db).map_err(|_| Error::RecoveryRequired)?;
+    schema::create_data(&mut db).map_err(|e| match e {
+        schema::Error::Sqlite(e)
+            if matches!(
+                e.sqlite_error_code(),
+                Some(
+                    rusqlite::ErrorCode::DiskFull
+                        | rusqlite::ErrorCode::SystemIoFailure
+                        | rusqlite::ErrorCode::CannotOpen
+                )
+            ) =>
+        {
+            sqlite(e)
+        }
+        _ => Error::RecoveryRequired,
+    })?;
     let tx = db
         .transaction_with_behavior(TransactionBehavior::Immediate)
         .map_err(sqlite)?;

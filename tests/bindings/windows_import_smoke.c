@@ -16,7 +16,8 @@ static void report(void* context, uint32_t category, uint32_t x, uint32_t y,
   printf("report %u %u %u %u %llu\n", category, x, y, z, (unsigned long long)count);
 }
 int main(int argc, char** argv) {
-  if (argc != 4 || phi_windows_import_abi_version_v1() != 1) return 1;
+  int unsupported = argc == 5 && !strcmp(argv[4], "--expect-unsupported");
+  if ((argc != 4 && !unsupported) || phi_windows_import_abi_version_v1() != 1) return 1;
   PhiWindowsImportRequestV1 r = {0};
   r.backend = text("offline-test");
   r.account = text(argv[2]);
@@ -28,6 +29,11 @@ int main(int argc, char** argv) {
   PhiWindowsImportResultV1 prepared = {0};
   r.action = 1;
   uint32_t code = phi_windows_import_report_v1(&r, &prepared, report, NULL);
+  if (unsupported) {
+    PhiWindowsImportResultV1 empty = {0};
+    return code == PHI_CORE_INCOMPATIBLE_ENTITY &&
+           !memcmp(&prepared, &empty, sizeof(empty)) ? 0 : 5;
+  }
   if (code != PHI_CORE_OK || prepared.stage != 4 || prepared.authority != 1) {
     fprintf(stderr, "prepare failed (%u)\n", code);
     return 2;

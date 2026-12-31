@@ -169,12 +169,23 @@ impl<'a> Planner<'a> {
         let proven = account.is_some() && account.as_deref() == self.account.as_deref();
         let mut out = SettingsPlan::default();
         if !proven {
+            // Windows keeps the clock in the account directory even when
+            // device-wide preferences have no provable account attribution.
+            if self.windows_dates
+                && let Some(plist::Value::Integer(high)) = decoded(records, "phi.sync.hlcMax")
+            {
+                out.high_water = Some(high);
+            }
             for record in records {
                 if let Body::Default(d) = &record.body
                     && d.domain == DefaultsDomain::Device
                 {
                     self.extensions.push(ExtensionRow {
-                        source: SOURCE_DEVICE_DEFAULTS,
+                        source: if self.windows_dates {
+                            "windows-device-defaults"
+                        } else {
+                            SOURCE_DEVICE_DEFAULTS
+                        },
                         record_id: d.key.as_bytes().to_vec(),
                         field: "value".to_owned(),
                         value_kind: value_kind::PLIST,

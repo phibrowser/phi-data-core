@@ -872,10 +872,18 @@ fn the_reference_stores_plan_without_refusal() {
             planned.assets,
             [
                 AssetRow {
+                    pane: 0,
+                    format: 0,
+                    width: None,
+                    height: None,
                     tab_id: "bookmark".into(),
                     bytes: vec![0, 0xff, 0, 0xff],
                 },
                 AssetRow {
+                    pane: 0,
+                    format: 0,
+                    width: None,
+                    height: None,
                     tab_id: "empty-bookmark".into(),
                     bytes: Vec::new(),
                 },

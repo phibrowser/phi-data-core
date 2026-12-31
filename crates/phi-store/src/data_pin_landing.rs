@@ -98,7 +98,7 @@ struct History {
     pending_delete: bool,
     delete_stamp: i64,
     /// An imported legacy baseline without its server bytes: a server
-    /// association, a reconciled payload of Mac provenance and no server
+    /// association, a reconciled payload of legacy provenance and no server
     /// payload, as Mac builds before `pendingServer` left a parked Pin that
     /// landed (review of Mac 3d5863f2).
     imported_without_server: bool,
@@ -187,8 +187,11 @@ fn owner(db: &Connection, key: &Key) -> Result<Option<Owner>, Error> {
     Ok(None)
 }
 fn histories(db: &Connection) -> Result<BTreeMap<Key, History>, Error> {
-    let mut q = db.prepare("SELECT identity,server_id,server_version,server_payload,reconciled_payload,pending_inbound IS NOT NULL OR pending_tombstone OR hidden OR refused OR purged OR deleted_before_publish OR deleted_at_ms IS NOT NULL,pending_delete,coalesce(delete_decided_at,0),server_id IS NOT NULL AND server_version>0 AND server_payload IS NULL AND reconciled_payload IS NOT NULL AND reconciled_provenance=?1 FROM entity_cursors WHERE kind=4")?;
-    let mut rows = q.query([phi_core::legacy_import::sync::PROVENANCE_MAC])?;
+    let mut q = db.prepare("SELECT identity,server_id,server_version,server_payload,reconciled_payload,pending_inbound IS NOT NULL OR pending_tombstone OR hidden OR refused OR purged OR deleted_before_publish OR deleted_at_ms IS NOT NULL,pending_delete,coalesce(delete_decided_at,0),server_id IS NOT NULL AND server_version>0 AND server_payload IS NULL AND reconciled_payload IS NOT NULL AND reconciled_provenance IN (?1,?2) FROM entity_cursors WHERE kind=4")?;
+    let mut rows = q.query([
+        phi_core::legacy_import::sync::PROVENANCE_MAC,
+        phi_core::legacy_import::sync::PROVENANCE_WINDOWS,
+    ])?;
     let mut out = BTreeMap::new();
     while let Some(r) = rows.next()? {
         let key = Key::decode(&r.get::<_, Vec<u8>>(0)?).map_err(|_| Error::InvalidData)?;

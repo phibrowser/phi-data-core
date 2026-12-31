@@ -417,7 +417,7 @@ fn unsupported_ownership_bad_tags_and_equal_version_contradictions_are_held_with
 fn inconsistent_settings_cursor_or_account_register_is_refused_without_mount_repair() {
     for sql in [
         "UPDATE entity_cursors SET identity=CAST('other' AS BLOB) WHERE kind=1",
-        "UPDATE entity_cursors SET server_provenance=2 WHERE kind=1",
+        "UPDATE entity_cursors SET server_provenance=4 WHERE kind=1",
         "UPDATE entity_cursors SET server_payload=NULL WHERE kind=1",
         "UPDATE entity_cursors SET server_payload=NULL,server_provenance=NULL WHERE kind=1",
         "UPDATE entity_cursors SET reconciled_payload=x'00' WHERE kind=1",

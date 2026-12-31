@@ -1021,6 +1021,10 @@ pub struct TabRow {
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct AssetRow {
     pub tab_id: String,
+    pub pane: i64,
+    pub format: i64,
+    pub width: Option<i64>,
+    pub height: Option<i64>,
     pub bytes: Vec<u8>,
 }
 
@@ -1120,6 +1124,7 @@ pub struct ExtensionRow {
 /// The rows of a target, each list in key order.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Plan {
+    pub source_kind: crate::legacy_export::SourceKind,
     /// The source schema version (`legacy_extensions.source_schema`).
     pub source_schema: i64,
     pub profiles: Vec<ProfileRow>,
@@ -1200,9 +1205,27 @@ pub fn faults_at(
     context: Context<'_>,
 ) -> Result<Plan, (Refusals, Faults)> {
     let mut planner = Planner::new(manifest, records);
+    if planner.windows_dates {
+        // Windows sync-file adapters carry replay coverage as an extension of
+        // the actual source container. Domain record paths already preserve their
+        // own extensions; defaults/file parts need the same retention explicitly.
+        for record in records {
+            if matches!(record.body, Body::Default(_) | Body::FilePart(_)) {
+                planner.record_extensions(record);
+            }
+        }
+    }
     planner.now = context.now;
     planner.account = context.account.map(str::to_owned);
-    planner.run()
+    let mut plan = planner.run()?;
+    if manifest.source_kind == crate::legacy_export::SourceKind::Windows {
+        for extension in &mut plan.extensions {
+            if extension.source == SOURCE_RECORD {
+                extension.source = "windows";
+            }
+        }
+    }
+    Ok(plan)
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -1243,6 +1266,7 @@ struct Planner<'a> {
     now: i64,
     account: Option<String>,
     schema: i64,
+    windows_dates: bool,
     /// The export carries no `urlrules-cursors.json`: no rule was published
     /// by the legacy engine (M6-4a).
     rules_unsynced: bool,
@@ -1289,6 +1313,7 @@ impl<'a> Planner<'a> {
             now: 0,
             account: None,
             schema: i64::from(manifest.source_schema),
+            windows_dates: manifest.source_kind == crate::legacy_export::SourceKind::Windows,
             rules_unsynced: !manifest
                 .files
                 .iter()
@@ -1382,6 +1407,9 @@ impl<'a> Planner<'a> {
 
     /// A date of the source, refused when the core cannot store it.
     fn date(&mut self, record: &'a Record, bits: u64) -> LocalTimestamp {
+        if self.windows_dates {
+            return LocalTimestamp::from_unix_milliseconds(bits as i64);
+        }
         date(bits).unwrap_or_else(|| {
             self.refuse(RefusalReason::DateUnrepresentable, record);
             LocalTimestamp::from_unix_milliseconds(0)
@@ -1535,6 +1563,11 @@ impl<'a> Planner<'a> {
         let mut extensions = self.extensions;
         extensions.sort();
         Ok(Plan {
+            source_kind: if self.windows_dates {
+                crate::legacy_export::SourceKind::Windows
+            } else {
+                crate::legacy_export::SourceKind::Mac
+            },
             source_schema: self.schema,
             profiles,
             spaces,
@@ -1713,7 +1746,7 @@ impl<'a> Planner<'a> {
             let created_at = self.date(record, space.created_date);
             let updated_at = self.date(record, space.updated_date);
             rows.push((
-                f64::from_bits(space.created_date),
+                space.created_date,
                 SpaceRow {
                     local_id: space.space_id.clone(),
                     profile_id: space.profile_id.clone(),
@@ -1731,7 +1764,13 @@ impl<'a> Planner<'a> {
             a.sort_order
                 .cmp(&b.sort_order)
                 .then_with(|| a.profile_id.cmp(&b.profile_id))
-                .then_with(|| a_created.total_cmp(b_created))
+                .then_with(|| {
+                    if self.windows_dates {
+                        (*a_created as i64).cmp(&(*b_created as i64))
+                    } else {
+                        f64::from_bits(*a_created).total_cmp(&f64::from_bits(*b_created))
+                    }
+                })
                 .then_with(|| a.local_id.cmp(&b.local_id))
         });
         let mut rows: Vec<SpaceRow> = rows
@@ -1868,6 +1907,10 @@ impl<'a> Planner<'a> {
             if let Some(favicon) = &tab.favicon {
                 assets.push(AssetRow {
                     tab_id: tab.guid.clone(),
+                    pane: 0,
+                    format: 0,
+                    width: None,
+                    height: None,
                     bytes: favicon.clone(),
                 });
             }

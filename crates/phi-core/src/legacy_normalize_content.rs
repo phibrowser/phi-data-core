@@ -1480,10 +1480,15 @@ impl Work {
         let earliest = members
             .iter()
             .filter_map(|i| match &self.records[*i].body {
-                Body::MacTab(t) if usable(t.created_date) => Some(t.created_date),
+                Body::MacTab(t)
+                    if self.manifest.source_kind == crate::legacy_export::SourceKind::Windows
+                        || usable(t.created_date) =>
+                {
+                    Some(t.created_date)
+                }
                 _ => None,
             })
-            .min_by(|a, b| f64::from_bits(*a).total_cmp(&f64::from_bits(*b)))
+            .min_by(|a, b| self.date_order(*a, *b))
             .unwrap_or(0);
         let guid = derived(&[b"root", list.0.as_bytes(), list.1.as_bytes()]);
         let handle = format!("normalized/root/{guid}").into_bytes();

@@ -3,9 +3,9 @@
 
     write_host_manifest.py DIRECTORY DEPLOYMENT_TARGET [PLATFORM [ARCHITECTURE]]
                                                          write DIRECTORY/manifest.json
-    write_host_manifest.py --check DIRECTORY             check a vendored directory
+    write_host_manifest.py --check DIRECTORY [--manifest-sha256 HEX]  check a vendored directory
 
-PLATFORM is `macos` (the default), `ios`, `ios-simulator` or `linux`, and
+PLATFORM is `macos` (the default), `ios`, `ios-simulator`, `linux` or `windows`, and
 ARCHITECTURE is `arm64` (the default) or `x86_64`. For Linux the deployment
 target is the C library that the build machine links against (for example
 `glibc 2.39`), which is where the library was tested, not a minimum.
@@ -26,6 +26,7 @@ reads them again, so a pin that moves without a new manifest fails the check.
 """
 import hashlib
 import json
+import os
 import pathlib
 import re
 import subprocess
@@ -152,19 +153,59 @@ def git(*arguments):
     return subprocess.check_output(["git", "-C", str(ROOT), *arguments], text=True).strip()
 
 
-PLATFORMS = ["macos", "ios", "ios-simulator", "linux"]
+PLATFORMS = ["macos", "ios", "ios-simulator", "linux", "windows"]
+WINDOWS_HEADERS = ["phi_windows_import.h"]
+WINDOWS_FILES = ["phi_ffi.lib", *FILES[1:], *WINDOWS_HEADERS,
+                 "Cargo.lock", "baseline.json", "LICENSE", "NOTICE"]
+# Library capabilities only. Browser rollout remains a separate host decision.
+WINDOWS = {
+    "target": "x86_64-pc-windows-msvc",
+    "crt": "static",
+    "windows_legacy_import_supported": True,
+    "windows_import_bridge_abi": 1,
+    "windows_import_report_abi": 1,
+}
+
+
+def windows_revision():
+    if git("status", "--porcelain", "--untracked-files=all"):
+        fail("Windows packages require a clean checkout")
+    if git("ls-files", "--others", "--ignored", "--exclude-standard", "--",
+           "crates", "include", "compatibility", ".cargo"):
+        fail("ignored files in Windows build inputs")
+    return git("rev-parse", "HEAD")
+
+
+def windows_environment():
+    """Reject Cargo overrides outside the reviewed release profile."""
+    for name in os.environ:
+        if name.startswith(("CARGO_PROFILE_", "CARGO_BUILD_RUST")) or name in (
+                "RUSTC", "RUSTC_WRAPPER", "RUSTC_WORKSPACE_WRAPPER"):
+            fail(f"unexpected build override: {name}")
+    cargo_home = pathlib.Path(os.environ.get("CARGO_HOME", pathlib.Path.home() / ".cargo"))
+    for directory in [cargo_home, *(parent / ".cargo" for parent in (ROOT, *ROOT.parents))]:
+        for name in ("config", "config.toml"):
+            if (directory / name).exists():
+                fail(f"unexpected Cargo configuration: {directory / name}")
+
+
 ARCHITECTURES = ["arm64", "x86_64"]
 
 
 def write(directory, deployment, platform="macos", architecture="arm64"):
     if platform not in PLATFORMS or architecture not in ARCHITECTURES:
         fail(f"unknown platform {platform} or architecture {architecture}")
-    for name in FILES:
+    windows = platform == "windows"
+    files = WINDOWS_FILES if windows else FILES
+    if windows and (architecture != "x86_64" or deployment != "msvc"):
+        fail("Windows requires x86_64 MSVC")
+    for name in files:
         if not (directory / name).is_file():
             fail(f"{name} is missing in {directory}")
     manifest = {
         "format": 1,
-        "core_revision": git("rev-parse", "HEAD"),
+        "core_revision": windows_revision() if windows else git("rev-parse", "HEAD"),
+        **(WINDOWS if windows else {}),
         # A build from changed sources is not a revision anybody can check out.
         "core_tree_clean": git("status", "--porcelain") == "",
         "platform": platform,
@@ -173,19 +214,40 @@ def write(directory, deployment, platform="macos", architecture="arm64"):
         "rustc": subprocess.check_output(["rustc", "--version"], text=True).strip(),
         **versions(),
         **pins(),
-        "files": {name: digest(directory / name) for name in FILES},
+        "files": {name: digest(directory / name) for name in files},
     }
     (directory / "manifest.json").write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
 
 
-def check(directory):
+def check(directory, manifest_sha256=None):
     path = directory / "manifest.json"
     if not path.is_file():
         fail(f"no manifest in {directory}")
-    manifest = json.loads(path.read_text())
+    data = path.read_bytes()
+    if manifest_sha256 is not None and hashlib.sha256(data).hexdigest() != manifest_sha256:
+        fail("manifest differs from the trusted SHA-256")
+    manifest = json.loads(data)
     if manifest.get("format") != 1:
         fail("unknown manifest format")
-    if set(manifest["files"]) != set(FILES):
+    windows = manifest.get("platform") == "windows"
+    files = WINDOWS_FILES if windows else FILES
+    if windows:
+        if manifest_sha256 is None:
+            fail("Windows requires --manifest-sha256 from the trusted build")
+        expected = dict(WINDOWS, architecture="x86_64", deployment_target="msvc",
+                        core_tree_clean=True, core_revision=windows_revision())
+        for key, value in expected.items():
+            if type(manifest.get(key)) is not type(value) or manifest[key] != value:
+                fail(f"Windows manifest mismatch for {key}")
+        for name in WINDOWS_FILES[1:]:
+            source = ROOT / "include" / name
+            if name in ("Cargo.lock", "LICENSE", "NOTICE"):
+                source = ROOT / name
+            elif name == "baseline.json":
+                source = ROOT / "compatibility" / name
+            if digest(source) != manifest["files"].get(name):
+                fail(f"Windows package source mismatch for {name}")
+    if set(manifest["files"]) != set(files):
         fail("the manifest does not list exactly the vendored files")
     for name, expected in manifest["files"].items():
         if not (directory / name).is_file() or digest(directory / name) != expected:
@@ -202,18 +264,20 @@ def check(directory):
         f"Host manifest: core {manifest['core_revision'][:12]}, ABI {manifest['abi_major']}.{manifest['abi_minor']}, "
         f"host schema {manifest['host_schema']}, data schema {manifest['data_schema']}, "
         f"SQLite {manifest['sqlite']['bundled']}, {len(manifest['crypto'])} crypto pins, "
-        f"{len(FILES)} files match"
+        f"{len(files)} files match"
     )
 
 
 def main():
     arguments = sys.argv[1:]
-    if len(arguments) == 2 and arguments[0] == "--check":
+    if len(arguments) == 4 and arguments[0] == "--check" and arguments[2] == "--manifest-sha256":
+        check(pathlib.Path(arguments[1]), arguments[3])
+    elif len(arguments) == 2 and arguments[0] == "--check":
         check(pathlib.Path(arguments[1]))
     elif 2 <= len(arguments) <= 4 and not arguments[0].startswith("--"):
         write(pathlib.Path(arguments[0]), *arguments[1:])
     else:
-        fail("usage: write_host_manifest.py DIRECTORY DEPLOYMENT_TARGET [PLATFORM [ARCHITECTURE]] | --check DIRECTORY")
+        fail("usage: write_host_manifest.py DIRECTORY DEPLOYMENT_TARGET [PLATFORM [ARCHITECTURE]] | --check DIRECTORY [--manifest-sha256 HEX]")
 
 
 if __name__ == "__main__":

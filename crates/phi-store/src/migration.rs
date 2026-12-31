@@ -522,9 +522,17 @@ pub(crate) fn read_status(
     };
     let attempt = control.attempts()?.pop();
     let export = match &attempt {
-        Some(attempt) if attempt.stage == Stage::Sealed && !attempt.abandoned => Some(
-            crate::migration_export::progress(directory, attempt.migration)?,
-        ),
+        // Windows seals the immutable backup digest directly in control.
+        Some(attempt)
+            if attempt.stage == Stage::Sealed
+                && !attempt.abandoned
+                && attempt.source.kind == SourceKind::Mac =>
+        {
+            Some(crate::migration_export::progress(
+                directory,
+                attempt.migration,
+            )?)
+        }
         _ => None,
     };
     let build = match (&attempt, data_path) {

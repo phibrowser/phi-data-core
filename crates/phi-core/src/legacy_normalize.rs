@@ -178,7 +178,7 @@ pub fn normalize_keeping(
         dates: records
             .iter()
             .filter_map(|r| match &r.body {
-                Body::MacTab(t) => Some((r.handle.clone(), f64::from_bits(t.created_date))),
+                Body::MacTab(t) => Some((r.handle.clone(), t.created_date)),
                 _ => None,
             })
             .collect(),
@@ -237,7 +237,7 @@ pub(crate) struct Work {
     entries: BTreeMap<(String, String), (RefusalReason, RefusedRecordKind, Action)>,
     /// The creation date of each Tab row of the sealed export: the legacy
     /// sidebar orders by it, also where the core cannot store it.
-    dates: BTreeMap<Vec<u8>, f64>,
+    dates: BTreeMap<Vec<u8>, u64>,
     /// The positions of the records by handle (see [`Work::index`]), and
     /// whether a record was added or removed since they were read.
     positions: RefCell<HashMap<Vec<u8>, usize>>,
@@ -338,6 +338,14 @@ impl Work {
         }
     }
 
+    fn date_order(&self, a: u64, b: u64) -> std::cmp::Ordering {
+        if self.manifest.source_kind == crate::legacy_export::SourceKind::Windows {
+            (a as i64).cmp(&(b as i64))
+        } else {
+            f64::from_bits(a).total_cmp(&f64::from_bits(b))
+        }
+    }
+
     /// The order of two bookmark rows of one list as the legacy sidebar draws
     /// them: the index, then the fetch order (creation date); where that is
     /// undefined, the export's own order, which is the handles'.
@@ -346,10 +354,10 @@ impl Work {
             Body::MacTab(t) => t.index,
             _ => 0,
         };
-        let date = |r: &Record| self.dates.get(&r.handle).copied().unwrap_or(0.0);
+        let date = |r: &Record| self.dates.get(&r.handle).copied().unwrap_or(0);
         index(a)
             .cmp(&index(b))
-            .then(date(a).total_cmp(&date(b)))
+            .then(self.date_order(date(a), date(b)))
             .then(a.handle.cmp(&b.handle))
     }
 

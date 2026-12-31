@@ -5,6 +5,7 @@ pub mod activation;
 pub mod control;
 pub mod data;
 pub mod digest;
+mod durability;
 pub mod locking;
 pub mod migration;
 pub mod migration_activate;
@@ -19,3 +20,9 @@ pub mod schema;
 pub mod snapshot;
 pub mod values;
 pub mod verification;
+
+pub mod windows_account;
+mod windows_legacy;
+mod windows_plan;
+mod windows_sync;
+mod windows_verify;

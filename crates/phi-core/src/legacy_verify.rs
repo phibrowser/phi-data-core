@@ -109,9 +109,6 @@ fn date(bits: u64) -> Cell {
     bytes.extend_from_slice(&bits.to_be_bytes());
     Cell::Blob(bytes)
 }
-fn date_or_null(bits: Option<u64>) -> Cell {
-    bits.map_or(Cell::Null, date)
-}
 fn text(value: &str) -> Cell {
     Cell::Text(value.to_owned())
 }
@@ -171,14 +168,25 @@ fn raw_number(value: &plist::Value) -> Option<Vec<u8>> {
     Some(bytes)
 }
 
+type RowIndex = BTreeMap<Vec<Cell>, Vec<usize>>;
+
 struct Verifier<'a> {
+    windows_dates: bool,
     dump: &'a Dump,
+    indexes: BTreeMap<(&'static str, Vec<String>), RowIndex>,
     /// The rows that a check matched, by table and position.
     visited: BTreeSet<(&'static str, usize)>,
     mismatches: BTreeMap<(String, String), u64>,
 }
 
 impl<'a> Verifier<'a> {
+    fn first_stamp(&self, bits: u64) -> Option<i64> {
+        if self.windows_dates {
+            Some((bits as i64).max(1))
+        } else {
+            state::first_stamp(bits)
+        }
+    }
     fn rows(&self, table: &str) -> &'a [Row] {
         self.dump.get(table).map_or(&[], Vec::as_slice)
     }
@@ -191,19 +199,40 @@ impl<'a> Verifier<'a> {
     /// The rows of `table` whose columns equal `key`, marked as visited.
     fn find(&mut self, table: &'static str, key: &[(&str, Cell)]) -> Vec<&'a Row> {
         let rows = self.rows(table);
-        let mut found = Vec::new();
-        for (position, row) in rows.iter().enumerate() {
-            if key
-                .iter()
-                .all(|(column, value)| row.get(*column).unwrap_or(&Cell::Null) == value)
-            {
-                self.visited.insert((table, position));
-                found.push(row);
+        let columns = key.iter().map(|(name, _)| name.to_string()).collect();
+        let index = self.indexes.entry((table, columns)).or_insert_with(|| {
+            let mut index = BTreeMap::<_, Vec<_>>::new();
+            for (position, row) in rows.iter().enumerate() {
+                let values = key
+                    .iter()
+                    .map(|(name, _)| row.get(*name).cloned().unwrap_or(Cell::Null))
+                    .collect::<Vec<_>>();
+                index.entry(values).or_default().push(position);
             }
-        }
-        found
+            index
+        });
+        let values = key
+            .iter()
+            .map(|(_, value)| value.clone())
+            .collect::<Vec<_>>();
+        index
+            .get(&values)
+            .into_iter()
+            .flatten()
+            .map(|&position| {
+                self.visited.insert((table, position));
+                &rows[position]
+            })
+            .collect()
     }
     fn extension(&mut self, source: &str, record: &[u8], field: &str) -> Option<&'a Row> {
+        let source = if self.windows_dates && source == SOURCE_RECORD {
+            "windows"
+        } else if self.windows_dates && source == "mac-device-defaults" {
+            "windows-device-defaults"
+        } else {
+            source
+        };
         self.find(
             "legacy_extensions",
             &[
@@ -266,9 +295,50 @@ pub fn verify(
     migration: [u8; 16],
     export_digest: [u8; 32],
 ) -> Vec<Mismatch> {
+    verify_dates(records, dump, migration, export_digest, false)
+}
+
+/// Independent column verification of the Windows adapter's normalized rows.
+/// Windows date payloads are signed Unix milliseconds, never Apple seconds.
+/// This does not grant migration authority or validate an external sync capture.
+pub fn verify_windows(
+    records: &[Record],
+    dump: &Dump,
+    migration: [u8; 16],
+    export_digest: [u8; 32],
+) -> Vec<Mismatch> {
+    verify_dates(records, dump, migration, export_digest, true)
+}
+
+fn verify_dates(
+    records: &[Record],
+    dump: &Dump,
+    migration: [u8; 16],
+    export_digest: [u8; 32],
+    windows_dates: bool,
+) -> Vec<Mismatch> {
+    let date = |bits: u64| {
+        if windows_dates {
+            let mut bytes = vec![1, 1];
+            bytes.extend_from_slice(&bits.to_be_bytes());
+            Cell::Blob(bytes)
+        } else {
+            date(bits)
+        }
+    };
+    let date_or_null = |bits: Option<u64>| bits.map_or(Cell::Null, date);
+    let ms_or_null = |bits: Option<u64>| {
+        if windows_dates {
+            bits.map_or(Cell::Null, |n| Cell::Integer((n as i64).max(1)))
+        } else {
+            ms_or_null(bits)
+        }
+    };
     let mut v = Verifier {
+        windows_dates,
         dump,
         visited: BTreeSet::new(),
+        indexes: BTreeMap::new(),
         mismatches: BTreeMap::new(),
     };
     let by_handle: BTreeMap<&[u8], &Record> =
@@ -1103,11 +1173,15 @@ pub fn verify(
     // create leaves it, and nothing else.
     let stored = v.rows("entity_cursors");
     let mut matched = vec![false; stored.len()];
+    let cursor_index: BTreeMap<_, _> = stored
+        .iter()
+        .enumerate()
+        .map(|(i, row)| ((row.get("kind"), row.get("identity")), i))
+        .collect();
     for expected in &cursors {
-        let found = stored.iter().position(|row| {
-            row.get("kind") == expected.get("kind")
-                && row.get("identity") == expected.get("identity")
-        });
+        let found = cursor_index
+            .get(&(expected.get("kind"), expected.get("identity")))
+            .copied();
         let Some(position) = found else {
             v.miss("entity_cursors", "row");
             continue;

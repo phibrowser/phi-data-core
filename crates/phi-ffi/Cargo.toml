@@ -13,6 +13,9 @@ crate-type = ["staticlib", "rlib"]
 phi-core = { path = "../phi-core" }
 phi-runtime = { path = "../phi-runtime" }
 
+[target.'cfg(windows)'.dependencies]
+phi-store = { path = "../phi-store" }
+
 [dev-dependencies]
 base64.workspace = true
 phi-store = { path = "../phi-store" }
